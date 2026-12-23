@@ -1,0 +1,158 @@
+[
+  [
+    "xdu",
+    0,
+    {
+      "fps": 60,
+      "p95_ms": 16.8,
+      "triangles": 705962,
+      "objects": 195,
+      "textures": 89,
+      "webgl": 0,
+      "mirrored": false
+    }
+  ],
+  [
+    "xdu",
+    1,
+    {
+      "fps": 60,
+      "p95_ms": 16.8,
+      "triangles": 1402664,
+      "objects": 208,
+      "textures": 91,
+      "webgl": 0,
+      "mirrored": false
+    }
+  ],
+  [
+    "xdu",
+    2,
+    {
+      "fps": 60,
+      "p95_ms": 16.7,
+      "triangles": 2077076,
+      "objects": 230,
+      "textures": 94,
+      "webgl": 0,
+      "mirrored": false
+    }
+  ],
+  [
+    "seu",
+    0,
+    {
+      "fps": 60,
+      "p95_ms": 16.7,
+      "triangles": 883352,
+      "objects": 165,
+      "textures": 39,
+      "webgl": 0,
+      "mirrored": false
+    }
+  ],
+  [
+    "seu",
+    1,
+    {
+      "fps": 60,
+      "p95_ms": 16.8,
+      "triangles": 1380041,
+      "objects": 172,
+      "textures": 42,
+      "webgl": 0,
+      "mirrored": true
+    }
+  ],
+  [
+    "seu",
+    2,
+    {
+      "fps": 60,
+      "p95_ms": 16.7,
+      "triangles": 2087661,
+      "objects": 190,
+      "textures": 45,
+      "webgl": 0,
+      "mirrored": true
+    }
+  ],
+  [
+    "nus",
+    0,
+    {
+      "fps": 60,
+      "p95_ms": 16.7,
+      "triangles": 824735,
+      "objects": 200,
+      "textures": 61,
+      "webgl": 0,
+      "mirrored": false
+    }
+  ],
+  [
+    "nus",
+    1,
+    {
+      "fps": 60,
+      "p95_ms": 16.8,
+      "triangles": 1388708,
+      "objects": 211,
+      "textures": 63,
+      "webgl": 0,
+      "mirrored": false
+    }
+  ],
+  [
+    "nus",
+    2,
+    {
+      "fps": 60,
+      "p95_ms": 16.7,
+      "triangles": 1939184,
+      "objects": 229,
+      "textures": 66,
+      "webgl": 0,
+      "mirrored": false
+    }
+  ],
+  [
+    "ntu",
+    0,
+    {
+      "fps": 60,
+      "p95_ms": 16.7,
+      "triangles": 1346854,
+      "objects": 207,
+      "textures": 73,
+      "webgl": 0,
+      "mirrored": false
+    }
+  ],
+  [
+    "ntu",
+    1,
+    {
+      "fps": 60,
+      "p95_ms": 16.8,
+      "triangles": 1916281,
+      "objects": 210,
+      "textures": 75,
+      "webgl": 0,
+      "mirrored": true
+    }
+  ],
+  [
+    "ntu",
+    2,
+    {
+      "fps": 60,
+      "p95_ms": 16.8,
+      "triangles": 2600403,
+      "objects": 230,
+      "textures": 78,
+      "webgl": 0,
+      "mirrored": true
+    }
+  ]
+]

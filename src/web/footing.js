@@ -1,0 +1,61 @@
+'use strict';
+// Spatial hash for pedestrian contact with water edges, raised paths and tree trunks.
+let surfaceCells=new Map();
+const cellAt=(x,z)=>Math.floor(x/30)*1024+Math.floor(z/30);
+function indexSurfaces(){
+ surfaceCells=new Map();
+ const cell=(i,j)=>{
+  const id=i*1024+j;
+  if(!surfaceCells.has(id))surfaceCells.set(id,{water:[],wood:[],paths:[],shelters:[]});
+  return surfaceCells.get(id)
+ };
+ const place=(x,z,u,v,kind,item)=>{
+  for(let i=Math.floor(x/30);i<=Math.floor(u/30);i++)
+   for(let j=Math.floor(z/30);j<=Math.floor(v/30);j++)cell(i,j)[kind].push(item)
+ };
+ for(let [type,poly] of D.areas){
+  if(type!=='water'&&type!=='pool')continue;
+  const xs=poly[0].map(v=>v[0]),zs=poly[0].map(v=>v[1]);
+  place(Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs),'water',poly)
+ }
+ for(let b of D.b){
+  if(b.k!=='cover')continue;
+  const xs=b.p[0].map(a=>a[0]),zs=b.p[0].map(a=>a[1]);
+  place(Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs),'shelters',b)
+ }
+ for(let [type,w,p,flag] of D.roads){
+  if(type!=='road'&&type!=='walk')continue;
+  const path=segments(p),r=Math.max(.76,w*.5);
+  for(let segment of path.out){
+   let {x,z,l,c,s}=segment,u=x+c*l,v=z+s*l;
+   place(Math.min(x,u)-r,Math.min(z,v)-r,Math.max(x,u)+r,Math.max(z,v)+r,'paths',
+    {...segment,r,sheltered:flag===2,raised:flag===1,lake:flag===1&&northLakeBridge(p),length:path.length,lift:type==='road'?.057:.026})
+  }
+ }
+ const plant=([x,z,size])=>{
+  const r=.23+.0022*size;
+  place(x-r,z-r,x+r,z+r,'wood',[x,z,r*r])
+ };
+ visibleTrees.forEach(plant)
+}
+function pedestrianY(x,z,checkTree=true,eye=Infinity){
+ const grid=surfaceCells.get(cellAt(x,z)),h=footingAt(x,z,height(x,z),eye);
+ if(!grid)return h;
+ if(checkTree)for(let [u,v,r] of grid.wood)if((u-x)**2+(v-z)**2<r)return null;
+ let maxRise=-1;
+ for(let a of grid.paths){
+  let dx=x-a.x,dz=z-a.z,t=clamp(dx*a.c+dz*a.s,0,a.l);
+  if((dx-t*a.c)**2+(dz-t*a.s)**2>a.r*a.r)continue;
+  const add=a.raised?roadLift(a.t+t,a.length,a.lake):a.lift;
+  maxRise=Math.max(maxRise,add)
+ }
+ if(maxRise>=0)return h+maxRise;
+ if(grid.water.some(p=>inside(x,z,p))&&h<height(x,z)+.16)return null;
+ return h
+}
+function validLanding(x,z,eye=Infinity){
+ if(Math.max(Math.abs(x),Math.abs(z))>=D.r-60.01)return false;
+ const h=pedestrianY(x,z,true,eye);
+ return h!==null&&solidHeight(x,z,h+1.78)-h<.46
+}
+

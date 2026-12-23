@@ -1,0 +1,38 @@
+{
+ "xdu": {
+  "planned": 136,
+  "points": 129787,
+  "edge": [],
+  "failures": [],
+  "worst": 9.51396914684856,
+  "maxTilt": 0.0018821306421166195,
+  "open": 0
+ },
+ "seu": {
+  "planned": 225,
+  "points": 173306,
+  "edge": [],
+  "failures": [],
+  "worst": 9.77408548413689,
+  "maxTilt": 0.0028910685971375027,
+  "open": 0
+ },
+ "nus": {
+  "planned": 463,
+  "points": 294227,
+  "edge": [],
+  "failures": [],
+  "worst": 9.419723709266762,
+  "maxTilt": 0.003179036861980067,
+  "open": 0
+ },
+ "ntu": {
+  "planned": 371,
+  "points": 246132,
+  "edge": [],
+  "failures": [],
+  "worst": 9.469798216665481,
+  "maxTilt": 0.0033401705953524097,
+  "open": 0
+ }
+}

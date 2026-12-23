@@ -1,0 +1,31 @@
+{
+  "guide_link_states": 214,
+  "lighting_links": 16,
+  "guide_sizes": 5,
+  "registry": 1115,
+  "film": [
+    1920,
+    1080,
+    80
+  ],
+  "deep_link_and_playback": true,
+  "landmark": "艺术、设计与媒体学院",
+  "orbit": true,
+  "manual_camera": true,
+  "height_map_and_street_index": true,
+  "cross_campus_search": "The Hive",
+  "name_id_coordinate_queries": 5,
+  "photo_px": [
+    1366,
+    820
+  ],
+  "interactive_plan": "自选航线 · 647 m",
+  "local_restore": true,
+  "synthetic_gamepad": true,
+  "offline_audio": {
+    "rms": 0.02880649879136721,
+    "peak": 0.13067516684532166
+  },
+  "external_requests": 0,
+  "errors": []
+}

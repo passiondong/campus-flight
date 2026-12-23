@@ -1,0 +1,19 @@
+#planBar{display:flex;align-items:center;position:absolute;top:7px;left:50%;transform:translateX(-50%);background:#102c33f2;border-radius:11px;gap:2px;padding:3px}
+#planBar button{font-weight:600;font-size:12px;padding:0 10px;min-height:31px;line-height:1.2;min-width:43px;border-radius:8px}
+#planBar:not(.planning) button:not(#planButton),.mapcard:not(.large) #planBar{display:none}
+#planBar button:disabled{opacity:.42}
+#planBar #takeOff{background:#7cf0ca;color:#132f33}
+#planBar #planLevel{color:#9fe3cf;border:1px solid #ffffff35}
+@media(max-width:460px){#planBar button{padding:0 6px;min-width:0}}
+.mapcard:not(.large) #mapTools{display:none}
+#mapTools{display:flex;flex-direction:column;position:absolute;bottom:41px;right:7px;gap:4px}
+#mapTools button{font-size:19px;min-height:31px;width:31px;padding:0;display:grid;place-items:center;background:#142d32ec;border-radius:8px}
+#mapTools button:disabled{opacity:.5}#mapTools button:hover:not(:disabled){background:#255151}
+#mapTools svg{width:16px;height:16px}
+#map{touch-action:none}
+.large #map{cursor:grab}
+.large #map.moving{cursor:grabbing}
+#north{pointer-events:none}
+.large #scale{font-size:11px;padding:4px 8px}
+.large #layer{min-height:26px}
+@media (max-width:600px){.large #scale{font-size:10px}}

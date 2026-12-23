@@ -1,0 +1,16 @@
+#film{display:flex;align-items:center;gap:7px;position:absolute;left:50%;transform:translateX(-50%);bottom:101px;padding:8px;width:min(383px,calc(100vw - var(--pad)*2));touch-action:none}
+#film button{font-size:13px;min-height:35px;padding:0 9px}
+#film button svg{width:17px;height:17px}
+#pauseFlight{color:#1d3a39;background:var(--mint)}
+#filmMain{display:grid;grid-template-columns:1fr auto;align-items:center;flex:1;gap:0 5px;margin-left:4px}
+#seek{accent-color:var(--mint);grid-column:span 2;cursor:pointer;padding:0;margin:0;width:100%;height:20px;touch-action:none}
+#flightName{font-size:12px;font-weight:650;max-width:44vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#duration,#flightRate{font-size:11px;font-variant-numeric:tabular-nums;color:var(--mint);white-space:nowrap}
+#flightRate{min-width:52px;border:1px solid #ffffff33}
+@media(max-width:720px),(pointer:coarse){
+ #film{bottom:94px;gap:4px}#film:not([hidden])~#telemetry,#film:not([hidden])~#touch{display:none}
+ #flightName{max-width:39vw}#flightRate{min-width:46px}
+}
+@media(max-width:380px){#flightName{max-width:31vw}#film button{padding:0 6px}}
+@media(max-height:540px){#film{bottom:77px}}
+body:has(.mapcard.large) #film{visibility:hidden}

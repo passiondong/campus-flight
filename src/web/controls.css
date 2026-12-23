@@ -1,0 +1,73 @@
+#trip{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);padding:5px 8px;max-width:min(470px,94vw);overflow:hidden;min-width:275px}
+#trip>div:first-child{display:flex;align-items:center;gap:12px}
+#trip p{margin:0 10px 9px;font-size:12px;line-height:1.6}
+#trip strong{margin-right:auto;padding:0 5px;font-size:15px;font-weight:600}
+#trip small{color:var(--mint);white-space:nowrap}
+#tripProgress{position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--mint);transform-origin:left;transition:transform .1s linear}
+#trip button{font:24px/1 sans-serif;min-height:34px;padding:6px 12px}
+#mobileMap{display:none}
+#reticle{position:fixed;top:50%;left:50%;pointer-events:none;transform:translate(-50%,-50%);width:9px;height:9px;border:2px solid white;border-radius:50%;box-shadow:0 0 6px #03191688}
+@media(max-width:1120px){#compass{display:none}}
+@media(max-width:990px){#photo{display:none}.bottom button span{display:none}}
+@media(max-width:720px){.bottom button span{display:none}#walk{width:40px}.bottom button{padding:0 10px}}
+@media(max-width:500px){#photo{display:none}}
+#layer{position:absolute;bottom:6px;right:6px;padding:4px 9px;min-height:24px;border-radius:8px;background:#192d33e6;font-size:11px}
+#layer:hover{background:#246452}
+#info p{margin:6px 0;font-size:12px}
+#results{overscroll-behavior:contain}
+#panel input{position:sticky;top:0;background:#203b42;z-index:1;font-size:16px}
+#loading{max-width:90vw;width:max-content;text-align:center}
+#loading.graphicsError{width:min(390px,87vw);padding:24px;line-height:1.9}
+#loading.graphicsError strong{font-size:19px}
+#loading.graphicsError a{font-size:14px}
+#loading.graphicsError p{font-size:14px}
+#credits{background:#152e3566;padding:0 6px;font-size:10px}
+:focus-visible{outline:2px solid #80f6d5}
+@media(pointer:coarse),(max-width:720px){
+ #mobileMap{display:flex;position:absolute;left:var(--pad);top:80px;width:45px;height:43px}
+ #trip{bottom:111px}
+ #trip:not([hidden])~#touch{display:none}
+ #info{max-width:calc(100vw - 20px)}
+ #trip strong{font-size:13px}
+ #credits{right:8px;font-size:8px}
+ #map{touch-action:none}
+}
+@media(max-width:720px){
+ #mobileMap{top:71px}
+ #panel{z-index:9}
+ #panel header{font-size:16px}
+ #trip{bottom:96px}
+ #telemetry{bottom:222px}
+ #trip:not([hidden])~#telemetry{display:none}
+}
+@media(max-height:540px){
+ #panel,#panel.end,#info{top:78px;max-height:calc(100% - 92px)}
+ #pad,#vertical{bottom:34px}
+ #telemetry,#compass,#tips{display:none}
+ #trip{bottom:82px}
+ #trip p{display:none}
+ .bottom{bottom:14px}
+ .right{gap:5px}
+}
+@media(pointer:coarse){
+ #tips{display:none}
+ #pad,#vertical,#vertical button,#vertical button svg{touch-action:none}
+ body:has(#panel:not([hidden])) #touch,body:has(#info:not([hidden])) #touch,body:has(.mapcard.large) #touch{visibility:hidden}
+ #telemetry{pointer-events:none}
+}
+@media(max-height:540px) and (max-width:720px){
+ #panel,#panel.end,#info{top:68px;max-height:calc(100% - 75px)}
+ .right{top:14px;right:57px}
+ #help{right:8px}
+ #mobileMap{top:68px}
+}
+@media(max-height:540px) and (max-width:545px){#places{gap:3px;padding:0 5px}.emblem,#location{display:none}#places strong{font-size:12px}#seasons svg{display:none}#seasons button{padding:0 7px}#help{width:35px}#pad{left:10px;bottom:66px;width:87px;height:87px}#vertical{right:15px;bottom:66px}}
+@media(max-height:540px) and (max-width:419px){.right{top:68px;right:10px}#panel,#panel.end,#info{top:114px;max-height:calc(100% - 126px)}}
+@media(max-width:365px){
+ .emblem{display:none}
+ #places{padding:0 5px}
+ .bottom button{padding:0 9px}
+ .tag{font-size:9px}
+ .right{gap:3px}
+}
+

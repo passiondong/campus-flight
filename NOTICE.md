@@ -1,0 +1,11 @@
+# 署名与复用范围
+
+本仓库同时包含程序、从多个来源整理的地图数据库、生成的画面和说明文档。各部分的适用条款分别列出。
+
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。从 OSM 派生的数据库按 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。经处理的数据随 [docs/data](docs/data/) 及 [src/web](src/web/) 中的校区文件、路网和建筑记录一并提供。处理步骤与变更说明见 [SOURCES](docs/SOURCES.md)。
+- 地形基于 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)。Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. [上游署名清单](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+- © ESA WorldCover project 2021. Contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. [数据与许可](https://esa-worldcover.org/en/data-access)
+- 卫星图和取色使用 [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/)。Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026).
+- 建筑高度估计使用 [Wu, CNBH](https://doi.org/10.5281/zenodo.7923866)、[Che 等，3D-GloBFP](https://doi.org/10.5281/zenodo.15459025) 和 [Google Open Buildings Temporal](https://sites.research.google/gr/open-buildings/temporal/)。采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，加工涉及裁剪、配准、筛选、统计和高度校正。
+- [Three.js](https://github.com/mrdoob/three.js/tree/r160) 的 [MIT 许可全文](src/web/THREE-LICENSE.txt) 随源文件及独立网页提供。该许可只适用于相应组件。
+- 原创代码、模型外观、视频、配乐和文档暂未另授统一许可。第三方资料保留各自条款。原始论文、照片及完整上游栅格未收录在仓库中。项目中的学校名称用于识别地点。

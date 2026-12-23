@@ -1,0 +1,388 @@
+{
+  "xdu": [
+    {
+      "name": "穿过钟塔连廊",
+      "margin": 3.41,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "从测试中心到未来楼",
+      "margin": 3.02,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "从东门飞入",
+      "margin": 5.29,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "穿入实训中心",
+      "margin": 2.2,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "飞向大金碗",
+      "margin": 2.76,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    }
+  ],
+  "seu": [
+    {
+      "name": "南门与国旗广场",
+      "margin": 3.24,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "穿过书院松庭",
+      "margin": 1.01,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "掠过月牙湾",
+      "margin": 5.15,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "从湖面穿入人文楼",
+      "margin": 4.1,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "穿过双庭院",
+      "margin": 7.04,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "飞进游泳馆",
+      "margin": 1.53,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "跨越体育馆屋顶",
+      "margin": 8.1,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    }
+  ],
+  "nus": [
+    {
+      "name": "穿过六拱中庭",
+      "margin": 1.74,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "掠过室内外泳池",
+      "margin": 2.12,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "穿过文化中心礼堂",
+      "margin": 1.24,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "飞入 COM3 餐厅",
+      "margin": 2.14,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "穿越 Research Link",
+      "margin": 3.27,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "大学城屋顶泳池",
+      "margin": 4.22,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "掠过光伏长廊",
+      "margin": 7.58,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    }
+  ],
+  "ntu": [
+    {
+      "name": "沿艺术学院的草坡起飞",
+      "margin": 2.44,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "掠水穿过宿舍柱廊",
+      "margin": 1.8,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "飞进 The Wave 球馆",
+      "margin": 1.09,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "穿行 Gaia 木廊",
+      "margin": 1.16,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "飞进 The Arc 中庭",
+      "margin": 2.11,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "穿越北区长廊",
+      "margin": 2.1,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "飞入湖畔展厅",
+      "margin": 1.09,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    },
+    {
+      "name": "穿行蜂巢天井",
+      "margin": 2.41,
+      "collisions": 0,
+      "treehits": 0,
+      "walls": [
+        null,
+        null
+      ],
+      "trees": [
+        null,
+        null
+      ]
+    }
+  ]
+}

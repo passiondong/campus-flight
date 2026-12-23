@@ -1,0 +1,30 @@
+{
+ "xdu": {
+  "samples": 56475,
+  "vehicles": 68,
+  "count": 24,
+  "shuttles": 3,
+  "faults": []
+ },
+ "seu": {
+  "samples": 61290,
+  "vehicles": 73,
+  "count": 24,
+  "shuttles": 6,
+  "faults": []
+ },
+ "nus": {
+  "samples": 14157,
+  "vehicles": 26,
+  "count": 5,
+  "shuttles": 1,
+  "faults": []
+ },
+ "ntu": {
+  "samples": 40353,
+  "vehicles": 73,
+  "count": 5,
+  "shuttles": 5,
+  "faults": []
+ }
+}

@@ -1,0 +1,38 @@
+{
+  "xdu": {
+    "total": 41866,
+    "examples": 173,
+    "maxMs": 8.1,
+    "meanMs": 0.77,
+    "doorways": 10,
+    "outside": [],
+    "problems": []
+  },
+  "seu": {
+    "total": 53966,
+    "examples": 223,
+    "maxMs": 5.4,
+    "meanMs": 0.77,
+    "doorways": 24,
+    "outside": [],
+    "problems": []
+  },
+  "nus": {
+    "total": 50336,
+    "examples": 208,
+    "maxMs": 22.8,
+    "meanMs": 4.96,
+    "doorways": 62,
+    "outside": [],
+    "problems": []
+  },
+  "ntu": {
+    "total": 55660,
+    "examples": 230,
+    "maxMs": 99.2,
+    "meanMs": 6.59,
+    "doorways": 62,
+    "outside": [],
+    "problems": []
+  }
+}

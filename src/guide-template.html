@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四校飞行手册 · 云游校园</title><link rel="icon" href="data:,"><style>/*THEME*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol viewBox="0 0 24 24" id="arrow"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+<symbol viewBox="0 0 24 24" id="up"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol viewBox="0 0 24 24" id="play"><path fill="currentColor" stroke="none" d="M6 4.8c0-1.5 1.2-2.1 2.5-1.3l12 7.1c1.1.7 1.1 2.1 0 2.8l-12 7.1C7.2 21.3 6 20.7 6 19.2Z"/></symbol>
+<symbol viewBox="0 0 24 24" id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v2.5M1 12h2.5M12 23v-2.5M23 12h-2.5M4 4l2 2M20 4l-2 2M4 20l2-2m14 2-2-2"/></symbol>
+<symbol viewBox="0 0 24 24" id="snow"><path d="M12 1v22M2.5 6.5l19 11m0-11-19 11M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4m12 0-1 4 4 1M3 14l4 1-1 4m12 0-1-4 4-1"/></symbol>
+<symbol viewBox="0 0 24 24" id="book"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4Q16 3 12 6v15"/></symbol>
+<symbol viewBox="0 0 24 24" id="tick"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 6-6"/></symbol>
+<symbol viewBox="0 0 24 24" id="close"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol viewBox="0 0 24 24" id="box"><path d="m2.5 6 9.5-5 9.5 5v12L12 23 2.5 18ZM12 23V11L2.5 6M12 11l9.5-5M7.25 3.5l9.5 5"/></symbol>
+</defs></svg>
+<header><div class="logo"><svg viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M2 25 15 4h2l13 21-14-6zM16 22l5 3-5 4-5-4z"/></svg><strong>云游校园</strong><small>CAMPUS FLIGHT</small></div><nav>
+<button id="intro"><svg><use href="#book"/></svg>飞行手册</button>
+<button id="watch"><svg><use href="#play"/></svg>80 秒预览</button></nav></header>
+<main>
+<noscript>请在浏览器中开启 JavaScript，再打开 <a href="CampusFlight.html">四校飞行网页</a>。</noscript>
+<section class="deck">
+<div class="cover"><img id="scene" alt=""><span class="indicator"><i></i><span id="caption"></span></span>
+<span class="loc" id="coords"></span>
+<div class="overlay" aria-live="polite"><div class="eyebrow" id="code"></div><h1 id="title"></h1>
+<div class="group"><a class="cta" id="free">自由飞行<svg><use href="#arrow"/></svg></a><a class="cta alt" id="tour"><svg><use href="#play"/></svg>自动漫游</a></div>
+</div></div>
+<aside><h2>选择校区<span class="switch" role="group" aria-label="季节"><button id="summer"><svg><use href="#sun"/></svg>夏季</button><button id="winter"><svg><use href="#snow"/></svg>冬季</button></span></h2>
+<div id="schools"></div><p id="weather"></p></aside>
+</section>
+<div class="quick"><span><kbd>W A S D</kbd>移动</span><span><kbd>E</kbd><kbd>Q</kbd>升降</span><span><kbd>G</kbd>漫步</span><span><kbd>M</kbd>地图</span><span><kbd>F</kbd>搜索</span><span><kbd>P</kbd>拍照</span><button class="link" id="more">全部操作<svg><use href="#arrow"/></svg></button></div>
+<section><div class="title"><div><h2 id="count"></h2><p id="hint"></p></div><span class="switch"><button id="flights">低空航线</button><button id="stops">地标相册</button></span></div>
+<div id="tiles"></div></section>
+<section id="lightbox"><div class="title"><div><h2>夏冬与昼夜<span id="lightSubject"></span></h2><p>同一地标的四种光景。点击图片，带着对应天气进入校园。</p></div></div><div id="moments"></div></section>
+<section class="resources"><div><h3 id="resourceTitle"></h3><p id="about"></p></div><div class="group"><button id="register">建筑索引<svg><use href="#arrow"/></svg></button><a id="model" download><svg><use href="#box"/></svg>模型 <code id="modelType"></code></a><a id="map" download>轮廓 GeoJSON</a><a href="data/buildings.csv" download>四校建筑表</a></div></section>
+</main>
+<footer>画面均为三维场景截图。季节、灯光、车辆与人群为模拟效果。<a href="README.md">项目说明</a>　<a href="SOURCES.md">数据来源与误差</a>　<a href="CampusFlight-source.zip" download>下载源码</a><br>
+<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · ESA WorldCover · Mapzen Terrain Tiles · Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026)</footer>
+<dialog id="guide"><div class="row"><h2>飞行手册</h2><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+<div class="body">
+<h3>先选一段想走的路</h3>
+<p>选择校区和季节，点「自由飞行」从空中起步。也可点「自动漫游」依次看地标。下方的航线缩略图可以直接起飞，地标相册可以直接定位。缩略图统一展示晴昼，进入场景后按你选的季节游览。</p>
+<h3>自由飞行与步行</h3>
+<p>拖动画面或按方向键环视。用 <kbd>W A S D</kbd> 移动，<kbd>E</kbd> 上升，<kbd>Q</kbd> 下降，按住 Shift 加速。滚轮沿视线前后移动。按 <kbd>L</kbd> 锁定鼠标，用 Esc 退出。按 <kbd>G</kbd> 落地漫步，再按一次起飞。按 <kbd>R</kbd> 回到全景。</p>
+<p>触屏用左侧摇杆移动，拖空白处环视，右侧加减键升降。标准手柄用左摇杆移动，右摇杆环视，左右扳机升降，右肩键加速。A 切换步行，B 接管，X 漫游或暂停航线，Y 换季。</p>
+<h3>按自己的方式逛</h3>
+<p><kbd>F</kbd> 搜索中英文建筑名、简称、航线或经纬度，也能跨校区跳转。点选建筑可查看高度来源、地面和其他角度。按 <kbd>O</kbd> 或点「环绕」可以围绕目标飞一整圈，途中可暂停和拍照。有些入口和室内是示意，普通楼体大多只能从外部观赏。</p>
+<p><kbd>M</kbd> 展开地图，切换卫星图层。点「楼高」查看建筑高度分布，点「依据」查看哪些楼有高度标注。再次点亮起的选项关闭。放大可以点选路名和站点，搜索建筑表里的模型编号也可直达指定建筑。</p>
+<p>选「规划航线」，依次点 2 至 20 个位置，选择高度后「起飞」。每校最后一条规划和用 <kbd>B</kbd> 收藏的视角会尽量保存在当前浏览器里。按 <kbd>F</kbd> 找回收藏。</p>
+<p><kbd>T</kbd> 自动漫游，<kbd>[</kbd> 和 <kbd>]</kbd> 切换站点。低空航线可以按 <kbd>K</kbd> 暂停，拖动进度条或点倍速慢放。拖动视角即可接管。<kbd>Tab</kbd> 隐藏界面，<kbd>P</kbd> 拍下无界面图片。</p>
+<h3>季节、光照和性能</h3>
+<p>右上角切换夏冬。新加坡冬季默认是热带雨季，想看雪可在设置里选「冬季天气 · 飘雪」。可切换晴昼、日落和夜航，开启合成环境声。图形性能充足时用「精细」查看阴影、倒影和灯光。</p>
+<p>建议使用新版 Chrome 或 Edge 并开启图形加速。运行卡顿时选择「流畅」并关闭路上行人与车流。也可从这里直接开始 <a id="fast">流畅画质</a>、<a id="sunset">日落游览</a>、<a id="night">夜航</a> 或 <a id="snowy">飘雪模式</a>。</p>
+<p>双击 CampusFlight.html 可以单独离线运行整个四校场景。使用本手册时，请将它与 preview、models 和 data 保存在同一文件夹。若网页直接显示源码，请用浏览器打开。<a href="README.md">查看文件说明</a></p>
+</div></dialog>
+<dialog id="registry">
+<div class="row"><h2>建筑索引</h2><span id="recordCount" aria-live="polite"></span><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+<div id="recordTools"><input type="search" id="recordInput" aria-label="搜索建筑名称、别名或编号" placeholder="名称、别名或编号" autocomplete="off">
+<select id="region" aria-label="校区"><option value="">全部校区</option><option value="xdu">西电</option><option value="seu">东大</option><option value="nus">新国大</option><option value="ntu">南洋理工</option></select>
+<select id="recordKind" aria-label="记录类型"><option value="">全部建筑</option><option value="hero">专项构件</option><option value="labeled">有高度标注</option><option value="image">屋顶取色</option><option value="planned">设计示意</option><option value="unnamed">未命名</option></select>
+<select id="recordOrder" aria-label="排序方式"><option value="featured">推荐顺序</option><option value="tall">楼高优先</option><option value="size">占地优先</option><option value="code">按编号</option></select></div>
+<div id="indexes"></div><p>点击一行即可飞到建筑。表中为模型高度和轮廓面积，含附属建筑及顶棚。部分体量与入口为估算。</p>
+</dialog>
+<dialog id="player"><div class="row"><h2>四校掠影</h2><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+<video controls playsinline preload="none" poster="preview/xdu-summer.jpg" src="CampusFlight.mp4"></video></dialog>
+<script>
+'use strict';
+const maps=/*META*/;
+const get=id=>document.getElementById(id),keys=Object.keys(maps),short=['钟塔与礼仪广场','月牙湾','大学城 · Town Green','The Hive'];
+let k='xdu',winter=false,stops=false;
+const page=(p={})=>'CampusFlight.html?'+new URLSearchParams({season:winter?'winter':'summer',...p})+'#'+k;
+const pic=(key,v)=>'preview/'+key+'-'+v+'.jpg';
+function choose(id,yes){get(id).setAttribute('aria-pressed',String(yes))}
+function update(){
+ const record=maps[k],c=record.campus,i=keys.indexOf(k),season=winter?'winter':'summer',tropical=i>=2;
+ const locationName=c.title+' · '+c.sub;
+ const weather=!winter?'夏季 · 晴昼':tropical?'冬季 · 热带雨季':'冬季 · 飘雪';
+ get('scene').src=pic(k,season);get('scene').alt=locationName+' '+short[i]+' '+weather;
+ get('code').textContent=c.en+'    /    '+c.city+'  ·  '+c.sub;
+ get('caption').textContent=short[i]+'　'+weather;
+ get('coords').textContent=record.terrain.center[1].toFixed(4)+'° N   '+record.terrain.center[0].toFixed(4)+'° E';
+ get('title').textContent=c.title;
+ get('free').href=page();get('tour').href=page({tour:1});
+ get('fast').href=page({q:0});get('night').href=page({light:'night'});get('sunset').href=page({light:'gold'});get('snowy').href=page({season:'snow'});
+ get('weather').textContent=winter?(tropical?'冬季保留常绿植被，可在设置中改为飘雪。':'落叶、积雪与脚印随冬景一同开启。'):'进入校园后，可随时切换季节和光照。';
+ choose('summer',!winter);choose('winter',winter);
+ for(const key of keys){
+  const b=get("choose-"+key);choose(b.id,k===key);
+  b.querySelector('img').src=pic(key,season)
+ }
+ choose('flights',!stops);choose('stops',stops);
+ const items=stops?c.poi:record.flights;
+ get('count').innerHTML=(stops?'地标相册':'低空航线')+'<span>'+items.length+(stops?' 站':' 条')+'</span>';
+ get('hint').textContent=stops?'选一处地标，直接飞到它的上空。':'点选画面开始飞行，拖动画面就能随时接管。';
+ const list=get('tiles');list.replaceChildren();
+ items.forEach((item,j)=>{
+  const link=document.createElement('a');link.href=page(stops?{stop:j+1}:{flight:j+1});
+  const name=stops?item[0]:item.name;
+  link.innerHTML='<div class="thumb"><img alt="" loading="lazy"><span class="tag">'+(stops?String(j+1).padStart(2,'0'):'<svg><use href="#play"/></svg>'+item.seconds+' s')+'</span></div><div class="sub row"><span></span><svg><use href="#up"/></svg></div>';
+  link.querySelector('img').src=pic(k,(stops?'s':'f')+(j+1));
+  link.querySelector('.sub span').textContent=name;
+  if(stops&&item[7])link.title=item[7];
+  list.appendChild(link)
+ });
+ const sky=get('moments');sky.replaceChildren();
+ get('lightSubject').textContent=c.poi[0][0];
+ for(const [suffix,season,light,caption] of [
+  ['summer-day','summer','day','夏季晴昼'],
+  ['winter-day','winter','day',tropical?'冬季阵雨':'冬季飘雪'],
+  ['winter-gold','snow','gold',tropical?'日落飘雪 · 想象场景':'雪中日落'],
+  ['summer-night','summer','night','夏夜灯光']
+ ]){
+  const link=document.createElement('a');
+  link.href=page({stop:1,season,light});
+  link.innerHTML='<img alt="" loading="lazy"><span></span><svg><use href="#up"/></svg>';
+  link.querySelector('img').src=pic(k,suffix);link.querySelector('span').textContent=caption;
+  sky.append(link)
+ }
+ get('resourceTitle').textContent=locationName;
+ get('about').textContent=record.counts.inCampus+' 个建筑轮廓，含附属建筑及顶棚。高度与外观部分为估算。';
+ get('modelType').textContent='GLB · '+record.size+' MB';get('model').href='models/'+k+'.glb';get('map').href='data/'+k+'.geojson';
+ try{history.replaceState(null,'','#'+k+(winter?'-winter':'')+(stops?'-stops':''))}catch{}
+}
+for(let key of keys){
+ const c=maps[key].campus,b=document.createElement('button');
+ b.id="choose-"+key;b.className='school';b.innerHTML='<img alt=""><span><strong></strong><p></p></span><svg><use href="#tick"/></svg>';
+ b.querySelector('strong').textContent=c.title;
+ b.querySelector('p').textContent=c.en+'  ·  '+c.sub;
+ b.onclick=()=>{k=key;update()};
+ get('schools').append(b)
+}
+get('summer').onclick=()=>{winter=false;update()};get('winter').onclick=()=>{winter=true;update()};
+get('flights').onclick=()=>{stops=false;update()};get('stops').onclick=()=>{stops=true;update()};
+get('intro').onclick=get('more').onclick=()=>get('guide').showModal();
+const movie=document.querySelector('video');
+get('watch').onclick=()=>{get('player').showModal();movie.play().catch(()=>{})};
+get('player').onclose=()=>movie.pause();
+for(let d of document.querySelectorAll('dialog')){
+ d.querySelector('button').onclick=()=>d.close();
+ d.addEventListener('click',e=>{if(e.target===d&&(e.clientX<d.getBoundingClientRect().left||e.clientX>d.getBoundingClientRect().right||e.clientY<d.getBoundingClientRect().top||e.clientY>d.getBoundingClientRect().bottom))d.close()})
+}
+const parts=location.hash.slice(1).split('-');
+if(keys.includes(parts[0]))k=parts[0];
+winter=parts.includes('winter');stops=parts.includes('stops');
+update()
+/*REGISTRY*/
+</script></body></html>

@@ -1,0 +1,21 @@
+.resources button#register{background:var(--ink);color:white;padding:10px 16px;border-radius:11px;font-size:14px;font-weight:600}
+.resources #register:hover{background:#215a4f}
+#registry{width:min(880px,94vw);height:min(84dvh,850px);overflow:hidden}
+#registry[open]{display:flex;flex-direction:column}
+#registry .row{padding:14px 22px;gap:12px}
+#registry h2{white-space:nowrap}#registry .row span{color:var(--muted);font-size:13px;margin-right:auto}
+#recordTools{display:flex;flex-wrap:wrap;gap:8px;padding:16px 22px;background:#f4f7f3;border-bottom:1px solid var(--line)}
+#recordTools input,#recordTools select{font-size:14px;line-height:1.5;color:var(--ink);padding:9px 10px;min-width:0;border-radius:10px;background-color:white;border:1px solid #d1ddd1}
+#recordTools input{flex:1;min-width:158px}
+#indexes{overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#bdd1c5 transparent;scrollbar-width:thin;flex:1}
+#indexes a{display:grid;grid-template-columns:48px minmax(0,1fr) 106px 20px;gap:13px;align-items:center;text-decoration:none;padding:13px 23px;border-bottom:1px solid #e8ece6;color:#1c332f}
+#indexes a:hover,#indexes a:focus-visible{background:#edf8ed}
+#indexes strong{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere;line-height:1.5}
+#indexes a>div:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+#indexes a>div span{display:block;font-size:12px;color:#59726d;line-height:1.6}
+#indexes .schoolCode{font:600 12px/2.1 'Bahnschrift',monospace;text-align:center;color:#27634b;background:#e4f2ea;border-radius:7px;letter-spacing:.04em}
+#indexes svg{color:var(--accent);width:16px;height:16px}
+#indexes p{padding:26px}
+#registry>p{padding:12px 23px;margin:0;border-top:1px solid var(--line);font-size:13px}
+@media(max-width:375px){#registry[open] .row{gap:5px;padding-inline:10px}#registry[open] .row span{font-size:10px;white-space:nowrap}#registry[open] .row h2{font-size:16px}}
+@media(max-width:680px){#registry{height:91dvh}#registry .row,#recordTools{padding:11px 13px}#registry h2{font-size:18px}#registry .row span{font-size:12px}#recordTools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#recordTools select{width:100%;font-size:13px;padding:7px 3px}#recordTools input{grid-column:1/-1;width:100%;font-size:16px}#indexes a{grid-template-columns:minmax(0,1fr) 85px;gap:4px;padding:11px 13px}#indexes .schoolCode,#indexes i{display:none}#indexes strong{font-size:14px}#indexes a>div span{font-size:11px}#registry>p{padding:9px 13px;font-size:11px}#registry .row button{width:28px;height:28px}}

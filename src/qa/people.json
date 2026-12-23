@@ -1,0 +1,46 @@
+{
+ "xdu": {
+  "samples": 53227,
+  "wood": 0,
+  "road": 0,
+  "wall": 0,
+  "dry": 0,
+  "people": 427,
+  "bikes": 24,
+  "routes": 154,
+  "hits": []
+ },
+ "seu": {
+  "samples": 58810,
+  "wood": 0,
+  "road": 0,
+  "wall": 0,
+  "dry": 0,
+  "people": 426,
+  "bikes": 128,
+  "routes": 122,
+  "hits": []
+ },
+ "nus": {
+  "samples": 62875,
+  "wood": 0,
+  "road": 0,
+  "wall": 0,
+  "dry": 0,
+  "people": 426,
+  "bikes": 4,
+  "routes": 216,
+  "hits": []
+ },
+ "ntu": {
+  "samples": 65648,
+  "wood": 0,
+  "road": 0,
+  "wall": 0,
+  "dry": 0,
+  "people": 429,
+  "bikes": 0,
+  "routes": 198,
+  "hits": []
+ }
+}

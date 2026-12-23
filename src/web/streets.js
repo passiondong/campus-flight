@@ -1,0 +1,153 @@
+'use strict';
+let paths=[],traffic=[],lamps=[],lampLights,trafficGroups=[],streetSeason=[],ticker=0;
+function segments(points){
+ let out=[],length=0;
+ for(let i=1;i<points.length;i++){
+  const [x,z]=points[i-1],[a,b]=points[i],l=Math.hypot(a-x,b-z);
+  if(l<.1)continue;
+  let c=(a-x)/l,s=(b-z)/l;
+  out.push({x,z,l,c,s,t:length});length+=l
+ }
+ function at(d,o=0){
+  let v=out[0];
+  for(let i=1;i<out.length&&out[i].t<=d;i++)v=out[i];
+  return [v.x+(d-v.t)*v.c-o*v.s,v.z+(d-v.t)*v.s+o*v.c,-Math.atan2(v.s,v.c)]
+ }
+ return {out,length,at}
+}
+function mark(f,x,z,angle,t){
+ const y=height(x,z);
+ if(t==='street'){
+  f.post(x,y+3.17,z,.115,7.3,0x536468);
+  f.post(x,y+.12,z,.185,1.17,0x445456);
+  f.box(x,y+6.8,z,.8,.21,.66,0xffefbf,angle);
+  lamps.push(x,y+6.6,z)
+ }else if(t==='bus'){
+  let c=Math.cos(angle),s=Math.sin(angle);
+  f.box(x,y+3.2,z,7.4,.34,2.6,0x617b84,angle);
+  f.box(x,y+1.44,z,6.7,2.65,.13,0x87b1b3,angle);
+  for(let i of [-1,1])f.post(x+3.2*i*c,y+1.55,z-3.2*i*s,.13,3.25,iron);
+  f.box(x+s*.46,y+.55,z+c*.46,4.27,.2,.62,stone,angle);
+  f.box(x,y+2.8,z,5,.53,.35,0x3c6f7d,angle)
+ }
+}
+function bridges(f){
+ streetPlates=[];wayboard=null;
+ paths=[];lamps=[];traffic=[];trafficGroups=[];streetSeason=[];
+ const lane=new Batch(),lightGrid=new Set(),foot=new Batch();
+ function barSlope(p,q,y,v,w,h,col){
+  let l=Math.hypot(q[0]-p[0],q[1]-p[1]);
+  if(l<.1)return;
+  let a=(q[1]-p[1])/l*w*.5,b=(p[0]-q[0])/l*w*.5;
+  let [x,z]=p,[u,t]=q;
+  let A=[x-a,y,z-b],B=[x+a,y,z+b],C=[u+a,v,t+b],E=[u-a,v,t-b];
+  foot.quad(A,B,C,E,col);
+  if(h>0){
+   let lower=([x,y,z])=>[x,y-h,z];
+   foot.quad(A,E,lower(E),lower(A),col);foot.quad(B,C,lower(C),lower(B),col);
+   foot.quad(lower(A),lower(B),lower(C),lower(E),col)
+  }
+ }
+ for(let [mode,w,pts,flag,name,category] of D.roads){
+  if(!['walk','road','fence','wall','hedge'].includes(mode))continue;
+  const path=segments(pts),{length,at}=path;
+  if(length<1)continue;
+  const road=mode==='road',walk=mode==='walk',fence=!road&&!walk;
+  if(road&&length>3)paths.push(path);
+  if(flag===1||walk&&flag===2||fence){
+   let count=Math.ceil(length/6.5),span=length/count;
+   const over=flag===2,rail=flag===1,lake=road&&rail&&northLakeBridge(pts);
+   if(lake){count=34;span=length/count}
+   const raised=(d,x,z)=>height(x,z)+(over?3.3:rail?roadLift(d,length,lake):mode==='fence'?1.5:1.27);
+   if(lake)archSpan(f,foot,path,raised,w);
+   for(let i=0;i<count;i++){
+    let d=i*span,n=d+span,p=at(d),q=at(n),y=raised(d,p[0],p[1]),v=raised(n,q[0],q[1]);
+    if(fence){
+     if(mode==='fence'){
+      f.post(p[0],y-.74,p[1],.07,1.59,iron);
+      for(let j=0;j<3;j++)barSlope(p,q,y-j*.56,v-j*.56,.1,.09,iron)
+     }else barSlope(p,q,y,v,mode==='hedge'?1.3:.48,1.57,mode==='hedge'?0x557840:stone)
+    }else{
+     barSlope(p,q,y,v,w+.46,over?.27:.5,over?0xb6c2c2:walk?0xc8bfa4:0x7b8185);
+     for(let sign of [-1,1]){
+      const u=at(d,w*.49*sign),t=at(n,w*.49*sign);
+      if(over)f.post(u[0],y-1.85,u[1],.106,3.7,0xd8d8ce);
+      else{
+       barSlope(u,t,y+1.15,v+1.15,.2,.18,pearl);barSlope(u,t,y+.45,v+.45,.16,.12,stone);
+       for(let j=0;j<3;j++)f.post(lerp(u[0],t[0],j/3),lerp(y,v,j/3)+.56,lerp(u[1],t[1],j/3),.099,1.14,pearl)
+      }
+     }
+    }
+   }
+  }
+  if(road&&w>=4&&!flag&&length>22){
+   const n=Math.max(1,Math.floor(length/34));
+   for(let i=0;i<n;i++){
+    let [x,z,a]=at((i+.48)*length/n,(w*.5+1.16)*(i%2?1:-1));
+    let key=Math.floor(x/17)+':'+Math.floor(z/17);
+    if(Math.max(Math.abs(x),Math.abs(z))>1200||lightGrid.has(key)||motorRoad(x,z,pts,.53))continue;
+    lightGrid.add(key);mark(f,x,z,a,'street');queueStreetSign(x,z,a,name)
+   }
+  }
+ }
+ for(let [j,[t,x,z,name]] of D.markers.entries()){
+  if(t!=='bus'&&t!=='cross')continue;
+  let best=24,angle=0,ox=0,oz=0;
+  for(let path of paths)for(let p of path.out){
+   let u=clamp((x-p.x)*p.c+(z-p.z)*p.s,0,p.l),dx=p.x+u*p.c-x,dz=p.z+u*p.s-z,d=Math.hypot(dx,dz);
+   if(d<best){best=d;angle=-Math.atan2(p.s,p.c);ox=dx;oz=dz}
+  }
+  if(t==='bus'){
+   if(D.k==='nus'&&Math.abs(x+54.4)<.2&&Math.abs(z-340.6)<.2){x+=2.45;z-=1.12}
+   const canopy=D.b[D.busShelters?.[j]];
+   if(canopy){
+    const edge=outlineAzimuth(canopy),sides=edge?.l>4.6;
+    if(sides)angle=-edge.a;
+    let X=canopy.x,Z=canopy.z;
+    if(!inside(X,Z,canopy.p)||Math.hypot(x-X,z-Z)>4){X=x;Z=z}
+    const c=Math.cos(angle),s=Math.sin(angle),y=height(X,Z),face=Math.sign(ox*s+oz*c)||1;
+    const top=Math.max(y+2.54,Math.min(y+2.96,canopy.y-.647));
+    f.box(X,top,Z,5,.53,.35,0x24527a,angle);
+    for(let side of [-1,1]){
+     const u=X+side*2.15*c,v=Z-side*2.15*s,h=height(u,v);
+     f.post(u,(h+canopy.y)*.5-.14,v,.091,canopy.y-h+.22,0x768989);
+     f.box(u,h+.48,v,.186,1.36,.186,0x526b74,angle)
+    }
+    const mx=X+s*face*.27,mz=Z+c*face*.27;
+    for(let step of [0,1,2])f.box(mx+s*face*.166*(step-1),y+.49,mz+c*face*.166*(step-1),3.85,.095,.146,step===1?0xac8053:0xa77345,angle);
+    for(let i of [-1,0,1])f.box(mx+1.57*i*c,y+.17,mz-1.57*i*s,.17,.55,.46,0x52656d,angle);
+    queueStreetSign(X,Z,angle,name,true,top)
+   }else{
+    mark(f,x,z,angle,t);queueStreetSign(x,z,angle,name,true)
+   }
+  }
+  else if(best<4){
+   for(let j=-2;j<=2;j++){
+    let a=x+ox+j*.88*Math.cos(angle),b=z+oz-j*.88*Math.sin(angle);
+    f.box(a,height(a,b)+.07,b,.44,.05,4.6,0xe5e4d7,angle)
+   }
+  }
+ }
+ for(let [kind,p,s,rect,n,area] of D.areas){
+  if(kind!=='pitch'||!rect.length||area<110)continue;
+  let [[x,z],[a,b],[u,v]]=rect,w=Math.hypot(x-a,z-b),d=Math.hypot(a-u,b-v),r=Math.atan2(b-z,a-x);
+  if(d>w){[w,d]=[d,w];r+=PI/2}
+  let X=(x+u)*.5,Z=(z+v)*.5,pt=(j,k)=>[X+Math.cos(r)*j-Math.sin(r)*k,Z+Math.sin(r)*j+Math.cos(r)*k];
+  if(s==='soccer'&&w>50){
+   for(let sign of [-1,1]){
+    let o=pt(sign*w*.465,0),y=height(...o);
+    for(let e of [-1,1]){let [x,z]=pt(sign*w*.465,e*3.66);f.post(x,y+1.2,z,.095,2.5,pearl)}
+    f.box(o[0],y+2.48,o[1],.14,.14,7.45,pearl,-r)
+   }
+  }
+ }
+ paintStreetNames(f);equipCourts(f);
+ const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ foot.build(mat);
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(lamps,3));
+ let c=canvas(64),gradient=c.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'#fff');gradient.addColorStop(.18,'#fff8d4af');gradient.addColorStop(1,'#ffbd5500');c.fillStyle=gradient;c.fillRect(0,0,64,64);
+ lampLights=new T.Points(g,new T.PointsMaterial({map:texture(c),color:0xffd587,size:5,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));world.add(lampLights);
+ lampMap();cars()
+}
+
+

@@ -1,0 +1,530 @@
+{
+ "xdu-0": [
+  {
+   "weather": [
+    false,
+    false,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 242,
+   "textures": 96,
+   "average_rgb": [
+    155.38,
+    163.55,
+    158.56
+   ]
+  },
+  {
+   "weather": [
+    true,
+    false,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 244,
+   "textures": 97,
+   "average_rgb": [
+    171.01,
+    177.75,
+    183.77
+   ]
+  },
+  {
+   "weather": [
+    true,
+    false,
+    true,
+    "gold"
+   ],
+   "error": 0,
+   "families": 245,
+   "textures": 98,
+   "average_rgb": [
+    174.26,
+    163.13,
+    160.73
+   ]
+  },
+  {
+   "weather": [
+    false,
+    false,
+    false,
+    "night"
+   ],
+   "error": 0,
+   "families": 247,
+   "textures": 100,
+   "average_rgb": [
+    52.21,
+    65.98,
+    77.4
+   ]
+  }
+ ],
+ "seu-0": [
+  {
+   "weather": [
+    false,
+    false,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 183,
+   "textures": 46,
+   "average_rgb": [
+    163.73,
+    175.3,
+    157.74
+   ]
+  },
+  {
+   "weather": [
+    true,
+    false,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 185,
+   "textures": 47,
+   "average_rgb": [
+    181.44,
+    191.83,
+    200.13
+   ]
+  },
+  {
+   "weather": [
+    true,
+    false,
+    true,
+    "gold"
+   ],
+   "error": 0,
+   "families": 185,
+   "textures": 47,
+   "average_rgb": [
+    190.04,
+    172.83,
+    167.97
+   ]
+  },
+  {
+   "weather": [
+    false,
+    false,
+    false,
+    "night"
+   ],
+   "error": 0,
+   "families": 185,
+   "textures": 47,
+   "average_rgb": [
+    41.37,
+    58.88,
+    68.43
+   ]
+  }
+ ],
+ "nus-0": [
+  {
+   "weather": [
+    false,
+    true,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 226,
+   "textures": 67,
+   "average_rgb": [
+    130.52,
+    148.4,
+    133.51
+   ]
+  },
+  {
+   "weather": [
+    true,
+    true,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 228,
+   "textures": 68,
+   "average_rgb": [
+    124.56,
+    140.51,
+    131.79
+   ]
+  },
+  {
+   "weather": [
+    true,
+    true,
+    true,
+    "gold"
+   ],
+   "error": 0,
+   "families": 228,
+   "textures": 68,
+   "average_rgb": [
+    165.03,
+    156.22,
+    152.87
+   ]
+  },
+  {
+   "weather": [
+    false,
+    true,
+    false,
+    "night"
+   ],
+   "error": 0,
+   "families": 229,
+   "textures": 68,
+   "average_rgb": [
+    64.5,
+    77.07,
+    77.81
+   ]
+  }
+ ],
+ "ntu-0": [
+  {
+   "weather": [
+    false,
+    true,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 232,
+   "textures": 80,
+   "average_rgb": [
+    124.12,
+    131.23,
+    120.28
+   ]
+  },
+  {
+   "weather": [
+    true,
+    true,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 234,
+   "textures": 81,
+   "average_rgb": [
+    116.84,
+    124.14,
+    117.88
+   ]
+  },
+  {
+   "weather": [
+    true,
+    true,
+    true,
+    "gold"
+   ],
+   "error": 0,
+   "families": 234,
+   "textures": 81,
+   "average_rgb": [
+    145.04,
+    135.57,
+    131.72
+   ]
+  },
+  {
+   "weather": [
+    false,
+    true,
+    false,
+    "night"
+   ],
+   "error": 0,
+   "families": 236,
+   "textures": 81,
+   "average_rgb": [
+    56.98,
+    63.55,
+    65.37
+   ]
+  }
+ ],
+ "xdu-1": [
+  {
+   "weather": [
+    false,
+    false,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 245,
+   "textures": 100,
+   "average_rgb": [
+    155.42,
+    163.57,
+    158.57
+   ]
+  },
+  {
+   "weather": [
+    true,
+    false,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 247,
+   "textures": 101,
+   "average_rgb": [
+    171.01,
+    177.74,
+    183.76
+   ]
+  },
+  {
+   "weather": [
+    true,
+    false,
+    true,
+    "gold"
+   ],
+   "error": 0,
+   "families": 247,
+   "textures": 101,
+   "average_rgb": [
+    174.26,
+    163.12,
+    160.73
+   ]
+  },
+  {
+   "weather": [
+    false,
+    false,
+    false,
+    "night"
+   ],
+   "error": 0,
+   "families": 247,
+   "textures": 101,
+   "average_rgb": [
+    52.22,
+    65.98,
+    77.4
+   ]
+  }
+ ],
+ "seu-1": [
+  {
+   "weather": [
+    false,
+    false,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 183,
+   "textures": 46,
+   "average_rgb": [
+    163.74,
+    175.3,
+    157.74
+   ]
+  },
+  {
+   "weather": [
+    true,
+    false,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 185,
+   "textures": 47,
+   "average_rgb": [
+    181.43,
+    191.83,
+    200.12
+   ]
+  },
+  {
+   "weather": [
+    true,
+    false,
+    true,
+    "gold"
+   ],
+   "error": 0,
+   "families": 185,
+   "textures": 47,
+   "average_rgb": [
+    190.03,
+    172.83,
+    167.98
+   ]
+  },
+  {
+   "weather": [
+    false,
+    false,
+    false,
+    "night"
+   ],
+   "error": 0,
+   "families": 185,
+   "textures": 47,
+   "average_rgb": [
+    41.37,
+    58.88,
+    68.43
+   ]
+  }
+ ],
+ "nus-1": [
+  {
+   "weather": [
+    false,
+    true,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 226,
+   "textures": 67,
+   "average_rgb": [
+    130.51,
+    148.39,
+    133.5
+   ]
+  },
+  {
+   "weather": [
+    true,
+    true,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 228,
+   "textures": 68,
+   "average_rgb": [
+    124.56,
+    140.51,
+    131.79
+   ]
+  },
+  {
+   "weather": [
+    true,
+    true,
+    true,
+    "gold"
+   ],
+   "error": 0,
+   "families": 228,
+   "textures": 68,
+   "average_rgb": [
+    165.04,
+    156.23,
+    152.87
+   ]
+  },
+  {
+   "weather": [
+    false,
+    true,
+    false,
+    "night"
+   ],
+   "error": 0,
+   "families": 229,
+   "textures": 68,
+   "average_rgb": [
+    64.5,
+    77.07,
+    77.82
+   ]
+  }
+ ],
+ "ntu-1": [
+  {
+   "weather": [
+    false,
+    true,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 232,
+   "textures": 80,
+   "average_rgb": [
+    124.14,
+    131.25,
+    120.28
+   ]
+  },
+  {
+   "weather": [
+    true,
+    true,
+    false,
+    "day"
+   ],
+   "error": 0,
+   "families": 234,
+   "textures": 81,
+   "average_rgb": [
+    116.81,
+    124.12,
+    117.85
+   ]
+  },
+  {
+   "weather": [
+    true,
+    true,
+    true,
+    "gold"
+   ],
+   "error": 0,
+   "families": 234,
+   "textures": 81,
+   "average_rgb": [
+    145.05,
+    135.57,
+    131.73
+   ]
+  },
+  {
+   "weather": [
+    false,
+    true,
+    false,
+    "night"
+   ],
+   "error": 0,
+   "families": 236,
+   "textures": 81,
+   "average_rgb": [
+    56.96,
+    63.54,
+    65.36
+   ]
+  }
+ ]
+}

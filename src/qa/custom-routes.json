@@ -1,0 +1,250 @@
+{
+  "xdu": [
+    {
+      "n": 2194,
+      "clearance": 9.468,
+      "level": 0,
+      "seconds": 84,
+      "distance": 1601,
+      "ms": 41,
+      "maxStep": 0.771,
+      "turn": 0.072
+    },
+    {
+      "n": 2907,
+      "clearance": 21.801,
+      "level": 1,
+      "seconds": 71,
+      "distance": 2122,
+      "ms": 56,
+      "maxStep": 0.753,
+      "turn": 0.109
+    },
+    {
+      "n": 2361,
+      "clearance": 58.69,
+      "level": 2,
+      "seconds": 36,
+      "distance": 1723,
+      "ms": 31,
+      "maxStep": 0.73,
+      "turn": 0.044
+    },
+    {
+      "n": 2423,
+      "clearance": 10.176,
+      "level": 0,
+      "seconds": 93,
+      "distance": 1768,
+      "ms": 42,
+      "maxStep": 0.771,
+      "turn": 0.111
+    },
+    {
+      "n": 2204,
+      "clearance": 22.113,
+      "level": 1,
+      "seconds": 54,
+      "distance": 1608,
+      "ms": 34,
+      "maxStep": 0.753,
+      "turn": 0.097
+    },
+    {
+      "n": 534,
+      "clearance": 113.468,
+      "level": 2,
+      "seconds": 8,
+      "distance": 390,
+      "ms": 3,
+      "maxStep": 0.729,
+      "turn": 0.113
+    }
+  ],
+  "seu": [
+    {
+      "n": 1925,
+      "clearance": 9.705,
+      "level": 0,
+      "seconds": 74,
+      "distance": 1405,
+      "ms": 11,
+      "maxStep": 0.771,
+      "turn": 0.054
+    },
+    {
+      "n": 2736,
+      "clearance": 21.603,
+      "level": 1,
+      "seconds": 67,
+      "distance": 1997,
+      "ms": 21,
+      "maxStep": 0.753,
+      "turn": 0.019
+    },
+    {
+      "n": 1928,
+      "clearance": 56.257,
+      "level": 2,
+      "seconds": 29,
+      "distance": 1407,
+      "ms": 9,
+      "maxStep": 0.73,
+      "turn": 0.022
+    },
+    {
+      "n": 2528,
+      "clearance": 9.697,
+      "level": 0,
+      "seconds": 97,
+      "distance": 1845,
+      "ms": 14,
+      "maxStep": 0.771,
+      "turn": 0.049
+    },
+    {
+      "n": 2497,
+      "clearance": 22.191,
+      "level": 1,
+      "seconds": 61,
+      "distance": 1822,
+      "ms": 8,
+      "maxStep": 0.753,
+      "turn": 0.026
+    },
+    {
+      "n": 534,
+      "clearance": 113.445,
+      "level": 2,
+      "seconds": 8,
+      "distance": 390,
+      "ms": 2,
+      "maxStep": 0.73,
+      "turn": 0.113
+    }
+  ],
+  "nus": [
+    {
+      "n": 1825,
+      "clearance": 9.615,
+      "level": 0,
+      "seconds": 70,
+      "distance": 1332,
+      "ms": 35,
+      "maxStep": 0.771,
+      "turn": 0.014
+    },
+    {
+      "n": 2775,
+      "clearance": 21.522,
+      "level": 1,
+      "seconds": 68,
+      "distance": 2025,
+      "ms": 34,
+      "maxStep": 0.753,
+      "turn": 0.055
+    },
+    {
+      "n": 2464,
+      "clearance": 54.879,
+      "level": 2,
+      "seconds": 37,
+      "distance": 1798,
+      "ms": 21,
+      "maxStep": 0.741,
+      "turn": 0.014
+    },
+    {
+      "n": 2669,
+      "clearance": 9.511,
+      "level": 0,
+      "seconds": 103,
+      "distance": 1948,
+      "ms": 23,
+      "maxStep": 0.771,
+      "turn": 0.055
+    },
+    {
+      "n": 2575,
+      "clearance": 22.107,
+      "level": 1,
+      "seconds": 63,
+      "distance": 1879,
+      "ms": 18,
+      "maxStep": 0.753,
+      "turn": 0.018
+    },
+    {
+      "n": 534,
+      "clearance": 90.481,
+      "level": 2,
+      "seconds": 8,
+      "distance": 390,
+      "ms": 5,
+      "maxStep": 0.741,
+      "turn": 0.113
+    }
+  ],
+  "ntu": [
+    {
+      "n": 1256,
+      "clearance": 10.036,
+      "level": 0,
+      "seconds": 48,
+      "distance": 916,
+      "ms": 42,
+      "maxStep": 0.771,
+      "turn": 0.034
+    },
+    {
+      "n": 1468,
+      "clearance": 22.144,
+      "level": 1,
+      "seconds": 36,
+      "distance": 1071,
+      "ms": 53,
+      "maxStep": 0.752,
+      "turn": 0.063
+    },
+    {
+      "n": 1374,
+      "clearance": 73.04,
+      "level": 2,
+      "seconds": 21,
+      "distance": 1003,
+      "ms": 29,
+      "maxStep": 0.733,
+      "turn": 0.103
+    },
+    {
+      "n": 1663,
+      "clearance": 10.109,
+      "level": 0,
+      "seconds": 64,
+      "distance": 1214,
+      "ms": 30,
+      "maxStep": 0.771,
+      "turn": 0.072
+    },
+    {
+      "n": 1869,
+      "clearance": 21.778,
+      "level": 1,
+      "seconds": 45,
+      "distance": 1364,
+      "ms": 35,
+      "maxStep": 0.753,
+      "turn": 0.013
+    },
+    {
+      "n": 534,
+      "clearance": 103.21,
+      "level": 2,
+      "seconds": 8,
+      "distance": 390,
+      "ms": 6,
+      "maxStep": 0.732,
+      "turn": 0.113
+    }
+  ]
+}

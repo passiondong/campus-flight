@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.mp4 binary
+*.glb binary
+docs/CampusFlight.html -text linguist-generated=true
+docs/index.html linguist-generated=true
+docs/*.html linguist-generated=true
+docs/preview/** linguist-generated=true
+src/web/three.min.js linguist-vendored=true
+src/web/xdu.js linguist-generated=true
+src/web/seu.js linguist-generated=true
+src/web/nus.js linguist-generated=true
+src/web/ntu.js linguist-generated=true

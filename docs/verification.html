@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>验证报告 · 云游校园</title><style>
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:18px 5% 60px;color:#1a3439;
+font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif;background:#f8faf9;overflow-wrap:anywhere}
+nav{display:flex;gap:16px;flex-wrap:wrap;padding:8px 0 14px;border-bottom:1px solid #bbd5d1}
+h1,h2{line-height:1.38;margin-top:1.45em}h1{font-size:clamp(26px,4vw,40px)}h2{font-size:24px}
+a{color:#066969;text-underline-offset:4px}nav a{font-weight:600}li+li{margin-top:.55em}
+table{border-collapse:collapse;display:block;overflow:auto;font-size:.93rem;text-align:left}
+td,th{min-width:88px;border-bottom:1px solid #d2e1de;padding:9px}tr:nth-child(odd){background:#fff}
+th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
+</style><nav><a href="index.html">← 云游校园</a><a href="manual.html">游览手册</a><a href="sources.html">资料来源</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>四校模型验证记录</h1>
+<p>以下为完整离线版的原始测试记录。网站预览视频另压缩到 720p。原始测试使用 Windows、Chrome、WebGL 2 和 RTX 3080。在浏览器独立配置中关闭网络，再用本地文件地址打开打包版本。数据与路径测试也会直接加载同一版 web/index.html。下表为样本场景结果，不能保证所有设备、位置或任意手绘轨迹均有相同表现。</p>
+<h2>模型和地理文件</h2>
+<table>
+<thead>
+<tr>
+<th>校区</th>
+<th style="text-align: right;">轮廓</th>
+<th style="text-align: right;">地标</th>
+<th style="text-align: right;">低空航线</th>
+<th style="text-align: right;">GLB 三角面</th>
+<th style="text-align: right;">GLB 大小</th>
+<th style="text-align: right;">错误 / 警告</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XDU</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1,570,313</td>
+<td style="text-align: right;">83.5 MB</td>
+<td style="text-align: right;">0 / 0</td>
+</tr>
+<tr>
+<td>SEU</td>
+<td style="text-align: right;">202</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1,798,388</td>
+<td style="text-align: right;">97.6 MB</td>
+<td style="text-align: right;">0 / 0</td>
+</tr>
+<tr>
+<td>NUS</td>
+<td style="text-align: right;">445</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2,166,146</td>
+<td style="text-align: right;">124.4 MB</td>
+<td style="text-align: right;">0 / 0</td>
+</tr>
+<tr>
+<td>NTU</td>
+<td style="text-align: right;">353</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2,317,963</td>
+<td style="text-align: right;">128.9 MB</td>
+<td style="text-align: right;">0 / 0</td>
+</tr>
+</tbody>
+</table>
+<p>通过独立 Three.js GLTFLoader 读取四个导出文件并在浏览器中实际渲染，共校核 1,112 个独立校内建筑节点。与 GeoJSON 逐项核对，索引完全匹配。另有 3 条轮廓并入相邻楼体。</p>
+<p>静态模型用 Khronos glTF Validator 2.0.0-dev.3.10 校验。导出建筑和校界 GeoJSON 时通过 Shapely 有效性检查。建筑索引共 1,115 条且互不重复。</p>
+<h2>飞行和步行</h2>
+<ul>
+<li>80 个地标各检查 5 个镜头时刻，核对到主要楼体的距离和地面间隙。27 条低空航线每条检查 961 个位置，未检测到路径与建筑或树木的碰撞。校核使用简化碰撞模型，未覆盖每片叶子、扶手和装饰。</li>
+<li>逐一检查 1,115 个建筑轮廓与 80 个地标的独立环绕镜头。共 1,195 条闭合路径，843,452 个采样位置，最低计算净空约 9.42 米。用每个地标的推荐起始角和各楼统一的测试起始角。自由改变起始角或自选坐标不在这组记录中。</li>
+<li>站间、全景与预设航线间的转场共 834 组，检查 201,828 个位置，未触发越界或净空告警。</li>
+<li>24 条自选航线覆盖三个高度档位和折返点，检查 45,777 个位置。对地面和静态建筑的最小计算净空约 9.47 米。该值是模拟结果。</li>
+<li>入口视角共检查 730 个轮廓，730 个可以定位到入口前方，检查未发现视点位于实体内部。算法核对视角，不验证现实中能否通行。</li>
+<li>8 个代表性步行场景覆盖台阶、广场、通廊等，未出现卡住。另测南大 ADM 屋顶草坡，往返 409.5 米，最高上升 16.7 米。</li>
+<li>240 辆车（含 15 辆巴士）的路径检查 172,275 个样本。1,708 名行人与骑行者的路径检查 240,560 个样本。代表校园氛围，未按实际班次或人口统计。</li>
+<li>对 384 处生成球场或球台的位置检查了实体和树木覆盖。项目没有核实每项设施的现实数量。</li>
+</ul>
+<h2>离线和交互</h2>
+<p>浏览器脚本检查导览的 214 种航线与地标链接、16 个天气直达地址和 5 种视口。实际点击并播放东大冬季游泳馆航线，从地标图进入南大艺术学院，测试跨校搜索、坐标、中文输入法事件、收藏、截图、季节与灯光切换、航线增删、倍速、拖动和恢复规划。测试期间未观察到主动对外 HTTP 请求或脚本错误。视频解码检查 1,920 × 1,080，30 帧每秒，80 秒，2,400 帧，立体声。</p>
+<p>在同一浏览器标签连续两轮切换四校。每次依次渲染夏日、当地冬季、日落飘雪和夏夜，共 32 次采样。像素统计与人工看图确认季节和光照变化。未发现 WebGL 错误。</p>
+<p>触控在浏览器模拟的 320 × 640、390 × 844、844 × 390、1180 × 820 视口测试，未逐一实测手机。手柄用合成标准输入验证映射、死区、切换和断开。音频用 OfflineAudioContext 渲染并校验信号。未验证所有实体手柄和扬声器。</p>
+<h2>短时渲染采样</h2>
+<p>浏览器画布窗口 1440 × 900，各校每档在代表视角摇摄。丢弃最初 18 帧，接着采 105 帧，使用 requestAnimationFrame 间隔。流畅档会降低内部渲染分辨率。帧率受刷新率限制，P95 是第 95 百分位帧间隔。</p>
+<table>
+<thead>
+<tr>
+<th>校区</th>
+<th>画质</th>
+<th style="text-align: right;">平均帧率</th>
+<th style="text-align: right;">P95 毫秒</th>
+<th style="text-align: right;">最大绘制三角面计数</th>
+<th style="text-align: right;">WebGL 错误码</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XDU</td>
+<td>流畅</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.8</td>
+<td style="text-align: right;">705,962</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>XDU</td>
+<td>标准</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.8</td>
+<td style="text-align: right;">1,402,664</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>XDU</td>
+<td>精细</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.7</td>
+<td style="text-align: right;">2,077,076</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SEU</td>
+<td>流畅</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.7</td>
+<td style="text-align: right;">883,352</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SEU</td>
+<td>标准</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.8</td>
+<td style="text-align: right;">1,380,041</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>SEU</td>
+<td>精细</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.7</td>
+<td style="text-align: right;">2,087,661</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>NUS</td>
+<td>流畅</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.7</td>
+<td style="text-align: right;">824,735</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>NUS</td>
+<td>标准</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.8</td>
+<td style="text-align: right;">1,388,708</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>NUS</td>
+<td>精细</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.7</td>
+<td style="text-align: right;">1,939,184</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>NTU</td>
+<td>流畅</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.7</td>
+<td style="text-align: right;">1,346,854</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>NTU</td>
+<td>标准</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.8</td>
+<td style="text-align: right;">1,916,281</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>NTU</td>
+<td>精细</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">16.8</td>
+<td style="text-align: right;">2,600,403</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>复现实验可参阅 <a href="manual.html">README</a> 及源码中的 qa 目录。外部参照、误差与建模限制在 <a href="sources.html">SOURCES</a>。</p></main></html>

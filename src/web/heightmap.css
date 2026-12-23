@@ -1,0 +1,13 @@
+.mapcard:not(.large) #metricTools,.mapcard:not(.large) #metricProbe{display:none}
+#metricTools{position:absolute;left:7px;top:53px;display:grid;gap:5px;pointer-events:none}
+#metricTools button{background:#0f2e35ef;border-radius:9px;font-size:12px;font-weight:650;min-height:31px;justify-content:center;padding:0 8px;pointer-events:auto;justify-self:start}
+#metricTools button[aria-pressed=true]{color:#0a322e;background:#8ff3d9}
+#metricKey{background:#102c33ee;border-radius:9px;font-size:11px;line-height:20px;padding:6px 8px;box-shadow:0 2px 8px #082f3420}
+#metricKey:empty{display:none}
+#metricKey span{display:flex;align-items:center;gap:6px}
+#metricKey i{height:10px;width:10px;border-radius:3px}
+#metricProbe{position:absolute;z-index:3;pointer-events:none;padding:9px 12px;background:#10292ef5;border-radius:11px;max-width:min(65%,240px);box-shadow:0 4px 18px #061f2840;font-size:13px;line-height:1.4}
+#metricProbe span{display:block;font:11px/1.4 system-ui,sans-serif;color:#9af5d9;margin-top:3px}
+#info .coord,#info .sceneCode{user-select:text;cursor:text}
+#info .sceneCode{display:inline-block;border-radius:6px;background:#ffffff12;padding:1px 6px;font:11px/1.4 Consolas,monospace;color:#acecdc;margin-right:6px}
+@media(max-height:407px),(max-width:350px){#metricTools{top:46px;gap:3px}#metricKey{line-height:17px;font-size:10px;padding:4px 6px}#metricTools button{min-height:27px}}
