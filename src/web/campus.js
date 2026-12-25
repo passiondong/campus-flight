@@ -102,7 +102,7 @@ function campusDetails(f){
   
  }
  if(D.k==='ntu'){gardenMonuments(f);gardenBeds()}
- if(D.k==='nus')townLandscaping();
+ if(D.k==='nus')TownGreen.trees();
  for(let [k,p,sp,r,n,area] of D.areas){
   if(k!=='track'||area<4500||r.length!==4)continue;
   const [[a,b],[d,e],[g,h]]=r;

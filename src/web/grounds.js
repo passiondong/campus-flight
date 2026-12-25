@@ -28,8 +28,8 @@ function parkFurniture(f){
   tileRows(shrubs,clusterGeometry([[-.29,-.02,.18,.79,.77,.73,.95],[.34,.05,-.1,.8,.9,.91,1.09]]),mat,{max:565,cast:false,detail});
   treeParts.push({material:mat})
  }
- const stones=groups.rocks.map(([x,z,a,r])=>[x,height(x,z)+.17,z,.011*r,.0065*r,.008*r,0x978e7e,a]);
- if(stones.length)instances(stones,new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),false)
+ const stones=groups.rocks.map(([x,z,a,r])=>[x,height(x,z)+.059,z,.0074*r,.00432*r,.00582*r,0xb4aca0,a]);
+ rockBorder(stones)
 }
 function manualPlantingClear(){
  // A small index is faster than querying every path on every tree when changing campuses.

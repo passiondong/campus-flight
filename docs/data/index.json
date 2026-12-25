@@ -1,7 +1,7 @@
 {
  "attribution": "© OpenStreetMap contributors, ODbL 1.0. Additional estimates, corrections and manual reconstructions documented in SOURCES.md.",
  "license": "https://opendatacommons.org/licenses/odbl/1-0/",
- "records": 1115,
+ "records": 1144,
  "repairs": [],
  "maps": {
   "xdu": {
@@ -530,6 +530,56 @@
       -17,
       75,
       12
+     ],
+     [
+      "江宁无线谷",
+      94.8,
+      1836,
+      194,
+      5,
+      78,
+      13,
+      "秣周东路 9 号。东大南侧的相邻园区，中心楼、科研组团与双塔为示意模型。"
+     ],
+     [
+      "悠湖",
+      690,
+      1755,
+      342,
+      43,
+      184,
+      1,
+      "沿秣周东路往西可至无线谷，向北可沿双龙大道返回校园。"
+     ],
+     [
+      "橘园篮球场",
+      -426.15,
+      597,
+      41,
+      52,
+      22,
+      0,
+      "圣安东尼奥马刺主场 · 按 7 观战"
+     ],
+     [
+      "桃园篮球场",
+      801.75,
+      -160.2,
+      43,
+      64,
+      21,
+      0,
+      "金州勇士主场 · 按 8 观战"
+     ],
+     [
+      "梅园篮球场",
+      818.2,
+      543,
+      43,
+      -127,
+      21,
+      0,
+      "芝加哥公牛主场 · 比赛场地位置示意 · 按 9 观战"
      ]
     ]
    },
@@ -576,38 +626,38 @@
      31.88915
     ],
     "base": 8,
-    "radius": 1440,
-    "resolution": 321,
+    "radius": 2448,
+    "resolution": 545,
     "metresPerDegree": [
      94518.23327450608,
      110886.56643848297
     ]
    },
    "counts": {
-    "inCampus": 202,
-    "all": 251,
-    "nonBuildingSurroundings": 82,
-    "individual": 131,
+    "inCampus": 231,
+    "all": 280,
+    "nonBuildingSurroundings": 248,
+    "individual": 161,
     "subparts": 0,
-    "entrances": 161,
-    "stops": 23,
+    "entrances": 158,
+    "stops": 28,
     "shortFlights": 7,
-    "streetPlates": 169,
-    "busPlates": 17,
+    "streetPlates": 168,
+    "busPlates": 19,
     "roadNames": 23,
     "busPoints": 6,
     "coveredStops": 0,
-    "visibleTreeCandidates": 10653,
-    "residents": 426,
-    "bikes": 128,
-    "vehicles": 73,
+    "visibleTreeCandidates": 12481,
+    "residents": 436,
+    "bikes": 144,
+    "vehicles": 75,
     "shuttles": 6,
-    "paths": 122
+    "paths": 124
    },
    "heightSources": {
     "地图楼层换算": 93,
     "遥感辅助估算": 44,
-    "体量估算": 53,
+    "体量估算": 82,
     "公开资料换算": 3,
     "公开建筑高度": 9
    },
@@ -862,7 +912,7 @@
     "inCampus": 445,
     "all": 1042,
     "nonBuildingSurroundings": 565,
-    "individual": 16,
+    "individual": 18,
     "subparts": 75,
     "entrances": 277,
     "stops": 18,
@@ -872,12 +922,12 @@
     "roadNames": 38,
     "busPoints": 39,
     "coveredStops": 28,
-    "visibleTreeCandidates": 6717,
+    "visibleTreeCandidates": 6655,
     "residents": 426,
     "bikes": 4,
     "vehicles": 26,
     "shuttles": 1,
-    "paths": 216
+    "paths": 227
    },
    "heightSources": {
     "地图楼层换算": 214,

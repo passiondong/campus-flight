@@ -2,6 +2,8 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
+from itertools import product
+from PIL import Image
 import threading
 import sys
 import json
@@ -17,9 +19,10 @@ class Handler(SimpleHTTPRequestHandler):
     def copyfile(self,source,outputfile):
         try:
             super().copyfile(source,outputfile)
-        except (BrokenPipeError,ConnectionResetError):
-            # The browser cancels the remaining video stream on navigation.
-            if not self.path.endswith(".mp4"):
+        except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):
+            # Rapid view changes cancel superseded media requests in Chrome.
+            # The active preview and the decoded video are checked below.
+            if not urllib.parse.urlsplit(self.path).path.endswith((".mp4",".webp",".jpg")):
                 raise
 
 def run():
@@ -37,8 +40,45 @@ def run():
                 tab.on("pageerror",lambda e:bad.append(str(e)))
                 tab.on("response",lambda r:bad.append((r.status,r.url)) if r.status>=400 else None)
                 tab.on("request",lambda r:bad.append(r.url) if r.url.startswith("http") and not r.url.startswith(origin) else None)
-                for k,parts in json.loads((ROOT/"docs/data/index.json").read_text(encoding="utf8"))["maps"].items():
+                maps=json.loads((ROOT/"docs/data/index.json").read_text(encoding="utf8"))["maps"]
+                for key,car,season,light in product(maps,("sl63","sedan","sport","suv"),("summer","rain","winter"),("day","gold","night")):
+                    path=ROOT/"docs/gallery/garage"/f"{key}-{car}-{season}-{light}.webp"
+                    with Image.open(path) as img:
+                        img.load()
+                        assert img.width>=700 and img.height>=300,path
+                for k,parts in maps.items():
                     tab.goto(origin+"index.html")
+                    tab.locator("#choose-"+k).click()
+                    for field,value in [("vehicle","sport"),("season","winter"),("light","gold"),("cameraMode","cockpit"),("quality","0")]:
+                        tab.select_option("#"+field,value)
+                    tab.wait_for_function("document.querySelector('#scene').complete && document.querySelector('#scene').naturalWidth > 0")
+                    assert tab.locator("#scene").get_attribute("src").endswith(k+"-sport-winter-gold.webp")
+                    tab.locator("#compare").click()
+                    for mode in ("street","air","night"):
+                        tab.locator("#"+mode+"Mode").click()
+                        tab.wait_for_function("document.querySelectorAll('#split img').length===2&&[...document.querySelectorAll('#split img')].every(x=>x.naturalWidth>0)")
+                        tab.locator("#divide").press("Home")
+                        tab.locator("#divide").press("ArrowRight")
+                        assert tab.evaluate("document.querySelector('#split').style.getPropertyValue('--seam')")== "1%"
+                        url=urllib.parse.urlsplit(tab.locator("#startFar").get_attribute("href"))
+                        params=urllib.parse.parse_qs(url.query)
+                        assert url.fragment==k and params["season"]==["winter"]
+                        if mode=="air":assert "stop" in params and "drive" not in params
+                        if mode=="night":assert params["light"]==["night"]
+                    tab.locator("#compClose").click()
+                    for name in ["drive","fly","shoot","shuttle","meet"]:
+                        target=urllib.parse.urlsplit(tab.locator("#"+name).get_attribute("href"))
+                        params=urllib.parse.parse_qs(target.query)
+                        assert target.fragment==("seu" if name=="shuttle" else k) and target.path=="CampusFlight.html"
+                        assert params["season"]==["winter"] and params["light"]==["gold"] and params["q"]==["0"]
+                        if name in ("shoot","drive"):assert params["drive"]==["sport"] and params["camera"]==["cockpit"]
+                        if name=="meet":assert params["meet"]==["1"]
+                        if name=="shuttle":assert params["ride"]==["shuttle"]
+                        if name=="fly":assert "drive" not in params
+                    tab.locator("#drive").click()
+                    tab.wait_for_function("window.ready && Journey.driving && Journey.cam===1 && DriverCab.dash?.shell.visible")
+                    assert tab.evaluate("[D.k,Journey.car.type,winter,lights,quality,renderer.getContext().getError()]")==[k,"sport",True,"gold",0,0]
+                    tab.goto(origin+"atlas.html")
                     tab.locator("#choose-"+k).click()
                     tab.locator("#winter").click()
                     assert tab.locator("#free").get_attribute("href").endswith("winter#"+k)
@@ -53,11 +93,18 @@ def run():
                     tab.wait_for_function("mapOpen && satelliteMap && orbital && orbital.naturalWidth > 0")
                     assert tab.evaluate("D.k")==k and tab.evaluate("renderer.getContext().getError()")==0
                     print(k,"OK",flush=True)
+                tab.goto(origin+"#seu")
+                tab.select_option("#season","summer")
+                tab.locator("#shuttle").click()
+                tab.wait_for_function("window.ready && Lifts.active && Lifts.near && !!Journey.action")
+                assert tab.evaluate("Journey.driving && Journey.car.type==='sedan' && D.k==='seu'")
                 tab.goto(origin)
                 tab.locator("#watch").click()
                 tab.wait_for_function("document.querySelector('video').currentTime>0.25")
-                print("Video",tab.evaluate("()=>{let v=document.querySelector('video');return [v.videoWidth,v.videoHeight,v.duration]}"))
-                for name in ("","manual.html","sources.html","verification.html","references.html"):
+                clip=tab.evaluate("()=>{let v=document.querySelector('video');return [v.videoWidth,v.videoHeight,v.duration]}")
+                assert clip[:2]==[1920,1080] and clip[2]>50,clip
+                print("Video",clip)
+                for name in ("","atlas.html","manual.html","street.html","sources.html","verification.html","references.html"):
                     tab.goto(origin+name)
                     urls=tab.evaluate("""()=>Array.from(document.querySelectorAll('a[href],img[src],video[src]'),x=>x.href||x.src)""")
                     for url in urls:

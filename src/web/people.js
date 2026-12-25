@@ -117,7 +117,7 @@ function limb(name,c,x,y,z,X,Y){
  garment(name,c,x,y,z,Math.atan2(dx,-dy),1,Math.hypot(dx,dy),1)
 }
 function figure(t,x,y,z,c,s,walkTime){
- const bike=t.bike,wet=winter&&tropic&&!snowOverride,cold=winter&&!wet;
+ const bike=t.bike,wet=!!rainAmount.value,cold=!!snowAmount.value;
  const shade=wet&&!bike&&t.cap>.14&&canOpenUmbrella(x,y,z);
  const pitch=bike?Math.atan2(height(x+c*.58,z+s*.58)-height(x-c*.58,z-s*.58),1.16):0;
  const root=rootPerson;
@@ -160,24 +160,39 @@ function figure(t,x,y,z,c,s,walkTime){
 function setPeople(){
  people={};groupsOfPeople=[];footPaths();personParts();if(!activity)for(let [o] of trafficGroups)o.visible=false;stroll(0)
 }
+// A conservative frustum around the player admits both shoulder views.
+// The main actor simulation still runs outside it for traffic and dialogue.
+const crowdFrustum=new T.Frustum(),crowdPV=new T.Matrix4(),crowdEye=new V();
+function crowdInView(x,y,z,margin){
+ crowdEye.set(x,y+.89,z);
+ for(const plane of crowdFrustum.planes)if(plane.distanceToPoint(crowdEye)<-margin)return false;
+ return true
+}
 function stroll(dt){
+ window.StreetLife?.begin(dt);
  for(let o of groupsOfPeople)o.count=0;
  if(!activity){peopleVisible=0;return;}
  ambientTime+=dt;
+ camera.updateMatrixWorld();
+ crowdFrustum.setFromProjectionMatrix(crowdPV.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ const canTrim=window.ready&&!CampusLens.active&&!SocialView.active;
  const p=camera.position,limit=[139,236,324][quality],far=limit*limit;
- for(let t of residents){
+ for(let [i,t] of residents.entries()){
   const path=t.route,d=t.offset+ambientTime*t.pace,D0=d%path.total;
   const [x,z]=path.point(D0);
   if((p.x-x)**2+(p.z-z)**2>far)continue;
   let y=height(x,z)+.043,r2=(p.x-x)**2+(p.z-z)**2+(p.y-y)**2;
-  if(r2>far||r2<.73)continue;
+  if(r2>far||r2<.73&&!window.CampusAction?.crowd?.states.has(t))continue;
   let k=t.bike?.67:.38;
   const [u,v]=path.point(D0-k),[a,b]=path.point(D0+k);
   const length=Math.max(.001,Math.hypot(a-u,b-v));
+  if(window.StreetLife?.walk(t,i,x,y,z,(a-u)/length,(b-v)/length))continue;
+  if(canTrim&&r2>47*47&&!crowdInView(x,y,z,7.81+Math.sqrt(r2)*.061))continue;
+  if(people.top.count>=capPeople)continue;
+  window.CampusAction?.crowd?.light(t,i,x,y,z,(a-u)/length,(b-v)/length);
   figure(t,x,y,z,(a-u)/length,(b-v)/length,d/t.s);
-  if(people.top.count>=capPeople)break
  }
- peopleVisible=people.top.count;
+ peopleVisible=people.top.count+(window.StreetLife?.ambientCount||0);
  for(let o of groupsOfPeople){
   o.visible=o.count>0;
   if(o.count){o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}

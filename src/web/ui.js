@@ -46,10 +46,13 @@ function settings(){
   names.forEach((s,i)=>button(row,s,()=>{const y=panel.scrollTop;set(i);which='';settings();panel.scrollTop=y},current===i?'active':''))
  }
  options('光照',['晴昼','日落','夜航'],['day','gold','night'].indexOf(lights),i=>{lights=['day','gold','night'][i];weather()});
- options('冬季天气',['随校区','飘雪'],+snowOverride,i=>{snowOverride=!!i;winter=true;weather()});
+ options('天气选择',['随校区','飘雪','阵雨'],shower?2:+snowOverride,i=>{snowOverride=i===1;shower=i===2;winter=!shower;weather()});
  options('渲染质量',['流畅','标准','精细'],quality,i=>{quality=i;resize();renderer.shadowMap.enabled=i>0;renderer.shadowMap.needsUpdate=true;weather();visibility(true)});
  options('环境声',['静音','轻柔','标准'],fieldSound.volume,i=>{soundLevel(i)});
+ if(D.k==='seu')for(const v of CourtPark.venues)button(panel,v.title+' · '+v.theme.title+'主场 ('+(v.i+7)+')',()=>CourtDay.open(v.i),'row','5 对 5 全场比赛 · 两轮对手');
+ button(panel,'我的角色 (F2)',()=>PlayerStyle.menu(),'row');
  options('视野',['近景','标准','广角'],sight,i=>{sight=i;resize()});
+ options('驾车镜头',['平稳','自然','弯道前瞻'],Journey.lookMode,i=>{Journey.lookMode=i});
  options('前进方向',['水平','跟随视线'],+flyAhead,i=>{flyAhead=!!i});
  options('地标名称',['隐藏','显示'],+showLabels,i=>{showLabels=!!i});
  options('路上行人和车流',['关闭','开启'],+activity,i=>{activity=!!i;for(let [o] of trafficGroups)o.visible=activity;if(activity)drive(0);stroll(0)});
@@ -60,26 +63,28 @@ function settings(){
  button(panel,'地图数据与建模说明',credits,'row')
 }
 $('settings').onclick=settings;
-function help(){
- if(!openPanel('help','飞行指南',true))return;
+function flightHelp(){
+
+ panel.insertAdjacentHTML('beforeend','<p class="streetText">按 F 或 Enter 上下载具，G 落地漫步。点上方标签，查看驾车、步行和活动的按键。</p>');
  if(matchMedia('(pointer:coarse)').matches)panel.insertAdjacentHTML('beforeend','<p>推左边的摇杆移动，拖动景色环视，按住右边的 ＋ / − 升降。点小人图标落地漫步，按 ＋ 离地。</p><p>点左上角切换学校。点底栏图钉选一段飞行，或打开左上方地图，双指缩放后轻触目的地。截图和收藏在右上角设置中。</p>');
- for(let [k,v] of [['鼠标拖动','环顾四周'],['W A S D','水平移动'],['E / Q','上升 / 下降'],['Shift','加速飞行'],['方向键','转动视角'],['G','漫步 / 飞行'],['L','鼠标锁定飞行'],['P','保存截图'],['B','收藏视角，按 F 回看'],['T / [ / ]','漫游 / 上站 / 下站'],['K','暂停或继续低空航线'],['滚轮','向视线方向推进或拉远'],['单击建筑','查看资料并飞近'],['O','环绕已选目标一周'],['M / F','地图 / 搜索'],['R / H','重置视角 / 帮助'],['Tab','隐藏或恢复界面']]){
+ for(let [k,v] of [['鼠标拖动','环顾四周'],['W A S D','水平移动'],['E / Q','上升 / 下降'],['Shift','加速飞行'],['方向键','转动视角'],['G','漫步 / 飞行'],['L','鼠标锁定飞行'],['P','保存截图'],['B','收藏视角，按 / 回看'],['T / [ / ]','漫游 / 上站 / 下站'],['K','暂停或继续低空航线'],['滚轮','向视线方向推进或拉远'],['单击建筑','查看资料并飞近'],['O','环绕已选目标一周'],['M','地图'],['/','搜索'],['F / Enter','附近上车或登机，再按离开（V 也可用）'],['R / H','重置视角 / 帮助'],['Tab','隐藏或恢复界面']]){
   let r=document.createElement('div');r.className='shortcut';r.innerHTML='<b>'+k+'</b><span>'+v+'</span>';panel.append(r)
  }
- panel.insertAdjacentHTML('beforeend','<p>用标准手柄时，左摇杆移动，右摇杆环视，左右扳机下降和上升，右肩键加速。A 漫步，B 接管，X 漫游或暂停航线，Y 换季。</p><p>在设置里开启环境声，能听到合成的风、雨、鸟鸣、水声与脚步。开启「跟随视线」后，向前飞会随视角升降。</p><p>按 M 展开地图，点「楼高」或「依据」查看各建筑的模型高度和来源类别，再点一次可关闭。建筑详情中的编号与模型、建筑表一致，可用 F 搜索。</p><p>选择「规划航线」，点两个或更多位置，再点「起飞」。航线会自动抬升避开楼顶，可切换飞行高度。每校最近一次规划留在本机浏览器。</p><p>「地标」中可跨校搜索建筑、道路、公交站和航线。放大地图后也可以点击路名，查看路牌和站台。低空飞行时可暂停、拖进度条或点倍速慢放。按方向键或拖动视角可接管。触屏使用左侧摇杆移动，拖动空白处环视，右侧 ＋ / − 升降。自动漫游中可随时接管。</p>')
+ panel.insertAdjacentHTML('beforeend','<p>用标准手柄时，左摇杆移动，右摇杆环视，左右扳机下降和上升，右肩键加速。A 漫步，B 接管，X 漫游或暂停航线，Y 上下车，飞行时两扳机一起按可换季。</p><p>在设置里开启环境声，能听到合成的风、雨、鸟鸣、水声与脚步。开启「跟随视线」后，向前飞会随视角升降。</p><p>按 M 展开地图，点「楼高」或「依据」查看各建筑的模型高度和来源类别，再点一次可关闭。建筑详情中的编号与模型、建筑表一致，可用 / 搜索。</p><p>选择「规划航线」，点两个或更多位置，再点「起飞」。航线会自动抬升避开楼顶，可切换飞行高度。每校最近一次规划留在本机浏览器。</p><p>「地标」中可跨校搜索建筑、道路、公交站和航线。放大地图后也可以点击路名，查看路牌和站台。低空飞行时可暂停、拖进度条或点倍速慢放。按方向键或拖动视角可接管。触屏使用左侧摇杆移动，拖动空白处环视，右侧 ＋ / − 升降。自动漫游中可随时接管。</p>')
 }
 $('help').onclick=help;
 function credits(){
  if(!openPanel('credits','地图数据与建模说明'))return;
- let b=D.b.filter(b=>b.i);
- panel.insertAdjacentHTML('beforeend','<p>'+school.title+' · '+school.sub+'</p><p>校界内及相交建筑轮廓 '+b.length+' 个，含附属建筑和顶棚。地图标高 '+b.filter(v=>v.s===2).length+' 个，公开建筑高度 '+b.filter(v=>v.s===5).length+' 个，按楼层换算 '+b.filter(v=>v.s===1).length+' 个，另查公开资料换算 '+b.filter(v=>v.s===4).length+' 个，参考遥感估算 '+b.filter(v=>v.s===3).length+' 个，按体量估算 '+b.filter(v=>!v.s).length+' 个。</p><p>地形经过平滑。植被、立面、屋顶、未单独标绘的球场与器材、季节和光照为示意效果。仅用于虚拟游览。</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors · ODbL</a><br>新加坡区域经 Geofabrik 提取<br><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Copernicus Sentinel-2 L2A</a> · 2026 底图，2025 和 2026 屋顶参考<br><a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noopener">© ESA WorldCover consortium 2021</a> · 植被参考<br>Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026)<br><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> · AWS<br><a href="https://doi.org/10.5281/zenodo.7923866" target="_blank">Wu (2023) · CNBH-10 m 2020 · CC BY 4.0</a><br><a href="https://doi.org/10.5281/zenodo.15459025" target="_blank">Che 等 · 3D-GloBFP v3 · CC BY 4.0</a><br><a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank">Google Open Buildings 2.5D Temporal v1 · 2023</a><br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 栅格取样、拟合和高度校正<br>Three.js r160 · MIT</p>')
+ let b=D.b.filter(b=>b.i&&!b.valley);
+ if(D.valley)panel.insertAdjacentHTML('beforeend','<p>江宁无线谷为校外相邻园区，另含 '+D.valley.blocks+' 个示意体块。建筑细节、树木和通行路线为游戏设计。</p>');
+ panel.insertAdjacentHTML('beforeend','<p>'+school.title+' · '+school.sub+'</p><p>校界内及相交建筑轮廓 '+b.length+' 个，含附属建筑和顶棚。地图标高 '+b.filter(v=>v.s===2).length+' 个，公开建筑高度 '+b.filter(v=>v.s===5).length+' 个，按楼层换算 '+b.filter(v=>v.s===1).length+' 个，另查公开资料换算 '+b.filter(v=>v.s===4).length+' 个，参考遥感估算 '+b.filter(v=>v.s===3).length+' 个，按体量估算 '+b.filter(v=>!v.s).length+' 个。</p><p>地形经过平滑。植被、立面、屋顶、未单独标绘的球场与器材、季节和光照为示意效果。仅用于虚拟游览。</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors · ODbL</a><br>新加坡区域经 Geofabrik 提取<br><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Copernicus Sentinel-2 L2A</a> · 2026 底图，2025 和 2026 屋顶参考<br><a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noopener">© ESA WorldCover consortium 2021</a> · 植被参考<br>Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026)<br><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> · AWS<br><a href="https://doi.org/10.5281/zenodo.7923866" target="_blank">Wu (2023) · CNBH-10 m 2020 · CC BY 4.0</a><br><a href="https://doi.org/10.5281/zenodo.15459025" target="_blank">Che 等 · 3D-GloBFP v3 · CC BY 4.0</a><br><a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank">Google Open Buildings 2.5D Temporal v1 · 2023</a><br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 栅格取样、拟合和高度校正<br>Three.js r160、Meshoptimizer · MIT</p><p>车辆、人物、室内陈设和故事用于游戏体验，角色与对话均为虚构。场馆为参考公开资料制作的近似布局。<br>部分资产经转换与修改，来源为 <a href="https://tevy.dev/models/family-sedan" target="_blank" rel="noopener">Tevy</a>、<a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven</a>、<a href="https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md" target="_blank" rel="noopener">MakeHuman</a> 与 <a href="https://quaternius.com/packs/universalanimationlibrary.html" target="_blank" rel="noopener">Quaternius</a> 的 CC0 素材。</p>')
 }
 $('credits').onclick=credits;
 function updateTour(){routeStatus();$('tips').classList.toggle('away',tour||manualTime>0);$('tour').innerHTML=icon(tour?'pause':'play')+(tour?'停止漫游':'自动漫游')}
 $('tour').onclick=startTour;$('home').onclick=()=>reset();$('poi').onclick=search;
 if(!document.fullscreenEnabled)$('full').hidden=true;
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice('当前浏览器无法全屏')}};
-for(let id of ['summer','winter'])$(id).onclick=()=>{winter=id==='winter';weather();notice(winter?(tropic&&!snowOverride?'冬季 · 热带雨季':'冬季 · 雪景'):'夏季 · 常绿')};
+for(let id of ['summer','winter'])$(id).onclick=()=>{winter=id==='winter';shower=false;weather();notice(winter?(tropic&&!snowOverride?'冬季 · 热带雨季':'冬季 · 雪景'):'夏季 · 常绿')};
 let satelliteMap=false,orbital,frostOrbit;
 $('prevStop').onclick=()=>tourStep(-1);$('nextStop').onclick=()=>tourStep(1);
 
@@ -96,6 +101,7 @@ function setupUI(){
  });
  const c=canvas(1400);c.drawImage(groundTex.image,0,0,1400,1400);c.translate(700,700);c.scale(700/D.r,700/D.r);
  for(let p of D.border)poly(c,p,null,'#dafee9',5);
+ if(D.valley)poly(c,[D.valley.outline],'#6fc6b62a','#ffde8d',5);
  for(let b of D.b)poly(c,b.p,'#f5f0df','#627273',1.6);
  orbital=new Image();orbital.src=D.sat;frostOrbit=null;
  if(D.winterSat){frostOrbit=new Image();frostOrbit.onload=drawMap;frostOrbit.src=D.winterSat}
@@ -118,7 +124,7 @@ function display(){
  refreshFilm();
  if(tour)routeStatus();
  let p=camera.position;
- $('alt').textContent=Math.round(p.y-height(p.x,p.z));$('speed').textContent=Math.round(speed);
+ $('alt').textContent=Math.round(QuickTravel.active?QuickTravel.jet.y-height(QuickTravel.jet.x,QuickTravel.jet.z):p.y-height(p.x,p.z));$('speed').textContent=Math.round(QuickTravel.active?QuickTravel.jet.v.length():speed);
  let deg=((Math.round(yaw/rad)%360)+360)%360;
  $('heading').textContent=['北','东北','东','东南','南','西南','西','西北'][Math.round(deg/45)%8]+'　'+String(deg).padStart(3,'0')+'°';
  $('needle').style.transform='rotate('+-deg+'deg)';
@@ -126,18 +132,20 @@ function display(){
  let used=[],above=p.y-height(p.x,p.z);
  for(let pin of pins){
   let {b,v}=pin;
-  const d=v.distanceTo(p),a=v.clone().project(camera),x=(1+a.x)*innerWidth/2,y=(1-a.y)*innerHeight/2;
+  const d=v.distanceTo(p),a=v.clone().project(Avatar.camera),x=(1+a.x)*innerWidth/2,y=(1-a.y)*innerHeight/2;
   b.hidden=!showLabels||mapOpen||a.z>1||a.z<0||x<75||x>innerWidth-75||y<123||y>innerHeight-115||!pinVisible(pin,p,d,above)||used.some(([u,w])=>Math.abs(u-x)<135&&Math.abs(w-y)<55);
   if(!b.hidden){b.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)';used.push([x,y])}
  }
 }
 const el=$('view');
+ initStreetUI();RotorHUD.init();QuickTravel.init();
 el.onpointerdown=e=>{if(joystickLook||drag)return;if(mapOpen){toggleMap();return}el.setPointerCapture(e.pointerId);closePanel();hideInfo();drag={x:e.clientX,y:e.clientY,a:yaw,b:pitch,m:0,id:e.pointerId};manual()};
-el.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));yaw=drag.a+dx*.004;pitch=clamp(drag.b-dy*.004,-1.54,1.4)};
+el.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));if(Journey.driving||RotorFlight.active){(RotorFlight.active?RotorFlight:Journey).orbit(dx-(drag.dx||0),dy-(drag.dy||0));drag.dx=dx;drag.dy=dy;return}yaw=drag.a+dx*.004;pitch=clamp(drag.b-dy*.004,-1.54,1.4)};
 el.onpointerup=e=>{
  if(!drag||e.pointerId!==drag.id)return;
+ if(Journey.driving||RotorFlight.active||QuickTravel.active){drag=null;return}
  if(drag.m<5){
-  let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+  let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},Avatar.camera);
   let hit=ray.intersectObjects(targets.concat(directTargets),false)[0];
   if(hit?.object.userData.stop){let p=school.poi.find(p=>p[0]===hit.object.userData.stop);if(p)select(...p.slice(0,3))}
   else if(hit){let b=D.b[hit.object.userData.ids[hit.faceIndex]];if(b)select(b.n,b.x,b.z,b)}
@@ -149,20 +157,28 @@ el.onwheel=scrollMove;
 pilotSetup();playbackSetup();
 window.addEventListener('keydown',e=>{
  if(e.isComposing||e.keyCode===229)return;
+ if(CampusAccess.active){CampusAccess.key(e);return}
+ if(!e.isComposing&&!['INPUT','TEXTAREA'].includes(e.target.tagName)&&window.ready&&CourtDay.key(e)){e.preventDefault();return}
+ if(CampusLens.active){CampusLens.key(e);return}
+ if(Hoops.active&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&Hoops.key(e))return;
  if(e.key==='Escape'){closePanel();stopTour();if(mapOpen)toggleMap();hideInfo();document.body.classList.remove('clean');return}
  if(e.target.tagName==='INPUT'&&e.target.type!=='range'||e.metaKey||e.altKey||e.ctrlKey&&e.key!=='Control')return;
- if(['KeyM','KeyF','KeyH'].includes(e.code))document.body.classList.remove('clean');
+ if(QuickTravel.input(e))return;
+ if(CampusAccess.key(e))return;
+ if(RotorFlight.key(e))return;
+ if(Journey.hotkey(e))return;
+ if(['KeyM','Slash','KeyH'].includes(e.code))document.body.classList.remove('clean');
  if(mapOpen&&/^Key[WASDQEGLR]|^Arrow|^Space/.test(e.code))toggleMap();
- if(joystickLook&&['KeyM','KeyH','KeyF'].includes(e.code))document.exitPointerLock();
+ if(joystickLook&&['KeyM','KeyH','Slash'].includes(e.code))document.exitPointerLock();
  if(tour&&e.key==='['){tourStep(-1);return}if(tour&&e.key===']'){tourStep(1);return}
  if(e.key==='Tab'){e.preventDefault();if(!e.repeat)document.body.classList.toggle('clean');return}
- if(e.code==='Space'||e.code==='KeyF'||e.key.startsWith('Arrow'))e.preventDefault();
+ if(e.code==='Space'||e.code==='Slash'||e.key.startsWith('Arrow'))e.preventDefault();
  if(e.repeat)return;
  if(which&&/^Key[WASDQE]|^Arrow|^Space/.test(e.code))closePanel();
  key.add(e.code);
- ({KeyK:pauseFlight,KeyO:orbitTarget,KeyR:()=>reset(),KeyM:toggleMap,KeyH:help,KeyF:search,KeyT:startTour,KeyL:lockFlight,KeyP:photo,KeyB:saveCamera,KeyG:()=>walkMode(!walking)})[e.code]?.()
+ ({KeyK:pauseFlight,KeyO:orbitTarget,KeyR:()=>reset(),KeyM:toggleMap,KeyH:help,KeyT:startTour,KeyL:lockFlight,KeyP:photo,KeyB:saveCamera,KeyG:()=>walkMode(!walking)})[e.code]?.()
 });
-window.onkeyup=e=>key.delete(e.code);window.onblur=()=>{key.clear();drag=null;joy.x=joy.y=0;pad.firstChild.style.transform=''};;
+window.onkeyup=e=>{if(e.code==='Space'&&Hoops.active)Hoops.up();key.delete(e.code)};window.onblur=()=>{if(Hoops.active)Hoops.cancelCharge();key.clear();drag=null;joy.x=joy.y=0;pad.firstChild.style.transform=''};;
 let pad=$('pad');
 pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);manual();pad.onpointermove(e)};
 pad.onpointermove=e=>{if(!pad.hasPointerCapture(e.pointerId))return;let r=pad.getBoundingClientRect();joy.x=clamp((e.clientX-r.left-r.width/2)/36,-1,1);joy.y=clamp((e.clientY-r.top-r.height/2)/36,-1,1);pad.firstChild.style.transform='translate('+joy.x*30+'px,'+joy.y*30+'px)'};
@@ -171,20 +187,61 @@ document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{manual()
 window.addEventListener('hashchange',()=>{let k=location.hash.slice(1);if(Object.hasOwn(schools,k)&&k!==D.k)load(k)});
 async function launchFlight(){
  const query=new URLSearchParams(location.search);
- const k=Object.hasOwn(schools,location.hash.slice(1))?location.hash.slice(1):'xdu';
+ const k=Object.hasOwn(schools,location.hash.slice(1))?location.hash.slice(1):'seu';
  const requested=Number(query.get('q'));
  if(query.has('q')&&[0,1,2].includes(requested))quality=requested;
  winter=['winter','snow'].includes(query.get('season'));
  snowOverride=query.get('season')==='snow';
+ shower=query.get('season')==='rain'||query.get('weather')==='rain';
  if(['gold','night','day'].includes(query.get('light')))lights=query.get('light');
- await load(k);
+ const direct=query.has('jet')||query.has('game')||query.has('walk')||query.has('air')||query.has('drive')||query.has('ride')||query.has('visit')||query.has('meet');
+ await load(k,direct);
+ Arrival.stage(3);
  const i=Number(query.get('flight'))-1,stop=Number(query.get('stop'))-1;
  const ref=buildingRecord(query.get('building'));
- if(ref&&ref.k===D.k)select(ref.name,ref.x,ref.z,ref.b);
+ if(query.has('game')&&k==='seu'&&CourtPark.id(query.get('game'))>=0){
+  CourtDay.open(CourtPark.id(query.get('game')),query.get('leg')==='2'?1:0,clamp(parseInt(query.get('cam'))||0,0,3))
+ }
+ else if(query.has('jet')){
+  const [x,z,h]=RotorZone.sites[D.k];
+  await QuickTravel.pick('jet',{x,y:height(x,z)+.17,z,h})
+ }
+ else if(query.get('air')==='apache'){
+  const state=query.get('state');
+  RotorFlight.color=clamp(Number(query.get('paint'))|0,0,Apache.color.length-1);
+  const cam=['chase','cockpit','observer','top'].indexOf(query.get('camera'));
+  RotorFlight.enter({height:state==='pad'||state==='lift'?0:41,cam:Math.max(cam,0),parked:state==='pad',tour:state==='tour'})
+ }
+ else if(query.has('walk'))WalkIn.go(query.get('walk'));
+ else if(query.get('meet')==='1')PairPhoto.meet();
+ else if(query.get('ride')==='bike')Riding.trip();
+ else if(query.has('drive')){
+  const val=query.get('drive'),type=Object.hasOwn(Motor.profiles,val)?val:'sedan';
+  const visit=query.get('friend')==='host'&&StreetLife.active?(FieldNotes.catalog().find(o=>o.code===query.get('frame'))||FieldNotes.next):null;
+  const south=k==='seu'&&query.get('dest')==='valley';
+  await Journey.start(type,visit?FieldNotes.start(visit,type):south?Journey.roads.park(838,-3.1,1.516,Motor.profiles[type],'南工路'):null);
+  if(south)Journey.navigate('江宁无线谷',96,1926,true);
+  if(query.get('camera')==='cockpit')Journey.cycle();
+  if(k==='seu'&&query.get('dest')==='library')Journey.navigate('图书馆北门',-145,-128,true)
+  if(k==='seu'&&query.get('dest')==='arena')Journey.navigate('九龙湖体育馆',709.08,3.8,true);
+  if(k==='seu'&&query.get('dest')==='meal')Journey.navigate('梅园食堂',582.48,337.421,true)
+  if(k==='seu'&&query.get('friend')==='lin'&&StreetLife.active)Companion.begin()
+  if(visit)Companion.begin(visit);
+  if(k==='seu'&&query.get('ride')==='shuttle')Lifts.start(clamp((parseInt(query.get('leg'))||1)-1,0,3))
+ }
+ else if(k==='seu'&&['pool','lane','gallery','water','east','coach'].includes(query.get('visit')))Aquatics.visit(query.get('visit'));
+ else if(k==='seu'&&['gym','westgym','tunnel','courtside','court','hoops'].includes(query.get('visit')))Hoops.visit(query.get('visit'));
+ else if(k==='seu'&&['canteen','eastmeal','lunch','snack','stairs','dine'].includes(query.get('visit')))Mealtime.visit(query.get('visit'));
+ else if(k==='seu'&&query.has('visit'))LibraryGame.visit(query.get('visit'));
+ else if(ref&&ref.k===D.k)select(ref.name,ref.x,ref.z,ref.b);
  else if(Number.isInteger(i)&&flybys[k][i])beginFlyby(flybys[k][i]);
  else if(Number.isInteger(stop)&&school.poi[stop])select(...school.poi[stop].slice(0,3));
  else if(query.get('tour')==='1')startTour();
- requestAnimationFrame(frame)
+ requestAnimationFrame(now=>{
+  frame(now);Arrival.done();if(direct)WarmView.launch();
+  if(query.get('play')==='free'&&!CourtDay.watching)window.CampusAction?.toggle()
+ })
 }
 launchFlight().catch(showLoadError);
-
+window.addEventListener('keyup',e=>CampusLens.controls.delete(e.code));
+window.addEventListener('blur',()=>CampusLens.controls.clear());

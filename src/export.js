@@ -65,12 +65,12 @@ async () => {
     dst.imageSmoothingEnabled=true;dst.imageSmoothingQuality='high';
     dst.drawImage(c,0,0,W,H);c=dst.canvas
    }
-   let mime=m.transparent?'image/png':'image/jpeg',blob=await new Promise(ok=>c.toBlob(ok,mime,.96));
+   let mime=m.transparent||m.alphaTest>0?'image/png':'image/jpeg',blob=await new Promise(ok=>c.toBlob(ok,mime,.96));
    if(!blob)throw Error('Texture bake failed for '+m.name);
    let src=doc.images.push({bufferView:push(new Uint8Array(await blob.arrayBuffer())),mimeType:mime})-1;
    let index=doc.textures.push({sampler:m.map.wrapS===T.RepeatWrapping?0:1,source:src})-1;
    pbr.baseColorTexture={index};
-   if(m.transparent&&!alpha){base.alphaMode='MASK';base.alphaCutoff=.34}
+   if((m.transparent||m.alphaTest>0)&&!alpha){base.alphaMode='MASK';base.alphaCutoff=m.alphaTest||.34}
   }
   if(alpha)base.alphaMode='BLEND';
   if(alpha||m.color&&m.color.getHex()!==0xffffff){
@@ -78,6 +78,14 @@ async () => {
    pbr.baseColorFactor=[...tint,alpha?clamp(m.opacity,0,1):1]
   }
   base.name=alpha?(m.name||'Glazing'):m===groundMaterial?'Terrain and roads':m.userData.surface?'Surface · '+m.userData.surface:m.map?(m.name||(m.transparent?'Signage':'Facade '+(wallMaterials.indexOf(m)+1))):m.isShaderMaterial?'Water':'Stone and foliage';
+  if(m.isShaderMaterial){
+   pbr.baseColorFactor=[.062,.307,.394,.83];base.alphaMode='BLEND';
+   if(m===Venues.pool?.water?.material){
+    pbr.baseColorFactor=[.016,.45,.596,.485];pbr.roughnessFactor=.168;base.name='Competition pool surface'
+   }else if(m.uniforms?.basin){
+    pbr.baseColorFactor=[.184,.64,.736,1];base.alphaMode='OPAQUE';base.name='Glazed basin'
+   }
+  }
   let ix=doc.materials.push(base)-1;mats.set(m,ix);if(flat)mats.set('plain',ix);
   return ix
  }
@@ -114,6 +122,31 @@ async () => {
  }
  // Repeated meshes are baked in groups. Use the lighter crown geometry at all distances.
  const excluded=new Set([...trafficGroups.map(o=>o[0]),...groupsOfPeople,...targets]);
+ // The hall uses temporary aperture masks when strolling in the bowl.
+ for(const o of Venues.arena?.shutters||[])excluded.add(o);
+ const rooms=new Map();
+ if(Venues.rooms.length){
+  const facilities=addNode({name:'Walkable interiors'});
+  for(const r of Venues.rooms){
+   const extras={type:'interior',scope:'Interpretive interior for the game'};
+   // The canteen was replaced completely by a custom shell and room kit,
+   // so its identifier belongs on the selectable group, not a dummy face.
+   if(r===Venues.canteen){
+    const index=D.b.findIndex(b=>b.id===171399649),b=D.b[index];
+    if(b&&!byBuilding.has(index)){
+     Object.assign(extras,{sceneId:D.k+'-'+String(index).padStart(4,'0'),osmType:'way',osmId:String(b.id),
+      lon:D.lon+b.x/D.mx,lat:D.lat-b.z/D.my,approxHeightM:b.h,levels:b.l,source:'levels',role:b.k,
+      insideOrIntersecting:!!b.i,areaM2:b.a});
+     byBuilding.set(index,[])
+    }
+   }
+   const id=addNode({name:r.title,extras},facilities);
+   r.root.traverse(o=>{
+    if(o.userData.live||o.isSkinnedMesh)o.traverse(n=>excluded.add(n));
+    else if(o.isMesh)rooms.set(o,id)
+   })
+  }
+ }
  for(let t of tiles){if(t.far)excluded.add(t.near);if(t.detail)excluded.add(t.detail)}
  for(let layer of seasonNodes)layer.traverse(o=>excluded.add(o));
  world.updateMatrixWorld(true);
@@ -125,6 +158,10 @@ async () => {
   if(g.type==='PlaneGeometry'&&g.parameters.width>2*D.r)continue;
   const terrain=m===groundMaterial;
   const a=g.attributes;
+  // Internal linings use unlit vertex colours and don't need normals in
+  // the game. Reconstruct normals on a private copy for general PBR viewers.
+  let normals=a.normal;
+  if(!o.isInstancedMesh&&!normals){const c=g.clone();c.computeVertexNormals();normals=c.attributes.normal}
   let count=o.isInstancedMesh?o.count:1,n=a.position.count*count;
   const inst=o.isInstancedMesh;
   if(!n)continue;
@@ -139,7 +176,7 @@ async () => {
    for(let v=0;v<a.position.count;v++,p++){
     temp.fromBufferAttribute(a.position,v).applyMatrix4(matrix).toArray(pos,p*3);
     if(norm){
-     temp.fromBufferAttribute(a.normal,v).applyNormalMatrix(normalM);
+     temp.fromBufferAttribute(normals,v).applyNormalMatrix(normalM);
      if(temp.lengthSq()<.001)temp.y=1;
      temp.toArray(norm,p*3)
     }
@@ -148,7 +185,7 @@ async () => {
    }
   }
   const mat=await getMat(m),tree=inst&&(treeParts.some(t=>t.material===m)||g.type==='CylinderGeometry'&&g.parameters?.radialSegments===5);
-  addMesh(terrain?'Terrain':(o.name||(tree?'Trees':m.transparent&&m.map?'Sign':m.transparent?'Glass':'Detail'))+' '+(++id),[makePrim(pos,norm,uv,colors,idx,mat)],terrain?null:tree?plants:props)
+  addMesh(terrain?'Terrain':(o.name||(tree?'Trees':m.transparent&&m.map?'Sign':m.transparent?'Glass':'Detail'))+' '+(++id),[makePrim(pos,norm,uv,colors,idx,mat)],terrain?null:(rooms.get(o)??(tree?plants:props)))
  }
  doc.buffers[0].byteLength=byteLength;
  let json=new TextEncoder().encode(JSON.stringify(doc)),pad=(4-json.length%4)%4;

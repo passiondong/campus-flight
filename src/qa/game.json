@@ -1,0 +1,21 @@
+{
+  "crossing": {
+    "crossed": true,
+    "stopped": 353,
+    "clearance": 3.7345628234602657,
+    "alert": true
+  },
+  "dismount": true,
+  "passenger": true,
+  "takeover": true,
+  "focus": true,
+  "portrait-new": true,
+  "portrait-accepted": true,
+  "portrait-done": true,
+  "ask-again": true,
+  "rain": true,
+  "swim": true,
+  "throw": true,
+  "order": true,
+  "ride": true
+}

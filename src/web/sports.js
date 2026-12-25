@@ -68,7 +68,7 @@ function courtPanels(){
  }
 }
 function sportsPaint(c){
- courtPanels();
+ courtPanels();CourtPark.fit();CourtPark.paint(c);
  for(const m of playAreas){
   c.save();c.translate(m.x,m.z);c.rotate(m.angle);
   let col=m.s==='basketball'?'#437461':m.s==='tennis'?'#3c8069':m.s==='beachvolleyball'?'#d2bb8e':'#618988';

@@ -88,12 +88,13 @@ function terrain(img){
  let g=new T.PlaneGeometry(D.r*2,D.r*2,D.g-1,D.g-1);g.rotateX(-PI/2);
  for(let i=0;i<D.ht.length;i++)g.attributes.position.setY(i,D.ht[i]/10);
  g.computeVertexNormals();
- let mat=new T.MeshLambertMaterial({map:groundTex});groundMaterial=mat;partition(mesh(g,mat,false),D.r*.25);
- let outer=new T.PlaneGeometry(5800,5800,100,100);outer.rotateX(-PI/2);
+ let mat=new T.MeshLambertMaterial({map:groundTex});groundMaterial=mat;partition(mesh(g,mat,false),D.valley?432:D.r*.25);
+ let outer=new T.PlaneGeometry(5800,5800,64,64);outer.rotateX(-PI/2);
  let pos=outer.attributes.position;
  for(let i=0;i<pos.count;i++){let x=pos.getX(i),z=pos.getZ(i);pos.setY(i,height(x,z)-5)}
  const t=new T.Texture(img);t.needsUpdate=true;t.colorSpace=T.SRGBColorSpace;
- mesh(outer,new T.MeshLambertMaterial({map:t,color:0xc6d9b0}),false,false)
+ const skirt=mesh(outer,new T.MeshLambertMaterial({map:t,color:0xc6d9b0}),false,false);
+ skirt.renderOrder=35
 }
 class Batch{
  constructor(){this.p=[];this.c=[];this.uv=[];this.ids=[]}
@@ -116,7 +117,8 @@ class Batch{
   }
   const g=new T.BufferGeometry();
   for(let [k,a,n] of [['position',this.p,3],['color',this.c,3],['uv',this.uv,2]])g.setAttribute(k,new T.Float32BufferAttribute(a,n));
-  g.computeVertexNormals();const o=mesh(g,mat,cast);
+  if(click&&mat.map)CampusLight.address(g,this.ids);
+  g.computeVertexNormals();const o=mesh(g,mat,cast);o.userData.staticBatch=true;
   if(click){o.userData.ids=this.ids;targets.push(o)}
   return o
  }
@@ -129,7 +131,7 @@ class Forms{
  build(){
   for(const [rows,g] of [[this.boxes,new T.BoxGeometry()],[this.rounds,new T.CylinderGeometry(.9,1,1,7)]]){
    if(!rows.length)continue;
-   tileRows(rows,g,new T.MeshLambertMaterial(),{max:1160})
+   tileRows(rows,g,CampusLight.panel(new T.MeshLambertMaterial()),{max:1160,form:true})
   }
  }
 }
@@ -217,10 +219,10 @@ function surroundings(){
 function makeWorld(img){
  resetContact();setupTiles();treeParts=[];seasonNodes=[];targets=[];directTargets=[];dial=null;seed=12345;tropic=['ntu','nus'].includes(D.k);
  world=new T.Group();scene.add(world);
- indexStreets();terrain(img);const forms=new Forms();dormRows=[];buildings(forms);balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces()
+ CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];buildings(forms);balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);completeLighting();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
 }
 function destroyWorld(){
- clearShelter();
+ clearShelter();CampusLight.dispose();
  const materials=new Set(),textures=new Set();
  world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)materials.add(o.material);if(o.isInstancedMesh)o.dispose()});
  for(let m of wallMaterials)materials.add(m);

@@ -88,35 +88,15 @@ const fragments={
  float vertical=abs(dot(normalize(vNormal),normalize(mat3(viewMatrix)*vec3(0.,1.,0.))));
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.81,.86,.91)*(.89+.2*f),snowfall*exposed(vPlace)*(gl_FrontFacing?1.:0.)*smoothstep(.14,.85,vertical));
  `,
- wall:`
- vec3 al=diffuseColor.rgb;
- float glass=smoothstep(.024,.125,al.b-al.r);
- vec2 panel=floor(vMapUv*vec2(12.,4.));
- float r=rnd(panel+floor(vPlace.y*.012));
- vec3 eye=normalize(cameraPosition-vPlace);
- vec3 nw=normalize(vNormal*mat3(viewMatrix));
- vec3 refl=reflect(-eye,nw);
- float edge=1.-abs(dot(eye,nw));
- float wall=1.-smoothstep(.03,.9,abs(nw.y));
- float b=noise2(vPlace.xz*.53+vPlace.y*.18);
- float paneTint=rnd(panel*2.147+35.);
- float sky=smoothstep(-.07,.2,refl.y+(b-.5)*.11);
- vec3 reflected=mix(vec3(.07,.12,.12),vec3(.34,.57,.76),sky);
- reflected+=.075*smoothstep(.58,.85,noise2(refl.xz*12.+refl.y*20.))*sky;
- al=mix(al,reflected,glass*wall*(.12+.42*edge*edge+.08*rainfall));
- al*=1.-glass*(.17*r-.06*paneTint);
- al*=.986+.027*b;
- al=mix(al,vec3(.85,.54,.22),glass*step(.52,r)*evening);
- diffuseColor.rgb=al;
- `,
+ wall:'',
  tree:`
  float f=noise2(vPlace.xz*1.3);
  float snow=snowfall*smoothstep(-.55,.5,dot(normalize(vNormal),normalize(mat3(viewMatrix)*vec3(0.,1.,0.)))+f*.4);
- diffuseColor.rgb=mix(diffuseColor.rgb*(.85+.25*f),vec3(.70,.79,.85),snow);
+ diffuseColor.rgb=mix(diffuseColor.rgb*(.85+.25*f),vec3(.57,.648,.749),snow*.73);
  `
 };
 function seasonal(m,type){
- m.customProgramCacheKey=()=>type+(m.userData.sway?'_leaves':'');
+ m.customProgramCacheKey=()=>type+(m.userData.sway?'_leaves':'')+(m.userData.leafCards||'');
  m.onBeforeCompile=shader=>{
   if(type==='ground'||type==='paving'){
    shader.uniforms.localLights={value:lampAtlas};
@@ -147,7 +127,42 @@ function seasonal(m,type){
     transformed.z+=.006*sin(breezeSeed+seconds*1.62+position.z*.7);
    #endif
   `);
-  shader.fragmentShader=weatherCommon+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragments[type])
+  if(m.userData.leafCards){
+   const fir=m.userData.leafCards==='fir';
+   shader.uniforms.leafSun=sky.material.uniforms.lightDir;
+   shader.fragmentShader='uniform vec3 leafSun;\n'+shader.fragmentShader;
+   shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>',`
+    #include <color_vertex>
+    vColor.rgb=color.rgb*${fir?'vec3(.62,1.01,1.15)':'(vec3(.43,.58,.94)+vec3(.91,1.19,.77)*instanceColor)'};
+   `);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
+    #include <normal_fragment_begin>
+    normal*=faceDirection;
+   `).replace('#include <opaque_fragment>',`
+    float scatter=smoothstep(.34,1.,dot(normalize(vPlace-cameraPosition),leafSun));
+    float green=.139+.75*scatter*(1.-.75*rainfall);
+    outgoingLight+=diffuseColor.rgb*mix(vec3(1.,1.,.65),vec3(1.32,.911,.29),evening)*green*(1.-.913*evening);
+    #include <opaque_fragment>
+   `)
+  }
+  const coat=m.userData.leafCards==='fir'?`
+   float f=noise2(vPlace.xz*1.3);
+   float needles=smoothstep(.012,.19,dot(diffuseColor.rgb,vec3(.3,.61,.09)));
+   float snow=snowfall*(.24+.43*needles)*smoothstep(.11,.81,.45*needles+f*.66+vMapUv.y*.21);
+   vec3 powder=vec3(.51,.61,.65)*(.43+.64*needles);
+   diffuseColor.rgb=mix(diffuseColor.rgb*(.84+.21*f),powder,snow);
+  `:fragments[type];
+  const stepCoat=m.userData.leafCards?'#include <alphatest_fragment>':'#include <color_fragment>';
+  shader.fragmentShader=weatherCommon+shader.fragmentShader.replace(stepCoat,stepCoat+'\n'+coat);
+  if(m.userData.leafCards==='willow'){
+   shader.vertexShader=shader.vertexShader.replace('transformed.x+=wind*(.85+position.y*.34);',`
+    float drift=.12+1.02*smoothstep(-.94,.53,-position.y);
+    transformed.x+=drift*(wind*2.31+.018*sin(seconds*.83+breezeSeed));
+    transformed.z+=drift*.027*cos(seconds*1.16+breezeSeed+position.z);`)
+  }
+  if(type==='ground'||type==='paving')ContactLight.project(shader);
+  if(type==='ground')CampusLight.ground(shader);
+  if(type==='wall'||type==='roof')CampusLight.coat(shader,type)
  };
  return m
 }
@@ -195,7 +210,7 @@ function seasons(snow,rain){
 }
 function climateSetup(){
  seasonal(groundMaterial,'ground');seasonal(roofMat,'roof');
- wallMaterials.forEach(m=>luminous(seasonal(m,'wall')));
+ wallMaterials.forEach(m=>seasonal(m,'wall'));
  treeParts.forEach(o=>seasonal(o.material,'tree'));
  particles()
 }

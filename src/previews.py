@@ -21,6 +21,7 @@ render="""([mode,n,t,rain,lit,fov])=>{
  camera.fov=fov;camera.updateProjectionMatrix();
  let v=mode==='stop'?cameraAtStop(school.poi[n-1],t):mode==='home'?view(...school.home):flightCurve(flybys[D.k][n-1])(t);
  goto(v,0);step(0);visibility(true);prev.copy(camera.position);speed=0;trackSun();
+ Journey.onFrame(.016);CourtDay.draw(.016,true);Venues.step(.016);
  renderer.shadowMap.needsUpdate=true;reflectWater(performance.now(),true);drawScene();
  return renderer.domElement.toDataURL('image/jpeg',.928)
 }"""

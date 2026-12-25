@@ -51,11 +51,13 @@ function evergreen(){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals();return g
 }
 function woodland(){
- const decid=[],ever=[],trunks=[],twigs=[],palms=[];
+ const decid=[],ever=[],trunks=[],twigs=[],palms=[],rows={};
+ const custom=D.k==='seu'||D.k==='nus';foliage=null;
  function add(x,z,size,form=0,deck){
-  if(D.k==='ntu'&&deck==null&&inSpineCourt(x,z))return;
+  if(TownGreen.clear(x,z))return;
+    if(D.k==='ntu'&&deck==null&&inSpineCourt(x,z))return;
   if(classWalk(x,z)||onPlayingArea(x,z)||lakeApron(x,z)||workshopApron(x,z)||courtsClear(x,z))return;
-  if(form!==3&&eastClear(x,z))return;
+  if(form!==3&&eastClear(x,z)||CourtPark.plumClear(x,z,3.6))return;
   if(D.k==='xdu'&&Math.abs(x-136)<110&&z<-149&&z>-283){
    let u=(x-136.2)*.887+(z+169.8)*.463,v=(z+169.8)*.887-(x-136.2)*.463;
    if(Math.abs(u)<52&&v>-49&&v<0)return
@@ -67,16 +69,21 @@ function woodland(){
    if(Math.hypot(Math.max(0,Math.abs(t)-(l-d)/2),r)<d/2+4.5)return
   }
   if(D.k==='seu'&&Math.abs(x+99)<49&&Math.abs(z-659)<23)return;
-  visibleTrees.push([x,z,size,deck]);
+  // Crown dimensions are also shared with the local vehicle reflection.
   let s=size/100,y=deck??height(x,z),h=s*(tropic?11:9.2),w=s*(3.45+rand()*1.4);
   let color=pick(tropic?[0x2e7147,0x377043,0x49844a,0x659744,0x458142,0x54893c]:[0x729a42,0x93af4e,0x528844,0x468149,0x91af46,0x639f57]);
   let pine=!tropic&&rand()<.23&&form!==1,palm=tropic&&(form===2||rand()<.075);
   let angle=rand()*tau;
+  if(custom&&!palm&&!pine){
+   Planting.add(rows,x,y,z,deck,form,size,h,w,angle);
+   return
+  }
+  visibleTrees.push([x,z,size,deck,pine?1:palm?2:0,w]);
   if(palm){
    palms.push([x,y+h*.97,z,w,h*.32,w,pick([0x5f953f,0x4d8b45,0x44823f]),angle]);
    trunks.push([x,y+h*.49,z,.22*s,h*.99,.22*s,0x887559,0]);return
   }
-  if(pine)ever.push([x,y+h*.65,z,w*.72,h*.7,w*.72,0x467e58,angle]);
+  if(pine)ever.push([x,y+h*.65,z,w*.837,h*.7,w*.837,0x467e58,angle]);
   else{
    decid.push([x,y+h*.73,z,w,h*.39,w,color,angle]);
    twigs.push([x,y+h*.36,z,w,h*.51,w,0x685644,angle])
@@ -86,12 +93,16 @@ function woodland(){
  for(let t of D.trees)add(...t);
  planted=planted.filter(manualPlantingClear());
  for(let plant of planted)add(...plant);
+ if(custom)Planting.bind(rows);
+ const broad=decid.length?Grove.broad():null,pine=ever.length?Grove.conifer():null;
  function group(rows,geo,leaf){
   if(!rows.length){geo.dispose();return}
   let mat=new T.MeshLambertMaterial({vertexColors:geo.hasAttribute('color')});
   const far=leaf?clusterGeometry([[0,0,0,1.15,1.14,1.1,.96]]):null;
-  let detail=leaf?canopyMesh():cedarMesh();
-  let o=tileRows(rows,geo,mat,{far,threshold:435,detail});
+  let detail=leaf?broad.crown:pine.crown;
+  const middle=Grove.middle(!leaf);
+  treeParts.push(middle);
+  let o=tileRows(rows,geo,mat,{far,threshold:435,detail,middle,span:162,lowDetail:true,type:leaf?'elm':'pine'});
   treeParts.push({material:detail.mat});
   treeParts.push({material:mat});
   if(leaf){foliage={material:mat};if(!tropic)weatherLayers.push(o)}
@@ -107,11 +118,15 @@ function woodland(){
   }
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();
   let mat=new T.MeshLambertMaterial({side:T.DoubleSide}),close=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
-  tileRows(palms,g,mat,{detail:{geo:palmMesh(),mat:close,distance:203}});
+  tileRows(palms,g,mat,{detail:{geo:palmMesh(),mat:close,distance:203},type:'palm'});
   treeParts.push({material:mat},{material:close})
  }
- tileRows(trunks,new T.CylinderGeometry(.55,1,1,5,1,true),new T.MeshLambertMaterial(),{cast:false,max:660});
- if(twigs.length){let o=tileRows(twigs,branches(),new T.MeshLambertMaterial({side:T.DoubleSide}),{cast:false,max:375});seasonNodes.push(o)}
+ tileRows(trunks,new T.CylinderGeometry(.55,1,1,5,1,true),new T.MeshLambertMaterial(),{cast:true,max:660,detail:Grove.trunks(),span:162,lowDetail:true,type:'trunk'});
+ if(twigs.length){
+  broad.limbs.geo.scale(1,.39/.51,1);broad.limbs.geo.translate(0,.37/.51,0);
+  tileRows(twigs,branches(),new T.MeshLambertMaterial({side:T.DoubleSide}),{cast:true,max:375,detail:broad.limbs,span:162,lowDetail:true,type:'limbs'})
+ }
+ if(ever.length)tileRows(ever,new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,0,0,0,0,0,0,0,0],3)),new T.MeshBasicMaterial({visible:false}),{cast:false,max:302,detail:pine.limbs,span:162,lowDetail:true,type:'fir'});
 }
 let planted=[];
 function squares(c){

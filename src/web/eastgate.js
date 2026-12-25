@@ -39,22 +39,4 @@ function eastIsland(c){
  c.save();c.translate(880,-9.67);c.rotate(-.05);
  c.fillStyle='#c6bda8';c.fillRect(-15,-31,29,64);c.fillStyle='#9e988e';c.fillRect(-19,-11,37,22);c.restore()
 }
-function eastCircle(f){
- const top=(x,z)=>height(x,z);
- for(let j=0;j<72;j++){
-  let a=j*tau/72,c=Math.cos(a),s=Math.sin(a);
-  for(let [rad,h,w,col] of [[16.17,.25,.55,stone],[8.23,.23,.22,stone],[5.57,.44,.4,0x756c5d]]){
-   let x=731+c*rad,z=1.65+s*rad;
-   f.box(x,top(x,z)+h*.26,z,rad*tau/72+.03,h,w,col,-a-PI/2)
-  }
-  if(j%18<=1||j%18>16)continue;
-  for(let v of [9.54,11.96,14.38]){
-   let x=731+c*v,z=1.65+s*v;
-   f.box(x,top(x,z)+.45,z,v*.092,1.16,2.48,j%3?0x557333:0x64853b,-a-PI/2)
-  }
- }
- const h=height(731,1.65);
- f.post(731,h+.42,1.65,5.51,1.01,0x677c3d);
- f.post(731,h+1.29,1.65,3.91,1.39,0x4c733c);
- planted.push([731,1.65,68,1,h+1.84])
-}
+function eastCircle(f){EastGarden.build(f)}

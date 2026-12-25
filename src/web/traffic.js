@@ -5,7 +5,7 @@ function laneLevel(x,z){
  let h=height(x,z),grid=surfaceCells.get(cellAt(x,z));
  if(!grid)return h;
  for(let e of grid.paths){
-  if(!e.raised||e.lift<.052)continue;
+  if(!e.raised||e.viaduct||e.lift<.052)continue;
   let u=x-e.x,v=z-e.z,t=e.c*u+e.s*v;
   if(t>=0&&t<=e.l&&Math.abs(e.c*v-e.s*u)<e.r+.43)return h+roadLift(t+e.t,e.length,e.lake)
  }
@@ -18,7 +18,7 @@ function vehiclePose(m,x,z,dx,dz,y,size=1){
  m.position.set(x,y,z);m.rotation.set(roll,-Math.atan2(dz,dx),pitch,'YZX');
  m.scale.setScalar(size);m.updateMatrix();return m.matrix
 }
-let fleet=[],runningLights=[];
+let fleet=[],runningLights=[],garageRows=[];
 function parkedCars(data){
  const lines=new Batch(),rows=[];
  for(let [x,z,a,occupied] of data.parking){
@@ -31,7 +31,9 @@ function parkedCars(data){
   lines.quad(at(-2.42,-1.36),at(-2.42,1.36),at(-2.32,1.36),at(-2.32,-1.36),0xe6e2cc);
   if(!occupied)continue;
   let shade=pick(paints),A=a+(rand()<.43?PI:0)+(rand()-.5)*.065,h=height(x,z)+.066;
-  rows.push([x,h,z,1,1,1,shade,-A])
+  const row=[x,h,z,1,1,1,shade,-A];
+  row.detail={x,y:h,z,color:shade,id:garageRows.length,parked:true,parts:[]};
+  garageRows.push(row.detail);rows.push(row)
  }
  const painted=lines.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),false,false);
  if(painted)partition(painted,435,378);
@@ -50,7 +52,9 @@ function parkedCars(data){
    let o=instances(group,simple[type],mat,false);
    let white=new T.Color(0xffffff);
    for(let [i,[x,y,z,,,,,a]] of group.entries()){
-    o.setMatrixAt(i,vehiclePose(m,x,z,Math.cos(a),-Math.sin(a),y,1));
+    const record=group[i].detail;
+    record.matrix=vehiclePose(m,x,z,Math.cos(a),-Math.sin(a),y,1).clone();
+    record.parts.push({o,i});o.setMatrixAt(i,record.matrix);
     if(type==='trim')o.setColorAt(i,white)
    }
    o.computeBoundingSphere();sectors.push({o,center:o.boundingSphere.center,limit:528,radius:o.boundingSphere.radius})
@@ -72,7 +76,7 @@ function loopSampler(pts){
 }
 function cars(){
  let saved=seed;seed=8837;
- fleet=[];runningLights=[];
+ fleet=[];runningLights=[];garageRows=[];
  const data=streetData[D.k];
  parkedCars(data);
  for(let [length,major,pts] of data.drives){
@@ -84,6 +88,8 @@ function cars(){
    traffic.push({d,route,speed,shuttle,color:shuttle?shuttleLivery[D.k]:pick(paints)})
   }
  }
+ window.RoadFleet?.spawn();
+ for(let [id,t] of traffic.entries())Object.assign(t,{id,v:t.speed,spin:0,w:t.shuttle?1.15:.94,l:t.shuttle?4.51:2.23,matrix:new T.Matrix4()});
  for(let shuttle of [false,true]){
   const rows=traffic.filter(v=>v.shuttle===shuttle);
   if(!rows.length)continue;
@@ -108,18 +114,23 @@ function cars(){
 }
 const carTransform=new T.Object3D();
 function drive(dt){
+ window.RoadFleet?.before(dt);
  for(let o of runningLights){o.visible=night.value>.05;o.material.opacity=.54*night.value}
  for(let {rows,layer} of fleet){
   for(let [i,t] of rows.entries()){
    const {point,total}=t.route;
-   t.d=(t.d+t.speed*dt)%total;
+   t.d=(t.d+t.v*dt)%total;
+   t.spin=(t.spin+t.v*dt/.336)%tau;
    let d=t.d,look=t.shuttle?2.6:1.36;
    const [a,b]=point(d-look),[u,v]=point(d+look),[X,Z]=point(d);
    const L=Math.max(.01,Math.hypot(u-a,v-b)),dx=(u-a)/L,dz=(v-b)/L;
-   const x=lerp(X,(u+a)/2,.62),z=lerp(Z,(b+v)/2,.62);
+   const x=lerp(X,(u+a)/2,.62)-dz*(t.bias||0),z=lerp(Z,(b+v)/2,.62)+dx*(t.bias||0);
    const y=(laneLevel(a,b)+laneLevel(u,v))*.5+.066;
-   const matrix=vehiclePose(carTransform,x,z,dx,dz,y);
-   for(let obj of layer)obj.setMatrixAt(i,matrix)
+   const h=Math.atan2(dx,-dz),matrix=vehiclePose(carTransform,x,z,dx,dz,y);
+   t.lock=t.h===undefined?0:clamp(Motor.turn(t.h,h)*2.65/Math.max(.01,dt*t.v),-.55,.55);
+   t.x=x;t.y=y;t.z=z;t.dx=dx;t.dz=dz;t.h=h;t.matrix.copy(matrix);
+   t.layer=layer;t.ix=i;
+   for(let j=0;j<layer.length;j++)layer[j].setMatrixAt(i,t.hidden||t.proxy&&j<3?RoadFleet.blank:matrix)
   }
   for(let obj of layer)obj.instanceMatrix.needsUpdate=true
  }

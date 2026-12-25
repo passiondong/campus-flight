@@ -1,0 +1,193 @@
+'use strict';
+window.StreetLife={
+ active:false,actors:new Set(),people:[],extras:[],hold:null,clock:0,actorsSeen:[],conversations:0,
+ async init(roads){
+  this.roads=roads;
+  await ActorArt.load();
+  this.clock=0;this.actors=new Set();this.people=[];this.hold=null;this.extras=[];
+  this.ambientCount=0;this.group=new T.Group();this.group.name='Campus life';
+  scene.add(this.group);
+  this.place();
+  FieldNotes.restore();
+  LibraryGame.load();
+  this.active=true;
+  await window.RoadFleet?.init(roads,this.group)
+ },
+ dispose(){
+  RoadReaction.clear();SocialView.clear();
+  window.Companion?.reset();
+  this.active=false;this.hold=null;
+  for(const p of this.actors)this.hide(p);
+  this.unseat();this.extras=[];this.people=[];this.actorsSeen=[];
+  this.group?.removeFromParent();this.group=null;
+  this.roads=null;window.RoadFleet?.dispose()
+ },
+ show(p){
+  if(p.rig)return p.rig;
+  const a=p.rig=ActorArt.get(p.model,p);
+  a.style(p);this.group.add(a.root);this.actors.add(p);
+  if(p.bike&&a.fit)a.cycle=new CyclePose(a,p);
+  return a
+ },
+ hide(p){
+  p.rig?.cycle?.unseat();ActorArt.release(p.rig);p.rig=null;this.actors.delete(p)
+ },
+ place(){
+  const right=PI/2;
+  const add=(id,name,job,model,x,z,h,accent,pose='idle')=>{
+   let y=pedestrianY(x,z,false,height(x,z)+1.78);
+   if(y===null)y=height(x,z);
+   let p={id,name,job,model,x,y:y+.047,z,h,accent,pose,step:this.extras.length*.848};
+   this.extras.push(p);return p
+  };
+  Crossings.setup(add);
+  if(D.k==='nus')TownGreen.study(add);
+  for(let [n,pt] of Venues.rooms.flatMap(room=>room.npc).entries()){
+   const p=Object.assign({},pt,{indoor:true,step:n*1.508,accent:pt.style||[0x22455c,0x84332d,0x387463,0x774389,0xb27742][n%5]});
+   this.extras.push(p)
+  }
+  if(D.k==='seu'){
+   add('lin','林夏','摄影社同学','hiker',829.17,.71,1.06,0x197d82);
+   add('xu','许宁','跑步社同学','walker',819.68,-9.07,2.67,0x475978,'look_around');
+   add('gate','顾楠','志愿者','dog-walker',747.3,-28.08,-2.47,0x567453);
+   const r=Venues.library;
+   const guest=(id,name,job,m,x,y,z,angle,accent)=>{
+    const v=r.v(x,y,z);
+    const p=add(id,name,job,m,v.x,v.z,r.site.angle+angle,accent);
+    p.y=v.y+.013;return p
+   };
+   guest('arrive','许星','志愿者','walker',4.1,.18,-53,0,0x771f36);
+   guest('arrive2','李向南','校友','dog-walker',4.8,4.7,52.72,PI,0x3c6d68);
+   const [x,z]=r.pt(-2.6,-113.2);
+   add('roadside','高岚','摄影社同学','hiker',x,z,.4,0x7e383a);
+  }else{
+   const [name,label,face,color]=FieldNotes.students[D.k];
+   const slot=Journey.baseSlot(Motor.profiles.sedan);
+   if(slot){
+    const car=new Motor.Car('sedan',slot.x,slot.z,slot.h);
+    const path=this.roads.near(slot.x,slot.z);
+    const curb=(path?.e.r||3.5)+1.27;
+    for(let side of [this.roads.side,-this.roads.side]){
+     for(let d of [4.07,5.97,7.15,9.4,2.21,12.75,14.7]){
+      const [x,z]=car.local(side*curb-(path?.u||0),d);
+      if(!validLanding(x,z)||this.roads.near(x,z)?.d<curb-.95)continue;
+      const p=add('host',name,label,face==='jay'?'walker':'hiker',x,z,Math.atan2(slot.x-x,z-slot.z),color);
+      p.face=face;return
+     }
+    }
+   }
+  }
+ },
+ assign(t,id){
+  t.id='walk'+id;
+  const names=tropic?['Ian','Li Wei','Amir','Alicia','Jia','Vera','Anuj','Zara']:['小吴','方程','阿澄','小雅','何欣','周周','陈杨','江禾'];
+  t.name=names[id%names.length];t.job='路过的同学';
+  t.model=['walker','dog-walker','walker','hiker','cyclist','hiker','dog-walker','hiker'][id%8];
+  t.pose='idle';t.walker=true
+ },
+ begin(dt){
+  if(!this.active)return;
+  window.CampusAction?.crowd?.begin(dt);
+  RoadReaction.begin();
+  this.ambientCount=0;this.dt=dt;this.actorsSeen=[];
+  for(const p of this.actors)if(p.walker)p.present=false
+ },
+ walk(t,i,x,y,z,c,v){
+  if(!this.active||t.bike&&!Wardrobe.ready)return false;
+  const cam=camera.position;
+  const d=(x-cam.x)**2+(y-cam.y)**2+(z-cam.z)**2;
+  const radius=[30,46,69][quality];
+  const projected=RoadReaction.items.has(t)||RoadReaction.nearby(x,y,z)||window.CampusAction?.crowd?.states.has(t);
+  if(!projected&&d>Math.pow(radius+(t.rig?5:0),2))return false;
+  if(!projected&&window.ready&&d>32**2&&!t.inTalk&&!t.wait&&!t.greeting&&!SocialView.active&&!crowdInView(x,y,z,11.8))return false;
+  if(!projected&&this.ambientCount>=[7,15,24][quality]&&d>14**2&&!t.inTalk)return false;
+  this.ambientCount++;
+  if(!t.name)this.assign(t,i);
+  t.x=x;t.y=y;t.z=z;t.h=Math.atan2(c,-v);t.present=true;
+  if(d<21**2||t.wait||t.inTalk||t.greeting>0||t.biasWalk)PedestrianSpace.move(t,x,y,z,c,v,this.dt);
+  else t.wait=t.glance=false;
+  this.actorsSeen.push(t);return true
+ },
+ carBounds(car,x,z,h){
+  const a=x-car.x,b=z-car.z,c=Math.cos(h),s=Math.sin(h);
+  return {lat:a*c+b*s,fwd:a*s-b*c}
+ },
+ step(dt){
+  if(!this.active)return;
+  this.clock+=dt;Portraits.illumination();
+  if(which!=='talk'&&this.hold){
+   this.hold.inTalk=this.hold.wait=false;this.hold.greeting=.42;this.hold=null
+  }
+  Lifts.frame(dt);
+  PlayerStyle.respond(dt);
+  Companion.frame(dt);
+  Crossings.step(dt);
+  this.people.length=0;
+  const pos=camera.position;
+  for(const p of this.actors)if(p.walker&&(!p.present||!activity))this.hide(p);
+  for(const p of this.extras){
+   if(p.aboard||p.cross&&!activity){if(p.rig)this.hide(p);continue}
+   const d=(pos.x-p.x)**2+(pos.z-p.z)**2+(pos.y-p.y)**2;
+   const range=p.indoor?55:[38,61,89][quality];
+   const keep=RoadReaction.items.has(p)||RoadReaction.nearby(p.x,p.y,p.z)||window.CampusAction?.crowd?.states.has(p)&&d<99**2;
+   if(!keep&&(p.meal&&(Math.abs(p.y-pos.y+1.63)>3.36||d>[18.6,25.7,35.4][quality]**2)||d>range*range||p.indoor&&Math.abs(p.y-pos.y)>8&&!Venues.current)){
+    if(p.rig)this.hide(p);
+    continue
+   }
+   p.glance=!p.cross?.active&&d<6.25**2&&(walking||Journey.driving);
+   const rig=this.show(p);
+   if(p.glance&&d<4.78**2&&!p.greeted&&!p.cross&&this.clock>1.15&&!p.vendor&&!p.seated&&p.job!=='读者'){
+    rig.wave();p.greeted=true
+   }else if(d>13**2)p.greeted=false;
+   this.people.push(p)
+  }
+  if(activity)for(const t of this.actorsSeen)this.people.push(t);
+  RoadReaction.step(dt,this.people);
+  window.CampusAction?.crowd?.street(dt,this.people);
+  for(const p of this.people){
+   const actor=this.show(p);
+   if(window.CampusAction?.crowd?.draw(p,actor,dt)||RoadReaction.draw(p,actor,dt))continue;
+   if(actor.cycle)actor.cycle.step(dt,p);
+   else actor.frame(dt,p)
+  }
+  window.RoadFleet?.step(dt);
+  StreetLamps.tick();
+  window.DriverCab?.frame(dt);
+  SocialView.frame(dt);
+  this.highlight()
+ },
+ stand(){Venues.stand();this.speaker=null},
+ board(display,car){window.DriverCab?.attach(display,car)},
+ unseat(){window.DriverCab?.clear()},
+ contact(x,z,h,car){
+  if(!this.active)return '';
+  if(Journey.auto)for(const t of this.people){
+   if(t.indoor||Math.abs(x-t.x)>3.64||Math.abs(z-t.z)>3.64)continue;
+   const box=this.carBounds({x,z},t.x,t.z,h);
+   if(Math.abs(box.lat)<car.spec.w+.38&&Math.abs(box.fwd)<car.spec.end+.49)return '行人'
+  }
+  return window.RoadFleet?.contact(x,z,h,car)||''
+ },
+ blocked(x,z,y){
+  if(!this.active||!walking)return false;
+  if(window.RoadFleet?.blocked(x,z,y))return true;
+  const b=Journey.car;
+  if(b&&Math.abs(y-Journey.display.bodyY-1.63)<1.64){
+   const box=this.carBounds(b,x,z,b.h);
+   if(Math.abs(box.lat)<b.spec.w+.08&&Math.abs(box.fwd)<b.spec.end+.04)return true
+  }
+  for(const p of this.people)if(!p.responding&&!p.walker&&!p.companion&&Math.abs(p.y-y+1.78)<1&&
+   (p.x-x)**2+(p.z-z)**2<.39**2)return true;
+  return false
+ },
+ drawMap(c,point,s){
+  if(!this.active||!walking&&!Journey.driving)return;
+  for(const p of this.people){
+   if(p.walker||p.indoor)continue;
+   const [x,z]=point(p.x,p.z);
+   const guide=p.id==='lin'||p.id==='host';
+   c.beginPath();c.arc(x,z,guide?4.3:2.85,0,tau);
+   c.fillStyle=guide?'#f6c059':'#fff7dc';c.fill();c.strokeStyle='#155259';c.lineWidth=1.71;c.stroke()
+  }
+ }
+};

@@ -109,18 +109,6 @@ function gardenTerraces(s,step){
   s.box(-4,h+3,-5,25.75,.22,31.7,0x81a856);
   for(let j=0;j<10;j++)s.box(-15+j*2.5,h+3.16,-8,.31,.21,11.4,0x9cba6f);
   s.box(-4,4,51,35,.44,9.2,white,.18);
-  s.sign('EDUCATION RESOURCE CENTRE',-2,6.62,52.3,24.7,2.35)
  }
-}
-function townLandscaping(){
- const field=D.areas.find(a=>a[4]==='Town Green');
- if(!field)return;
- const line=field[1][0];
- let avenue=segments([...line,line[0]]);
- for(let j=0;j<avenue.length;j+=11.7){
-  let [x,z]=avenue.at(j);let u=x*.962-267*.038,v=z*.962-767*.038;
-  if(inside(u,v,field[1])&&Math.hypot(u+267,v+767)>24)planted.push([u,v,57+(j*9)%44,j%37<6?2:1])
- }
- for(let j=0;j<7;j++)planted.push([-306+j*9.2,-810.9+(j%3)*1.65,75+(j*17)%32,1])
 }
 

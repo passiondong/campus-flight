@@ -1,31 +1,31 @@
 {
  "xdu": {
-  "count": 879,
-  "total": 1570313,
+  "count": 1628,
+  "total": 2703790,
   "bad": 0,
   "number_of_ids": 115,
   "unmatched": [],
   "render_error": 0
  },
  "seu": {
-  "count": 1107,
-  "total": 1798388,
+  "count": 3430,
+  "total": 3479421,
   "bad": 0,
-  "number_of_ids": 202,
+  "number_of_ids": 231,
   "unmatched": [],
   "render_error": 0
  },
  "nus": {
-  "count": 2631,
-  "total": 2166146,
+  "count": 3291,
+  "total": 2192356,
   "bad": 0,
   "number_of_ids": 443,
   "unmatched": [],
   "render_error": 0
  },
  "ntu": {
-  "count": 1492,
-  "total": 2317963,
+  "count": 1940,
+  "total": 3499371,
   "bad": 0,
   "number_of_ids": 352,
   "unmatched": [],

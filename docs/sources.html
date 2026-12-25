@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>资料来源 · 云游校园</title><style>
+<title>地理来源 · 云游校园</title><style>
 *{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:18px 5% 60px;color:#1a3439;
 font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif;background:#f8faf9;overflow-wrap:anywhere}
 nav{display:flex;gap:16px;flex-wrap:wrap;padding:8px 0 14px;border-bottom:1px solid #bbd5d1}
@@ -9,7 +9,7 @@ a{color:#066969;text-underline-offset:4px}nav a{font-weight:600}li+li{margin-top
 table{border-collapse:collapse;display:block;overflow:auto;font-size:.93rem;text-align:left}
 td,th{min-width:88px;border-bottom:1px solid #d2e1de;padding:9px}tr:nth-child(odd){background:#fff}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
-</style><nav><a href="index.html">← 云游校园</a><a href="manual.html">游览手册</a><a href="sources.html">资料来源</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>数据来源、处理和使用范围</h1>
+</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>数据来源、处理和使用范围</h1>
 <p>本版基于 2026 年 12 月采集或核对的公开资料。各底图、建筑高度和设计资料的年份不同。人工复原使用公开平面、校方介绍、图片和设计说明作参照，网页中的三维几何和材质由程序绘制。原始照片、论文、第三方图纸未随包分发。项目未经四校官方认证。</p>
 <h2>从地图到三维场景</h2>
 <ol>
@@ -36,7 +36,7 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 <td>S2B 49SBT，两期</td>
 </tr>
 <tr>
-<td>东大</td>
+<td>东大原校区</td>
 <td>118.800,31.876 至 118.831,31.902</td>
 <td>2026-10-07 / 2026-11-26</td>
 <td>S2B 50SPA，两期</td>
@@ -62,8 +62,8 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 <li>Yangzi Che 等 (2025), <a href="https://doi.org/10.5281/zenodo.15459025">3D-GloBFP，全球三维建筑轮廓数据</a>，CC BY 4.0。用 2020 年区域子集与地图叠置，取重叠匹配和高度特征。相关脚本为 globfiles.py、globbounds.py、compare.py。</li>
 <li>Google Research, <a href="https://sites.research.google/gr/open-buildings/temporal/">Open Buildings 2.5D Temporal v1</a>，采用 CC BY 4.0，使用 2023 年新加坡区域的高度和建筑存在信息。openbuild.py 取样，compare.py、height_fit.py 和 refine.py 结合已标层数、类型和轮廓尺度校准。不同来源的年份和观测对象有差异，校准没有独立测绘真值。</li>
 <li>以上 CC BY 数据的许可见 <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>。上游资料经裁剪、聚合、简化、对齐和部分校正。部分高楼分栋或连成一个大底盘，楼层和外形简化时会损失高差。</li>
-<li>1,115 个轮廓中，公开建筑高度 29，地图高度 16，公开资料层数换算 25，地图楼层换算 579，遥感辅助估计 184，体量估算 282。通用模型 871，专项构件或同类建筑系列 230，地图多分部建筑 11，另有 3 个并入相邻楼体。以当版 buildings.csv 为准。</li>
-<li>574 处入口根据临近步道、墙长及前方空地推算，网页用「示意入口」标记。其他入口也有艺术化简化，门并不都能进入。可游览室内集中在礼堂、泳馆、球馆、部分餐厅、中庭、门廊、架空层和展厅等处。</li>
+<li>1,144 个轮廓中，公开建筑高度 29，地图高度 16，公开资料层数换算 25，地图楼层换算 579，遥感辅助估计 184，体量估算 311。通用模型 868，专项构件或同类建筑系列 233，无线谷示意模型 29，地图多分部建筑 11，另有 3 个并入相邻楼体。以当版 buildings.csv 为准。</li>
+<li>573 处入口根据临近步道、墙长及前方空地推算，网页用「示意入口」标记。其他入口也有艺术化简化，门并不都能进入。可游览室内集中在礼堂、泳馆、球馆、部分餐厅、中庭、门廊、架空层和展厅等处。</li>
 <li>路名和候车站名从 OSM 提取。补回了在首轮小建筑分类中丢失的部分雨棚与候车亭属性。对 46 个新加坡站点与邻近有顶结构进行匹配，在模型中增加独立柱、顶板、座椅和双面站牌。路牌选择路灯杆安装，位置、颜色和字体为设计示意，不能用作真实公交路线表。</li>
 <li>1,108 个基于 OSM 的轮廓来自 1,104 个不同 OSM 对象。另有 7 个手工补画轮廓。西电 23 号公寓两座楼、未来楼和测试分析中心参考图纸与影像配准，训练馆南侧浅色屋顶用途未核实。东大游泳馆参考航拍和图纸，工科综合科研大楼参考设计。表中 3 条「设计或施工阶段示意」记录不代表已经按图建成。</li>
 </ul>
@@ -76,4 +76,7 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 <li><strong>Nanyang Technological University</strong>　<a href="https://www.ntu.edu.sg/life-at-ntu/museum/campus-art-trail">校园艺术</a>、<a href="https://www.ntu.edu.sg/news/detail/art-blooms-on-iconic-sloping-grass-roof-at-ntu-singapore">ADM 草坡屋顶</a>、<a href="https://www.stxla.com/page_media/yunnan-garden-rejuvenation/">云南园</a>、<a href="https://kirk.studio/projects/the-arc-ntu">The Arc</a>、<a href="https://www.ntu.edu.sg/life-at-ntu/recreational-spaces-facilities/nanyang-auditorium">南洋礼堂</a>、<a href="https://heatherwick.com/project/learning-hub-the-hive/">The Hive</a>、<a href="https://www.me.com.sg/project/NTU-north-spine">North Spine</a>、<a href="https://www.ntu.edu.sg/media/docs/default-source/ntu-library/lib-map.pdf">图书馆地图</a>、<a href="https://singaporearchitect.sg/projects/timber-rhythms-exploring-the-new-gaiantu">Gaia</a>、<a href="https://web.p-t-group.com/en/project-detail.php?projects_id=263">North Hill</a>。</li>
 </ul>
 <h2>引擎与展示</h2>
-<p>使用 <a href="https://github.com/mrdoob/three.js/tree/r160">Three.js r160</a> 及其 MIT 许可，© 2010–2023 three.js authors。许可原文见 <a href="THREE-LICENSE.txt">Three.js MIT 许可</a> 和单页程序内。预览片用程序渲染并由 FFmpeg 编码。立面、天气、声音、短片和预览图均为本项目生成。网页只在主动点开资料链接时访问外部网站。</p></main></html>
+<p>使用 <a href="https://github.com/mrdoob/three.js/tree/r160">Three.js r160</a> 及其 MIT 许可，© 2010–2023 three.js authors。许可原文见 <a href="THREE-LICENSE.txt">Three.js MIT 许可</a> 和单页程序内。预览片用程序渲染并由 FFmpeg 编码。地面材质、光照、车辆、人物与动作的出处见<a href="street.html">街景素材与许可</a>。预览图与无声演示片均取自游戏场景。网页只在主动点开资料链接时访问外部网站。</p>
+<h2>扩展街区与新国大大学城</h2>
+<p>东南大学范围外的江宁无线谷采用 29 个示意建筑记录，建筑表以「校外相邻街区示意」标注。地理数据与主场景使用相同的署名方式。道路连接、层高、门窗、球场主题及室内动线按游戏需要简化。</p>
+<p>新国大大学城的场景参考 <a href="https://uci.nus.edu.sg/campus-life/campus-services/utown/education-resource-centre/">NUS 教育资源中心</a> 和 <a href="https://blog.nus.edu.sg/reslife/2015/04/12/exam-special-seven-great-study-spots-in-nus/">NUS 学习空间介绍</a>。草坪、自习桌、阅览室等为程序化构建，未嵌入参考网页的照片。</p></main></html>

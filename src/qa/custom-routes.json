@@ -6,7 +6,7 @@
       "level": 0,
       "seconds": 84,
       "distance": 1601,
-      "ms": 41,
+      "ms": 39,
       "maxStep": 0.771,
       "turn": 0.072
     },
@@ -36,7 +36,7 @@
       "level": 0,
       "seconds": 93,
       "distance": 1768,
-      "ms": 42,
+      "ms": 43,
       "maxStep": 0.771,
       "turn": 0.111
     },
@@ -46,7 +46,7 @@
       "level": 1,
       "seconds": 54,
       "distance": 1608,
-      "ms": 34,
+      "ms": 35,
       "maxStep": 0.753,
       "turn": 0.097
     },
@@ -68,7 +68,7 @@
       "level": 0,
       "seconds": 74,
       "distance": 1405,
-      "ms": 11,
+      "ms": 13,
       "maxStep": 0.771,
       "turn": 0.054
     },
@@ -78,7 +78,7 @@
       "level": 1,
       "seconds": 67,
       "distance": 1997,
-      "ms": 21,
+      "ms": 20,
       "maxStep": 0.753,
       "turn": 0.019
     },
@@ -88,7 +88,7 @@
       "level": 2,
       "seconds": 29,
       "distance": 1407,
-      "ms": 9,
+      "ms": 7,
       "maxStep": 0.73,
       "turn": 0.022
     },
@@ -108,7 +108,7 @@
       "level": 1,
       "seconds": 61,
       "distance": 1822,
-      "ms": 8,
+      "ms": 6,
       "maxStep": 0.753,
       "turn": 0.026
     },
@@ -150,7 +150,7 @@
       "level": 2,
       "seconds": 37,
       "distance": 1798,
-      "ms": 21,
+      "ms": 20,
       "maxStep": 0.741,
       "turn": 0.014
     },
@@ -160,7 +160,7 @@
       "level": 0,
       "seconds": 103,
       "distance": 1948,
-      "ms": 23,
+      "ms": 22,
       "maxStep": 0.771,
       "turn": 0.055
     },
@@ -192,7 +192,7 @@
       "level": 0,
       "seconds": 48,
       "distance": 916,
-      "ms": 42,
+      "ms": 41,
       "maxStep": 0.771,
       "turn": 0.034
     },
@@ -202,7 +202,7 @@
       "level": 1,
       "seconds": 36,
       "distance": 1071,
-      "ms": 53,
+      "ms": 49,
       "maxStep": 0.752,
       "turn": 0.063
     },
@@ -212,7 +212,7 @@
       "level": 2,
       "seconds": 21,
       "distance": 1003,
-      "ms": 29,
+      "ms": 28,
       "maxStep": 0.733,
       "turn": 0.103
     },
@@ -222,7 +222,7 @@
       "level": 0,
       "seconds": 64,
       "distance": 1214,
-      "ms": 30,
+      "ms": 27,
       "maxStep": 0.771,
       "turn": 0.072
     },
@@ -232,7 +232,7 @@
       "level": 1,
       "seconds": 45,
       "distance": 1364,
-      "ms": 35,
+      "ms": 32,
       "maxStep": 0.753,
       "turn": 0.013
     },

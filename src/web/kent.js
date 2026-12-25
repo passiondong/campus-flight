@@ -62,7 +62,7 @@ function centralVerandas(b,id,walls,tops,f){
  for(let sign of [-1,1]){
   const x=-1+sign*29.3;
   for(let j=0;j<7;j++){
-   let z=.15+j*8.38;
+   let z=sign<0&&j===4?36.33:sign<0&&j===3?28.47:.15+j*8.38;
    s.box(x,9.77,z,.78,29.57,.76,white);
    s.box(x,20.52,z,1.46,.84,1.12,pearl);
    s.box(x,24.27,z,1.12,.34,1.21,0x9dacae);
@@ -98,11 +98,46 @@ function centralVerandas(b,id,walls,tops,f){
  for(let y=0;y<24;y+=4.11)s.box(29.4,y,14.6,5.95,.22,6.49,white);
  for(let j of [-1,1]){
   const x=-1+27.93*j;
-  s.box(x,3.82,32.4,1.88,6.78,17,glass);
-  for(let i=0;i<=8;i++)s.box(x+1.01*j,3.36,24.4+i*2,.18,7,.16,wood);
-  s.box(x+1.12*j,3.62,32.4,.22,1.01,16.22,0x634330);
-  s.sign('CENTRAL LIBRARY',x+1.3*j,3.63,32.4,9.62,1.14,'#fffffb',j*PI*.5);
-  s.box(x+1.9*j,7.37,32.3,7.3,.54,22.5,white)
+  if(j>0){
+   s.box(x,3.82,32.4,1.88,6.78,17,glass);
+   for(let i=0;i<=8;i++)s.box(x+1.01*j,3.36,24.4+i*2,.18,7,.16,wood)
+  }
+  const door=setAxis(s,x,32.4,-j*PI*.5),step=.366,n=j<0?33:16;
+  const z0=6.257,level=.384,low=z0+(n-.5)*step;
+  const width=12.32;
+  // Follow the falling terrain below the library datum. The mapped volume
+  // still supplies wall collision, so record only the new, walkable entrance.
+  const ground=height(...door.pt(0,low))-door.base;
+  const h=(level-ground)/n;
+  const rim=Math.min(-6.4,ground-1.11);
+  const hold=recording;recording=b;
+  recordStairs(door,0,z0,width,level,n,step,z0-.88,ground);
+  if(j>0)door.box(0,1.91,1.012,16.3,3.7,.195,glass);
+  door.box(0,4.14,4.21,20.23,.38,6.41,white);
+  recording=hold;
+  door.box(0,(level+rim)/2,3.443,16.28,level-rim,5.45,0xb7b1a2);
+  door.box(0,4.127,7.455,20.34,1.21,.16,0x19405b);
+  door.box(0,3.493,7.47,20.34,.068,.164,0xe18939);
+  door.sign('CENTRAL LIBRARY',0,4.135,7.549,10.27,.973,'#fffffb');
+  for(let i=-3;i<=3;i++){
+   const x=i*2.01;
+   if(j>0)door.box(x,1.96,1.19,.063,3.19,.155,iron);
+   if(i%2)door.box(x-1,3.927,5.89,1.52,.053,.16,0xfff3bb)
+  }
+  for(let i=0;i<n;i++){
+   const y=level-i*h,z=z0+i*step;
+   door.box(0,(y+rim)/2,z,width,y-rim,step+.008,0xd2cec3);
+   door.box(0,y-.028,z+step*.5+.009,width,.056,.023,i%11===0?0xe8ac5c:0x8b887d)
+  }
+  for(let x of [-5.98,-2.09,2.09,5.98]){
+   for(let i=0;i<=n;i+=j<0?3:4)door.post(x,level-h*i+.431,z0+i*step,.046,1.01,iron);
+   for(let yy of [.57,.93])brace(door,[x,level+yy,z0],[x,ground+yy,low+step*.5],.054,metallic);
+   if(Math.abs(x)>3){
+    door.box(x*1.214,1.99,6.88,.29,4.59,.29,white);
+    door.box(x*1.217,level-.08,6.65,2.21,1.4,1.39,0xbcad98);
+    for(let i=-2;i<=2;i++)door.post(x*1.217+i*.373,level+.77,6.65,.327,.46,i%2?0x537336:0x728c49)
+   }
+  }
  }
 }
 const metallic=0xc1c5c2;

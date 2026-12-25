@@ -12,3 +12,10 @@ src/web/xdu.js linguist-generated=true
 src/web/seu.js linguist-generated=true
 src/web/nus.js linguist-generated=true
 src/web/ntu.js linguist-generated=true
+*.webp binary
+*.bin binary
+docs/play/** linguist-generated=true
+src/web/pace-*.js linguist-generated=true
+docs/gallery/** linguist-generated=true
+src/web/street-assets.js linguist-generated=true
+src/web/street-vendor.js linguist-vendored=true

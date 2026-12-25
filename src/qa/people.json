@@ -11,14 +11,14 @@
   "hits": []
  },
  "seu": {
-  "samples": 58810,
+  "samples": 58521,
   "wood": 0,
   "road": 0,
   "wall": 0,
   "dry": 0,
-  "people": 426,
-  "bikes": 128,
-  "routes": 122,
+  "people": 427,
+  "bikes": 132,
+  "routes": 120,
   "hits": []
  },
  "nus": {

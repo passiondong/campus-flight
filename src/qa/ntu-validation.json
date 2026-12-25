@@ -2,7 +2,7 @@
   "uri": "release/models/ntu.glb",
   "mimeType": "model/gltf-binary",
   "validatorVersion": "2.0.0-dev.3.10",
-  "validatedAt": "2026-12-19T23:46:37.478Z",
+  "validatedAt": "2026-12-25T09:51:24.806Z",
   "issues": {
     "numErrors": 0,
     "numWarnings": 0,
@@ -19,7 +19,7 @@
         "pointer": "/buffers/0",
         "mimeType": "application/gltf-buffer",
         "storage": "glb",
-        "byteLength": 127716632
+        "byteLength": 184433720
       },
       {
         "pointer": "/images/0",
@@ -1050,9 +1050,9 @@
     "hasSkins": false,
     "hasTextures": true,
     "hasDefaultScene": true,
-    "drawCallCount": 1492,
-    "totalVertexCount": 5078874,
-    "totalTriangleCount": 2317963,
+    "drawCallCount": 1940,
+    "totalVertexCount": 8623314,
+    "totalTriangleCount": 3499371,
     "maxUVs": 1,
     "maxInfluences": 0,
     "maxAttributes": 4

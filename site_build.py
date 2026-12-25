@@ -3,8 +3,6 @@ import csv
 import json
 from html import escape
 from pathlib import Path
-import shutil
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
@@ -20,8 +18,19 @@ def compact(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 def player():
-    subprocess.run([sys.executable, "pack.py"], cwd=SRC, check=True)
-    shutil.copyfile(SRC/"release/CampusFlight.html", DOCS/"CampusFlight.html")
+    from src.light_pages import build
+    build(DOCS, SRC/"release")
+
+def garage():
+    from src.fleet_files import models
+    page=SRC/'portal'
+    html=read(page/'garage.html')
+    script=lambda name:read(SRC/'web'/(name+'.js')).replace('</script','<\\/script')
+    parts='\n'.join('<script>\n'+script(name)+'\n</script>' for name in models+['vehicle-stage','studio-probe','vehicle-glb'])
+    html=(html.replace('__CSS__',read(page/'garage.css'))
+          .replace('__LIB__',script('three.min')).replace('__PARTS__',parts)
+          .replace('__SCRIPT__',read(page/'garage.js')))
+    save(DOCS/'garage.html',html)
 
 def guide():
     meta = json.loads(read(DOCS/"data/index.json"))["maps"]
@@ -35,9 +44,9 @@ def guide():
     template = read(SRC/"guide-template.html")
     for old, new in [
         ('<a id="model" download><svg><use href="#box"/></svg>模型 <code id="modelType"></code></a>',
-         '<a href="CampusFlight.html" download><svg><use href="#box"/></svg>下载离线网页</a>'),
+         '<a href="index.html#files"><svg><use href="#box"/></svg>保存离线游戏</a>'),
         ("get('modelType').textContent='GLB · '+record.size+' MB';get('model').href='models/'+k+'.glb';",""),
-        ('<a href="CampusFlight-source.zip" download>下载源码</a>', '<a href="data/stops.geojson" download>地标 GeoJSON</a>　<a href="https://github.com/passiondong/campus-flight/releases/latest">完整离线包与 GLB 模型</a>　<a href="https://github.com/passiondong/campus-flight">GitHub 源码</a>'),
+        ('<a href="CampusFlight-source.zip" download>下载源码</a>', '<a href="data/stops.geojson" download>地标 GeoJSON</a>'),
         ("preview、models 和 data","preview 和 data"),
         ("README.md","manual.html"), ("SOURCES.md","sources.html"),
         ("/*THEME*/",read(SRC/"guide.css")+"\n"+read(SRC/"registry.css")),
@@ -47,13 +56,35 @@ def guide():
         if old not in template:
             raise ValueError("Check guide-template.html for a changed field: "+old[:50])
         template = template.replace(old, new)
-    save(DOCS/"index.html", template)
+    template = template.replace('<div class="logo">','<a class="logo" href="index.html" aria-label="返回云游校园首页">').replace('</small></div><nav>','</small></a><nav>')
+    template = template.replace('<main>','''<main><a href="index.html" class="road"><span><b>‹　回到出发页</b>　 选择车型、季节和地面活动</span><b>试试九龙湖顺风车 →</b></a>''')
+    template = template.replace('</style>', '''
+.logo{text-decoration:none;color:inherit;display:flex;gap:10px;align-items:center}.logo strong{font-size:22px}
+.road{padding:14px 21px;background:#163d36;border-radius:15px;color:#e7fcf0;display:flex;flex-wrap:wrap;justify-content:space-between;text-decoration:none;gap:9px;font-size:14px;margin:0 0 18px}
+.road b{color:#a3f6cd}.road:hover{background:#215548}
+@media(max-width:780px){.logo small{display:none}.logo strong{font-size:17px}.road{font-size:13px;padding:12px 16px}}
+</style>''')
+    save(DOCS/"atlas.html", template)
+
+def portal():
+    directory = SRC/"portal"
+    html = read(directory/"home.html")
+    html = html.replace("/*PORTAL_STYLE*/",read(directory/"home.css")+"\n"+read(directory/"extra.css"))
+    html = html.replace("<!--JOURNEYS-->",read(directory/"extra.html"))
+    stats = json.loads(read(DOCS/"data/index.json"))
+    maps = list(stats["maps"].values())
+    html = html.replace("<!--COUNTS-->",f"{stats['records']:,} 条建筑记录　·　{sum(len(s['campus']['poi']) for s in maps)} 处地标　·　{sum(len(s['flights']) for s in maps)} 条航线")
+    script = read(directory/"home.js").replace("/*EXTRA*/",read(directory/"extra.js"))
+    html = html.replace("/*PORTAL_JS*/",script)
+    save(DOCS/"index.html",html.replace("<!--PRIVATE_RESOURCES-->",""))
+    return html
 
 def articles():
     import markdown
-    pages = {"README.md":("manual.html","游览手册"),"SOURCES.md":("sources.html","资料来源"),
+    pages = {"README.md":("manual.html","玩法手册"),"SOURCES.md":("sources.html","地理来源"),
+             "STREET-ASSETS.md":("street.html","街景素材"),
              "验证报告.md":("verification.html","验证报告"),"data/建筑参考资料.md":("references.html","建筑参考")}
-    nav = '<a href="index.html">← 云游校园</a>' + "".join(f'<a href="{url}">{title}</a>' for url,title in pages.values())
+    nav = '<a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a>' + "".join(f'<a href="{url}">{title}</a>' for url,title in pages.values())
     for filename,(target,title) in pages.items():
         text = read(DOCS/filename).replace("](../SOURCES.md)","](SOURCES.md)")
         for before,(after,_) in pages.items():
@@ -75,6 +106,8 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 if __name__ == "__main__":
     player()
     if "--player-only" not in sys.argv:
+        garage()
+        portal()
         guide()
         articles()
     print("Built", DOCS)

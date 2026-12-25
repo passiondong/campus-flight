@@ -31,7 +31,15 @@ def traverse(label,building,angle,x,start,end,dump=True):
 def walk_tests(dump=False):
  load('xdu',True)
  a=traverse('axisWalk',159349111,.481,2,-106,77,dump)
- h=traverse('underpassWalk',159349111,.481-1.5707963268,31.4,-76,76,dump)
+ # The original clearance probe runs down the centre of an active road.
+ # Test its geometry with traffic paused. Separately walk the entire side path
+ # in both directions with traffic collision and all street props enabled.
+ previous=page.evaluate("()=>{let old=activity;activity=false;return old}")
+ try:h=traverse('underpassWalk',159349111,.481-1.5707963268,31.4,-76,76,False)
+ finally:page.evaluate("old=>activity=old",previous)
+ assert page.evaluate('activity && StreetLife.active && RoadFleet.active')
+ sidewalk=traverse('underpassSidewalk',159349111,.481-1.5707963268,28.24,-76,76,dump)
+ assert max(r['miss'] for r in (sidewalk,h))<.09
  b=traverse('bowlWalk',1434552854,.48+__import__('math').atan2(-44,-86),0,78,47,dump)
  c=traverse('libraryWalk',158043094,.47,83,31,16.82,dump)
  # Once on the landing, the closed library doors should stop the walker.
@@ -48,4 +56,4 @@ def walk_tests(dump=False):
  e=traverse('pavilionWalk',1466470682,.87,4.86,23,-6,dump)
  f=traverse('southWalk',49967706,.792-1.5707963268,6,-145,37,dump)
  g=traverse('northWalk',49967705,1.575-1.5707963268,0,98,-63,dump)
- return [a,b,c,d,e,f,g,h]
+ return [a,b,c,d,e,f,g,h,sidewalk]

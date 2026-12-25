@@ -1,0 +1,105 @@
+{
+  "width": 1320,
+  "height": 763,
+  "quality": 1,
+  "legs": [
+    {
+      "start": "东门",
+      "end": "体育馆",
+      "passenger": "纪遥",
+      "view": "chase",
+      "metres": 143,
+      "seconds": 28.48,
+      "score": 100,
+      "bumps": 0,
+      "frames": 1131,
+      "fps": 39.71,
+      "p50": 24.8,
+      "p95": 29.9,
+      "p99": 37.2,
+      "worst": 45.5,
+      "over100": 0,
+      "crossings": [
+        1,
+        1,
+        0
+      ],
+      "probes": 317,
+      "gl": 0
+    },
+    {
+      "start": "体育馆",
+      "end": "梅园食堂",
+      "passenger": "路远",
+      "view": "cockpit",
+      "metres": 488,
+      "seconds": 70.95,
+      "score": 100,
+      "bumps": 0,
+      "frames": 3028,
+      "fps": 42.68,
+      "p50": 22.6,
+      "p95": 28.5,
+      "p99": 39.4,
+      "worst": 639.3,
+      "over100": 2,
+      "crossings": [
+        0,
+        0,
+        1
+      ],
+      "probes": 360,
+      "gl": 0
+    },
+    {
+      "start": "梅园食堂",
+      "end": "图书馆北",
+      "passenger": "顾苒",
+      "view": "chase",
+      "metres": 1261,
+      "seconds": 183.42,
+      "score": 100,
+      "bumps": 0,
+      "frames": 7155,
+      "fps": 39.01,
+      "p50": 24.9,
+      "p95": 30.6,
+      "p99": 35.1,
+      "worst": 1453,
+      "over100": 6,
+      "crossings": [
+        0,
+        0,
+        0
+      ],
+      "probes": 2119,
+      "gl": 0
+    },
+    {
+      "start": "图书馆北",
+      "end": "东门",
+      "passenger": "江老师",
+      "view": "cockpit",
+      "metres": 1288,
+      "seconds": 201.73,
+      "score": 96,
+      "bumps": 0,
+      "frames": 8229,
+      "fps": 40.79,
+      "p50": 24.2,
+      "p95": 30.1,
+      "p99": 34.1,
+      "worst": 54,
+      "over100": 0,
+      "crossings": [
+        1,
+        0,
+        1
+      ],
+      "probes": 997,
+      "gl": 0
+    }
+  ],
+  "ok": true,
+  "environment": "Windows、Chrome 独立测试窗口、Intel UHD Graphics 770 核显"
+}

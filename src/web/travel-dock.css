@@ -1,0 +1,195 @@
+/* Always-visible touch target, with an accessible modal for mode changes. */
+.mobility,.mode-list,.mode-backdrop{font:500 14px/1.4 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;color:#f5fcfb;box-sizing:border-box;letter-spacing:normal}
+.mobility{--accent:#7bf0cd;position:fixed;left:var(--pad,22px);top:calc(var(--pad,22px) + 78px);display:flex;gap:4px;z-index:12;background:#0e2028ef;border-radius:15px;padding:4px;border:1px solid #f5fffb30;box-shadow:0 3px 20px #08161630}
+.mobility[hidden],.mode-backdrop[hidden],.clean .mobility,.mode-picking .mobility{display:none!important}
+.mobility button,.mode-list button{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;cursor:pointer;font:inherit;min-height:42px;padding:0 13px;background:transparent;color:inherit;border:0;border-radius:11px;touch-action:manipulation;white-space:nowrap;line-height:1.2}
+.mobility i,.mode-list i,.mode-options small{display:grid;place-items:center;color:inherit;flex:none}
+.mobility .mode-open{font-weight:750;font-size:15px;background:var(--accent);color:#0a3333;padding:0 11px 0 13px}
+.mobility .mode-open:hover{background:#adffe5}
+.mobility .mode-cam{font-size:13px;color:#f0fcfc;padding:0 12px}
+.mobility .mode-cam:hover,.mode-list header button:hover{background:#eaffff1e}
+.mobility button:focus-visible,.mode-list button:focus-visible{outline:2px solid #94ffdc;outline-offset:2px}
+.mobility.switching{opacity:.69;pointer-events:none}
+.mode-backdrop{position:fixed;z-index:107;inset:0;background:#05151c69;display:grid;place-items:center;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:14px;touch-action:none}
+.mode-list{width:min(394px,100%);max-height:calc(100dvh - 26px);background:linear-gradient(156deg,#172e36 0%,#0a171ed9 66%),#0e1b22;border:1px solid #dafff82e;box-shadow:0 23px 90px #030c134d;border-radius:25px;padding:21px;overflow:auto;touch-action:pan-y}
+.mode-list header{display:flex;align-items:center;justify-content:space-between;padding:0 2px 15px}
+.mode-list header button{width:42px;height:42px;padding:0;background:#ffffff0c}
+.mode-list h2{font-size:21px;letter-spacing:.06em;margin:3px 0 0}
+.mode-list header small{color:#72e5cc;font-size:10px;font-weight:650;letter-spacing:.19em}
+.mode-options{display:grid;gap:6px}
+.mode-options button{padding:11px 13px;display:flex;width:100%;min-height:66px;gap:14px;text-align:left;background:#eafaff0a;justify-content:flex-start;border-radius:14px;border:1px solid transparent}
+.mode-options button i{width:40px;height:40px;color:#97ccd1;background:#d9fbfb0b;border-radius:11px;border:1px solid #c2fcfb19}
+.mode-options button[data-travel=jet] i{color:#ffd17d;background:#fdb45312}
+.mode-options strong{display:block;font-size:16px;line-height:1.45}
+.mode-options span{display:block;font-size:12px;line-height:1.7;color:#aec6ca}
+.mode-options small{visibility:hidden;color:#71efcb;margin-left:auto}
+.mode-options kbd{display:grid;place-items:center;padding:0;margin:0;width:24px;height:24px;border-radius:7px;background:#ffffff0a;color:#d3e3df;border:1px solid #e1fffe2e;font:600 12px "Segoe UI",Arial}
+.mode-options button:hover{border-color:#8ff1d4a6;background:#8ff1d40d}
+.mode-options button[aria-pressed=true]{background:#183d3d;border-color:#7ef6d282;color:#a7ffe4}
+.mode-options button[aria-pressed=true] i{background:#8cefcf;color:#143839}
+.mode-options button[aria-pressed=true] small{visibility:visible}
+@media(max-height:540px) and (min-width:511px){
+ .mode-list{position:relative}
+}
+.mode-list footer{padding-top:16px;color:#abbdc4;font-size:12px;text-align:center;letter-spacing:.01em}
+@media(max-width:830px),(pointer:coarse){
+ .mobility{border-radius:14px;gap:1px;padding:3px;left:calc(var(--pad,10px) + 52px);top:79px}
+ .mobility button,.mobility .mode-open,.mobility .mode-cam{padding:0 10px;min-height:42px;font-size:13px;gap:5px}
+ .mobility .mode-cam span{display:none}.mobility .mode-cam{min-width:42px}
+ .mode-options button{min-height:62px}
+}
+@media(pointer:coarse){.mode-options kbd{display:none}}
+@media(max-width:600px) and (min-height:541px){.mobility{left:var(--pad,10px);top:122px}.mode-list{padding:16px}.mode-options button{gap:10px}}
+@media(max-height:540px){
+ .mobility{top:69px;left:calc(var(--pad,10px) + 52px);padding:3px}
+ .mode-list{width:min(618px,100%);padding:13px 17px;border-radius:18px}
+ .mode-list header{padding:0 0 10px}
+ .mode-list header>div{display:flex;align-items:baseline;gap:16px;flex-direction:row-reverse}
+ .mode-list h2{font-size:18px}
+ .mode-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mode-options button{padding:6px 9px;gap:8px;min-height:56px}
+ .mode-options button i{width:35px;height:35px}
+ .mode-options span{font-size:11px}
+ .mode-options strong{font-size:14px}
+ .mode-list footer{padding-top:11px}
+}
+@media(max-height:540px) and (max-width:510px){.mode-options span,.mode-options kbd,.mode-list header small{display:none}.mode-options button{min-height:47px}}
+@media(max-width:340px){.mode-list footer{font-size:11px}.mode-options span{font-size:10px}}
+.mode-person{font-size:13px!important}
+.mode-person:hover{background:#edfffe15}
+.mode-cam+.mode-person{position:relative}
+.mode-cam+.mode-person:before{content:"";position:absolute;left:-2px;height:18px;width:1px;background:#ecffff2e}
+#jetBoost,.rocket-tip{display:none}
+.rocket-on #jetBoost{display:flex;justify-content:center;align-items:center;font-size:14px;color:#9bf7e4}
+.rocket-on .rocket-tip{position:fixed;display:flex;flex-flow:column;gap:7px;left:var(--pad);top:calc(139px + var(--pad));pointer-events:none;padding:12px;border-radius:12px;background:#0c202bdd;color:white;z-index:2;font-size:12px;animation:rocket-help 7s forwards}
+.rocket-tip strong{font-size:15px;color:#82ebd9}
+@keyframes rocket-help{0%,68%{opacity:1}100%{opacity:0;visibility:hidden}}
+body.clean .rocket-tip,.rocket-on:has(#panel:not([hidden])) .rocket-tip{display:none}
+@media(max-width:830px),(pointer:coarse),(max-height:540px){.mobility .mode-person{min-width:42px;padding:0 10px}.mode-person span,.rocket-on .rocket-tip{display:none}}
+
+@media(pointer:coarse) and (min-height:541px),(max-width:730px) and (min-height:541px){
+ body.rocket-on #telemetry{bottom:auto;top:clamp(184px,26vh,232px);padding:8px 11px}
+ body.rocket-on #vertical{bottom:calc(var(--pad,14px) + 94px)}
+ body.rocket-on #jetBoost{min-height:48px}
+ body:not(.cockpit) #dash .dashIcons button{padding:0;min-width:0;flex:1}
+ body:not(.cockpit) #dash .dashIcons{width:100%;gap:2px}
+}
+@media(max-height:540px){
+ .mobility{top:calc(71px + var(--pad,10px));left:var(--pad,10px)}
+ .rocket-on #telemetry{display:none}
+ body.rocket-on #vertical{bottom:24px;right:14px}
+ body.rocket-on #jetBoost{font-size:12px}
+ body.rocket-on #vertical button{height:44px;width:44px}
+ #toast{top:36%;font-size:11px;padding:8px 12px;max-width:68vw;white-space:normal;text-align:center}
+}
+@media(max-height:540px) and (pointer:coarse){.mobility{top:68px;left:calc(51px + var(--pad,10px))}}
+@media(max-width:370px) and (min-height:541px){
+ body.rotor #airDial,body.driving:not(.cockpit) #dash{top:182px}
+ .mobility{left:9px}
+}
+body.rocket-on .bottom #atWheel{background:#fff1;color:white}
+body.rocket-on #walk{background:#173b3c;color:#bdfdeb}
+
+/* A single row of transport choices across every playable camera. */
+.mode-rail{
+ --mint:#82f4d1;
+ position:fixed;z-index:16;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 9px));
+ transform:translateX(-50%);display:flex;gap:3px;box-sizing:border-box;padding:5px;
+ background:linear-gradient(115deg,#122f38f7,#091c25f7);
+ border:1px solid #e2fffc38;border-radius:19px;box-shadow:0 7px 26px #0003;
+ color:#effaf9;touch-action:manipulation;user-select:none;
+ font:600 14px/1.24 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif
+}
+.mode-rail[hidden],.clean .mode-rail,.mode-picking .mode-rail,.boarding-vehicle .mode-rail{display:none!important}
+.mode-rail button{
+ display:flex;align-items:center;justify-content:center;gap:7px;height:45px;
+ padding:0 13px;cursor:pointer;border:1px solid transparent;white-space:nowrap;
+ letter-spacing:.01em;border-radius:13px;transition:background .135s ease,color .135s ease;
+ font:inherit;box-sizing:border-box;background:transparent;color:inherit
+}
+.mode-rail button svg{flex:none}
+.mode-rail button kbd{font:500 10px/1 system-ui,sans-serif;color:#cbe1debb;border:1px solid #b7d6ce33;padding:3px 4px;border-radius:4px}
+.mode-rail button:not([aria-pressed=true]):hover{background:#ffffff13}
+.mode-rail button:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.mode-rail [aria-pressed=true]{background:var(--mint);color:#063839;border-color:#cffff4aa}
+.mode-rail [aria-pressed=true] kbd{color:#204e4a;border-color:#1049475e}
+.mode-rail [data-travel=jet]:not([aria-pressed=true]) svg{color:#ffd696}
+.mode-rail[aria-busy]{pointer-events:none;filter:saturate(.68)}
+.mode-rail .mode-open{position:relative;font-size:13px;font-weight:600;color:#d5ebed;margin-left:4px}
+.mode-rail .mode-open:before{content:'';height:22px;border-left:1px solid #ffffff26;position:absolute;left:-4px}
+.mode-rail .mode-open span{display:none}
+.more-tools .mode-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.more-tools .mode-options button{padding:10px 12px;gap:11px;min-height:49px;display:flex;align-items:center;justify-content:flex-start}
+.more-tools .mode-options strong{font-weight:600;font-size:14px}
+.more-tools .mode-options svg{color:#8ae5d3;flex:none}
+.more-tools footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.more-tools footer button{border:1px solid #ffffff20;background:#cafff20c;flex:1;padding:0 9px;font-size:13px}
+.more-tools footer button:hover{background:#cafff21f}
+/* Context actions keep the actual door, landing and cruise controls. */
+body.with-rail .bottom :is(#walk,#atWheel,#airStart),
+body.with-rail #walkTools :is(#walkFly,#walkLens),
+body.with-rail #driverTools #takeSky,body.with-rail #airTools #airView{display:none!important}
+body.with-rail :is(.bottom,#driverTools,#airTools,#walkTools){
+ bottom:max(90px,calc(env(safe-area-inset-bottom) + 74px))!important;left:50%;right:auto;transform:translateX(-50%);gap:3px
+}
+body.with-rail .bottom .group,body.with-rail :is(#driverTools,#airTools,#walkTools){padding:3px 4px;border-radius:13px;background:#0e232ccf}
+body.with-rail :is(.bottom .group,#driverTools,#airTools,#walkTools) button{height:35px;min-height:35px;padding:0 12px;border-radius:10px;font-size:13px}
+body.with-rail :is(#airGuide,#gearHint){bottom:138px}
+body.with-rail .board-near{bottom:142px}
+body.with-rail #talkKey{bottom:145px}
+body.with-rail #helpStrip{bottom:91px;max-width:min(610px,calc(100vw - 504px))}
+body.with-rail #door{bottom:138px}
+@media(max-width:1200px),(pointer:coarse){
+ .mode-rail button kbd{display:none}
+ .mode-rail button{padding:0 11px}
+}
+@media(max-width:1030px),(pointer:coarse),(max-height:570px){
+ .mode-rail{bottom:max(15px,calc(env(safe-area-inset-bottom) + 5px));padding:4px;gap:1px}
+ .mode-rail button{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:47px;padding:0 9px;height:49px;font-size:11px;border-radius:11px}
+ .mode-rail button kbd{display:none}
+ .mode-rail .mode-open{padding:0 5px;font-size:11px}
+ .mode-rail .mode-open span{display:inline}
+ .mode-rail .mode-open:before{left:-3px}
+ .mode-rail button svg{width:20px;height:20px}
+ body.with-rail :is(.bottom,#driverTools,#airTools,#walkTools,#airGuide,#gearHint){display:none!important}
+ body.with-rail :is(.board-near,#talkKey,#door){bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px));padding:8px 12px}
+ body.with-rail #helpStrip{display:none}
+}
+@media(max-height:540px){
+ .mode-rail{bottom:max(10px,calc(env(safe-area-inset-bottom) + 3px));gap:1px;border-radius:15px}
+ .mode-rail button{height:45px;gap:2px}
+ .mode-list.more-tools{width:min(590px,calc(100% - 12px));max-height:calc(100dvh - 22px);padding:13px 15px}
+ .more-tools .mode-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .more-tools .mode-options button{min-height:42px;padding:6px 10px}
+}
+@media(max-width:740px),(max-height:540px) and (max-width:820px){
+ .mode-rail button{min-width:44px;padding:0 6px}
+ .mode-rail .mode-open{min-width:42px}
+}
+@media(max-width:625px){
+ .mode-rail{width:min(394px,calc(100vw - 14px));border-radius:16px}
+ .mode-rail button{flex:1 1 0;min-width:0;padding:0 2px}
+ .mode-rail [data-travel=jet],.mode-rail [data-travel=fly]{flex:1.24}
+ .mode-rail .mode-open{flex:.83;min-width:0;padding:0}
+ body.with-rail #touchDeck{position:fixed;inset:0 0 64px;pointer-events:none}
+ body.with-rail #touchDeck>*{pointer-events:auto}
+ body.with-rail #touchDeck :is(#steer,#grenade,#reload,#zoom,#fire,#pedals,#climb){translate:0 -59px}
+}
+@media(max-width:354px){.mode-rail button{font-size:10px}.mode-rail button svg{width:19px;height:19px}.mode-rail .mode-open{font-size:10px}}
+@media(max-height:410px) and (max-width:625px){
+ .mode-rail{width:calc(100vw - 235px);min-width:245px}
+ .mode-rail button{font-size:9px}
+ .mode-rail [data-travel=jet],.mode-rail [data-travel=fly]{flex:1.4}
+}
+
+@media(max-width:735px) and (max-height:540px){
+ .mode-rail{bottom:max(15px,calc(env(safe-area-inset-bottom) + 4px))}
+}
+@media(max-width:354px),(max-width:625px) and (max-height:410px){
+ .mode-rail .mode-open{min-width:41px;margin-left:1px}
+ .mode-rail{gap:0}
+}
+@media(max-height:380px) and (max-width:625px){
+ body.with-rail #bikePedals{gap:5px;right:9px}
+ body.with-rail #bikePedals button{width:59px;height:59px}
+}

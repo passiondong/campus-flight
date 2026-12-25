@@ -1,0 +1,252 @@
+{
+ "rows": [
+  {
+   "vehicle": "sedan",
+   "fps": 24,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 1.0402,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 2.6598,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sedan",
+   "fps": 30,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 1.3553,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 3.2606,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sedan",
+   "fps": 41,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 1.7813,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 4.1785,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sedan",
+   "fps": 50,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 2.0286,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 5.8526,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sedan",
+   "fps": 60,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 2.4131,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 5.8544,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sedan",
+   "fps": 90,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 3.7941,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 11.5107,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sedan",
+   "fps": 144,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 5.5662,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 11.8,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sport",
+   "fps": 24,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 1.0402,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 2.6598,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sport",
+   "fps": 30,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 1.3553,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 3.2606,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sport",
+   "fps": 41,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 1.7813,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 4.1785,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sport",
+   "fps": 50,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 2.0286,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 5.8526,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sport",
+   "fps": 60,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 2.4131,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 5.8544,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sport",
+   "fps": 90,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 3.7941,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 11.5107,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "sport",
+   "fps": 144,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 5.5662,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 11.8,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "suv",
+   "fps": 24,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 1.0402,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 2.6598,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "suv",
+   "fps": 30,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 1.3553,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 3.2606,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "suv",
+   "fps": 41,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 1.7813,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 4.1785,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "suv",
+   "fps": 50,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 2.0286,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 5.8526,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "suv",
+   "fps": 60,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 2.4131,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 5.8544,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "suv",
+   "fps": 90,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 3.7941,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 11.5107,
+   "maxInterpolated": 0
+  },
+  {
+   "vehicle": "suv",
+   "fps": 144,
+   "stepHz": 120,
+   "initialSpeed": 11.8,
+   "rawRms": 5.5662,
+   "interpolatedRms": 0,
+   "maxUnsmoothed": 11.8,
+   "maxInterpolated": 0
+  }
+ ],
+ "stat": [
+  {
+   "model": "sedan",
+   "baseline": [
+    18.740754621903694,
+    -53.81410592775248,
+    0.48498828545685574,
+    79.98135441744988,
+    -5.074869177834639,
+    -1
+   ],
+   "collisionZ": -14.999854902473812
+  },
+  {
+   "model": "sport",
+   "baseline": [
+    27.679554492511837,
+    -98.4109271078526,
+    1.4060638101055103,
+    118.2114369712956,
+    -5.748778633558835,
+    -1
+   ],
+   "collisionZ": -14.999727517915984
+  },
+  {
+   "model": "suv",
+   "baseline": [
+    18.81812327310504,
+    -46.08625777824942,
+    0.33916044855401245,
+    71.49656176937387,
+    -4.556600086863244,
+    -1
+   ],
+   "collisionZ": -14.999984623346817
+  }
+ ]
+}

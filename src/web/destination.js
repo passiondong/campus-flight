@@ -51,9 +51,13 @@ function select(n,x,z,b){
  }
  const posRow=row(coordinates(x,z),'coord');
  if(b&&D.b.includes(b)){
-  const code=document.createElement('span');code.className='sceneCode';code.textContent=buildingCode(b);code.title='建筑表编号 · 按 F 可搜索';posRow.prepend(code)
+  const code=document.createElement('span');code.className='sceneCode';code.textContent=buildingCode(b);code.title='建筑表编号 · 按 / 可搜索';posRow.prepend(code)
  }
  if(stop?.[7])row(stop[7],'caption');
+ if(D.k==='seu'){
+  const court=CourtPark.venues.find(v=>v.title===n||Math.hypot(v.x-x,v.z-z)<4);
+  if(court)button(info,'观战　·　'+court.theme.city+court.theme.title+'主场',()=>CourtDay.open(court.i),'flyby').insertAdjacentHTML('afterbegin',icon('play'))
+ }
  let route=flybyFor(destination);
  if(route)button(info,route.name,()=>beginFlyby(route),'flyby').insertAdjacentHTML('afterbegin',icon('play'));
  let actions=row('','actions');
@@ -159,7 +163,7 @@ function saveCamera(){
  if(favorites.some(v=>v.k===D.k&&v.pose.every((a,i)=>Math.abs(a-pose[i])<(i<3?.35:.02)))){notice('这个视角已收藏');return}
  if(favorites.length>=80){notice('收藏已满，可在地标面板中移除旧视角');return}
  favorites.unshift({name,k:D.k,pose});
- notice(storeCameras()?'已收藏当前视角，按 F 查看':'已在本次浏览中收藏')
+ notice(storeCameras()?'已收藏当前视角，按 / 查看':'已在本次浏览中收藏')
 }
 function cameraList(parent,q){
  const list=favorites.filter(v=>v.k===D.k&&v.name.toLowerCase().includes(q));

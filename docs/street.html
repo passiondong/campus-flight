@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>街景素材 · 云游校园</title><style>
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:18px 5% 60px;color:#1a3439;
+font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif;background:#f8faf9;overflow-wrap:anywhere}
+nav{display:flex;gap:16px;flex-wrap:wrap;padding:8px 0 14px;border-bottom:1px solid #bbd5d1}
+h1,h2{line-height:1.38;margin-top:1.45em}h1{font-size:clamp(26px,4vw,40px)}h2{font-size:24px}
+a{color:#066969;text-underline-offset:4px}nav a{font-weight:600}li+li{margin-top:.55em}
+table{border-collapse:collapse;display:block;overflow:auto;font-size:.93rem;text-align:left}
+td,th{min-width:88px;border-bottom:1px solid #d2e1de;padding:9px}tr:nth-child(odd){background:#fff}
+th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
+</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>街景素材、场馆依据与改动</h1>
+<p>这个项目使用开源的 <a href="https://github.com/mrdoob/three.js/tree/r160">Three.js r160</a>。画面由浏览器实时绘制。人物与任务均为虚构。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 <a href="sources.html">地理数据来源</a>。</p>
+<h2>引擎与运行资源</h2>
+<ul>
+<li><a href="THREE-LICENSE.txt">Three.js MIT 许可</a> 覆盖引擎及相关加载器。附带的 glTF、RGBE 等组件已改写为可直接加载的本地脚本。<a href="https://github.com/zeux/meshoptimizer">Meshoptimizer</a> 解码器的 <a href="MESHOPT-LICENSE.txt">MIT 许可</a> 随程序提供。独立网页内保留了两份许可文字。</li>
+<li>数据放在源码的 <code>web/street-assets.js</code> 中，使用 Base64 内嵌浏览器运行版本。<code>web/street-vendor.js</code> 包含加载器和解码器。网页不需要联网请求这些资源。下列链接用于追溯来源，不参与游戏加载。</li>
+<li>以下素材作者以 <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a> 提供对应资源。引擎、地图、学校公开资料、程序代码和新制作的游戏内容各有独立来源，不能由素材的 CC0 推断整个项目的许可。</li>
+</ul>
+<h2>车与人</h2>
+<ul>
+<li>Tevy 的 <a href="https://tevy.dev/models/family-sedan">Family Sedan</a>、<a href="https://tevy.dev/models/supercar">Supercar</a>、<a href="https://tevy.dev/models/suv">SUV</a>、<a href="https://tevy.dev/models/hatchback">Hatchback</a>、<a href="https://tevy.dev/models/estate-car">Estate Car</a> 和 <a href="https://tevy.dev/models/casual-walker">Casual Walker</a>。使用 v1 模型，处理纹理与材质，接入程序控制的车轮、悬架、车门、灯光、牌照、转向与车内仪表。前三种车型可供驾驶。</li>
+<li><a href="https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html">MakeHuman 社区系统资产</a> 和 <a href="https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md">MPFB 资产许可</a>。基于系统网格、形变、眼眉、发型、衣鞋、纹理和权重数据，处理了头部、衣物和角色适配。网页使用为游戏整理的着装角色与局部几何。算法代码和图形资源的许可分开处理。</li>
+<li><a href="https://quaternius.com/packs/universalanimationlibrary.html">Quaternius Universal Animation Library</a> 的 Standard 动作。导入后为游戏骨架重新映射与重采样，和程序控制的步态、乘车姿势、骑行、挥手、表情、运动及用餐动作混合。<code>motions.bin</code> 保存动作采样，<code>speech.bin</code> 保存面部形变数据。对话通过文字呈现。</li>
+</ul>
+<h2>光照、地面与植物</h2>
+<p><a href="https://polyhaven.com/license">Poly Haven 资产许可</a>。下列资源经过裁剪、颜色转换、缩放、通道提取、法线处理、压缩或图集整理。HDR 反射和天空图用于光照，画面并非校园实拍。</p>
+<ul>
+<li><a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky">Kloofendal 48d Partly Cloudy</a>、<a href="https://polyhaven.com/a/evening_road_01_puresky">Evening Road</a>、<a href="https://polyhaven.com/a/kloofendal_overcast_puresky">Kloofendal Overcast</a>、<a href="https://polyhaven.com/a/park_parking">Park Parking</a>。</li>
+<li><a href="https://polyhaven.com/a/asphalt_04">Asphalt 04</a>、<a href="https://polyhaven.com/a/asphalt_02">Asphalt 02</a>、<a href="https://polyhaven.com/a/concrete_pavement_02">Concrete Pavement 02</a>、<a href="https://polyhaven.com/a/concrete_tiles_02">Concrete Tiles 02</a>、<a href="https://polyhaven.com/a/brick_pavement_03">Brick Pavement 03</a>、<a href="https://polyhaven.com/a/snow_02">Snow 02</a>。</li>
+<li><a href="https://polyhaven.com/a/leafy_grass">Leafy Grass</a>、<a href="https://polyhaven.com/a/bark_platanus">Bark Platanus</a>、<a href="https://polyhaven.com/a/fir_tree_01">Fir Tree 01</a>、<a href="https://polyhaven.com/a/island_tree_01">Island Tree 01</a>、<a href="https://polyhaven.com/a/jacaranda_tree">Jacaranda Tree</a>。</li>
+<li><a href="https://polyhaven.com/a/terrazzo_tiles">Terrazzo Tiles</a>、<a href="https://polyhaven.com/a/white_plaster_02">White Plaster 02</a>、<a href="https://polyhaven.com/a/wood_table_001">Wood Table 001</a>。</li>
+</ul>
+<h2>东南大学九龙湖校区</h2>
+<p>建筑由游戏中的程序几何生成。学校和设计单位的公开介绍用于核对位置、体量和少数特征。没有把学校照片或第三方图纸放进场景。入口、可通行区域、房间划分、家具与动线为近似设计，不提供现实通行指引。</p>
+<table>
+<thead>
+<tr>
+<th>场馆</th>
+<th>参照</th>
+<th>游戏中的取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>李文正图书馆</td>
+<td><a href="https://lib.seu.edu.cn/do/list.php?fid=626">图书馆介绍</a> 与 <a href="https://lib.seu.edu.cn/upload_files/article/1_20250909123456.pdf#page=6">读者指南</a></td>
+<td>北门接一层，南门接二层，区分东西两侧。提供借还、座位和对话任务。其余楼层与藏书位置未经逐项还原</td>
+</tr>
+<tr>
+<td>九龙湖游泳馆</td>
+<td><a href="https://jbjsc.seu.edu.cn/2023/0412/c44715a445582/page.htm">竣工介绍</a>、<a href="https://www.seu.edu.cn/2019/0430/c17406a271243/page.htm">开工资料</a> 和 <a href="https://www.gooood.cn/natatorium-of-southeast-university-by-zhou-qi-studio-architects-and-engineers-associates-of-southeast-university.htm">设计资料</a></td>
+<td>对公开资料中的池宽差异，模型取竣工介绍的 25 米，池长 50 米。加入分道线、看台、出发台和个人计时</td>
+</tr>
+<tr>
+<td>九龙湖体育馆</td>
+<td><a href="https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm">东大场馆资料</a>、<a href="https://jbjsc.seu.edu.cn/2017/0406/c18724a202518/page.htm">建设资料</a></td>
+<td>按 2,996 个固定座席和 1,480 个活动座席布置。场地和器材参考 <a href="https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10a.pdf#page=6">FIBA 场地规则</a> 及 <a href="https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-official-basketball-rules-and-basketball-equipment.pdf#page=9">器材规格</a>。仅模拟主场和部分通道</td>
+</tr>
+<tr>
+<td>梅园食堂</td>
+<td><a href="https://zwc.seu.edu.cn/cyfw_61983/list.htm">东大餐饮服务介绍</a></td>
+<td>参考公开介绍和建筑轮廓制作两层可游览空间。窗口、餐品、桌号、员工和回收路线为剧情服务</td>
+</tr>
+</tbody>
+</table>
+<p>出发页的车景和演示片均从本项目的 3D 场景取景。短片为离线分帧渲染、重新构图与剪辑的无声视频，编码为 H.264。画面帧率不能代表任一设备的实时游戏帧率。</p>
+<h2>新增场景</h2>
+<p>敞篷车、直升机、喷射背囊、球场布置和比赛动作为本项目的程序化内容。八位可选角色和场景内的路人为虚构形象。比赛使用自编的球员姓名与模拟数据。</p></main></html>

@@ -23,13 +23,13 @@ function indexSurfaces(){
   const xs=b.p[0].map(a=>a[0]),zs=b.p[0].map(a=>a[1]);
   place(Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs),'shelters',b)
  }
- for(let [type,w,p,flag] of D.roads){
+ for(let [index,[type,w,p,flag]] of D.roads.entries()){
   if(type!=='road'&&type!=='walk')continue;
   const path=segments(p),r=Math.max(.76,w*.5);
   for(let segment of path.out){
    let {x,z,l,c,s}=segment,u=x+c*l,v=z+s*l;
    place(Math.min(x,u)-r,Math.min(z,v)-r,Math.max(x,u)+r,Math.max(z,v)+r,'paths',
-    {...segment,r,sheltered:flag===2,raised:flag===1,lake:flag===1&&northLakeBridge(p),length:path.length,lift:type==='road'?.057:.026})
+    {...segment,r,viaduct:D.valley?.decks[index],sheltered:flag===2,raised:flag===1,lake:flag===1&&northLakeBridge(p),length:path.length,lift:type==='road'?.057:.026})
   }
  }
  const plant=([x,z,size])=>{
@@ -39,11 +39,13 @@ function indexSurfaces(){
  visibleTrees.forEach(plant)
 }
 function pedestrianY(x,z,checkTree=true,eye=Infinity){
- const grid=surfaceCells.get(cellAt(x,z)),h=footingAt(x,z,height(x,z),eye);
+ const ground=footingAt(x,z,height(x,z),eye);
+ const grid=surfaceCells.get(cellAt(x,z)),h=window.RotorFlight?.zone?.deck(x,z,ground)??ground;
  if(!grid)return h;
  if(checkTree)for(let [u,v,r] of grid.wood)if((u-x)**2+(v-z)**2<r)return null;
  let maxRise=-1;
  for(let a of grid.paths){
+  if(a.viaduct)continue;
   let dx=x-a.x,dz=z-a.z,t=clamp(dx*a.c+dz*a.s,0,a.l);
   if((dx-t*a.c)**2+(dz-t*a.s)**2>a.r*a.r)continue;
   const add=a.raised?roadLift(a.t+t,a.length,a.lake):a.lift;

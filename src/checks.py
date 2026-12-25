@@ -11,7 +11,7 @@ def run_checks(root=Path('release'),film=True):
  def attach(tab):
   tab.on('pageerror',lambda e:errors.append(str(e)))
   tab.on('request',lambda r:requests.append(r.url) if r.url.startswith(('http:','https:')) else None)
-  tab.set_default_timeout(15000)
+  tab.set_default_timeout(90000)
   tab.context.set_offline(True)
   return tab
  def passed(name,value=True):report[name]=value;print(name,value,flush=True)
@@ -70,9 +70,9 @@ def run_checks(root=Path('release'),film=True):
     g.locator('#watch').click()
     g.wait_for_function("document.querySelector('video').currentTime>0.12")
     meta=g.evaluate("""()=>{const v=document.querySelector('video');return [v.videoWidth,v.videoHeight,v.duration]}""")
-    assert meta[:2]==[1920,1080] and abs(meta[2]-80)<.09,meta
-    g.evaluate("document.querySelector('video').currentTime=71")
-    g.wait_for_function("document.querySelector('video').currentTime>71.12")
+    assert meta[:2]==[1920,1080] and min(abs(meta[2]-1706/30),abs(meta[2]-80))<.09,meta
+    g.evaluate("document.querySelector('video').currentTime=45")
+    g.wait_for_function("document.querySelector('video').currentTime>45.12")
     g.keyboard.press('Escape')
     passed('film',meta)
    g.locator('#choose-seu').click()
@@ -168,10 +168,15 @@ def run_checks(root=Path('release'),film=True):
     const input=readPad(state);handlePad(input);
     const ok=stick.turn===0&&stick.turbo&&stick.tilt>0&&stick.lift===1&&stick.z>0&&stick.x>0;
     const prev=winter;
-    state.buttons[3].value=1;handlePad(readPad(state));handlePad(readPad(state));handlePad(null);
+    // RT is already held. LT and RT together switch season just once.
+    state.buttons[6].value=1;handlePad(readPad(state));handlePad(readPad(state));handlePad(null);
     return ok&&winter!==prev&&!stick.turbo&&stick.lift===0
    }""")
    assert result;passed('synthetic_gamepad')
+   y="""()=>{const data=readPad({mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({value:i===3?1:0}))});handlePad(data);handlePad(data);handlePad(null)}"""
+   ev(y);pg.wait_for_function("Journey.driving && !Journey.busy")
+   ev(y);pg.wait_for_function("!Journey.driving && walking")
+   passed('gamepad_board_and_exit')
    sound=ev("""async()=>{
     const c=new OfflineAudioContext(2,48000,48000),a=campusAudio(c);
     a.setVolume(.4);

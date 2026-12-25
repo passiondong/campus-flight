@@ -8,4 +8,9 @@
 - 卫星图和取色使用 [Sentinel-2 L2A](https://registry.opendata.aws/sentinel-2-l2a-cogs/)。Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026).
 - 建筑高度估计使用 [Wu, CNBH](https://doi.org/10.5281/zenodo.7923866)、[Che 等，3D-GloBFP](https://doi.org/10.5281/zenodo.15459025) 和 [Google Open Buildings Temporal](https://sites.research.google/gr/open-buildings/temporal/)。采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，加工涉及裁剪、配准、筛选、统计和高度校正。
 - [Three.js](https://github.com/mrdoob/three.js/tree/r160) 的 [MIT 许可全文](src/web/THREE-LICENSE.txt) 随源文件及独立网页提供。该许可只适用于相应组件。
-- 原创代码、模型外观、视频、配乐和文档暂未另授统一许可。第三方资料保留各自条款。原始论文、照片及完整上游栅格未收录在仓库中。项目中的学校名称用于识别地点。
+- [Meshoptimizer](https://github.com/zeux/meshoptimizer) 的 [MIT 许可](src/web/MESHOPT-LICENSE.txt) 与 Three.js 解码组件随代码提供。人物、车辆、动作、材质和场馆的来源与改动见 [街景素材和场馆依据](docs/STREET-ASSETS.md)。
+- 原创代码、模型外观、视频和文档暂未另授统一许可。第三方资料保留各自条款。原始论文、照片及完整上游栅格未收录在仓库中。项目中的学校名称用于识别地点。
+
+## 角色与载具
+
+人物、球队阵容和室内活动均为游戏创作。学校、车型和球队名称仅用于描述地点与设计参考。本项目由独立作者制作，未经这些机构、品牌或联盟背书。载具为程序化近似模型。公开分发前请检查素材、商标与署名要求。

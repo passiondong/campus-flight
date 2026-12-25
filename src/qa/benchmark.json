@@ -4,10 +4,10 @@
     0,
     {
       "fps": 60,
-      "p95_ms": 16.8,
-      "triangles": 705962,
-      "objects": 195,
-      "textures": 89,
+      "p95_ms": 16.7,
+      "triangles": 228531,
+      "objects": 201,
+      "textures": 102,
       "webgl": 0,
       "mirrored": false
     }
@@ -18,9 +18,9 @@
     {
       "fps": 60,
       "p95_ms": 16.8,
-      "triangles": 1402664,
+      "triangles": 488271,
       "objects": 208,
-      "textures": 91,
+      "textures": 105,
       "webgl": 0,
       "mirrored": false
     }
@@ -29,11 +29,11 @@
     "xdu",
     2,
     {
-      "fps": 60,
-      "p95_ms": 16.7,
-      "triangles": 2077076,
-      "objects": 230,
-      "textures": 94,
+      "fps": 58.9,
+      "p95_ms": 16.8,
+      "triangles": 873250,
+      "objects": 209,
+      "textures": 108,
       "webgl": 0,
       "mirrored": false
     }
@@ -42,11 +42,11 @@
     "seu",
     0,
     {
-      "fps": 60,
-      "p95_ms": 16.7,
-      "triangles": 883352,
-      "objects": 165,
-      "textures": 39,
+      "fps": 59.4,
+      "p95_ms": 16.8,
+      "triangles": 351965,
+      "objects": 311,
+      "textures": 155,
       "webgl": 0,
       "mirrored": false
     }
@@ -55,11 +55,11 @@
     "seu",
     1,
     {
-      "fps": 60,
-      "p95_ms": 16.8,
-      "triangles": 1380041,
-      "objects": 172,
-      "textures": 42,
+      "fps": 49.2,
+      "p95_ms": 33.3,
+      "triangles": 598515,
+      "objects": 330,
+      "textures": 165,
       "webgl": 0,
       "mirrored": true
     }
@@ -68,11 +68,11 @@
     "seu",
     2,
     {
-      "fps": 60,
-      "p95_ms": 16.7,
-      "triangles": 2087661,
-      "objects": 190,
-      "textures": 45,
+      "fps": 43.8,
+      "p95_ms": 33.4,
+      "triangles": 1130780,
+      "objects": 370,
+      "textures": 183,
       "webgl": 0,
       "mirrored": true
     }
@@ -83,9 +83,9 @@
     {
       "fps": 60,
       "p95_ms": 16.7,
-      "triangles": 824735,
-      "objects": 200,
-      "textures": 61,
+      "triangles": 217487,
+      "objects": 273,
+      "textures": 116,
       "webgl": 0,
       "mirrored": false
     }
@@ -96,9 +96,9 @@
     {
       "fps": 60,
       "p95_ms": 16.8,
-      "triangles": 1388708,
-      "objects": 211,
-      "textures": 63,
+      "triangles": 524225,
+      "objects": 277,
+      "textures": 120,
       "webgl": 0,
       "mirrored": false
     }
@@ -109,9 +109,9 @@
     {
       "fps": 60,
       "p95_ms": 16.7,
-      "triangles": 1939184,
-      "objects": 229,
-      "textures": 66,
+      "triangles": 812994,
+      "objects": 278,
+      "textures": 123,
       "webgl": 0,
       "mirrored": false
     }
@@ -121,10 +121,10 @@
     0,
     {
       "fps": 60,
-      "p95_ms": 16.7,
-      "triangles": 1346854,
-      "objects": 207,
-      "textures": 73,
+      "p95_ms": 16.8,
+      "triangles": 483368,
+      "objects": 289,
+      "textures": 133,
       "webgl": 0,
       "mirrored": false
     }
@@ -133,11 +133,11 @@
     "ntu",
     1,
     {
-      "fps": 60,
-      "p95_ms": 16.8,
-      "triangles": 1916281,
-      "objects": 210,
-      "textures": 75,
+      "fps": 42.9,
+      "p95_ms": 33.4,
+      "triangles": 859849,
+      "objects": 311,
+      "textures": 137,
       "webgl": 0,
       "mirrored": true
     }
@@ -146,11 +146,11 @@
     "ntu",
     2,
     {
-      "fps": 60,
-      "p95_ms": 16.8,
-      "triangles": 2600403,
-      "objects": 230,
-      "textures": 78,
+      "fps": 36.6,
+      "p95_ms": 33.4,
+      "triangles": 1365791,
+      "objects": 319,
+      "textures": 148,
       "webgl": 0,
       "mirrored": true
     }

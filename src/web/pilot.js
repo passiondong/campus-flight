@@ -26,7 +26,16 @@ const solidHeight=(x,z,eye=Infinity)=>{
  return y
 };
 function walkMode(enable){
+ if(QuickTravel.active){if(enable)QuickTravel.dock.choose('walk');else QuickTravel.leave();return}
+ if(RotorFlight.active){if(enable)CampusAccess.act();else RotorFlight.dismiss();return}
+ if(window.Hoops?.active)Hoops.exit(true);
+ if(window.Riding?.active)Riding.stop();
+ if(window.Aquatics?.active)Aquatics.finish(false,true);
+ if(Journey.driving){CampusAccess.act();return}
+ Venues.stand();
  walking=enable;
+ if(walking)Avatar.start();else Avatar.clear();
+ Journey.hud();
  $('walk').classList.toggle('active',walking);
  $('walk').title=walking?'恢复飞行 (G)':'落地漫步 (G)';
  if(!walking)return;
@@ -57,6 +66,7 @@ function collide(position,delta){
   let allowed=(a,b)=>{
    if(!solid&&!walking)return true;
    if(walking){
+    if(Venues.contact(a,b,position.y)||window.StreetLife?.blocked?.(a,b,position.y))return false;
     let h=pedestrianY(a,b,true,position.y);
     if(h===null||Math.abs(h+1.78-position.y)>.65)return false;
     const obstacle=solidHeight(a,b,h+1.78);
@@ -84,10 +94,18 @@ function collide(position,delta){
  return block
 }
 function pilotStep(dt,u,v,h,turn){
+ if(window.Hoops?.active){Hoops.step(dt);return}
+ if(Riding.active){Riding.tick(dt,u,v,h);return}
+ if(window.Aquatics?.active){Aquatics.step(dt,u,v);return}
+ if(Venues.seat){
+  if(u||v||h)Venues.stand();
+  else{velocity.set(0,0,0);camera.position.copy(Venues.seat.point);return}
+ }
  if(walking&&h>0)walkMode(false);
  const pos=camera.position;
  let fast=stick.turbo||key.has('ShiftLeft')||key.has('ShiftRight');
- let sp=walking?(fast?9:3.9):boost*(fast?146:clamp((pos.y-height(pos.x,pos.z))*.32+12,12,68));
+ const slow=key.has('ControlLeft')||key.has('ControlRight');
+ let sp=walking?(Mealtime.carrying?(fast?2.08:slow?1.04:1.583):slow?1.44:fast?5.91:Venues.current?1.71:3.28):boost*(fast?146:clamp((pos.y-height(pos.x,pos.z))*.32+12,12,68));
  let aim=(joystickLook||flyAhead)&&!walking;
  let f=aim?Math.cos(pitch):1;
  const target=new V(Math.sin(yaw)*v*f+Math.cos(yaw)*u,walking?0:h+(aim?v*Math.sin(pitch):0),Math.sin(yaw)*u-Math.cos(yaw)*v*f);
@@ -100,7 +118,13 @@ function pilotStep(dt,u,v,h,turn){
  tiltBank=lerp(tiltBank,walking?0:clamp(-u*.024-turn*.014,-.05,.05),1-Math.exp(-dt*5))
 }
 function scrollMove(e){
+ if(QuickTravel.active){e.preventDefault();return}
+ if(window.Hoops?.active){e.preventDefault();return}
+ if(Riding.active){e.preventDefault();return}
+ if(window.Aquatics?.active){e.preventDefault();return}
  if(!window.ready||e.ctrlKey||e.metaKey)return;
+ if(RotorFlight.active){e.preventDefault();RotorFlight.zoom=clamp(RotorFlight.zoom+e.deltaY*.00093,.62,2.5);return}
+ if(Journey.driving){e.preventDefault();Journey.zoom=clamp(Journey.zoom+e.deltaY*.00084,.71,1.52);return}
  e.preventDefault();manual();
  let p=camera.position;
  if(walking)walkMode(false)
@@ -132,8 +156,8 @@ function pilotSetup(){
  });
  document.addEventListener('mousemove',e=>{
   if(!joystickLook)return;
+  if(RotorFlight.active){RotorFlight.orbit(e.movementX*.66,-e.movementY*.66);return}
   yaw+=e.movementX*.0025;pitch=clamp(pitch-e.movementY*.0025,-1.52,1.43);manualTime=performance.now()
  });
  document.addEventListener('pointerlockerror',()=>notice('请使用拖动环视'));
 }
-

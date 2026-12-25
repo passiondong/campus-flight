@@ -1,7 +1,9 @@
 'use strict';
 function equipCourts(f){
  const buckets={},hoops=[],nets=new Batch(),snow=0xf2f3e9,metal=0x346260;
- for(let {s,x,z,w,d,c,t,angle} of playAreas){
+ CourtPark.equip(f);
+ for(let {s,x,z,w,d,c,t,angle,match} of playAreas){
+  if(match!==undefined)continue;
   const pt=(u,v)=>[x+u*c-v*t,z+u*t+v*c];
   const pos=(u,v,h)=>{const [X,Z]=pt(u,v);return [X,height(X,Z)+h,Z]};
   if(s==='table_tennis'){

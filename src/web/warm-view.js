@@ -1,0 +1,63 @@
+'use strict';
+// Queue the near street shaders using the existing meshes and the actual
+// lights. The browser can link programs in parallel while the first aerial
+// view is interactive. No extra network requests and no second world.
+const WarmView={
+ ticket:0,car:null,
+ clear(){
+  this.ticket++;
+  this.car?.dispose();this.car=null
+ },
+ launch(){
+  const id=++this.ticket;
+  if(!renderer.extensions.has('KHR_parallel_shader_compile')||contextLost||!window.ready)return;
+  const ok=()=>id===this.ticket&&window.ready&&!contextLost&&!loading;
+  const queue=fn=>('requestIdleCallback' in window?requestIdleCallback(cb=>{if(ok())fn()},{timeout:184}):
+    setTimeout(()=>{if(ok())fn()},48));
+  const batch=items=>{
+   if(!items.length||!ok())return;
+   const g=new T.Group();
+   // Temporary list only. Do not reparent any of the live scene objects.
+   g.children=items;
+   renderer.compile(g,camera,scene);
+   renderer.getContext().flush();
+   g.children=[]
+  };
+  const add=(root,items,seen)=>{
+   root.traverse(o=>{
+    if(!o.isMesh||!o.material||seen.has(o.material)||Array.isArray(o.material))return;
+    if(!o.geometry?.attributes?.position)return;
+    seen.add(o.material);items.push(o)
+   })
+  };
+  queue(()=>{
+   const seen=new Set(),items=[];
+   if(!Journey.driving&&StreetLife.active&&Wardrobe.ready){
+    const p=ActorArt.get('walker',{face:Avatar.face});
+    add(p.root,items,seen);ActorArt.release(p)
+   }
+   if(items.length)batch(items);
+   queue(()=>{
+    const use=[],re=/^Grass • |^Lawn • |^Wildflowers • |^East gate |^South Engineering |^Street · (sidewalk|curb|Four raised)|^View privet |^九龙湖游泳馆/;
+    scene.traverse(o=>{
+     if(o.isMesh&&!seen.has(o.material)&&o.material&&
+       (re.test(o.name)||o.material.name==='Natatorium glazing')&&
+       !(renderer.properties.get(o.material).currentProgram)){
+      seen.add(o.material);use.push(o)
+     }
+    });
+    batch(use);
+    if(!Journey.car&&!Journey.busy)queue(()=>{
+     if(Journey.car||Journey.busy||quality<1||this.car)return;
+     const draft=new Motor.Car('sl63',0,0,0);
+     const car=this.car=new PlayerVehicle(null,draft,0);
+     const list=[];add(car.root,list,seen);batch(list)
+    })
+   })
+  })
+ },
+ take(car,paint){
+  if(car.type!=='sl63'||this.car?.roadster?.low!==(quality===0))return;
+  const temp=this.car;this.car=null;temp.color(paint);return temp
+ }
+};

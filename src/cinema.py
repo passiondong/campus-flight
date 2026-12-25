@@ -61,7 +61,7 @@ def capture(start=0,end=16,draft=False):
 def assemble():
  temp=Path('qa/reel')
  (temp/'cuts.txt').write_text(''.join(f"file 'take-{j:02d}.mp4'\n" for j in range(len(film))),encoding='ascii')
- subprocess.run([ff.get_ffmpeg_exe(),'-hide_banner','-loglevel','warning','-f','concat','-safe','1','-i',str(temp/'cuts.txt'),'-i',str(temp/'score.wav'),'-map','0:v:0','-map','1:a:0','-c:v','libx264','-crf','20','-preset','medium','-threads','7','-maxrate','13M','-bufsize','16M','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-metadata','title=云游校园 · Campus Flight','-metadata','comment=© OpenStreetMap contributors, Mapzen, ESA WorldCover 2021. Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026). See SOURCES.md.','-y','release/CampusFlight.mp4'],check=True)
+ subprocess.run([ff.get_ffmpeg_exe(),'-hide_banner','-loglevel','warning','-f','concat','-safe','1','-i',str(temp/'cuts.txt'),'-map','0:v:0','-an','-c:v','libx264','-crf','20','-preset','medium','-threads','7','-maxrate','13M','-bufsize','16M','-pix_fmt','yuv420p','-movflags','+faststart','-metadata','title=云游校园 · Campus Flight','-metadata','comment=© OpenStreetMap contributors, Mapzen, ESA WorldCover 2021. Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026). See SOURCES.md.','-y','release/Aerial.mp4'],check=True)
 if __name__=='__main__':
  if '--join' in sys.argv:assemble()
  elif '--draft' in sys.argv:capture(draft=True)

@@ -1,0 +1,272 @@
+[
+ {
+  "rate": 20,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 24,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 30,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 40,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 60,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 72,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 90,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 120,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 144,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 240,
+  "mode": 0,
+  "maxDx": 0,
+  "maxDz": 0,
+  "maxYaw": 0,
+  "peak": 0,
+  "maxDegreesFromReference": 0
+ },
+ {
+  "rate": 20,
+  "mode": 1,
+  "maxDx": 0.017049135952252888,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.823382932668437,
+  "peak": 21.445029222372437,
+  "maxDegreesFromReference": 0.6374801350218151
+ },
+ {
+  "rate": 24,
+  "mode": 1,
+  "maxDx": 0.01704611158951793,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.825431975628802,
+  "peak": 21.272607385087767,
+  "maxDegreesFromReference": 0.48070208657835634
+ },
+ {
+  "rate": 30,
+  "mode": 1,
+  "maxDx": 0.01704841341131396,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.825697712256286,
+  "peak": 21.353007715594995,
+  "maxDegreesFromReference": 0.3363951910565668
+ },
+ {
+  "rate": 40,
+  "mode": 1,
+  "maxDx": 0.017050363504468948,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.825399264824045,
+  "peak": 21.40828420779436,
+  "maxDegreesFromReference": 0.20948399820780328
+ },
+ {
+  "rate": 60,
+  "mode": 1,
+  "maxDx": 0.01705128448230076,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.825764712285291,
+  "peak": 21.563021828786205,
+  "maxDegreesFromReference": 0.10587620153001337
+ },
+ {
+  "rate": 72,
+  "mode": 1,
+  "maxDx": 0.017051528951569764,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.825851918392887,
+  "peak": 21.533344487661488,
+  "maxDegreesFromReference": 0.07770171506018128
+ },
+ {
+  "rate": 90,
+  "mode": 1,
+  "maxDx": 0.0170517047467069,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.825974268732102,
+  "peak": 21.57432358394827,
+  "maxDegreesFromReference": 0.05318211782996101
+ },
+ {
+  "rate": 120,
+  "mode": 1,
+  "maxDx": 0.017051811317220056,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.825969203341005,
+  "peak": 21.566995454821598,
+  "maxDegreesFromReference": 0.0328000362990977
+ },
+ {
+  "rate": 144,
+  "mode": 1,
+  "maxDx": 0.017051838494636165,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.82598783870029,
+  "peak": 21.55320778394306,
+  "maxDegreesFromReference": 0.02654146447752022
+ },
+ {
+  "rate": 240,
+  "mode": 1,
+  "maxDx": 0.017051840379628962,
+  "maxDz": 0.01648020417495161,
+  "maxYaw": 4.8260103387093025,
+  "peak": 21.538702763770598,
+  "maxDegreesFromReference": 0.01403965065876382
+ },
+ {
+  "rate": 20,
+  "mode": 2,
+  "maxDx": 0.025072258753313075,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.093210195100641,
+  "peak": 31.536807679959466,
+  "maxDegreesFromReference": 0.9374707867967843
+ },
+ {
+  "rate": 24,
+  "mode": 2,
+  "maxDx": 0.02506781116105578,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.096223493571768,
+  "peak": 31.283246154540837,
+  "maxDegreesFromReference": 0.7069148332034626
+ },
+ {
+  "rate": 30,
+  "mode": 2,
+  "maxDx": 0.025071196193108766,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.096614282729833,
+  "peak": 31.40148193469851,
+  "maxDegreesFromReference": 0.49469881037730146
+ },
+ {
+  "rate": 40,
+  "mode": 2,
+  "maxDx": 0.02507406397716022,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.096175389447124,
+  "peak": 31.482770893815264,
+  "maxDegreesFromReference": 0.30806470324676716
+ },
+ {
+  "rate": 60,
+  "mode": 2,
+  "maxDx": 0.02507541835632465,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.09671281218425,
+  "peak": 31.710326218803267,
+  "maxDegreesFromReference": 0.15570029636766236
+ },
+ {
+  "rate": 72,
+  "mode": 2,
+  "maxDx": 0.02507577786995554,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.096841056460128,
+  "peak": 31.666683070090443,
+  "maxDegreesFromReference": 0.11426722802967626
+ },
+ {
+  "rate": 90,
+  "mode": 2,
+  "maxDx": 0.025076036392216033,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.0970209834295614,
+  "peak": 31.726946446982737,
+  "maxDegreesFromReference": 0.07820899680876231
+ },
+ {
+  "rate": 120,
+  "mode": 2,
+  "maxDx": 0.025076193113558902,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.09701353432501,
+  "peak": 31.716169786502316,
+  "maxDegreesFromReference": 0.04823534749867008
+ },
+ {
+  "rate": 144,
+  "mode": 2,
+  "maxDx": 0.02507623308034731,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.097040939265133,
+  "peak": 31.695893799916192,
+  "maxDegreesFromReference": 0.03903156540811322
+ },
+ {
+  "rate": 240,
+  "mode": 2,
+  "maxDx": 0.02507623585239554,
+  "maxDz": 0.024235594374928837,
+  "maxYaw": 7.0970740275136786,
+  "peak": 31.674562887897956,
+  "maxDegreesFromReference": 0.020646545086414305
+ }
+]

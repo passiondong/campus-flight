@@ -12,7 +12,8 @@ function fillIndex(){
  const hits=blockRows.filter(b=>{
   if(region&&b[0]!==region)return false;
   if(type==='hero'&&b[7]!=='专用构件或家族模型')return false;
-  if(type==='planned'&&!b[9])return false;
+  if(type==='planned'&&b[9]!=='设计或施工阶段示意')return false;
+  if(type==='valley'&&b[7]!=='无线谷示意模型')return false;
   if(type==='labeled'&&!['地图高度标注','公开建筑高度'].includes(b[6]))return false;
   if(type==='unnamed'&&b[2]!=='未命名建筑')return false;
   if(type==='image'&&!b[11])return false;

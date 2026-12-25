@@ -1,0 +1,41 @@
+# 街景素材、场馆依据与改动
+
+这个项目使用开源的 [Three.js r160](https://github.com/mrdoob/three.js/tree/r160)。画面由浏览器实时绘制。人物与任务均为虚构。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 [地理数据来源](SOURCES.md)。
+
+## 引擎与运行资源
+
+- [Three.js MIT 许可](THREE-LICENSE.txt) 覆盖引擎及相关加载器。附带的 glTF、RGBE 等组件已改写为可直接加载的本地脚本。[Meshoptimizer](https://github.com/zeux/meshoptimizer) 解码器的 [MIT 许可](MESHOPT-LICENSE.txt) 随程序提供。独立网页内保留了两份许可文字。
+- 数据放在源码的 `web/street-assets.js` 中，使用 Base64 内嵌浏览器运行版本。`web/street-vendor.js` 包含加载器和解码器。网页不需要联网请求这些资源。下列链接用于追溯来源，不参与游戏加载。
+- 以下素材作者以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供对应资源。引擎、地图、学校公开资料、程序代码和新制作的游戏内容各有独立来源，不能由素材的 CC0 推断整个项目的许可。
+
+## 车与人
+
+- Tevy 的 [Family Sedan](https://tevy.dev/models/family-sedan)、[Supercar](https://tevy.dev/models/supercar)、[SUV](https://tevy.dev/models/suv)、[Hatchback](https://tevy.dev/models/hatchback)、[Estate Car](https://tevy.dev/models/estate-car) 和 [Casual Walker](https://tevy.dev/models/casual-walker)。使用 v1 模型，处理纹理与材质，接入程序控制的车轮、悬架、车门、灯光、牌照、转向与车内仪表。前三种车型可供驾驶。
+- [MakeHuman 社区系统资产](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) 和 [MPFB 资产许可](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md)。基于系统网格、形变、眼眉、发型、衣鞋、纹理和权重数据，处理了头部、衣物和角色适配。网页使用为游戏整理的着装角色与局部几何。算法代码和图形资源的许可分开处理。
+- [Quaternius Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) 的 Standard 动作。导入后为游戏骨架重新映射与重采样，和程序控制的步态、乘车姿势、骑行、挥手、表情、运动及用餐动作混合。`motions.bin` 保存动作采样，`speech.bin` 保存面部形变数据。对话通过文字呈现。
+
+## 光照、地面与植物
+
+[Poly Haven 资产许可](https://polyhaven.com/license)。下列资源经过裁剪、颜色转换、缩放、通道提取、法线处理、压缩或图集整理。HDR 反射和天空图用于光照，画面并非校园实拍。
+
+- [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)、[Evening Road](https://polyhaven.com/a/evening_road_01_puresky)、[Kloofendal Overcast](https://polyhaven.com/a/kloofendal_overcast_puresky)、[Park Parking](https://polyhaven.com/a/park_parking)。
+- [Asphalt 04](https://polyhaven.com/a/asphalt_04)、[Asphalt 02](https://polyhaven.com/a/asphalt_02)、[Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02)、[Concrete Tiles 02](https://polyhaven.com/a/concrete_tiles_02)、[Brick Pavement 03](https://polyhaven.com/a/brick_pavement_03)、[Snow 02](https://polyhaven.com/a/snow_02)。
+- [Leafy Grass](https://polyhaven.com/a/leafy_grass)、[Bark Platanus](https://polyhaven.com/a/bark_platanus)、[Fir Tree 01](https://polyhaven.com/a/fir_tree_01)、[Island Tree 01](https://polyhaven.com/a/island_tree_01)、[Jacaranda Tree](https://polyhaven.com/a/jacaranda_tree)。
+- [Terrazzo Tiles](https://polyhaven.com/a/terrazzo_tiles)、[White Plaster 02](https://polyhaven.com/a/white_plaster_02)、[Wood Table 001](https://polyhaven.com/a/wood_table_001)。
+
+## 东南大学九龙湖校区
+
+建筑由游戏中的程序几何生成。学校和设计单位的公开介绍用于核对位置、体量和少数特征。没有把学校照片或第三方图纸放进场景。入口、可通行区域、房间划分、家具与动线为近似设计，不提供现实通行指引。
+
+| 场馆 | 参照 | 游戏中的取舍 |
+|---|---|---|
+| 李文正图书馆 | [图书馆介绍](https://lib.seu.edu.cn/do/list.php?fid=626) 与 [读者指南](https://lib.seu.edu.cn/upload_files/article/1_20250909123456.pdf#page=6) | 北门接一层，南门接二层，区分东西两侧。提供借还、座位和对话任务。其余楼层与藏书位置未经逐项还原 |
+| 九龙湖游泳馆 | [竣工介绍](https://jbjsc.seu.edu.cn/2023/0412/c44715a445582/page.htm)、[开工资料](https://www.seu.edu.cn/2019/0430/c17406a271243/page.htm) 和 [设计资料](https://www.gooood.cn/natatorium-of-southeast-university-by-zhou-qi-studio-architects-and-engineers-associates-of-southeast-university.htm) | 对公开资料中的池宽差异，模型取竣工介绍的 25 米，池长 50 米。加入分道线、看台、出发台和个人计时 |
+| 九龙湖体育馆 | [东大场馆资料](https://xxgk.seu.edu.cn/2014/0530/c10805a68705/page.htm)、[建设资料](https://jbjsc.seu.edu.cn/2017/0406/c18724a202518/page.htm) | 按 2,996 个固定座席和 1,480 个活动座席布置。场地和器材参考 [FIBA 场地规则](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10a.pdf#page=6) 及 [器材规格](https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-official-basketball-rules-and-basketball-equipment.pdf#page=9)。仅模拟主场和部分通道 |
+| 梅园食堂 | [东大餐饮服务介绍](https://zwc.seu.edu.cn/cyfw_61983/list.htm) | 参考公开介绍和建筑轮廓制作两层可游览空间。窗口、餐品、桌号、员工和回收路线为剧情服务 |
+
+出发页的车景和演示片均从本项目的 3D 场景取景。短片为离线分帧渲染、重新构图与剪辑的无声视频，编码为 H.264。画面帧率不能代表任一设备的实时游戏帧率。
+
+## 新增场景
+
+敞篷车、直升机、喷射背囊、球场布置和比赛动作为本项目的程序化内容。八位可选角色和场景内的路人为虚构形象。比赛使用自编的球员姓名与模拟数据。

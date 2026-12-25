@@ -25,8 +25,10 @@ def pool(d):
  X=round(x+u*c-v*s,1);Z=round(z+u*s+v*c,1)
  print('Natatorium similarity',round(hypot(c,s),4),'m/px',X,Z,'RMS residual',round(np.mean((error**2).sum(axis=1))**.5,2),'m')
  plan=[(-43,-19.8),(43,-19.8),(43,19.8),(-43,19.8)]
- p=local_shape('seu-natatorium','九龙湖游泳馆','gym',X,Z,plan,round(atan2(s,c),5),1,13.9,REFERENCE,'Estimated from a project aerial and architectural views')
- p['referenceNotes']='The 25 x 50 m pool and 7 cross vaults are documented. Massing, elevation and interior trim are visual approximations.'
+ p=local_shape('seu-natatorium','九龙湖游泳馆','gym',X,Z,plan,round(atan2(s,c),5),2,11.05,REFERENCE,'Campus aerial fit, seven intersecting vaults and a public two-level plan')
+ p['referenceNotes']='The university reports a 25 x 50 m pool and 11.05 m design height. The public floor plan places the two-level entrance wing to the west. The fit-out and game entrances are approximate.'
+ p['designSource']='https://www.seu.edu.cn/2019/0430/c17406a271243/page.htm'
+ p['completionSource']='https://jbjsc.seu.edu.cn/2023/0412/c44715a445582/page.htm'
  return p
 def update(k):
  d=read(k)
@@ -34,7 +36,7 @@ def update(k):
  if k=='seu':
   b=pool(d);d['b'].append(b)
   a=b['azimuth'];x=b['x'];z=b['z']
-  p=[[round(x+u*cos(a)-v*sin(a),2),round(z+u*sin(a)+v*cos(a),2)] for u,v in [(-25,-12.5),(25,-12.5),(25,12.5),(-25,12.5)]]
+  p=[[round(x+u*cos(a)-v*sin(a),2),round(z+u*sin(a)+v*cos(a),2)] for u,v in [(-12.7,-12.5),(37.3,-12.5),(37.3,12.5),(-12.7,12.5)]]
   d['areas']=[row for row in d['areas'] if row[4]!='Jiulonghu indoor lanes']
   d['areas'].append(['pool',[p],'swimming',p,'Jiulonghu indoor lanes',1250])
  print(k,Counter(b['s'] for b in d['b'] if b['i']))

@@ -1,7 +1,10 @@
 'use strict';
 function liWenzheng(s){
  const sand=0xccc5b3,slate=0x858b8a;
- s.block(0,0,129,94,-1.6,29.6,6,0xdce0d8,0xbab9b1,2);
+ // Keep the corner towers and the upper library, hollow out two public levels.
+ for(let i of [-1,1])s.block(42.75*i,0,43.5,94,-1.6,11.05,2,0xdce0d8,0xbab9b1,2);
+ s.block(0,0,129,94,9.45,18.55,4,0xdce0d8,0xbab9b1,2);
+ makeLibrary(s);
  for(let j of [-1,1]){
   s.block(j*81,0,34,32,-1,21,4,0xe1ddce,slate);
   s.box(j*81,20.5,0,35,1,34,sand);
@@ -32,9 +35,9 @@ function liWenzheng(s){
   for(let a of [-18,-9,9,18])s.box(a,6.8,side*53.7,1.5,11,1.5,sand)
  }
  s.box(0,9.56,47.3,16,2.48,.5,0x343d41);
- lobby(s,0,47.29,4.7,13.8,5,0xd1bc84,0x253c4a,3.58);
- s.sign('李文正图书馆',0,9.62,47.62,14,2.81,'#ffdc8b');
- s.box(0,1.9,51,45,5.6,12,stone);const low=s.stairs(0,57,40,4.7,27,.42,10);
+ // Sliding double doors replace the former solid entrance panel.
+ libraryPlaque(s);
+ s.box(0,1.878,51.925,45,5.644,9.85,stone);const low=s.stairs(0,57,40,4.7,27,.42,10);
  landingRail(s,0,57,12,4.7,low,27,.42);
  for(let a of [-1,1])for(let j=0;j<27;j++){
   const h=lerp(5.48,low+.78,j/27);s.box(a*20.4,(h+low-1)/2,57+j*.42,1,h-low+1,.44,sand)
@@ -139,6 +142,7 @@ function specialBuildings(b,site){
   case 300162243:case 300162244:eastPavilion(site(1.524));return true;
   case 300030325:jizhongHall(site(-.055));return true;
   case 300030310:liWenzheng(site(-.064));return true;
+  case 171399649:meiyuan(site(-.0354));return true;
   case 630686644:arena(site(-.064));return true;
   case 389084380:hive(site(hiveAngle));return true;
   case 49968763:heritage(site(-.69));return true;
@@ -146,6 +150,14 @@ function specialBuildings(b,site){
   case 480561924:theWave(site(1.839));return true;
   case 1488713409:academy(site(-.065));return true;
   case 1173229006:return true;
+  case 54583490:return kentLibrary(site(.327));
+  // This smaller footprint is wholly enclosed by the library above.
+  // Its uncut lower facade would pass through the reading room.
+  case 1202236080:{
+   const wing=site(.327),start=8.27;
+   wing.mass(outline(wing),start,b.h-start,3,0xd0cfc5,0xa8b6b7,2);
+   return true
+  }
   case 54583491:ishakHouse(site(-.437));return true;
   case 730956214:universitySports(site(-.08));return true;
   case 54583930:culturalCentre(site(.351));return true;
@@ -159,10 +171,10 @@ function specialBuildings(b,site){
   case 141912739:md1(site(.351));return true;
   case 141912974:md6(site(-1.214));return true;
   case 628774809:sde4(site(.327));return true;
+  case 124550688:TownGreen.auditorium(site(-.147));return true;
   case 125842215:createTower(site(.625));return true;
   case 125774787:gardenTerraces(site(0),true);return true;
   case 124549217:gardenTerraces(site(0),false);return true;
  }
  return false
 }
-

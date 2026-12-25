@@ -1,0 +1,105 @@
+{
+  "width": 1320,
+  "height": 763,
+  "quality": 0,
+  "legs": [
+    {
+      "start": "东门",
+      "end": "体育馆",
+      "passenger": "纪遥",
+      "view": "chase",
+      "metres": 143,
+      "seconds": 28.53,
+      "score": 100,
+      "bumps": 0,
+      "frames": 1676,
+      "fps": 58.75,
+      "p50": 16.7,
+      "p95": 19.8,
+      "p99": 22.1,
+      "worst": 107.3,
+      "over100": 1,
+      "crossings": [
+        1,
+        1,
+        0
+      ],
+      "probes": 0,
+      "gl": 0
+    },
+    {
+      "start": "体育馆",
+      "end": "梅园食堂",
+      "passenger": "路远",
+      "view": "cockpit",
+      "metres": 488,
+      "seconds": 70.83,
+      "score": 100,
+      "bumps": 0,
+      "frames": 4171,
+      "fps": 58.88,
+      "p50": 16.4,
+      "p95": 20.8,
+      "p99": 25.5,
+      "worst": 523.2,
+      "over100": 1,
+      "crossings": [
+        0,
+        0,
+        1
+      ],
+      "probes": 0,
+      "gl": 0
+    },
+    {
+      "start": "梅园食堂",
+      "end": "图书馆北",
+      "passenger": "顾苒",
+      "view": "chase",
+      "metres": 1261,
+      "seconds": 189.72,
+      "score": 96,
+      "bumps": 0,
+      "frames": 11341,
+      "fps": 59.78,
+      "p50": 16.6,
+      "p95": 18.9,
+      "p99": 20.7,
+      "worst": 49.4,
+      "over100": 0,
+      "crossings": [
+        0,
+        0,
+        0
+      ],
+      "probes": 0,
+      "gl": 0
+    },
+    {
+      "start": "图书馆北",
+      "end": "东门",
+      "passenger": "江老师",
+      "view": "cockpit",
+      "metres": 1288,
+      "seconds": 200.11,
+      "score": 96,
+      "bumps": 0,
+      "frames": 12004,
+      "fps": 59.99,
+      "p50": 16.5,
+      "p95": 19.9,
+      "p99": 21.8,
+      "worst": 27.4,
+      "over100": 0,
+      "crossings": [
+        1,
+        0,
+        1
+      ],
+      "probes": 0,
+      "gl": 0
+    }
+  ],
+  "ok": true,
+  "environment": "Windows、Chrome 独立测试窗口、Intel UHD Graphics 770 核显"
+}

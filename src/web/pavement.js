@@ -137,7 +137,7 @@ function roadSurface(){
  }
  for(let k in builders){
   const tex=k==='curb'?null:streetTexture(k);
-  let m=new T.MeshLambertMaterial({map:tex,vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:k==='path'?-1:-2});
+  let m=new T.MeshStandardMaterial({map:tex,vertexColors:true,side:T.DoubleSide,metalness:0,roughness:.83,envMapIntensity:.36,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:k==='path'?-1:-2});
   let o=builders[k].build(m,false,false);
   if(o){
    partition(o,520,k==='curb'?485:k==='path'?570:780);

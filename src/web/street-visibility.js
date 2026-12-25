@@ -1,0 +1,204 @@
+'use strict';
+// Original static tiles stay intact for selection, export and shadow
+// baking. A low camera sees only a sliver of each tile. Compact its visible instances
+// into at most one draw per material and level of detail, separately for each lens.
+const StreetView=(()=>{
+ const banks=[];
+ const frustum=new T.Frustum(),pv=new T.Matrix4();
+ const suppressed=[];
+ const hide=o=>{if(o?.visible){suppressed.push(o);o.visible=false}};
+ function reset(){banks.length=0}
+ function source(parent,items,options){
+  if(!items.length)return;
+  let count=0;for(const t of items)count+=t.near.count;
+  if(!count)return;
+  const first=items[0];
+  const bank={parent,items,options,count,cache:[],max:options.max||2600,threshold:options.threshold||500,
+   detail:options.detail?.distance||0,form:!!options.form,type:options.type||'',span:options.span||260};
+  // Keep a conservative bound for an arbitrarily rotated and scaled instance.
+  let radius=0;
+  for(const obj of [first.near,first.detail,first.far]){
+   if(!obj)continue;
+   const g=obj.geometry;
+   if(!g.boundingSphere)g.computeBoundingSphere();
+   radius=Math.max(radius,g.boundingSphere.radius+g.boundingSphere.center.length())
+  }
+  for(const t of items){
+   const m=t.near.instanceMatrix.array;
+   const cols=t.projection=new Float32Array(2*t.near.count);
+   for(let j=0;j<t.near.count;j++){
+    const a=16*j,w=m[a]**2+m[a+2]**2,h=m[a+5]**2,d=m[a+8]**2+m[a+10]**2;
+    const max=Math.sqrt(Math.max(w,h,d));
+    cols[j*2]=bank.form?.56*Math.sqrt(w+h+d):radius*max;
+    cols[j*2+1]=bank.form?Math.max(105,Math.min(1040,max*68+Math.sqrt(Math.min(w,h,d))*112)):1
+   }
+  }
+  banks.push(bank)
+ }
+ function make(bank,view){
+  const first=bank.items[0],root=new T.Group();
+  root.visible=false;root.name='Street view';world.add(root);
+  const proxy=template=>{
+   if(!template||!template.material.visible)return null;
+   const o=new T.InstancedMesh(template.geometry,template.material,bank.count);
+   o.name='View '+(bank.type||'props')+' / '+template.geometry.id;
+   o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(bank.count*3),3);
+   o.userData.transient=true;o.count=0;o.frustumCulled=false;
+   o.receiveShadow=template.receiveShadow;o.castShadow=false;
+   o.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   o.instanceColor.setUsage(T.DynamicDrawUsage);
+   root.add(o);return o
+  };
+  const entry={root,a:proxy(first.near),b:proxy(first.far),c:proxy(first.detail),mid:proxy(bank.options.middle)};
+  bank.cache[view]=entry;return entry
+ }
+ function put(o,m,c,j){
+  const to=o.count,a=o.instanceMatrix.array,b=o.instanceColor.array;
+  const u=to*16,p=j*16;
+  a[u]=m[p];a[u+2]=m[p+2];a[u+5]=m[p+5];a[u+8]=m[p+8];a[u+10]=m[p+10];
+  a[u+12]=m[p+12];a[u+13]=m[p+13];a[u+14]=m[p+14];
+  b[to*3]=c[j*3];b[to*3+1]=c[j*3+1];b[to*3+2]=c[j*3+2];
+  o.count++
+ }
+ function upload(mesh){
+  if(!mesh)return;
+  mesh.visible=mesh.count>0;
+  if(!mesh.visible)return;
+  for(const attr of [mesh.instanceMatrix,mesh.instanceColor]){
+   attr.clearUpdateRanges();attr.addUpdateRange(0,attr.itemSize*mesh.count);attr.needsUpdate=true
+  }
+ }
+ function inFrustum(x,y,z,r){
+  for(let j=0;j<6;j++){
+   const p=frustum.planes[j],n=p.normal;
+   if(n.x*x+n.y*y+n.z*z+p.constant < -r)return false
+  }
+  return true
+ }
+ function filter(bank,entry,pos,view){
+  const {a,b,c,mid}=entry;
+  if(a)a.count=0;if(b)b.count=0;if(c)c.count=0;if(mid)mid.count=0;
+  const {type}=bank,trees=['pine','elm','limbs','fir','trunk','palm'].includes(type);
+  const f=view?.365:[.64,1,1.51][quality];
+  const alt=Math.max(0,pos.y-height(pos.x,pos.z));
+  const airborne=view?0:T.MathUtils.smoothstep(alt,43,254);
+  const crown=type==='elm'||type==='pine'||type==='palm';
+  const max=view?Math.min(328,bank.max*.47):lerp(
+   Math.min(bank.max*f,trees?[525,845,1200][quality]:[710,1220,1610][quality]),
+   crown?D.r*2.89:bank.form?bank.max*1.18:bank.max*f,airborne);
+  let nearRange=trees?Math.min(265*f,bank.threshold):bank.threshold*f;
+  const specimen=!!bank.options.species;
+  const spriteRange=specimen?max+17:mid?[420,647,965][quality]*(1.-.44*airborne):0;
+  let detail=bank.detail*f;
+  switch(type){
+   case 'elm':case 'pine':detail=[42,76,125][quality];break;
+   case 'limbs':case 'fir':detail=[21,36,74][quality];break;
+   case 'trunk':detail=[24,47,88][quality];break;
+  }
+  if(specimen&&type==='limbs'){
+   nearRange=view?20:snowAmount.value&&bank.options.species!=='camphor'?[166,252,384][quality]:[42,76,125][quality]
+  }
+  if(view)detail=Math.min(detail,19.5);
+  if(!quality&&!bank.options.lowDetail)detail=0;
+  const stems=type==='limbs'&&!specimen&&(!snowAmount.value||tropic);
+  const twigRange=view?34:[68,126,202][quality];
+  const forms=bank.form?Math.max(f,f+airborne*.372):f;
+  const reach=(max+bank.span*.91+24)**2;
+  for(const t of bank.items){
+   if((t.x-pos.x)**2+(t.z-pos.z)**2>reach)continue;
+   const mesh=t.near,s=mesh.boundingSphere;
+   if(s&&!inFrustum(s.center.x,s.center.y,s.center.z,s.radius+26))continue;
+   const m=mesh.instanceMatrix.array,col=mesh.instanceColor.array,project=t.projection;
+   for(let j=0;j<mesh.count;j++){
+    const x=m[16*j+12],y=m[16*j+13],z=m[16*j+14],r=project[2*j];
+    const d=(x-pos.x)**2+(y-pos.y)**2+(z-pos.z)**2;
+    if(d>(max+r)**2||bank.form&&d>(project[j*2+1]*forms+r+46)**2||stems&&d>twigRange*twigRange)continue;
+    if(!inFrustum(x,y,z,r+1.28))continue;
+    if(type==='tassel'&&d>(view?19:[42,76,125][quality])**2)continue;
+    const dst=c&&d<detail*detail?c:
+     mid&&d<spriteRange*spriteRange&&(specimen||d>alt*alt*1.76)?mid:
+     b&&d>nearRange*nearRange?b:a;
+    if(dst)put(dst,m,col,j)
+   }
+  }
+  upload(a);upload(b);upload(c);upload(mid)
+ }
+ let shadowTarget,shadowCamera;
+ function refreshShadows(){
+  // Use the renderer's regular light and shadow lifecycle with a tiny, empty
+  // view high above the world. Its directional shadow frustum follows the sun.
+  if(!shadowCamera){
+   shadowCamera=new T.OrthographicCamera(-.1,.1,.1,-.1,.1,.3);
+   shadowCamera.position.set(0,4900,0);
+   shadowTarget=new T.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false})
+  }
+  const active=renderer.getRenderTarget();
+  try{renderer.setRenderTarget(shadowTarget);renderer.render(scene,shadowCamera)}
+  finally{renderer.setRenderTarget(active)}
+ }
+ function render(cam,view=0){
+  const at=cam.position;
+  if(!view&&!window.ready){
+   renderer.render(scene,cam);return
+  }
+  // The cached directional map needs off-camera casters too. Bake it from the
+  // original world once, then always draw the same street LOD on the colour pass.
+  if(!view&&renderer.shadowMap.needsUpdate&&renderer.shadowMap.enabled&&sun.castShadow){
+   refreshShadows()
+  }
+  cam.updateMatrixWorld(true);
+  frustum.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  const hall=Venues.arena;
+  if(!view&&hall?.enclosed(cam)){
+   try{
+    for(const o of world.children)if(o!==hall.root&&o!==Venues.library?.wayline)hide(o);
+    for(const p of StreetLife.people)if(p.rig&&(!p.indoor||!inFrustum(p.x,p.y+.921,p.z,1.911)))hide(p.rig.root);
+    for(const o of hall.shutters){o.visible=true;o.material.color.set(lights==='night'?0x1e3140:lights==='gold'?0xffd8aa:0xe4f5ff)}
+    renderer.render(scene,cam)
+   }finally{
+    for(const item of suppressed)item.visible=true;suppressed.length=0;
+    for(const o of hall.shutters)o.visible=false
+   }
+   return
+  }
+  try{
+   StreetIndex.draw(cam,view,hide,inFrustum);
+   for(const r of Venues.rooms){
+    if(!r.root.visible||r===Venues.current)continue;
+    const q=Venues.local(r.site,at);
+    const x=r===Venues.library?23:44,z=r===Venues.library?52:r===Venues.pool?21:39;
+    const dist=Math.hypot(Math.max(0,Math.abs(q.x)-x),Math.max(0,Math.abs(q.z)-z));
+    const overhead=Math.abs(q.y-4.6);
+    if(dist>(view?36:[47,65,102][quality])||overhead>38)hide(r.root);
+    if(dist>(view?22:[32,51,79][quality]))for(const d of r.doors)for(const [,o] of d.parts)hide(o)
+   }
+   for(const bank of banks){
+    if(!bank.parent.visible)continue;
+    hide(bank.parent);
+    const entry=bank.cache[view]||make(bank,view);
+    entry.root.visible=true;
+    filter(bank,entry,at,view)
+   }
+   for(const p of StreetLife.people){
+    if(p.rig&&(!inFrustum(p.x,p.y+.92,p.z,1.9)||view&&(p.x-at.x)**2+(p.z-at.z)**2>(view===3?13:23)**2))hide(p.rig.root)
+   }
+   if(view){
+    if(view!==1){hide(TyreTraces.dust);hide(TyreTraces.marks)}
+    if(view===3){
+     hide(waterMesh);
+     for(const o of world.children)if(o.material?.userData?.surface||o.material===groundMaterial)hide(o);
+     for(const room of Venues.rooms)if(room!==Venues.current)hide(room.root)
+    }
+    hide(precipitation);
+    hide(meadow?.flower);hide(meadow?.grass);hide(meadow?.tips);
+    for(const r of Venues.rooms)if((r.site.x-at.x)**2+(r.site.z-at.z)**2>104**2)hide(r.root)
+   }
+   renderer.render(scene,cam)
+  }finally{
+   for(const item of suppressed)item.visible=true;suppressed.length=0;
+   StreetIndex.finish();
+   for(const bank of banks)if(bank.cache[view])bank.cache[view].root.visible=false
+  }
+ }
+ return {source,render,reset}
+})();

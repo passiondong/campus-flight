@@ -1,42 +1,53 @@
 # 云游校园 · Campus Flight
 
-**[在线游览四校](https://passiondong.github.io/campus-flight/)** · [下载完整离线包](https://github.com/passiondong/campus-flight/releases/latest/download/CampusFlight-Offline.zip)（268 MB，含四校 GLB 模型和 1080p 视频） · [版本说明与校验值](https://github.com/passiondong/campus-flight/releases/latest)
+**[在线游玩 · Play in browser](https://passiondong.github.io/campus-flight/)**　·　[直达九龙湖](https://passiondong.github.io/campus-flight/CampusFlight.html?drive=sl63#seu)　·　[新国大漫步](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=central&avatar=1#nus)
 
-从西安的钟塔飞到新加坡的热带山坡。用浏览器探索四座三维校园，在夏天和冬天之间切换，也可以降到地面，沿步道寻找下一栋楼。
+开一辆敞篷车从东南大学九龙湖东门出发，在湖边停下看日落。到橘园看一场全场篮球赛，或换上飞行装备从树梢掠过。新加坡的旅程可以从大学城草坪开始，穿过廊下的自习区，再到中央图书馆坐坐。
 
-**Explore four campuses in China and Singapore in a browser.** Fly, walk, follow a route or inspect the satellite map. The standalone HTML works offline with WebGL 2.
+**An independent four-campus exploration game made with Three.js and WebGL 2.** Choose walking, driving, a helicopter, personal flight or a free camera. The interface is in Chinese.
 
-| 西安电子科技大学 · 南校区 | 东南大学 · 九龙湖校区 |
-|:---:|:---:|
-| ![西电钟塔](docs/preview/xdu-summer.jpg) | ![东大冬景](docs/preview/seu-winter.jpg) |
-| **XDU** · 115 个轮廓 · 21 处地标 · 5 条航线 | **SEU** · 202 个轮廓 · 23 处地标 · 7 条航线 |
-| **新加坡国立大学 · 肯特岗校区** | **南洋理工大学 · 云南园校区** |
-| ![NUS 大学城](docs/preview/nus-summer.jpg) | ![NTU The Hive](docs/preview/ntu-summer.jpg) |
-| **NUS** · 445 个轮廓 · 18 处地标 · 7 条航线 | **NTU** · 353 个轮廓 · 18 处地标 · 8 条航线 |
+![从东南大学九龙湖校区东门出发的敞篷车](docs/gallery/garage/seu-sl63-summer-day.webp)
 
-场景截图使用 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的地图数据、Mapzen Terrain Tiles 和 ESA WorldCover。Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026). [完整署名和处理说明](docs/SOURCES.md)
+[玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [早期漫游短片，约 57 秒](docs/CampusFlight.mp4)
 
-## 第一次游览
+## 先玩起来
 
-1. 下载并解压仓库，在 Chrome 或 Edge 打开 `docs/index.html`。选校区和季节，点「自由飞行」或任选一条低空航线。只带走一个文件时，保存 `docs/CampusFlight.html` 即可。GitHub 文件浏览页展示的是源码。
-2. 鼠标拖动环视，**WASD** 移动，**E / Q** 升降，**Shift** 加速。**G** 落地或起飞，**R** 回全景，**H** 查看帮助。
-3. **M** 展开地图，点「卫星」比较底图和建筑，或自己规划航线。**F** 可搜索楼名和编号。试试输入 `The Hive`，再按 **O** 绕楼一周。**P** 保存截图。
+**打开已发布的网站**　选一所学校和出发方式。点击画面右上「分享」，可以复制带有出发地点、角色、画质、季节和光线的游戏链接。个人收藏、记录和本地导入的资源保存在自己的设备上。
 
-中国两校的冬季会落雪，新加坡冬季默认是雨季，可在设置里打开想象中的飘雪。卡顿时选择「流畅」，关闭车流和人群。播放环境声需要手动开启。
+**在本机运行仓库**　在仓库根目录执行下面的命令，用浏览器打开 [本机出发页](http://127.0.0.1:8080/)。网页和资源都已经生成。
 
-[游览手册](docs/README.md) · [80 秒实机预览](docs/CampusFlight.mp4) · [开发与测试](BUILD.md) · [离线版验证记录](docs/验证报告.md)
+```sh
+python -m http.server 8080 --bind 127.0.0.1 --directory docs
+```
 
-## 场景与数据
+**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 16.8 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
 
-| 要做的事 | 从哪里开始 |
-|---|---|
-| 调整建筑、天气或视角 | 用 `src/web/index.html` 调试，从 [前端源文件](src/web/) 修改，再运行 `python site_build.py --player-only` |
-| 对照建筑与模型 | [建筑表](docs/data/buildings.csv) 的 `scene_id` 能对应到 GLB 节点和搜索框。[建筑参考](docs/data/建筑参考资料.md) 记录逐栋依据 |
-| 在 GIS 中查看 | [校界](docs/data/boundary.geojson)、[地标](docs/data/stops.geojson) 及 [四校轮廓](docs/data/) 使用近似 WGS84 经纬度。各校局部原点和比例见 [index.json](docs/data/index.json) |
-| 导出可编辑静态模型 | 按 [开发指南](BUILD.md) 重新生成四个夏季 GLB，用 Blender 导入。网页可独立运行，无需加载 GLB |
+## 换一种出发方式
 
-共 1,115 个校内或与校界相交的建筑轮廓，含顶棚、附属结构与分片，其中 3 个并入相邻楼体。80 处地标、27 条预设低空航线。楼高、外观和入口有估算成分，地形经过平滑。项目为独立的虚拟游览作品，与四校无官方隶属关系。请勿用作测绘、工程或现实通行指引。
+| 场景 | 可以试试 |
+| --- | --- |
+| 东南大学九龙湖校区 | 李文正图书馆、东门、湖畔、室内体育馆、游泳馆、梅园食堂，三处室外篮球场各有两场 5 对 5 比赛。沿道路可到江宁无线谷示意街区 |
+| 新加坡国立大学肯特岗校区 | 大学城 Town Green、教育资源中心、露天自习桌、CREATE、University Hall。中央图书馆西侧台阶通往可入座的阅览室 |
+| 西安电子科技大学南校区 | 从钟塔前的广场漫步，沿教学楼中轴飞行，比较夏季与冬季 |
+| 南洋理工大学云南园校区 | 沿南大牌坊进入花园，走进 The Hive 天井或 Gaia 的连廊 |
 
-## 署名与复用
+![九龙湖图书馆](docs/gallery/lake.webp) ![橘园球场](docs/gallery/spurs.webp)
+![新国大草坪](docs/gallery/utownwalk.webp) ![中央图书馆室内](docs/gallery/reading.webp)
 
-地图及从 OpenStreetMap 派生的数据库遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。Three.js 采用 [MIT 许可](docs/THREE-LICENSE.txt)。其余数据各有来源与条件，详见 [NOTICE](NOTICE.md) 和 [数据来源](docs/SOURCES.md)。
+- 按底栏按钮或 `1–5` 在漫步、驾驶、直升机、矢量飞行和自由飞行间切换。`Shift+J` 展开「更多」。
+- `F` 或 `Enter` 上下载具，`C` 换视角，`F2` 换角色，`X` 与人或设施互动，`/` 搜索，`H` 查看帮助。
+- `7`、`8`、`9` 在东大进入不同主场，`N` 换对手，`B` 看统计，`X` 回到场边。
+- 校园默认和平漫游，可选自由战斗。动作场景含虚构人物受伤、血迹和破坏效果。可关闭血迹。右上角「可恢复」或 `Backspace` 重置人物和现场。
+- 电脑建议使用开启图形加速的新版 Chrome 或 Edge。手机可以横屏操作，左手移动、右手滑动环视。集成显卡或手机优先试「流畅」。
+
+## 离线文件和历史版本
+
+在 [出发页](https://passiondong.github.io/campus-flight/#files) 下载当前四校离线版，约 16.8 MB。手机推荐直接打开 [游戏网址](https://passiondong.github.io/campus-flight/)。原有的 [v1.0.0 历史发行包](https://github.com/passiondong/campus-flight/releases/tag/v1.0.0) 仍提供早期模型与视频，场景与当前网页版本存在差异。
+
+## 地图和复用
+
+[建筑表](docs/data/buildings.csv) · [地标](docs/data/stops.geojson) · [校界](docs/data/boundary.geojson) · [地理来源](docs/SOURCES.md) · [街景与角色素材](docs/STREET-ASSETS.md) · [许可说明](NOTICE.md)
+
+数据库包含 1,144 条建筑记录，其中 29 条是东大校外的无线谷街区示意。图鉴包括 85 处地标与 27 条预设航线。地形、楼高、室内和比赛位置有估算。场景用于娱乐，不适合作为测绘或现实导航依据。
+
+底图与派生数据包含 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的资料，遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。地形、影像、模型和依赖各自保留署名与使用条款。角色与故事为虚构创作，校名、球队名和车型名称仅用于识别。项目独立制作，与校方、联盟、车企和设备制造商无隶属关系。

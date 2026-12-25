@@ -6,7 +6,7 @@
   "film": [
     1920,
     1080,
-    80
+    56.866667
   ],
   "deep_link_and_playback": true,
   "landmark": "艺术、设计与媒体学院",
@@ -22,9 +22,10 @@
   "interactive_plan": "自选航线 · 647 m",
   "local_restore": true,
   "synthetic_gamepad": true,
+  "gamepad_board_and_exit": true,
   "offline_audio": {
-    "rms": 0.02880649879136721,
-    "peak": 0.13067516684532166
+    "rms": 0.02914471897266144,
+    "peak": 0.12896956503391266
   },
   "external_requests": 0,
   "errors": []

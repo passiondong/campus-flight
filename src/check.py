@@ -1,7 +1,7 @@
 import json,sys
 from pathlib import Path
 from math import *
-def read(k):return json.loads(Path('web/'+k+'.js').read_text(encoding='utf8').split('=',1)[1][:-1])
+def read(k):return json.loads(Path('web/'+k+'.js').read_text(encoding='utf8').split('=',1)[1].strip().removesuffix(';'))
 if __name__=='__main__':
  for k in sys.argv[1:]:
   d=read(k)

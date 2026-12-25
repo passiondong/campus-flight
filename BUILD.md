@@ -2,13 +2,14 @@
 
 ## 运行和修改网页
 
-使用支持 WebGL 2 的 Chrome 或 Edge 打开 `docs/index.html` 游览，打开 `src/web/index.html` 调试。无需密钥、服务器或 npm。完整 HTML 在 `docs/CampusFlight.html`，不依赖 GLB。地图与季节数据已经存入四个校区脚本。
+在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1 --directory docs`，用 Chrome 或 Edge 打开 [本地网站](http://127.0.0.1:8080/)。`docs/CampusFlight.html` 需要同目录下的 `play/`，请一起部署。离线单文件由下方命令生成，位置为 `src/release/CampusFlight.html`。也可在出发页点击「下载四校离线版」。运行游戏无需地图密钥或独立 GLB。
 
 - `src/web/{xdu,seu,nus,ntu}.js` 保存处理后的四校场景和卫星底图，`lanes.js` 包含道路数据。
 - 从 `routes.js`、`flybys.js` 修改地标和航线，从 `world.js`、`detail.js`、`frontage.js` 和各建筑脚本修改外观。季节、导航和声音从 `climate.js`、`ui.js` 和 `sound.js` 进入。
-- 导览来自 `src/guide-template.html`、`guide.css` 和 `registry.js`。静态站点提供独立网页和地理文件下载，完整离线导览另有 GLB 下载。
+- 出发页来自 `src/portal/home.html`、`home.css` 和 `home.js`。四校地图来自 `src/guide-template.html`、`guide.css` 和 `registry.js`。静态站点提供独立网页和地理文件下载，完整离线导览另有 GLB 下载。
+- 驾驶、路人、室内、活动和照片功能的源代码在 `src/web/`。[源码指南](src/README.md)列出了各模块和测试方法。提前处理的游戏素材随 `street-assets.js` 一起打包，运行时无需请求外网。
 
-在仓库根目录使用 Python 3.12。只同步三维网页可用标准库完成。
+在仓库根目录使用 Python 3.12。只构建三维网页和离线游戏可用标准库完成。重建游戏和站点统一使用仓库根目录的 site_build.py。src/pack.py 仅供历史导出流程使用。
 
 ```sh
 python site_build.py --player-only
@@ -23,7 +24,7 @@ python site_build.py
 
 ## 测试
 
-建议在虚拟环境中安装依赖。用环境变量 `CAMPUS_CHROME` 指向已安装的 Chrome 可执行文件，也可安装 Playwright Chromium。Chromium 需要 WebGL 2，视频测试需要 H.264 和 AAC 支持，建议使用 Chrome。
+建议在虚拟环境中安装依赖。用环境变量 `CAMPUS_CHROME` 指向已安装的 Chrome 可执行文件，也可安装 Playwright Chromium。Chromium 需要 WebGL 2，视频测试需要 H.264 支持，建议使用 Chrome。
 
 ```sh
 python -m pip install playwright Pillow shapely
@@ -31,7 +32,25 @@ python -m playwright install chromium
 python smoke_test.py
 ```
 
-脚本在本机临时端口托管 `docs`。它依次从导览进入四个冬季场景，检查卫星图、航线和地标数、预览片播放、资料链接，以及手机和桌面宽度下的排版。结束时关闭浏览器和服务。离线版的历史测试结果见 [验证记录](docs/验证报告.md)。
+脚本在本机临时端口托管 `docs`。它检查出发页的 144 张车型天气预览、四校驾驶与地图入口、顺风车、卫星图、航线和地标数、预览片播放、资料链接，以及手机和桌面排版。结束时关闭浏览器和服务。离线版的测试结果见[验证记录](docs/验证报告.md)。
+
+## 发布到 GitHub Pages
+
+1. 先在本机检查 `docs/index.html` 和 `docs/atlas.html`，确认键鼠、地图和短片工作正常。请保留 `docs/.nojekyll`、署名、数据文件和第三方许可。只上传本仓库，不包含额外的模型压缩包、浏览器资料或个人存档。
+2. 建议通过 Git 或 GitHub Desktop 提交整个目录。项目的图片和源文件较多，[GitHub 网页上传](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository)每批最多 100 个文件，单文件上限为 25 MiB。大型 GLB 可作为单独的发行附件管理。
+3. 如在个人账号新建一个空仓库，以下命令在包含本文件的项目根目录执行。将 `YOUR-NAME` 和仓库名替换为自己的信息。已有仓库请采用现有 Git 工作流，先核对差异。
+
+```sh
+git init -b main
+git add .
+git status --short
+git commit -m "Publish the four-campus explorer"
+git remote add origin https://github.com/YOUR-NAME/campus-flight.git
+git push -u origin main
+```
+
+4. 参考 [GitHub Pages 官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)，在仓库的 **Settings → Pages** 里选择 **Deploy from a branch**，指定 **main**、**/docs** 后保存。部署完成后从 Pages 提供的地址访问，确认能进入东大和另外三个校区。
+5. 如需允许他人复用自己创作的代码，请单独确定适用的许可及范围。[NOTICE](NOTICE.md)、[地图来源](docs/SOURCES.md)与[游戏素材](docs/STREET-ASSETS.md)说明第三方内容及数据库的条件。
 
 ## 重新导出 GLB 和资料
 

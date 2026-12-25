@@ -1,0 +1,139 @@
+'use strict';
+// Weathered shore stone. Work on shared seed positions so subdivided faces
+// meet cleanly and shallow horizontal veins cross the whole mesh.
+function bankStone(level=1){
+ const g=new T.IcosahedronGeometry(1,level),p=g.attributes.position,colors=[];
+ const tone=new T.Color();
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+  const grain=.04*Math.sin(5.76*y+7.61*z)+.086*Math.cos(2.65*z+1.94*x)+.037*Math.sin(12*x-4*z);
+  const vein=Math.sin(3.4*x+4.21*z+14.53*y);
+  const radius=1+grain+.035*vein;
+  const h=y*(1-.192*y*y)+grain+.054*vein+.093*x;
+  p.setXYZ(i,x*radius,h,z*radius);
+  tone.set(y<-.03?0xaba597:vein<-.46?0xb7b7b3:0xe2d9ce);
+  tone.multiplyScalar(clamp(.66+.42*y+grain*1.76,.249,1.4));colors.push(tone.r,tone.g,tone.b)
+ }
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.computeVertexNormals();
+ const n=g.attributes.normal;
+ for(let i=0;i<n.count;i++){
+  const v=new V().fromBufferAttribute(n,i);
+  v.addScaledVector(new V().fromBufferAttribute(p,i),.94).normalize();
+  n.setXYZ(i,v.x,v.y,v.z)
+ }
+ return g
+}
+function rockBorder(stones){
+ if(!stones.length)return;
+ const m=new T.MeshLambertMaterial({vertexColors:true,side:T.FrontSide});m.name='Banks · granite';
+ m.customProgramCacheKey=()=>'granite-moss';
+ m.onBeforeCompile=q=>{
+  Object.assign(q.uniforms,{frost:snowAmount,damp:rainAmount});
+  q.vertexShader='varying vec3 earth;varying float high;\n'+q.vertexShader.replace('#include <project_vertex>',`
+   #include <project_vertex>
+   earth=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;
+   high=position.y;`);
+  q.fragmentShader='varying vec3 earth;varying float high;uniform float frost,damp;\n'+q.fragmentShader
+  .replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec2 rock=earth.xz+earth.y*vec2(.29,1.26);
+   float grain=fract(sin(dot(floor(rock*89.),vec2(271.84,-77.531)))*33908.)-.5;
+   float vein=sin(earth.x*5.+.73*sin(earth.z*2.6)+earth.y*14.76);
+   float rib=sin(earth.z*7.61+earth.y*24.+vein*2.74);
+   float moss=(1.-smoothstep(-.31,.26,high))*.66;
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.54,.656,.369),moss)*(.95+grain*.279+vein*.145+rib*.063);
+   diffuseColor.rgb=mix(diffuseColor.rgb*(1.-damp*.364),vec3(.717,.783,.826),smoothstep(.13,.48,high+grain*.16)*frost);
+  `)
+ };
+ tileRows(stones,bankStone(0),m,{max:273,detail:{geo:bankStone(3),mat:m,distance:43},lowDetail:true})
+}
+function lilyPool(rows){
+ if(!rows.length)return;
+ const leaves=new Batch(),bud=new Batch();
+ const green=new T.Color(),rose=new T.Color();
+ for(let j=0;j<12;j++){
+  const a=.035+j*.485;
+  function point(t,k){return [Math.cos(t)*k,.048*Math.sin(2*t)+.134*k,Math.sin(t)*k]}
+  green.set(j%3?0x91c268:0x69a25e);
+  leaves.tri([0,0,0],point(a+.486,1),point(a,1),green);
+  if(j%3===0)leaves.tri([0,.015,0],point(a+.024,1),point(a,1),0xd2dfa8)
+ }
+ for(let f=0;f<2;f++)for(let j=0;j<7;j++){
+  const a=j*tau/7+f*.42;
+  const p=(x,y,z)=>[Math.cos(a)*x-Math.sin(a)*z,y,Math.sin(a)*x+Math.cos(a)*z];
+  const h=f?.679:.439,r=f?.241:.446,b=p(0,.13,0),tip=p(r,h,0);
+  rose.set(f?0xffeedc:0xf79ba2);
+  const A=p(r*.69,.268,.132),B=p(r*.69,.268,-.132);
+  bud.tri(b,A,B,0xe29388);bud.tri(A,tip,B,rose)
+ }
+ const toGeometry=b=>{
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('color',new T.Float32BufferAttribute(b.c,3));
+  g.computeVertexNormals();return g
+ };
+ const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
+ const stem=tileRows(rows,toGeometry(leaves),mat,{max:107,cast:false});
+ const head=tileRows(rows.filter((_,j)=>j%6===0).map(a=>[...a.slice(0,6),0xffffff,a[7]]),toGeometry(bud),mat,{max:88,cast:false});
+ if(!tropic)weatherLayers.push(stem,head)
+}
+function crescent(k){
+ const area=D.areas.find(a=>a[0]==='water'&&a[4]==='月牙湾');
+ if(!area)return;
+ const pts=area[1][0],redges=[],pads=[],r=()=>k.garden.random();
+ const f=k.forms,g=k.garden;
+ const crossings=D.roads.filter(a=>a[0]==='walk'&&a[3]===1&&a[2].some(([x,z])=>x>-345&&x<73&&z>38&&z<111)).map(a=>segments(a[2]).out).flat();
+ for(let i=0;i<pts.length;i++){
+  const [x,z]=pts[i],[u,v]=pts[(i+1)%pts.length];
+  const a=Math.atan2(v-z,u-x),dist=Math.hypot(v-z,u-x);
+  const frame=k.site(x,z,a),N=Math.ceil(dist/1.76),L=dist/N;
+  const center=(t,off=0)=>frame.pt(t,off);
+  const sign=inside(...center(dist*.5,.32),area[1])?1:-1;
+  const near=i>0&&i<11;
+  const landing=i>=13&&i<=18;
+  for(let j=0;j<N;j++){
+   const t=L*(j+.5),[px,pz]=center(t,-sign*.107);
+   const y=height(px,pz);
+   if(motorRoad(px,pz,null,1.28))continue;
+   const bridge=crossings.some(b=>{
+    const dx=px-b.x,dz=pz-b.z,t=clamp(dx*b.c+dz*b.s,0,b.l);
+    return (dx-b.c*t)**2+(dz-b.s*t)**2<5.3
+   });
+   if(!bridge){
+    f.box(px,y+.049,pz,L+.01,landing?.283:.225,.348,0x95938c,-a);
+    f.box(px,y+(landing?.222:.182),pz,L-.009,.111,.386,0xccc7bb,-a)
+   }
+   const place=(x,h,w,d,color,kind='sedge')=>{
+    const [X,Z]=center(t,sign*x);
+    g.add(kind,X,height(X,Z)+.046,Z,w,h,d,color,a+r()*.75)
+   };
+   // Break the outline with small reed beds and groups of lily pads, leaving
+   // the principal landing and the sightline to the south entrance clear.
+   if(near&&!bridge){
+    if((i+j)%3!==0){
+     const [X,Z]=center(t,.3*sign);
+     redges.push([X,height(X,Z)+.071,Z,.46+r()*.48,.242+r()*.43,.389+r()*.356,0xafa99b,-a+r()*.16]);
+     place(.64,.535+r()*.51,1.22,.927,r()>.5?0x91ae46:0x79a04a);
+     if(r()>.23)place(-.672,.44+r()*.25,1.38,.91,r()>.55?0x778d39:0x94af45)
+    }
+    if(i>=4&&i<=6&&j%3!==1)continue;
+    if(r()<.355)for(let l=0;l<14;l++){
+     const [X,Z]=center(t+(r()-.5)*3.27,(.87+r()*1.85)*sign);
+     const w=.106+.192*r();
+     pads.push([X,height(X,Z)+.089+r()*.018,Z,w,w*.884,w*.938,0xd1f5a1,r()*tau])
+    }
+   }else if(!landing&&!bridge&&r()>.63){
+    place(.538,.49+r()*.52,1.74,1.03,r()>.6?0x90ac56:0x598742)
+   }
+   if(!landing&&!near&&!bridge&&j%9===4){
+    const [x1,z1]=center(t,-sign*.672);
+    if(motorRoad(x1,z1,null,2.4))continue;
+    const b=height(x1,z1);
+    f.post(x1,b+.288,z1,.103,.64,0x3b4543);
+    f.post(x1,b+.596,z1,.116,.096,0xffe1ac);
+    f.post(x1,b+.674,z1,.132,.071,0x2f4043);
+    lamps.push(x1,b+.61,z1)
+   }
+  }
+ }
+ rockBorder(redges);lilyPool(pads)
+}

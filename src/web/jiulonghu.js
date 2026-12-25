@@ -5,15 +5,31 @@ function arena(s){
  const aluminium=0xc5ced3,grey=0x98a4ac,base=0xa5a4a1;
  const n=32;
  let ring=(r,N=96)=>s.ring(0,-1.3,r,N,.881);
- s.mass(ring(43.2),-3,12.5,2,0xe9e9df,0xcac8c0,2);
+ // The lower façade has two working entrances. Index the occupied annulus
+ // without enclosing the floor or the upper landing in a solid prism.
+ const shell=ring(43.2),inner=ring(42.85);
+ for(let i=0;i<shell.length;i++){
+  const j=(i+1)%shell.length,[x,z]=shell[i],[u,v]=shell[j];
+  const door=Math.abs((z+v)*.5)<5.72;
+  const top=door?6.53:9.54;
+  const quad=[shell[i],shell[j],inner[j],inner[i]];
+  recordPrism(s,quad,-2.32,top);
+  s.walls[2].quad(s.v(x,-2.32,z),s.v(u,-2.32,v),s.v(u,top,v),s.v(x,top,z),0xebefe9,.235,.5,s.i)
+ }
  s.belt(ring(43.2),ring(51.2),4.57,5.88,0xc3c2bc);
  s.belt(ring(51.2),ring(51.2),5.88,6.51,pearl);
  s.belt(ring(51.2),ring(43.2),6.51,6.51,0xe1ded8);
- s.belt(ring(51.2),ring(51.2),6.51,7.28,0xaebcbf);
- s.belt(ring(51.2),ring(51.2),7.28,7.39,iron);
+ const rim=ring(51.2);
+ for(let i=0;i<rim.length;i++){
+  const [x,z]=rim[i],[u,v]=rim[(i+1)%rim.length];
+  if(Math.abs(z+v)<31)continue;
+  const piece=(a,b,col)=>s.tops.quad(s.v(x,a,z),s.v(u,a,v),s.v(u,b,v),s.v(x,b,z),col,1,1,s.i);
+  piece(6.51,7.28,0xaebcbf);piece(7.28,7.39,iron)
+ }
+ // Keep the two stairs clear.
  for(let j=0;j<n;j++){
   let angle=tau*j/n;
-  for(let r of [42.9,48.4])s.post(r*Math.cos(angle),2.59,-1.3+.881*r*Math.sin(angle),.275,6.43,0xcdc7b8)
+  for(let r of [42.9,48.4])if(Math.abs(-1.3+.881*r*Math.sin(angle))>5.4)s.post(r*Math.cos(angle),2.59,-1.3+.881*r*Math.sin(angle),.275,6.43,0xcdc7b8)
  }
  // Bowed, fluted metal cladding over a dark recessed window strip.
  const profile=[[43.35,9.16],[47,9.65],[49,11.02],[52.6,21.15],[52.3,22.7],[51.4,24.2],[49.4,25.8],[43,27.9]];
@@ -34,7 +50,8 @@ function arena(s){
  }
  for(let i=0;i<profile.length-1;i++){
   let [r,h]=profile[i],[R,H]=profile[i+1];
-  recordPrism(s,ring(Math.max(r,R),48),h,H)
+  const outer=ring(Math.max(r,R)+.28,48),inner=ring(Math.min(r,R)-.48,48);
+  for(let j=0;j<48;j++){const f=(j+1)%48;recordPrism(s,[inner[j],inner[f],outer[f],outer[j]],h,H)}
  }
  for(let [lo,hi,a,b,color] of [[43,30,27.9,28.55,0xd9dedf],[30,29.5,28.55,28.78,grey],[29.5,13,28.78,29.92,0xdce0e2],[13,12.3,29.92,30.1,grey],[12.3,6.45,30.1,30.46,0xe0e5e5]]){
   s.belt(ring(lo),ring(hi),a,b,color)
@@ -57,11 +74,12 @@ function arena(s){
    const k=lerp(7.08,low+.64,j/38);
    t.box(i*16.45,(low+k-1)/2,56.6+j*.51,1.9,k-low+1,.53,0xc4c7c5)
   }
-  t.box(0,9.7,44,28,.5,4.75,0xc7cdca);
-  lobby(t,0,43.25,6.54,23,8,0x9fadb5,0x2d4955,2.82);
+  t.box(0,10.214,44,28,.5,4.75,0xc7cdca);
+  for(let j of [-1,1])t.box(8.71*j,8.296,43.24,7.51,3.43,.13,0x48616c);
   t.box(0,12.44,50.25,25,2.71,.62,0x405867);
   t.sign('九龙湖体育馆',0,12.46,50.68,21,2.8,'#fff9e5')
  }
+ new ArenaHall(s);
  // Three single-storey sports halls and one double-height training block.
  for(let side of [-1,1])for(let row of [-1,1]){
   const twostorey=side<0&&row<0,high=twostorey?13.4:11.62;

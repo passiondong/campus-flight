@@ -2,6 +2,7 @@
 const atlas={x:0,z:0,s:1,min:.1,max:6,points:new Map(),labels:[],drag:null};
 function mapHome(){
  const m=$('map'),p=D.border.flat(2);
+ if(D.valley)p.push(...D.valley.outline,[943,2014]);
  const xs=p.map(v=>v[0]),zs=p.map(v=>v[1]);
  let a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...zs),d=Math.max(...zs);
  atlas.x=(a+b)/2;atlas.z=(c+d)/2;
@@ -18,6 +19,8 @@ function zoomMap(k,px,pz){
 }
 function toggleMap(){
  hideMetric();mapOpen=!mapOpen;
+ document.body.classList.toggle('streetMap',mapOpen);
+ if(!mapOpen)Journey.pickGoal=false;
  $('map').parentElement.classList.toggle('large',mapOpen);
  $('expand').innerHTML=icon(mapOpen?'close':'expand');
  $('expand').title=mapOpen?'收起地图 (M)':'展开地图 (M)';
@@ -70,9 +73,13 @@ function placeMapLabels(c,w,h,x,z,s){
 function drawMap(){
  const m=$('map'),w=m.clientWidth,h=m.clientHeight;
  if(!w||!h||!mapImg)return;
- const c=m.getContext('2d'),pos=camera.position,s=mapOpen?atlas.s:w/1160;
+ const c=m.getContext('2d'),pos=Journey.pos,s=mapOpen?atlas.s:w/(Journey.driving?302:walking?236:1160);
  if(m.width!==w*2||m.height!==h*2){m.width=w*2;m.height=h*2}
  c.setTransform(2,0,0,2,0,0);c.fillStyle='#203b3d';c.fillRect(0,0,w,h);
+ if(walking&&!mapOpen&&Venues.library&&Venues.current===Venues.library)return LibraryGame.floorMap(c,w,h);
+ if(walking&&!mapOpen&&Venues.pool&&Venues.current===Venues.pool)return Aquatics.floorMap(c,w,h);
+ if(walking&&!mapOpen&&Venues.arena&&Venues.current===Venues.arena)return Hoops.floorMap(c,w,h);
+ if(walking&&!mapOpen&&Venues.canteen&&Venues.current===Venues.canteen)return Mealtime.floorMap(c,w,h);
  let x=mapOpen?atlas.x:pos.x,z=mapOpen?atlas.z:pos.z;
  if(mapOpen){
   const lim=Math.max(0,D.r-w/(2*s)),lz=Math.max(0,D.r-h/(2*s));
@@ -102,11 +109,13 @@ function drawMap(){
   $('zoomIn').disabled=s>=atlas.max-.001;$('zoomOut').disabled=s<=atlas.min+.001;
  }
  drawRouteOn(c,w,h,x,z,s);showOrbit(c,w,h,x,z,s);
- c.save();c.translate((pos.x-x)*s+w/2,(pos.z-z)*s+h/2);c.rotate(yaw);
+ Journey.drawRoadMap(c,w,h,x,z,s);
+ c.save();c.translate((pos.x-x)*s+w/2,(pos.z-z)*s+h/2);c.rotate(Journey.driving?Journey.car.h:yaw);
  c.fillStyle='#08383760';c.beginPath();c.moveTo(0,0);c.arc(0,0,mapOpen?42:27,-PI*.67,-PI*.33);c.closePath();c.fill();
  poly(c,[[[0,-13],[9,10],[0,6],[-9,10]]],'#01e8c2','#153945',2);
  c.restore();
  $('scale').textContent=mapOpen&&sketch.editing?routeHint():mapOpen&&metric?(w<395?'楼高参考 · 米':'点选建筑 · 模型高度单位为米'):mapOpen?(satelliteMap?'Sentinel-2 · '+(winter&&D.winterSatDate||D.satDate||'2021'):'缩放或拖动 · 点按飞往目的地'):'M　展开地图'
+ if(Journey.driving||Journey.pickGoal)$('scale').textContent=mapOpen?'点按选择导航目的地':Journey.road?.e.name||'校内道路'
 }
 function atlasSetup(){
  routeMapSetup();metricSetup();
@@ -149,7 +158,14 @@ function atlasSetup(){
   if(atlas.points.size)return;
   m.classList.remove('moving');atlas.drag=null;
   if(cancel||!a||a.m>5)return;
-  const u=e.offsetX,v=e.offsetY,p=camera.position;
+  const u=e.offsetX,v=e.offsetY,p=Journey.pos;
+  if(!mapOpen&&(Journey.driving||walking)){toggleMap();return}
+  if(mapOpen&&(Journey.driving||Journey.pickGoal)){
+   let hit=atlas.labels.find(t=>t.stop&&u>=t.l&&u<=t.r&&v>=t.t&&v<=t.b);
+   if(hit)Journey.navigate(...hit.stop.slice(0,3));
+   else Journey.navigate('地图选点',atlas.x+(u-m.clientWidth*.5)/atlas.s,atlas.z+(v-m.clientHeight*.5)/atlas.s);
+   return
+  }
   if(mapOpen){
    let hit=atlas.labels.find(t=>u>=t.l&&u<=t.r&&v>=t.t&&v<=t.b);
    if(hit){

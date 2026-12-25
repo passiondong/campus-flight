@@ -1,0 +1,52 @@
+<section id="departures" aria-label="人物和出发地点">
+ <div class="start-strip">
+  <label>角色<select id="roleChoice" aria-label="出发角色">
+   <option value="">沿用上次</option>
+   <option value="lan">沐岚 · 游泳运动员</option><option value="kai">陆骁 · 体能教练</option>
+   <option value="ning">阿宁</option><option value="ye">小叶</option><option value="jay">阿杰</option><option value="maya">小麦</option><option value="shen">老沈</option><option value="lin">小林</option>
+  </select></label>
+  <label>漫步起点<select id="walkPoint" aria-label="漫步起点"></select></label>
+  <a id="walkHere">从这里走起 <svg><use href="#go"/></svg></a>
+ </div>
+ <div class="heading"><div><div class="eyeline"><i></i>FREE ROAM</div><h2>换个视角</h2></div><p>游戏底栏随时切换交通方式。按 <kbd>F2</kbd> 试穿和换角色。</p></div>
+ <div class="gallery" id="routes"></div>
+ <div class="extras">
+  <a href="garage.html">载具展厅</a>
+  <a id="twojets">双喷背囊</a>
+  <a id="gunplay">开启自由战斗</a>
+  <a id="valleyDrive">开车去无线谷</a>
+ </div>
+ <p class="caption">默认和平漫游。自由战斗含虚构角色受伤、血迹和破坏效果，可关血迹，点右上「可恢复」重置现场。</p>
+</section>
+<section id="courts" aria-labelledby="courtsTitle">
+ <div class="heading">
+  <div><div class="eyeline"><i></i>JIULONGHU &nbsp; / &nbsp; 5 ON 5</div><h2 id="courtsTitle">九龙湖主场赛</h2></div>
+  <div class="legs" role="group" aria-label="选择比赛场次">
+   <button id="gameOne" type="button" aria-pressed="true">第一场</button>
+   <button id="gameTwo" type="button" aria-pressed="false">第二场</button>
+  </div>
+ </div>
+ <div class="gallery" id="matches"></div>
+ <p class="caption">每个主场两场模拟赛，球员均为虚构角色。<kbd>C</kbd> 切镜头，<kbd>B</kbd> 看统计，<kbd>X</kbd> 走到场边。</p>
+</section>
+<section id="utown" aria-labelledby="utownTitle">
+ <div class="heading"><div><div class="eyeline"><i></i>KENT RIDGE &nbsp; / &nbsp; NUS</div><h2 id="utownTitle">走进肯特岗</h2></div><p>从大学城的草坪出发，到中央图书馆找个靠窗的位子。</p></div>
+ <div class="gallery" id="singapore"></div>
+ <div class="extras">
+  <a id="createNus">CREATE</a>
+  <a id="yusofNus">Yusof Ishak House</a>
+  <a id="ercNus">ERC</a>
+  <a id="flyNus">飞越肯特岗</a>
+ </div>
+</section>
+<dialog id="sendLink" aria-labelledby="shareTitle">
+ <div class="film-bar"><strong id="shareTitle">分享玩法</strong><button type="button" id="endShare" aria-label="关闭分享"><svg><use href="#cross"/></svg></button></div>
+ <div class="sharePane">
+  <label for="linkPick">选择朋友打开后的起点</label>
+  <select id="linkPick"></select>
+  <input type="text" id="shareLine" readonly aria-label="直达链接">
+  <p id="shareDetails"></p>
+  <div class="shareBtns"><button class="primary" id="copyLink" type="button">复制链接</button><button id="nativeShare" type="button" hidden>系统分享</button><a id="linkGo">打开体验 <svg><use href="#go"/></svg></a></div>
+  <p id="shareNote" role="status"></p>
+ </div>
+</dialog>

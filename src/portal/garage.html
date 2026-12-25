@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>车库与机库 · 云游校园</title><link rel="icon" href="data:,">
+<style>__CSS__</style></head>
+<body>
+<svg class="symbols" aria-hidden="true"><defs>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5M3 15v5h5m8 0h5v-5"/></symbol>
+ <symbol id="export" viewBox="0 0 24 24"><path d="M3 14v5a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-5M12 3v12m-5-5 5 5 5-5"/></symbol>
+ <symbol id="panel" viewBox="0 0 24 24"><path d="m5 7 7-4 7 4v10l-7 4-7-4ZM5 7l7 4 7-4m-7 4v10"/></symbol>
+ <symbol id="orbit" viewBox="0 0 24 24"><path d="M20 14.4C22 14 23 13 23 12c0-1.6-3-3-6-3.4M8 8.5C4 9 1 10 1 12c0 1.8 4 3.5 10 3.5h4m-3-2.8 3 2.8-3 2.7"/><path d="M18 12a6 9 0 1 0-12 0"/></symbol>
+</defs></svg>
+<header>
+ <a class="brand" href="index.html" title="返回云游校园">
+  <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="13"/><path d="M8 29 19 8a1.3 1.3 0 0 1 2 0l11 21-12-5z"/></svg>
+  <div>云游校园<small>CAMPUS FLIGHT</small></div>
+ </a>
+ <nav aria-label="载具"><button data-kind="sl63" aria-pressed="true"><em>01</em>SL 63</button><button data-kind="apache"><em>02</em>AH-64E</button></nav>
+ <a class="back" href="index.html"><svg><use href="#arrow"/></svg><span>返回校区</span></a>
+</header>
+<main>
+ <section id="stage" aria-label="三维展台">
+  <canvas id="view" tabindex="0" aria-label="拖动旋转模型，滚轮缩放，方向键环视，空格切换动画"></canvas>
+  <div class="top">
+   <div class="edition"><i></i> <span id="edition">SL 63</span> <b></b> 3D</div>
+   <div class="modes">
+    <button id="lamp" title="切换明暗展厅" aria-label="切换明暗展厅" aria-pressed="false"><svg><use href="#light"/></svg></button>
+    <button id="full" title="全屏" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+   </div>
+  </div>
+  <div id="center" role="status">正在准备展台</div>
+  <div id="tools">
+   <div class="angles" aria-label="观察角度">
+    <button class="angle" data-view="0" aria-pressed="true">前侧</button>
+    <button class="angle" data-view="1">正侧</button>
+    <button class="angle" data-view="2">后侧</button>
+    <button class="angle" data-view="3">座舱</button>
+   </div>
+   <button id="auto" title="自动环绕" aria-pressed="false"><svg><use href="#orbit"/></svg>环绕</button>
+  </div>
+  <p class="tip">拖动环视　·　滚轮或双指缩放</p>
+ </section>
+ <aside>
+  <div class="intro">
+   <span id="line">MERCEDES-AMG</span>
+   <h1 id="title">SL 63</h1>
+   <p id="sub">奔驰 · V8 软顶敞篷跑车</p>
+  </div>
+  <div id="paintline"><label id="pt">车漆</label><b id="tint"></b></div>
+  <div id="paints" role="group" aria-labelledby="pt"></div>
+  <div class="motions">
+   <button id="motion" aria-pressed="false">升起软顶</button><button id="side" aria-pressed="false">打开车门</button><button id="beam" aria-pressed="false">车灯</button>
+  </div>
+  <div class="trip">
+   <label for="campus">出发校区</label>
+   <select id="campus">
+    <option value="seu">东南大学 · 九龙湖</option><option value="nus">新加坡国立大学 · 肯特岗</option>
+    <option value="xdu">西安电子科技大学 · 南校区</option><option value="ntu">南洋理工大学 · 云南园</option>
+   </select>
+   <div class="pair">
+    <label>环境<select id="weather">
+     <option value="day">夏日</option><option value="gold">日落</option><option value="night">夜间</option><option value="winter">冬日</option><option value="snow">飘雪</option><option value="rain">阵雨</option>
+    </select></label>
+    <label>画质<select id="quality"><option value="0">流畅</option><option value="1" selected>标准</option><option value="2">精细</option></select></label>
+   </div>
+  </div>
+  <a id="start" href="CampusFlight.html?drive=sl63#seu"><span>进入驾驶</span><svg><use href="#arrow"/></svg></a>
+  <button id="save"><svg><use href="#export"/></svg>下载动态模型 <small>GLB</small></button>
+  <div id="status" role="status">模型含动画。选择流畅档可导出轻量版。</div>
+ </aside>
+</main>
+<footer><span>按实物外观独立建模，非官方模型。仅用于虚拟校园体验。</span><span><svg><use href="#panel"/></svg><b id="measure">1 : 1</b></span></footer>
+<script>__LIB__</script>
+<script>const T=THREE;</script>
+__PARTS__
+<script>__SCRIPT__</script>
+</body></html>

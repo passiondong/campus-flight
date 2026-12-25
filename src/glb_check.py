@@ -80,7 +80,7 @@ def validate():
      pg.screenshot(path='qa/model-'+k+'.jpg',type='jpeg',quality=92)
      report[k]=m
      print(k,m,flush=True)
-     assert not m['bad'] and not m['render_error'] and m['total']>100000
+     assert not m['bad'] and not m['render_error'] and not m['unmatched'] and m['total']>100000
      pg.close()
    finally:browser.close()
  finally:

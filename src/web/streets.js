@@ -9,8 +9,9 @@ function segments(points){
   out.push({x,z,l,c,s,t:length});length+=l
  }
  function at(d,o=0){
-  let v=out[0];
-  for(let i=1;i<out.length&&out[i].t<=d;i++)v=out[i];
+  let i=0,j=out.length;
+  while(i+1<j){const mid=(i+j)>>1;if(out[mid].t<=d)i=mid;else j=mid}
+  let v=out[i];
   return [v.x+(d-v.t)*v.c-o*v.s,v.z+(d-v.t)*v.s+o*v.c,-Math.atan2(v.s,v.c)]
  }
  return {out,length,at}
@@ -48,7 +49,8 @@ function bridges(f){
    foot.quad(lower(A),lower(B),lower(C),lower(E),col)
   }
  }
- for(let [mode,w,pts,flag,name,category] of D.roads){
+ for(let [index,[mode,w,pts,flag,name,category]] of D.roads.entries()){
+  const viaduct=D.valley?.decks[index];
   if(!['walk','road','fence','wall','hedge'].includes(mode))continue;
   const path=segments(pts),{length,at}=path;
   if(length<1)continue;
@@ -58,7 +60,7 @@ function bridges(f){
    let count=Math.ceil(length/6.5),span=length/count;
    const over=flag===2,rail=flag===1,lake=road&&rail&&northLakeBridge(pts);
    if(lake){count=34;span=length/count}
-   const raised=(d,x,z)=>height(x,z)+(over?3.3:rail?roadLift(d,length,lake):mode==='fence'?1.5:1.27);
+   const raised=(d,x,z)=>height(x,z)+(over?3.3:viaduct?WirelessValley.lift(d,length,viaduct):rail?roadLift(d,length,lake):mode==='fence'?1.5:1.27);
    if(lake)archSpan(f,foot,path,raised,w);
    for(let i=0;i<count;i++){
     let d=i*span,n=d+span,p=at(d),q=at(n),y=raised(d,p[0],p[1]),v=raised(n,q[0],q[1]);
@@ -68,6 +70,9 @@ function bridges(f){
       for(let j=0;j<3;j++)barSlope(p,q,y-j*.56,v-j*.56,.1,.09,iron)
      }else barSlope(p,q,y,v,mode==='hedge'?1.3:.48,1.57,mode==='hedge'?0x557840:stone)
     }else{
+     if(viaduct&&i%5===0&&y-height(p[0],p[1])>3.2&&!motorRoad(p[0],p[1],pts,2.2)){
+      const h=y-height(p[0],p[1]);f.post(p[0],y-h*.5-.09,p[1],1,h,0x888b87);f.box(p[0],y-.85,p[1],1.56,1.2,w*.74,0xb4b6ad,p[2])
+     }
      barSlope(p,q,y,v,w+.46,over?.27:.5,over?0xb6c2c2:walk?0xc8bfa4:0x7b8185);
      for(let sign of [-1,1]){
       const u=at(d,w*.49*sign),t=at(n,w*.49*sign);
@@ -83,9 +88,9 @@ function bridges(f){
   if(road&&w>=4&&!flag&&length>22){
    const n=Math.max(1,Math.floor(length/34));
    for(let i=0;i<n;i++){
-    let [x,z,a]=at((i+.48)*length/n,(w*.5+1.16)*(i%2?1:-1));
+    let [x,z,a]=at((i+.48)*length/n,(w*.5+(D.k==='seu'&&name==='南工路'?1.961:1.16))*(i%2?1:-1));
     let key=Math.floor(x/17)+':'+Math.floor(z/17);
-    if(Math.max(Math.abs(x),Math.abs(z))>1200||lightGrid.has(key)||motorRoad(x,z,pts,.53))continue;
+    if((Math.max(Math.abs(x),Math.abs(z))>1200&&!(D.valley&&x>-570&&x<1020&&z<2090&&z>1000&&category!=='motorway_link'))||lightGrid.has(key)||motorRoad(x,z,pts,.53))continue;
     lightGrid.add(key);mark(f,x,z,a,'street');queueStreetSign(x,z,a,name)
    }
   }
@@ -144,10 +149,13 @@ function bridges(f){
  paintStreetNames(f);equipCourts(f);
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  foot.build(mat);
+ cars()
+}
+function completeLighting(){
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(lamps,3));
- let c=canvas(64),gradient=c.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'#fff');gradient.addColorStop(.18,'#fff8d4af');gradient.addColorStop(1,'#ffbd5500');c.fillStyle=gradient;c.fillRect(0,0,64,64);
- lampLights=new T.Points(g,new T.PointsMaterial({map:texture(c),color:0xffd587,size:5,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));world.add(lampLights);
- lampMap();cars()
+ let c=canvas(64),gradient=c.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'#fff');gradient.addColorStop(.082,'#fffce2ed');gradient.addColorStop(.151,'#ffe9b0a2');gradient.addColorStop(.292,'#ffce6b3b');gradient.addColorStop(.52,'#ffbd6517');gradient.addColorStop(1,'#ffac4200');c.fillStyle=gradient;c.fillRect(0,0,64,64);
+ lampLights=new T.Points(g,new T.PointsMaterial({map:texture(c),color:0xfff1cf,size:6.24,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));world.add(lampLights);
+ lampMap()
 }
 
 

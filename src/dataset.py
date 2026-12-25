@@ -56,10 +56,12 @@ def export_data():
    latlon=ll(x,z)
    kind='' if b.get('manual') else 'relation' if id_<0 else 'way'
    osm=('https://www.openstreetmap.org/'+kind+'/'+str(abs(id_))) if kind else ''
-   if b.get('manual'):basis='按影像或图纸估算轮廓'
+   if b.get('valley'):basis='相邻街区示意轮廓'
+   elif b.get('manual'):basis='按影像或图纸估算轮廓'
    elif b.get('osmEnvelope'):basis='据地图及影像调整轮廓'
    else:basis='地图轮廓简化'
    if id_ in [314372011,1173229006,1148733066]:detail='已并入相邻建筑'
+   elif b.get('valley'):detail='无线谷示意模型'
    elif b.get('parts'):detail='地图建筑分部'
    elif m.get('detailed'):detail='专用构件或家族模型'
    else:detail='通用建筑模型'
@@ -70,7 +72,7 @@ def export_data():
     footprint_m2=b['a'],height_source=classes[b['s']],source_note=b.get('sourceLabel',''),plan_source=basis,
     roof_rgb='#%06X'%b['roofRGB'] if b.get('roofRGB') else '',entry_approx=m.get('entryApprox',False),
     model_type=detail,category=b['k'],shelter_type=b.get("shelterType",""),entrance_count=m['gates'],parts=len(b.get('parts',[])),
-    state='设计或施工阶段示意' if b.get('design') or b.get('designModel') else '',
+    state='校外相邻街区示意' if b.get('valley') else '设计或施工阶段示意' if b.get('design') or b.get('designModel') else '',
     reference=b.get('sourceUrl',''),reference_other=b.get('referenceUrl','') or b.get('designUrl',''),
     notes=b.get('method',''),plan_notes=b.get('planNote',''),keywords=b.get('alias',''))
    features.append(feature(b['p'],props,mid))

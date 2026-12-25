@@ -6,7 +6,17 @@ const schools={
  ntu:{title:'南洋理工大学',sub:'云南园校区',city:'新加坡',en:'NTU',home:[463,241,898,-42,390]}
 };
 for(let [code,poi] of Object.entries(itineraries))schools[code].poi=poi;
-const renderer=new T.WebGLRenderer({canvas:$('view'),antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+function createRenderer(){
+ const safe=new URLSearchParams(location.search).get('aa')==='0';
+ const opts={canvas:$('view'),antialias:false,powerPreference:'default',preserveDrawingBuffer:false};
+ if(!safe){
+  try{return new T.WebGLRenderer({...opts,antialias:true,powerPreference:'high-performance'})}
+  catch(e){console.warn('正在用默认图形设备与较低采样率重试。',e.message)}
+ }
+ return new T.WebGLRenderer(opts)
+}
+const renderer=createRenderer();
+renderer.toneMapping=T.CustomToneMapping;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.65,5600);
@@ -15,7 +25,10 @@ const sun=new T.DirectionalLight(0xfff3db,2.05),skyLight=new T.HemisphereLight(0
 sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
 Object.assign(sun.shadow.camera,{left:-880,right:880,top:880,bottom:-880,near:1,far:3500});
 sun.shadow.bias=-.00012;sun.shadow.normalBias=.48;
-scene.add(sun,sun.target,skyLight);
+// Allocate one fixed lighting slot from the first frame. Moving to the
+// car must not invalidate the shader programs of every campus material.
+const roadLamp=new T.SpotLight(0xfff4dc,0,48,.57,.62,1.47);
+scene.add(sun,sun.target,skyLight,roadLamp,roadLamp.target);
 scene.fog=new T.FogExp2(0xd8ecf0,.00075);
 const sky=new T.Mesh(new T.SphereGeometry(4500,48,24),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,uniforms:{zen:{value:new T.Color(0x5eafe3)},horizon:{value:new T.Color(0xd8ecf0)},lightDir:{value:new V()}},
@@ -24,36 +37,39 @@ const sky=new T.Mesh(new T.SphereGeometry(4500,48,24),new T.ShaderMaterial({
  void main(){vec3 d=normalize(dir);float a=clamp(d.y,0.,1.);float s=max(dot(d,lightDir),0.);vec3 color=mix(horizon,zen,pow(a,.48));color+=vec3(1.,.82,.58)*(.33*pow(s,20.)+.58*pow(s,380.)+smoothstep(.9997,.9999,s));gl_FragColor=vec4(color,1.);
  #include <colorspace_fragment>
  }`
-}));sky.renderOrder=-1;scene.add(sky);
+}));sky.renderOrder=999;scene.add(sky);
 atmosphere();
 const key=new Set(),velocity=new V(),joy={x:0,y:0},clock=new T.Clock();
-let yaw=0,pitch=0,school,travel=null,tour=false,tourTime=0,tourIndex=0,quality=matchMedia('(pointer:coarse)').matches?0:1,winter=false,snowOverride=false,lights='day',manualTime=0,activeId=-1,loading=false;
+let yaw=0,pitch=0,school,travel=null,tour=false,tourTime=0,tourIndex=0,quality=matchMedia('(pointer:coarse)').matches?0:1,winter=false,snowOverride=false,shower=false,lights='day',manualTime=0,activeId=-1,loading=false;
 function resize(){
  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=(w<h?73:58)+[-13,0,13][sight];camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(devicePixelRatio,quality===2?2:quality===1?1.4:1)*[.8,1,1][quality]);renderer.setSize(w,h,false)
 }
 window.addEventListener('resize',resize);resize();
 function weather(){
- const snow=winter&&(!tropic||snowOverride),rain=winter&&!snow;
+ const snow=winter&&!shower&&(!tropic||snowOverride),rain=shower||winter&&!snow;
  seasons(snow,rain);
  sun.target.position.set(0,0,0);
  const warm=lights==='gold';lampLights.visible=warm;
- scene.fog.color.set(warm?0xffd6af:winter?0xd8e1eb:0xd8ebf3);
+ scene.fog.color.set(warm?0xf5ccb2:winter?0xd8e1eb:0xc6dfef);
  scene.fog.density=winter?.00105:.00069;
  sky.material.uniforms.zen.value.set(warm?0x948faf:winter?0x8297af:0x459ee0);
  sky.material.uniforms.horizon.value.copy(scene.fog.color);
- sun.position.set(-820,warm?465:1080,560);sun.color.set(warm?0xffb273:winter?0xfff7ed:0xffefd5);
- sun.intensity=warm?2.35:winter?.95:2.03;skyLight.intensity=warm?1.45:1.83;
+ sun.position.set(-820,warm?175.5:1080,560);sun.color.set(warm?0xffac62:winter?0xfff7ed:0xffefd5);
+ sun.intensity=warm?4.26:winter?.95:2.03;skyLight.intensity=warm?1.186:1.83;
  sky.material.uniforms.lightDir.value.copy(sun.position).normalize();
  roofMat.color.set(snow?0xffffff:rain?0xabb5c3:0xffffff);
  foliage.material.color.set(snow?0xe6e2d6:0xffffff);renderer.shadowMap.needsUpdate=true;
- adjustLight();lightAxis.copy(sun.position);trackSun(true);
+ adjustLight();RainDrive.light(rain);lightAxis.copy(sun.position);trackSun(true);
  $('summer').classList.toggle('active',!winter);$('winter').classList.toggle('active',winter)
 }
 function view(x,y,z,tx,tz,ty=0){
  return {p:new V(x,y,z),yaw:Math.atan2(tx-x,z-tz),pitch:Math.atan2(ty-y,Math.hypot(tx-x,tz-z))}
 }
 function goto(v,duration=1.6){
+ if(QuickTravel.active)QuickTravel.leave();
+ if(RotorFlight.active)RotorFlight.dismiss();
+ if(Journey.driving)Journey.closeMode();
  velocity.set(0,0,0);tiltBank=0;if(walking)walkMode(false);
  if(!duration){camera.position.copy(v.p);yaw=v.yaw;pitch=v.pitch;travel=null;return}
  travel=planTravel(v,duration)
@@ -75,6 +91,11 @@ function manual(){
  stopTour();manualTime=performance.now();$('tips').classList.add('away')
 }
 function step(dt){
+ if(CampusAccess.active){CampusAccess.step(dt);return}
+ if(CourtDay.watching){CourtDay.camera(dt);return}
+ if(QuickTravel.active){QuickTravel.step(dt);return}
+ if(RotorFlight.active){RotorFlight.step(dt);return}
+ if(Journey.driving){Journey.step(dt);return}
  const pos=camera.position;
  if(tour&&!travel){
   tourTime+=dt;
@@ -98,7 +119,7 @@ function step(dt){
   pilotStep(dt,u,v,h,turn)
  }
  const lim=D.r-60;pos.x=clamp(pos.x,-lim,lim);pos.z=clamp(pos.z,-lim,lim);
- pos.y=clamp(pos.y,height(pos.x,pos.z)+(walking?1.78:1.85),1050);
+ if(!Venues.seat&&!window.Aquatics?.active)pos.y=clamp(pos.y,height(pos.x,pos.z)+(walking?1.78:1.85),1050);
  camera.rotation.set(pitch+(walking?Math.sin(walkPhase)*.003:0),-yaw,tiltBank,'YXZ');camera.updateMatrixWorld();sky.position.copy(pos)
 }
 let lastFrame=0,prev=new V(),speed=0,contextLost=false;
@@ -113,22 +134,57 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{
 function frame(now){
  requestAnimationFrame(frame);
  if(loading||contextLost||!window.ready)return;
- const dt=Math.min(clock.getDelta(),.08);pollGamepad();
+ const dt=Math.min(clock.getDelta(),.08);
+ QuickTravel.dock.update();
+ if(QuickTravel.dock.open||Lookbook.open)return;
+ if(QuickTravel.active&&(walking||Journey.driving||RotorFlight.active||tour||travel||CourtDay.watching))QuickTravel.leave();
+ if(CampusLens.active){CampusLens.update(now,dt);return}
+ if(!CampusAccess.active)pollGamepad();
+ if(RotorFlight.active&&(travel||tour))RotorFlight.dismiss();
+ if(Journey.driving&&(travel||tour))Journey.closeMode();
  if((travel||tour)&&[...key].some(k=>/^Key[WASDQE]$|^Arrow|^Space/.test(k)))manual();
  phase.value=now*.001;step(dt);followTraces();visibility();trackSun();if(activity)drive(dt);stroll(dt);speed=lerp(speed,prev.distanceTo(camera.position)/Math.max(.001,dt),.2);prev.copy(camera.position);
+ Journey.onFrame(dt);CourtDay.draw(dt);CampusAccess.prompt(dt);
  if(now-lastFrame>40){refreshDial();display();audioFrame();lastFrame=now}
- if(speed>.05||manualTime>now-300||tour||travel||winter||now-(window.lastRender||0)>95||(renderer.shadowMap.enabled&&renderer.shadowMap.needsUpdate)){
-  reflectWater(now);drawScene();window.lastRender=now
+ if(window.CampusAction?.frame(dt)||QuickTravel.active||CampusAccess.active||CampusAccess.blend||CourtDay.watching||CourtDay.nearby||RotorFlight.active||Journey.driving||Journey.door>0||walking||speed>.05||manualTime>now-300||tour||travel||winter||now-(window.lastRender||0)>95||(renderer.shadowMap.enabled&&renderer.shadowMap.needsUpdate)){
+  reflectWater(now);drawScene(CampusAccess.view(dt));DriverCab.dash?.parking?.show();window.lastRender=now
  }
 }
-async function load(k){
+async function load(k,direct=false){
  if(loading)return;loading=true;window.ready=false;
+ if(window.cfStream){
+  const from=D?.k;
+  $('loading').hidden=false;$('loading').textContent='正在载入'+schools[k].title+'的地图…';
+  try{await cfStream.loadMap(k)}
+  catch(err){
+   loading=false;
+   if(!from)throw err;
+   window.ready=true;$('loading').hidden=true;
+   history.replaceState(null,'','#'+from);
+   notice('地图载入失败，已保留当前校园。请联网后重试');return
+  }
+ }
+ window.CampusAction?.stop();
+ if(CampusLens.active)CampusLens.leave();
+ WarmView.clear();
+ const resumeAir=RotorFlight.active,resumeJet=QuickTravel.active;QuickTravel.drop();
+ CampusAccess.reset();CourtDay.clear();RotorFlight.destroy();
+ Journey.resetWorld();
  key.clear();joy.x=joy.y=0;drag=null;zeroStick();
  stopTour();closePanel();if(mapOpen)toggleMap();hideInfo();$('loading').hidden=false;
  school=schools[k];D=maps[k];location.hash=k;
  $('loading').textContent='正在构建'+school.title+' · '+school.sub+'…';
- let img=new Image();img.src=D.sat;await img.decode();
+ let img=new Image();img.src=D.sat;await Promise.all([img.decode(),Grove.prepare()]);
+ Arrival.stage(1);
+ if(direct)await Arrival.pause();
  if(world)destroyWorld();makeWorld(img);indexBuildings();indexSurfaces();setPeople();reset(false);renderer.shadowMap.enabled=quality>0;weather();setupUI();prev.copy(camera.position);
- step(0);visibility(true);reflectWater(performance.now(),true);drawScene();display();$('loading').hidden=true;loading=false;window.ready=true
+ Arrival.stage(2);
+ if(direct)await Arrival.pause();
+ await Journey.setup(k);CourtDay.setup();
+ step(0);visibility(true);
+ if(!direct){reflectWater(performance.now(),true);drawScene();display()}
+ $('loading').hidden=true;loading=false;window.ready=true;
+ if(!direct)WarmView.launch();
+ if(resumeAir)RotorFlight.enter({height:39});
+ else if(resumeJet){const [x,z,h]=RotorZone.sites[D.k];await QuickTravel.pick('jet',{x,y:height(x,z)+.15,z,h})}
 }
-

@@ -1,0 +1,77 @@
+/* Flight deck and touch controls */
+#airStart{color:#fce7bd;background:#fff3d217}
+#airStart:hover{background:#ffe6a0;color:#152d2e}
+body.rotor :is(.bottom,#telemetry,#walkTools,#planBar,#reticle,#talkKey,#navPin,#gearHint,#nextTurn,#personTag),
+body.streetMap :is(#airDial,#airTools,#airGuide),body.rotor.streetMap #touch,body.rotor #labels{display:none!important}
+body.rotor #view{cursor:grab}
+#airDial,#airGuide,#airTools{position:absolute}
+#airDial{padding:14px 17px 13px;bottom:var(--pad);right:var(--pad);width:216px;font-variant-numeric:tabular-nums;line-height:1.13}
+#airTop,#airNumbers,#airPower{display:flex;align-items:center;justify-content:space-between}
+#airTop{font-size:12px;letter-spacing:.6px;color:#e4efef}
+#airTop span{color:#113335;background:#9aeecf;padding:4px 8px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:0}
+#airNumbers{margin:7px 0 10px}
+#airNumbers small{font-size:10px;display:block;color:#c3d5d6;margin:0 0 3px}
+#airNumbers>div{min-width:51px}
+#airNumbers>div:last-child{text-align:right}
+#airNumbers b{font-size:28px;letter-spacing:-.4px}
+#airLevel{width:56px;height:56px}
+#airPower{font-size:11px;color:#cbdfdf}
+#airRPM{height:3px;margin:8px 0 0;border-radius:6px;background:#c2d7d649;overflow:hidden}
+#airRPM i{display:block;width:100%;height:100%;background:#87eed6;transform-origin:left}
+#airTools,#airGuide{left:50%;transform:translateX(-50%);max-width:calc(100% - 18px);white-space:nowrap}
+#airTools{bottom:var(--pad);display:flex;align-items:center;gap:2px;padding:5px}
+#airTools button{padding:0 12px;font-size:14px;min-height:41px;gap:6px}
+#airTools button.live,#airTake{background:#a4efd5;color:#102f30}
+#airTools kbd{color:#bcd3d0;font:600 11px Arial;border:1px solid #bad9dd55;border-radius:5px;min-width:20px;padding:3px 4px;text-align:center}
+#airTools button.live kbd,#airTake kbd{color:#214743;border-color:#21474355}
+#airGuide{bottom:calc(var(--pad) + 65px);padding:7px 13px;background:#112228c4;border-radius:10px;font-size:12px;pointer-events:none!important}
+#airGuide.warn{color:#ffe4b7;background:#553526ec;border:1px solid #ffca8582}
+#softTop[aria-pressed=true]{color:var(--mint)}
+@media(max-width:1150px){
+ #airTools button{padding:0 9px;font-size:13px}
+ #airDial{width:179px;padding:10px 12px}
+ #airLevel{width:47px;height:47px}
+ #airNumbers b{font-size:23px}
+ #airNumbers>div{min-width:43px}
+}
+@media(max-width:976px){
+ #airTools kbd{display:none}
+ #airTools button{padding:0 11px}
+ #airGuide{font-size:11px}
+ #airStart span{display:none}
+}
+@media(max-width:879px){
+ #airDial{bottom:calc(var(--pad) + 76px)}
+ body.rotor .mapcard:not(.large){width:137px;height:101px;bottom:calc(var(--pad) + 78px)}
+}
+@media(pointer:coarse),(max-width:720px){
+ #airDial{bottom:auto;top:calc(var(--pad) + 60px);width:137px;padding:8px 11px;border-radius:13px}
+ #airGuide{font-size:10px;padding:6px 10px;bottom:calc(var(--pad) + 58px)}
+ #airLevel,#airPower,#airTools kbd{display:none}
+ #airTop{font-size:10px}
+ #airTop span{padding:3px 6px;font-size:10px}
+ #airNumbers{margin:6px 0 0}
+ #airNumbers b{font-size:19px}
+ #airNumbers small{font-size:9px}
+ #airTools{gap:0;padding:4px}
+ #airTools button{font-size:13px;min-height:40px;padding:0 10px}
+ body.rotor #pad,body.rotor #vertical{bottom:calc(var(--pad) + 93px)}
+}
+@media(max-width:720px){
+ #airDial{top:124px}
+ body.rotor #toast{top:calc(122px + 15vh)}
+ .bottom .group{gap:1px}
+ .bottom button{padding:0 8px}
+}
+@media(max-width:435px){
+ #airTools button{padding:0 8px;font-size:12px}
+ .bottom .group{padding:4px}
+ .bottom .group button{padding:0 6px}
+ #airDial{width:131px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #airDial{top:67px;right:12px;bottom:auto}
+ #airGuide{bottom:66px}
+ #airTools{bottom:9px}
+ body.rotor #pad,body.rotor #vertical{bottom:22px}
+}

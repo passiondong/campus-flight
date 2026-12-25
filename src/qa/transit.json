@@ -2,8 +2,8 @@
   "xdu": {
     "total": 41866,
     "examples": 173,
-    "maxMs": 8.1,
-    "meanMs": 0.77,
+    "maxMs": 9.2,
+    "meanMs": 0.83,
     "doorways": 10,
     "outside": [],
     "problems": []
@@ -12,7 +12,7 @@
     "total": 53966,
     "examples": 223,
     "maxMs": 5.4,
-    "meanMs": 0.77,
+    "meanMs": 0.44,
     "doorways": 24,
     "outside": [],
     "problems": []
@@ -20,8 +20,8 @@
   "nus": {
     "total": 50336,
     "examples": 208,
-    "maxMs": 22.8,
-    "meanMs": 4.96,
+    "maxMs": 23,
+    "meanMs": 4.97,
     "doorways": 62,
     "outside": [],
     "problems": []
@@ -29,8 +29,8 @@
   "ntu": {
     "total": 55660,
     "examples": 230,
-    "maxMs": 99.2,
-    "meanMs": 6.59,
+    "maxMs": 101.5,
+    "meanMs": 6.67,
     "doorways": 62,
     "outside": [],
     "problems": []

@@ -1,10 +1,26 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>云游校园 · Campus Flight</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="controls.css"><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="heightmap.css"><link rel="stylesheet" href="destination.css"><link rel="stylesheet" href="playback.css"><link rel="icon" href="data:,"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>云游校园 · Campus Flight</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="controls.css"><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="heightmap.css"><link rel="stylesheet" href="destination.css"><link rel="stylesheet" href="playback.css"><link rel="icon" href="data:,"><link rel="stylesheet" href="street.css"><link rel="stylesheet" href="lookbook.css"><link rel="stylesheet" href="rotor.css"><link rel="stylesheet" href="court-day.css"><link rel="stylesheet" href="campus-access.css"><link rel="stylesheet" href="travel-dock.css"><link rel="stylesheet" href="campus-action.css"></head>
 <body>
+<div id="arrival" hidden aria-live="polite">
+ <div id="arrivalImage"></div>
+ <section>
+  <div class="leadLine"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M6 26 17 6h2l11 20-12-5z" fill="#10282b"/></svg>云游校园 <i>/</i> CAMPUS FLIGHT</div>
+  <div id="arrivalEn">SEU</div>
+  <div id="arrivalName"></div>
+  <div id="arrivalPlace"></div>
+  <div id="arrivalSteps"><i></i><i></i><i></i><i></i></div>
+  <p id="arrivalStatus">读取地图</p>
+  <div id="arrivalHint"></div>
+ </section>
+ <small>© OpenStreetMap contributors　·　ESA WorldCover　·　Mapzen　·　Sentinel-2</small>
+</div>
+<script src="arrival.js"></script>
+<script src="boarding.js"></script>
 <canvas id="view" tabindex="0" aria-label="校园三维飞行视图"></canvas>
 <div id="reticle" hidden></div><div id="labels"></div>
 <div class="hud">
-<div class="left glass"><button id="places" title="切换校区"><span class="emblem"><svg width="29" height="29" viewBox="0 0 32 32"><path d="M2 25 15 4h2l13 21-14-6z" fill="currentColor"/><path d="M16 22l5 3-5 4-5-4z" fill="currentColor"/></svg></span><span><small id="location"></small><strong id="name"></strong></span><i data-icon="down"></i></button><button id="find" title="搜索地标和建筑 (F)"><i data-icon="search"></i></button></div>
+<div id="parkCamera" hidden><b>R</b><span id="parkHint" role="status">观察车后</span></div>
+<div class="left glass"><button id="places" title="切换校区"><span class="emblem"><svg width="29" height="29" viewBox="0 0 32 32"><path d="M2 25 15 4h2l13 21-14-6z" fill="currentColor"/><path d="M16 22l5 3-5 4-5-4z" fill="currentColor"/></svg></span><span><small id="location"></small><strong id="name"></strong></span><i data-icon="down"></i></button><button id="find" title="搜索地标和建筑 (/)"><i data-icon="search"></i></button></div>
 <div class="right"><div class="glass group" id="seasons"><button id="summer"><i data-icon="sun"></i>夏季</button><button id="winter"><i data-icon="snow"></i>冬季</button></div><button class="glass" id="settings" title="环境与画质"><i data-icon="tune"></i></button><button class="glass" id="help" title="飞行指南 (H)"><i data-icon="help"></i></button><button class="glass" id="photo" title="保存无界面截图 (P)"><i data-icon="camera"></i></button><button class="glass" id="full" title="全屏"><i data-icon="full"></i></button></div>
 <div id="compass"><span id="needle"></span><span id="heading"></span></div>
 <div id="panel" class="glass" hidden></div>
@@ -23,11 +39,14 @@
 <script>
 window.maps={};
 function showLoadError(msg){
+ document.getElementById('arrival').hidden=true;
  let box=document.getElementById('loading');box.hidden=false;
  if(box.classList.contains('graphicsError'))return;
  if(/webgl|gl context|failed to create|\.capabilities/i.test(String(msg))){
   box.classList.add('graphicsError');
-  box.innerHTML='<strong>浏览器未能启动 3D 图形</strong><p>请用 Chrome 或 Edge 打开，确认已开启图形加速。也可以先试试流畅画质。</p><a href="?q=0'+(location.hash.match(/^#(?:xdu|seu|nus|ntu)$/)?.[0]||'')+'">尝试流畅画质</a>';
+  const retry=new URL(window.location.href);retry.searchParams.set('q','0');retry.searchParams.set('aa','0');
+  box.innerHTML='<strong>浏览器未能启动 3D 图形</strong><p>请用 Chrome 或 Edge 打开，确认已开启图形加速。重试会保留当前校区和出发地点。</p><a>以流畅画质重新加载</a>';
+  box.querySelector('a').href=retry.href;
   box.style.pointerEvents='auto';document.querySelector('.hud').hidden=true
  }else box.textContent='加载异常 · '+(msg?.message||msg)
 }
@@ -35,7 +54,77 @@ window.onerror=showLoadError;
 window.addEventListener('unhandledrejection',e=>showLoadError(e.reason));
 </script>
 <script src="three.min.js"></script><script src="xdu.js"></script><script src="seu.js"></script><script src="nus.js"></script><script src="ntu.js"></script>
-<script src="shelter.js"></script><script src="climate.js"></script><script src="facades.js"></script><script src="sports.js"></script><script src="courtfurniture.js"></script><script src="world.js"></script><script src="contact.js"></script><script src="entrance.js"></script><script src="auditorium.js"></script><script src="hive.js"></script><script src="natatorium.js"></script><script src="interior.js"></script><script src="gaia.js"></script><script src="academytrees.js"></script><script src="academy.js"></script><script src="concert.js"></script><script src="culture.js"></script><script src="yst.js"></script><script src="uscwater.js"></script><script src="yusof.js"></script><script src="usc.js"></script><script src="uhall.js"></script><script src="sea.js"></script><script src="jiulonggate.js"></script><script src="administration.js"></script><script src="eastgate.js"></script><script src="jizhong.js"></script><script src="classrooms.js"></script><script src="institute.js"></script><script src="zhuang.js"></script><script src="research.js"></script><script src="orchards.js"></script><script src="waterside.js"></script><script src="terraces.js"></script><script src="jiao.js"></script><script src="jiulonghu.js"></script><script src="pooldeck.js"></script><script src="northhill.js"></script><script src="halls.js"></script><script src="adm.js"></script><script src="arc.js"></script><script src="axis.js"></script><script src="gym.js"></script><script src="architecture.js"></script><script src="lakeside.js"></script><script src="structure.js"></script><script src="spine.js"></script><script src="southspine.js"></script><script src="academic.js"></script><script src="studenthouse.js"></script><script src="plaza.js"></script><script src="lecture.js"></script><script src="eastcourt.js"></script><script src="dining.js"></script><script src="laboratories.js"></script><script src="graduate.js"></script><script src="residence.js"></script><script src="xinyuan.js"></script><script src="course.js"></script><script src="landmarks.js"></script>
-<script src="pavement.js"></script><script src="park.js"></script><script src="planting.js"></script><script src="wave.js"></script><script src="wavecourt.js"></script><script src="utown.js"></script><script src="tahir.js"></script><script src="kentridge.js"></script><script src="kent.js"></script><script src="campus.js"></script><script src="water.js"></script><script src="grounds.js"></script><script src="canopy.js"></script><script src="traces.js"></script><script src="meadow.js"></script><script src="nature.js"></script><script src="frontage.js"></script><script src="detail.js"></script><script src="lanes.js"></script><script src="mobility.js"></script><script src="roadlight.js"></script><script src="footpaths.js"></script><script src="people.js"></script><script src="traffic.js"></script><script src="wayfinding.js"></script><script src="streets.js"></script><script src="batching.js"></script><script src="visibility.js"></script><script src="sky.js"></script>
-<script src="playback.js"></script><script src="flybys.js"></script><script src="routes.js"></script><script src="footing.js"></script><script src="sound.js"></script><script src="gamepad.js"></script><script src="pilot.js"></script><script src="transit.js"></script><script src="optics.js"></script><script src="flight.js"></script><script src="orbit.js"></script><script src="destination.js"></script><script src="itinerary.js"></script><script src="heightmap.js"></script><script src="atlas.js"></script><script src="search.js"></script><script src="ui.js"></script>
+<script src="street-vendor.js"></script><script src="street-assets.js"></script><script src="drive-model.js"></script>
+<script src="street-junctions.js"></script><script src="drive-roads.js"></script>
+<script src="shelter.js"></script><script src="climate.js"></script><script src="facades.js"></script><script src="sports.js"></script><script src="courtfurniture.js"></script><script src="world.js"></script><script src="response.js"></script><script src="night-stone.js"></script><script src="campus-light.js"></script><script src="garden-kit.js"></script><script src="soft-ground.js"></script><script src="campus-places.js"></script><script src="library-garden.js"></script><script src="shore-garden.js"></script><script src="contact.js"></script><script src="entrance.js"></script><script src="auditorium.js"></script><script src="hive.js"></script><script src="natatorium.js"></script><script src="interior.js"></script><script src="gaia.js"></script><script src="academytrees.js"></script><script src="academy.js"></script><script src="concert.js"></script><script src="culture.js"></script><script src="yst.js"></script><script src="uscwater.js"></script><script src="yusof.js"></script><script src="usc.js"></script><script src="uhall.js"></script><script src="sea.js"></script><script src="jiulonggate.js"></script><script src="administration.js"></script><script src="eastgate.js"></script><script src="jizhong.js"></script><script src="classrooms.js"></script><script src="institute.js"></script><script src="zhuang.js"></script><script src="research.js"></script><script src="orchards.js"></script><script src="waterside.js"></script><script src="terraces.js"></script><script src="jiao.js"></script><script src="jiulonghu.js"></script><script src="pooldeck.js"></script><script src="northhill.js"></script><script src="halls.js"></script><script src="adm.js"></script><script src="arc.js"></script><script src="axis.js"></script><script src="gym.js"></script><script src="valley.js"></script><script src="architecture.js"></script><script src="lakeside.js"></script><script src="structure.js"></script><script src="spine.js"></script><script src="southspine.js"></script><script src="academic.js"></script><script src="studenthouse.js"></script><script src="plaza.js"></script><script src="lecture.js"></script><script src="eastcourt.js"></script><script src="dining.js"></script><script src="laboratories.js"></script><script src="graduate.js"></script><script src="residence.js"></script><script src="xinyuan.js"></script><script src="course.js"></script><script src="landmarks.js"></script>
+<script src="pavement.js"></script><script src="park.js"></script><script src="planting.js"></script><script src="wave.js"></script><script src="wavecourt.js"></script><script src="utown.js"></script><script src="town-green.js"></script><script src="tahir.js"></script><script src="kentridge.js"></script><script src="kent.js"></script><script src="kent-reading.js"></script><script src="campus.js"></script><script src="water.js"></script><script src="grounds.js"></script><script src="canopy.js"></script><script src="traces.js"></script><script src="meadow.js"></script><script src="nature.js"></script><script src="frontage.js"></script><script src="detail.js"></script><script src="lanes.js"></script><script src="mobility.js"></script><script src="roadlight.js"></script><script src="footpaths.js"></script><script src="people.js"></script><script src="traffic.js"></script><script src="wayfinding.js"></script><script src="streets.js"></script><script src="batching.js"></script><script src="visibility.js"></script><script src="sky.js"></script>
+<script src="body-batches.js"></script>
+<script src="playback.js"></script><script src="flybys.js"></script><script src="routes.js"></script><script src="footing.js"></script><script src="sound.js"></script><script src="gamepad.js"></script><script src="pilot.js"></script><script src="transit.js"></script><script src="scatter.js"></script><script src="optics.js"></script><script src="flight.js"></script><script src="orbit.js"></script><script src="destination.js"></script><script src="itinerary.js"></script><script src="heightmap.js"></script><script src="atlas.js"></script><script src="search.js"></script><script src="street-display.js"></script><script src="street-environment.js"></script><script src="street-hud.js"></script><script src="journey.js"></script><script src="drive-nav.js"></script><script src="venue.js"></script><script src="library.js"></script>
+<script src="library-visit.js"></script>
+<script src="actor-detail.js"></script>
+<script src="packed-mesh.js"></script><script src="portrait.js"></script><script src="wrist.js"></script><script src="wardrobe.js"></script><script src="pace-pack.js"></script><script src="pace.js"></script><script src="action-look.js"></script><script src="actors.js"></script><script src="street-life.js"></script><script src="conversations.js"></script>
+<script src="belts.js"></script>
+<script src="driver.js"></script><script src="road-fleet.js"></script><script src="avatar.js"></script><script src="grove.js"></script><script src="arboretum.js"></script><script src="arbor.js"></script><script src="canopy-zones.js"></script>
+<script src="dynamic-shades.js"></script><script src="tyre-traces.js"></script><script src="parking.js"></script><script src="cockpit.js"></script>
+<script src="student-gear.js"></script>
+<script src="field-notes.js"></script>
+<script src="campus-lens.js"></script>
+<script src="portrait-pair.js"></script>
+<script src="pedestrian-space.js"></script>
+<script src="crossings.js"></script>
+<script src="street-visibility.js"></script>
+<script src="pool-hall.js"></script><script src="pool-wing.js"></script>
+<script src="pool-water.js"></script>
+<script src="pool-athlete.js"></script><script src="aquatics.js"></script>
+<script src="pool-visit.js"></script>
+<script src="road-probe.js"></script><script src="coachwork.js"></script>
+<script src="lamps.js"></script>
+<script src="companion.js"></script><script src="rideshare.js"></script>
+<script src="social-view.js"></script>
+<script src="expression.js"></script>
+<script src="frames.js"></script>
+<script src="cycle.js"></script>
+<script src="riding.js"></script>
+<script src="east-garden.js"></script>
+<script src="arena.js"></script>
+<script src="arena-court.js"></script>
+<script src="basketball.js"></script>
+<script src="hoops.js"></script>
+<script src="arena-nav.js"></script>
+<script src="meiyuan.js"></script><script src="mealtime.js"></script><script src="meal-props.js"></script>
+<script src="kit-print.js"></script>
+<script src="rain-drive.js"></script>
+<script src="rain-glass.js"></script>
+<script src="umbrellas.js"></script>
+<script src="land-stream.js"></script><script src="street-index.js"></script>
+<script src="player-cards.js"></script><script src="pace-cards.js"></script><script src="lookbook.js"></script><script src="persona.js"></script>
+<script src="tour-guide.js"></script>
+<script src="vehicle-form.js"></script>
+<script src="sl-body.js"></script>
+<script src="sl-fascia.js"></script>
+<script src="sl-wheels.js"></script>
+<script src="sl-trim.js"></script>
+<script src="sl-cabin.js"></script>
+<script src="sl-top.js"></script>
+<script src="sl-drive.js"></script>
+<script src="apache-body.js"></script>
+<script src="apache-glass.js"></script>
+<script src="apache-gear.js"></script>
+<script src="apache-rotor.js"></script>
+<script src="apache-cockpit.js"></script>
+<script src="rotor-motor.js"></script>
+<script src="rotor-zone.js"></script>
+<script src="rotor-base.js"></script>
+<script src="rotor-vfx.js"></script>
+<script src="rotor-flight.js"></script>
+<script src="rotor-hud.js"></script>
+<script src="stride.js"></script><script src="team-mesh.js"></script><script src="team-pose.js"></script>
+<script src="vehicle-boarding.js"></script><script src="vehicle-action.js"></script><script src="campus-access.js"></script>
+<script src="traffic-motion.js"></script><script src="campus-traffic.js"></script>
+<script src="court-match.js"></script><script src="court-park.js"></script><script src="court-day.js"></script>
+<script src="travel-dock.js"></script><script src="pack-option.js"></script><script src="jetpack.js"></script><script src="warm-view.js"></script><script src="campus-travel.js"></script>
+<script src="scenic-start.js"></script><script src="ui.js"></script>
+<script src="flight-avatar.js"></script>
+<script src="arcade-kit.js"></script><script src="arcade-fx.js"></script><script src="arcade-surface.js"></script>
+<script src="crowd-response.js"></script><script src="campus-action.js"></script>
 </body></html>

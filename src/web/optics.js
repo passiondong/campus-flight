@@ -1,8 +1,11 @@
 'use strict';
 // Screen-space contact shading for the detailed WebGL 2 mode.
-// Keep the lower two settings on the direct render path for small GPUs.
+// Economy mode and standard driving keep the direct path for small GPUs.
 const screenInfo={size:new T.Vector2(),requested:false,failed:false};
 let sensor=null,aoBuffer=null,screenPlane=null,screenCam=null,shadePass=null,gradePass=null;
+let bokehBuffer=null,bokehPass=null,portraitPass=null;
+const focusBand={value:new T.Vector3(0,0,0)};
+const circleMap={value:null};
 const screenVert=`
 varying vec2 coord;
 void main(){
@@ -14,7 +17,7 @@ uniform sampler2D depths;
 uniform vec2 stepUv,proj;
 uniform vec2 limits;
 float depthAt(vec2 p){
- float v=texture2D(depths,p).r;
+ float v=textureLod(depths,p,0.).r;
  return limits.x/(1.-v*(1.-limits.x/limits.y));
 }
 vec3 pointAt(vec2 p){
@@ -50,13 +53,62 @@ void main(){
  float light=1.-attenuation*clamp(2.83*obstructed/w,0.,.62);
  gl_FragColor=vec4(light,light,light,1.);
 }`;
-const gradeShader=depthCode+`
+// Background-only defocus. Both faces and hands stay on the sharp plane.
+// Sample at half resolution in linear light and reject foreground taps
+// before combining, to avoid dark fringes around waving hands and hair.
+const apertureCode=`
+uniform vec3 focusBand;
+float pupil(float z){
+ float subject=focusBand.x+focusBand.y;
+ return clamp(1.-subject/max(z,.001),0.,1.);
+}`;
+const bokehShader=depthCode+apertureCode+`
+uniform sampler2D imageMap;
+void main(){
+ float k=pupil(depthAt(coord));
+ vec3 sharp=textureLod(imageMap,coord,0.).rgb;
+ if(k<.035){gl_FragColor=vec4(sharp,0.);return;}
+ vec2 radius=stepUv*(k*focusBand.z);
+ vec2 dir=vec2(.67549,.73737);
+ mat2 rot=mat2(-.73737,.67549,-.67549,-.73737);
+ vec3 sum=sharp*.88;
+ float total=.88;
+ for(int n=0;n<22;n++){
+  float r=sqrt((float(n)+.47)/22.);
+  vec2 uv=coord+dir*radius*r;
+  vec3 light=textureLod(imageMap,uv,0.).rgb;
+  float w=smoothstep(.018,.168,pupil(depthAt(uv)));
+  float peak=max(light.r,max(light.g,light.b));
+  w*=1.+.87*smoothstep(.43,1.,peak);
+  sum+=light*w;total+=w;dir=rot*dir;
+ }
+ gl_FragColor=vec4(sum/total,smoothstep(.015,.19,k));
+}`;
+const refocusCode=apertureCode+`
+uniform sampler2D circleMap;
+vec3 exposeFrame(vec3 sharp,float eye){
+ if(focusBand.z<.5)return sharp;
+ float d=pupil(eye);
+ if(d<.016)return sharp;
+ vec4 disc=textureLod(circleMap,coord,0.);
+ float mixAmount=smoothstep(.012,.29,d)*disc.a;
+ return mix(sharp,disc.rgb,mixAmount);
+}`;
+const portraitShader=filmResponse+depthCode+refocusCode+`
+uniform sampler2D imageMap;
+void main(){
+ vec3 c=exposeFrame(textureLod(imageMap,coord,0.).rgb,depthAt(coord));
+ vec2 pos=coord-.5;
+ float falloff=1.-.146*smoothstep(.046,.55,dot(pos,pos));
+ gl_FragColor=vec4(campusResponse(c)*falloff,1.);
+ #include <colorspace_fragment>
+}`;
+const gradeShader=filmResponse+depthCode+refocusCode+Scatter.composite+`
 uniform sampler2D imageMap,ambient;
 uniform float dark;
 void main(){
  float eye=depthAt(coord);
- vec3 color=texture2D(imageMap,coord).rgb;
- float lum=dot(color,vec3(.2126,.7152,.0722));
+ vec3 color=exposeFrame(texture2D(imageMap,coord).rgb,eye);
  if(eye<1450.){
   float sum=0.,weight=0.;
   for(int i=-1;i<=1;i++){
@@ -72,63 +124,91 @@ void main(){
  }
  vec2 screen=coord-.5;
  float corners=1.-smoothstep(.055,.52,dot(screen,screen))*.106;
- float contrastScale=mix(1.048,1.007,dark);
+ color=campusResponse(scatterLight(color,eye));
+ float contrastScale=mix(1.016,1.002,dark);
  vec3 c=max(vec3(0.),(color-.15)*contrastScale+.15);
  c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.05);
- if(dark>.08){
-  vec3 glow=vec3(0.);
-  vec2 dir=vec2(.707,.707);
-  for(int l=0;l<12;l++){
-   float v=1.+float(l);
-   vec3 g=texture2D(imageMap,coord+dir*stepUv*(1.+v*.76)).rgb;
-   glow+=g*smoothstep(.45,.9,max(g.r,max(g.b,g.g)))*(1.-v*.044);
-   dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
-  }
-  c+=glow*(.047*dark);
- }
  gl_FragColor=vec4(max(vec3(.0005),c)*corners,1.);
  #include <colorspace_fragment>
 }`;
 function clearOptics(){
  if(!sensor)return;
- sensor.depthTexture?.dispose();sensor.dispose();aoBuffer.dispose();
+ Scatter.clear();sensor.depthTexture?.dispose();sensor.dispose();aoBuffer.dispose();
  screenPlane.geometry.dispose();shadePass.dispose();gradePass.dispose();
+ bokehBuffer?.dispose();bokehPass.dispose();portraitPass.dispose();
+ circleMap.value=bokehBuffer=bokehPass=portraitPass=null;
  sensor=aoBuffer=screenPlane=screenCam=shadePass=gradePass=null
 }
 function prepareOptics(w,h){
  const depth=new T.DepthTexture(w,h,T.UnsignedIntType);
- sensor=new T.WebGLRenderTarget(w,h,{depthBuffer:true,depthTexture:depth,samples:w*h>3500000?2:4,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+ const samples=w*h>3500000?2:4;
+ const type=Scatter.type(w,h,samples);
+ sensor=new T.WebGLRenderTarget(w,h,{type,depthBuffer:true,depthTexture:depth,samples,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+ sensor.userData={quality};
  aoBuffer=new T.WebGLRenderTarget(w,h,{depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
  screenCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  const shared={stepUv:{value:new T.Vector2(1/w,1/h)},proj:{value:new T.Vector2()},limits:{value:new T.Vector2()},depths:{value:depth}};
- const setup={vertexShader:screenVert,depthTest:false,depthWrite:false,blending:T.NoBlending};
+ const setup={toneMapped:false,vertexShader:screenVert,depthTest:false,depthWrite:false,blending:T.NoBlending};
  shadePass=new T.ShaderMaterial({...setup,uniforms:shared,fragmentShader:shadeShader});
- gradePass=new T.ShaderMaterial({...setup,uniforms:{...shared,imageMap:{value:sensor.texture},ambient:{value:aoBuffer.texture},dark:night},fragmentShader:gradeShader});
+ const portrait={...shared,imageMap:{value:sensor.texture},focusBand,circleMap};
+ bokehPass=new T.ShaderMaterial({...setup,uniforms:portrait,fragmentShader:bokehShader});
+ portraitPass=new T.ShaderMaterial({...setup,uniforms:portrait,fragmentShader:portraitShader});
+ const bloom=Scatter.init(sensor,setup,shared);
+ gradePass=new T.ShaderMaterial({...setup,uniforms:{...portrait,...bloom,ambient:{value:aoBuffer.texture},dark:night},fragmentShader:gradeShader});
  screenPlane=new T.Mesh(new T.PlaneGeometry(2,2),shadePass);screenPlane.frustumCulled=false
 }
-function drawScene(){
+function drawScene(camera=Avatar.camera){
+ ContactLight.step();
+ RainDrive.reflect(camera);
+ if(Venues.current&&Venues.current===Venues.arena)Venues.arena.reflectCourt(camera);
  updateMeadow();
  const {x:w,y:h}=renderer.getDrawingBufferSize(screenInfo.size);
- if(quality<2||screenInfo.failed||!renderer.capabilities.isWebGL2||w*h>9440000){
+ const pair=quality>0&&CampusLens.active&&PairPhoto.live&&CampusLens.aperture>0;
+ const talk=quality>0&&SocialView.active&&which==='talk'&&camera===SocialView.lens;
+ const closeUp=pair||talk;
+ if((quality<2&&!closeUp)||screenInfo.failed||!renderer.capabilities.isWebGL2||w*h>9440000){
+  focusBand.value.set(0,0,0);
   if(sensor)clearOptics();
-  renderer.render(scene,camera);return
+  StreetView.render(camera);return
  }
- if(sensor&&(sensor.width!==w||sensor.height!==h))clearOptics();
+ if(sensor&&(sensor.width!==w||sensor.height!==h||sensor.userData.quality!==quality))clearOptics();
  if(!sensor){
   prepareOptics(w,h);
   const gfx=renderer.getContext();
   renderer.setRenderTarget(sensor);
   if(gfx.checkFramebufferStatus(gfx.FRAMEBUFFER)!==gfx.FRAMEBUFFER_COMPLETE){
-   renderer.setRenderTarget(null);screenInfo.failed=true;clearOptics();renderer.render(scene,camera);return
+   renderer.setRenderTarget(null);
+   if(sensor.texture.type===T.HalfFloatType)Scatter.disableFloat();
+   else screenInfo.failed=true;
+   clearOptics();StreetView.render(camera);return
   }
  }
  const uniforms=shadePass.uniforms;
+ if(closeUp){
+  const dist=pair?CampusLens.dist:SocialView.focusLength;
+  const pixels=pair?(CampusLens.aperture===2?.0094:.00495):.0076;
+  const radius=clamp(h*camera.projectionMatrix.elements[5]*pixels*.432*clamp(1.48/dist,.65,1.17),1.7,13.6);
+  focusBand.value.set(dist,pair?.36:.196,radius);
+  if(!bokehBuffer){
+   bokehBuffer=new T.WebGLRenderTarget(Math.ceil(w*.5),Math.ceil(h*.5),{depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+   bokehBuffer.texture.name='Portrait background';
+   circleMap.value=bokehBuffer.texture
+  }
+ }else focusBand.value.set(0,0,0);
  uniforms.proj.value.set(2/camera.projectionMatrix.elements[0],2/camera.projectionMatrix.elements[5]);
  uniforms.limits.value.set(camera.near,camera.far);
- renderer.setRenderTarget(sensor);renderer.render(scene,camera);
+ renderer.setRenderTarget(sensor);StreetView.render(camera);
  const {info}=renderer;
  info.autoReset=false;
  try{
+  if(closeUp){
+   renderer.setRenderTarget(bokehBuffer);screenPlane.material=bokehPass;renderer.render(screenPlane,screenCam);
+   if(quality<2){
+    renderer.setRenderTarget(null);screenPlane.material=portraitPass;renderer.render(screenPlane,screenCam);
+    return
+   }
+  }
+  Scatter.draw(screenPlane,screenCam,camera);
   renderer.setRenderTarget(aoBuffer);screenPlane.material=shadePass;renderer.render(screenPlane,screenCam);
   renderer.setRenderTarget(null);screenPlane.material=gradePass;renderer.render(screenPlane,screenCam)
  }finally{info.autoReset=true;renderer.setRenderTarget(null)}

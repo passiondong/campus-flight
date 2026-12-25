@@ -27,11 +27,22 @@ function lobby(s,x,z,y,width,count,trim=0xc6cece,tint=0x2e5263,h=3.64){
 }
 function landingRail(s,x,z,w,top,low,steps,run){
  for(let side of [-1,1]){
-  let u=x+side*w/2;
+  const u=x+side*w/2,paint=0x768286;
+  const end=z+(steps-1)*run,foot=lerp(top,low,1-1/steps);
   for(let j=0;j<steps;j++){
    let h=lerp(top,low,j/steps),v=z+j*run;
-   if(j%3===0||j===steps-1)s.post(u,h+.463,v,.033,.926,iron);
-   for(let y of [.52,.96])s.box(u,h+y,v,.075,.096,run+.023,0x747d7d)
+   if(j%3===0||j===steps-1){
+    s.post(u,h+.456,v,.037,.972,paint);
+    s.post(u,h+.033,v,.091,.065,0x50585b)
+   }
+  }
+  for(let y of [.323,.631,.966]){
+   const radius=y>.86?.051:.027;
+   brace(s,[u,top+y,z],[u,foot+y,end],radius,paint,8);
+   if(y>.86)for(let [rise,dir,q] of [[top,-1,z],[foot,1,end]]){
+    brace(s,[u,rise+y,q],[u,rise+y,q+dir*.262],radius,paint,8);
+    brace(s,[u,rise+y,q+dir*.242],[u,rise+y-.112,q+dir*.285],radius,paint,8)
+   }
   }
  }
 }
