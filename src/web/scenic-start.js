@@ -31,7 +31,9 @@ const WalkIn={
    gallery:['D 楼过厅',108.74,-145.9,129.55,-185.78,14.7]
   },
   ntu:{
-   hive:['The Hive',-12.42,611.5,-32,582,14.2],
+   hive:['The Hive',-58,635,-32,582,34],
+   hivecourt:['The Hive · 采光中庭',-32.2,585.4,-36,579.1,25.2],
+   gaiaeast:['Gaia · 东坡',80.6,728.2,38,695,15.65],
    garden:['南大牌坊',239.96,682.71,229.25,662.36,4.73],
    gaia:['Gaia',24,676,34,715,9]
   },
@@ -64,7 +66,10 @@ const WalkIn={
   // Leave a clear sight line past the player's right shoulder, including
   // when a visitor opens a shared third-person link on a narrow screen.
   const side=street&&Avatar.pick()?(code==='read'?.969:.912)/Math.max(.74,Math.hypot(tx-x,tz-z)):0;
-  const point=E4Visit.place(code)||view(x,(pedestrianY(x,z,true)??height(x,z))+1.78,z,tx+side*(tz-z),tz-side*(tx-x),height(tx,tz)+ty);
+  // In the atrium, show the skylight at eye level and the terraces when
+  // following a character so the floor does not push the lens into them.
+  const aim=code==='hivecourt'&&Avatar.pick()?6.55:ty;
+  const point=E4Visit.place(code)||view(x,(pedestrianY(x,z,true)??height(x,z))+1.78,z,tx+side*(tz-z),tz-side*(tx-x),height(tx,tz)+aim);
   goto(point,0);walkMode(true);pitch=point.pitch;
   step(0);prev.copy(camera.position);Venues.step(1);visibility(true);trackSun(true);
   if(D.k==='nus'&&['e4','e40706','office'].includes(code)){

@@ -7,6 +7,20 @@ const StreetView=(()=>{
  const frustum=new T.Frustum(),pv=new T.Matrix4();
  const suppressed=[];
  const hide=o=>{if(o?.visible){suppressed.push(o);o.visible=false}};
+ // Near the follow lens even a single double-sided clothing triangle can
+ // cover the whole screen. Cull that rig for this colour pass only. Keep
+ // its animation, collisions, interaction and shadow intact. A slightly
+ // wider exit radius avoids flashing as a walker passes the lens.
+ const clipped=new WeakSet();
+ function atLens(p,eye){
+  if(p===StreetLife.hold)return false;
+  const o=p.rig.root,x=eye.x-o.position.x,z=eye.z-o.position.z,y=eye.y-o.position.y;
+  const s=o.scale.y||1,r=(clipped.has(p)?.64:.49)*s;
+  if(y>-.09&&y<2.04*s&&x*x+z*z<r*r){
+   clipped.add(p);return true
+  }
+  clipped.delete(p);return false
+ }
  function reset(){banks.length=0}
  function source(parent,items,options){
   if(!items.length)return;
@@ -148,11 +162,12 @@ const StreetView=(()=>{
   }
   cam.updateMatrixWorld(true);
   frustum.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  const follow=!view&&cam===window.Avatar?.lens&&Avatar.active&&Avatar.ready;
   const hall=Venues.arena;
   if(!view&&hall?.enclosed(cam)){
    try{
     for(const o of world.children)if(o!==hall.root&&o!==Venues.library?.wayline)hide(o);
-    for(const p of StreetLife.people)if(p.rig&&(!p.indoor||!inFrustum(p.x,p.y+.921,p.z,1.911)))hide(p.rig.root);
+    for(const p of StreetLife.people)if(p.rig&&(!p.indoor||follow&&atLens(p,at)||!inFrustum(p.x,p.y+.921,p.z,1.911)))hide(p.rig.root);
     for(const o of hall.shutters){o.visible=true;o.material.color.set(lights==='night'?0x1e3140:lights==='gold'?0xffd8aa:0xe4f5ff)}
     renderer.render(scene,cam)
    }finally{
@@ -180,7 +195,7 @@ const StreetView=(()=>{
     filter(bank,entry,at,view)
    }
    for(const p of StreetLife.people){
-    if(p.rig&&(!inFrustum(p.x,p.y+.92,p.z,1.9)||view&&(p.x-at.x)**2+(p.z-at.z)**2>(view===3?13:23)**2))hide(p.rig.root)
+    if(p.rig&&(follow&&atLens(p,at)||!inFrustum(p.x,p.y+.92,p.z,1.9)||view&&(p.x-at.x)**2+(p.z-at.z)**2>(view===3?13:23)**2))hide(p.rig.root)
    }
    if(view){
     if(view!==1){hide(TyreTraces.dust);hide(TyreTraces.marks)}

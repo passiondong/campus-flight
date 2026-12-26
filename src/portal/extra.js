@@ -3,7 +3,7 @@
  const walks={
   seu:{lakeside:'月牙湾',library:'李文正图书馆',landing:'图书馆南门',reflection:'月牙湾 · 图书馆倒影',plaque:'图书馆门廊',bridge:'九曲桥',riverbend:'九曲桥 · 观景座',jiao:'焦廷标馆',foyer:'大学生活动中心',humanities:'人文社科综合楼',lecture:'教学区',shore:'湖岸步道',arena:'九龙湖体育馆',gate:'东门林荫道',south:'南大门',valley:'江宁无线谷'},
   nus:{e4:'E4 · 庭院',e40706:'E4 · 七层走廊',office:'E4-07-06 · 办公室',green:'Town Green',plaza:'大学城广场',sde:'SDE4',museum:'李光前自然历史博物馆',books:'图书馆廊桥',yih:'YIH 北侧入口',terrace:'学习露台',central:'中央图书馆',hall:'University Hall',erc:'教育资源中心',create:'CREATE',yusof:'Yusof Ishak House',usc:'体育中心'},
-  ntu:{garden:'南大牌坊',hive:'The Hive',gaia:'Gaia'},
+  ntu:{garden:'南大牌坊',hive:'The Hive',hivecourt:'The Hive · 采光中庭',gaia:'Gaia',gaiaeast:'Gaia · 东坡'},
   xdu:{tower:'钟塔广场',clock:'钟塔前',forum:'礼仪广场 · 扇形看台',atrium:'钟塔连廊',gallery:'D 楼过厅',east:'东门校名石',stone:'东门题词石'}
  };
  const streetTrips=[

@@ -98,6 +98,15 @@ def run():
                     tab.locator("#layer").click()
                     tab.wait_for_function("mapOpen && satelliteMap && orbital && orbital.naturalWidth > 0")
                     assert tab.evaluate("D.k")==k and tab.evaluate("renderer.getContext().getError()")==0
+                    if k=="ntu":
+                        for code in ("hive","hivecourt","gaia","gaiaeast","garden"):
+                            assert tab.evaluate("k=>WalkIn.go(k)",code)
+                            tab.wait_for_function("()=>window.ready&&walking&&!mapOpen")
+                            tab.wait_for_timeout(180)
+                            assert tab.evaluate("""k=>{
+                              const [,x,z]=WalkIn.points.ntu[k],p=camera.position;
+                              return Math.hypot(x-p.x,z-p.z)<.8&&Number.isFinite(p.y)&&!renderer.getContext().getError()
+                            }""",code),code
                     print(k,"OK",flush=True)
                 tab.goto(origin+"#wardrobe")
                 tab.locator("#portraits [data-name=ye]").click()
@@ -167,7 +176,11 @@ def run():
                         tab.locator('#compare').press('Home')
                         tab.locator('#compare').press('ArrowRight')
                         assert tab.locator('#compare').input_value()=='1'
-                        assert tab.locator('#walk').get_attribute('href').endswith('#'+k)
+                        href=tab.locator('#walk').get_attribute('href')
+                        assert href.endswith('#'+k)
+                        if k=='ntu':
+                            dest=urllib.parse.parse_qs(urllib.parse.urlsplit(href).query)['walk']
+                            assert dest==[['hive'],['hivecourt'],['gaia'],['gaiaeast'],['garden']][i]
                 print('Four schools, 20 scene pairs and their links OK')
                 for name in ("","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html"):
                     tab.goto(origin+name)
