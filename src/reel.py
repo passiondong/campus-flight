@@ -11,30 +11,31 @@ import imageio_ffmpeg as ff
 
 rate=30
 takes=[
- ('gate','',3.67,'云游校园','从东门出发，沿着九龙湖走一圈。','01   /   东南大学     九龙湖校区','SEU   ·   南京'),
- ('approach','drive=sedan',3.4,'南工路上的第一程','从方向盘到轮胎，每次转弯都由你控制。','02   /   东门      南工路','W A S D    驾驶'),
- ('hello','drive=sedan&ride=shuttle',2.84,'去体育馆吗？','女篮队员纪遥要去打她的第一场首发。','03   /   九龙湖顺风车','X    交谈'),
- ('board','drive=sedan&ride=shuttle',4.3,'刚好顺路','四位乘客，四段可以连起来的校园故事。','04   /   九龙湖顺风车','J    接送记录'),
- ('dash','drive=sedan&camera=cockpit&dest=arena',3.86,'坐进驾驶位','看导航，留意后视镜。前面就是环岛。','05   /   东门      体育馆方向','C    切换视角'),
- ('chase','drive=suv&season=winter&light=gold&dest=arena',3.28,'雪落九龙湖','沿着路标驶向球场。','06   /   冬季      日落','K    辅助巡航'),
- ('ball','visit=hoops&avatar=1&player=maya',3.96,'罚球线前','按住蓄力，松手投篮。','07   /   九龙湖体育馆','R    慢动作回放'),
- ('swim','visit=lane&avatar=1',3.35,'第五泳道','游过五十米，试着刷新个人纪录。','08   /   九龙湖游泳馆','Shift    冲刺'),
- ('lunch','visit=lunch&avatar=1&player=ye',3.28,'六号桌的午餐','找师傅点餐，再把餐盘端到窗边。','09   /   梅园食堂','X    就餐'),
- ('cycle','ride=bike&avatar=1&player=lin',3.18,'换一辆自行车','沿树荫下的步道慢慢骑。','10   /   东门      南工路','Y    借还单车'),
- ('library','visit=north&avatar=1',3.55,'迟到的影集','穿过北门，把林夏的影集送回借还机。','11   /   李文正图书馆','J    借阅卡'),
- ('rain','drive=sedan&dest=library&camera=cockpit&season=rain&light=night',3.46,'夜色与阵雨','打开车灯，雨刷会自动工作。','12   /   南工路      夜行','U    调节雨刷'),
- ('xdu','#xdu',3.47,'钟塔前的广场','拉远镜头，让广场两侧的树列一起入画。','13   /   西安电子科技大学      南校区','XDU   ·   西安'),
- ('nus','#nus',3.37,'大学城的绿地','在肯特岗起伏的山坡上寻找新的取景点。','14   /   新加坡国立大学      肯特岗校区','NUS   ·   新加坡'),
- ('ntu','light=gold#ntu',3.51,'从天井上方飞过','暮色落在南大的圆塔之间。','15   /   南洋理工大学      云南园校区','NTU   ·   新加坡'),
- ('last','drive=sport&light=gold&dest=arena',4.46,'下一站，你来选','四座校园，十二个取景点。打开网页，自由探索。','16   /   云游校园      九龙湖','Z    校园采风册')
+ ("gate","",3.6,"云游校园","掠过月牙湾，去图书馆前走一走。","01   /   东南大学     九龙湖校区","SEU    ·    南京"),
+ ("hello","walk=library&avatar=1&player=ye&outfit=studio&tint=3",3.2,"和小叶打个招呼","八位角色，四套新装。先向路过的同学挥挥手。","02   /   李文正图书馆南广场","F2    试衣间"),
+ ("run","walk=lakeside&avatar=1&player=kai&outfit=club&tint=4",3.4,"沿湖跑一程","轻按方向键起步，按住 Shift 加速。","03   /   九龙湖    ·    湖岸步道","Shift    跑步"),
+ ("jiao","walk=jiao&avatar=1&player=lin&outfit=denim&tint=2",3,"红墙下的午后","从街角绕到台阶前，抬头看银色的折面。","04   /   九龙湖    ·    焦廷标馆","W A S D    漫步"),
+ ("court","game=warriors&leg=1",3.6,"桃园主场","坐在场边看一场五对五。","05   /   九龙湖    ·    模拟比赛","C    切换机位"),
+ ("approach","drive=sl63&player=lan&outfit=sport&tint=0",3.4,"敞篷出发","沿着南工路穿过校园，随时停车换乘。","06   /   九龙湖    ·    东门","F    上下车"),
+ ("chase","drive=suv&season=winter&light=gold&dest=arena",3,"雪落九龙湖","雪天慢行，转过环岛就能看见体育馆。","07   /   九龙湖    ·    冬季日落","K    辅助巡航"),
+ ("xdu","#xdu",2.64,"钟塔前的广场","越过树冠，看看西安南郊的校园。","08   /   西安电子科技大学     南校区","XDU    ·    西安"),
+ ("ntu","light=gold#ntu",3,"从天井上方飞过","沿着圆塔的轮廓，看看楼群里的空中花园。","09   /   南洋理工大学     云南园校区","NTU    ·    新加坡"),
+ ("nus","#nus",3,"午后的大学城","草坪以北，教育资源中心的露台已有同学落座。","10   /   新加坡国立大学     肯特岗校区","NUS    ·    新加坡"),
+ ("plaza","walk=plaza&avatar=1&player=maya&outfit=utility&tint=6#nus",3.14,"穿过玻璃雨棚","跟小麦走进大学城广场。","11   /   大学城    ·    CREATE","拖动    环视"),
+ ("mineral","#nus",3.14,"绿意从石缝中长出","沿着博物馆外墙，找找六层错落的绿植。","12   /   肯特岗    ·    李光前自然历史博物馆","NUS    ·    新加坡"),
+ ("entry","walk=e4&avatar=1&player=ning&outfit=denim&tint=1#nus",3.5,"走进 Engineering 4","沿庭院小径直行，进门厅后可以乘电梯。","13   /   工学院    ·    E4","X    互动"),
+ ("lift","walk=e4&avatar=1&player=ning&outfit=denim&tint=1#nus",4.05,"下一站，七层","电梯上行，出门沿走廊直走。","14   /   E4    ·    游戏内楼层导览","01    →    07"),
+ ("corridor","walk=e40706&avatar=1&player=ning&outfit=denim&tint=1#nus",3.9,"到了，E4-07-06","走到门前，推门进去看看。","15   /   E4    ·    七层走廊","室内为游戏创作"),
+ ("desk","walk=office&avatar=1&player=ning&outfit=denim&tint=1#nus",3.59,"窗边的工位","坐下办公，或在窗边放下卷帘。","16   /   E4    ·    办公室","C    切换视角"),
+ ("last","light=gold#seu",3.82,"下一站，你来选","选个角色，去四座校园自由探索。","17   /   云游校园    ·    九龙湖","CAMPUS FLIGHT")
 ]
-temp=Path('qa/trailer')
+temp=Path('qa/trailer-next')
 def capture(choices,preview):
  temp.mkdir(parents=True,exist_ok=True)
  web=Path('release/CampusFlight.html').resolve().as_uri()
  src=Path('reel.js').read_text(encoding='utf8')
  exe=ff.get_ffmpeg_exe()
- w,h=(1280,720) if preview else (1920,1080)
+ w,h=(1024,576) if preview else (1920,1080)
  errors=[]
  def onerror(e):
   errors.append(str(e));print('Error',str(e)[:240],flush=True)
@@ -73,7 +74,7 @@ def capture(choices,preview):
      if errors:raise RuntimeError(errors[0][:360])
     except Exception as e:
      print('Bad shot',name,str(e)[:440],flush=True)
-     if not preview:raise
+     raise
     finally:
      if proc:
       proc.stdin.close()
@@ -85,7 +86,7 @@ def join():
  assert all(f.stat().st_size>20480 for f in filenames)
  playlist=temp/'order.txt';playlist.write_text(''.join("file '"+f.name+"'\n" for f in filenames),encoding='ascii')
  out=Path('release/CampusFlight.mp4')
- cmd=[ff.get_ffmpeg_exe(),'-loglevel','error','-f','concat','-safe','1','-i',str(playlist),'-map','0:v:0','-an','-c:v','libx264','-preset','medium','-crf','20','-maxrate','3100k','-bufsize','5100k','-threads','6','-pix_fmt','yuv420p','-movflags','+faststart','-metadata','title=云游校园 · 九龙湖','-metadata','comment=© OpenStreetMap contributors, Mapzen, ESA WorldCover 2021. Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026). See SOURCES.md and STREET-ASSETS.md.','-y',str(out)]
+ cmd=[ff.get_ffmpeg_exe(),'-loglevel','error','-f','concat','-safe','1','-i',str(playlist),'-map','0:v:0','-an','-c:v','libx264','-preset','medium','-crf','19','-maxrate','2430k','-bufsize','4096k','-threads','6','-pix_fmt','yuv420p','-movflags','+faststart','-metadata','title=云游校园 · 四校漫游与 E4','-metadata','comment=© OpenStreetMap contributors, Mapzen, ESA WorldCover 2021. Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026). See SOURCES.md and STREET-ASSETS.md.','-y',str(out)]
  subprocess.run(cmd,check=True)
  print('Silent reel',out.stat().st_size,flush=True)
 if __name__=='__main__':

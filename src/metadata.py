@@ -7,7 +7,7 @@ Usage in the project's test environment:
 from pathlib import Path
 import json
 meta_script="""()=>{
- const props=b=>Object.fromEntries(['id','n','zh','h','l','s','method','sourceUrl','sourceLabel','k','y','x','z','tower','partOf'].filter(k=>b[k]!=null).map(k=>[k,b[k]]));
+ const props=b=>Object.fromEntries(['id','n','zh','h','l','s','method','sourceUrl','sourceLabel','k','y','x','z','tower','partOf','alias'].filter(k=>b[k]!=null).map(k=>[k,b[k]]));
  const briefs=D.b.map(b=>({...props(b),detailed:!!b.detailed,inside:!!b.i,entryApprox:!!b.gateways?.some(g=>g.estimated),gates:b.gateways?.length||0}));
  const numbers=briefs.filter(b=>b.inside);
  const get=t=>({name:t.name,seconds:t.seconds,building:t.id});

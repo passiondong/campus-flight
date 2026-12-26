@@ -57,7 +57,7 @@ window.StreetLife={
     p.y=v.y+.013;return p
    };
    guest('arrive','许星','志愿者','walker',4.1,.18,-53,0,0x771f36);
-   guest('arrive2','李向南','校友','dog-walker',4.8,4.7,52.72,PI,0x3c6d68);
+   guest('arrive2','李向南','校友','dog-walker',2.512,4.7,53.714,PI,0x3c6d68);
    const [x,z]=r.pt(-2.6,-113.2);
    add('roadside','高岚','摄影社同学','hiker',x,z,.4,0x7e383a);
   }else{

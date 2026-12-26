@@ -68,7 +68,7 @@ def export_data():
    sources[classes[b['s']]]+=1
    props=dict(scene_id=mid,campus=k,campus_name=title,name=b['n'] or b.get('zh') or '未命名建筑',name_alt=b.get('zh',''),
     model_id=id_,osm_type=kind,osm_url=osm,longitude=latlon[0],latitude=latlon[1],x_m=x,z_m=z,
-    model_base_y_m=round(b['y']-b['h'],3),height_m=b['h'],tower_m=b.get('tower',''),levels_model=b['l'],
+    model_base_y_m=round(b['y']-b['h'],3),height_m=round(b['h'],3),tower_m=b.get('tower',''),levels_model=b['l'],
     footprint_m2=b['a'],height_source=classes[b['s']],source_note=b.get('sourceLabel',''),plan_source=basis,
     roof_rgb='#%06X'%b['roofRGB'] if b.get('roofRGB') else '',entry_approx=m.get('entryApprox',False),
     model_type=detail,category=b['k'],shelter_type=b.get("shelterType",""),entrance_count=m['gates'],parts=len(b.get('parts',[])),

@@ -8,7 +8,21 @@
 
 ![从东南大学九龙湖校区东门出发的敞篷车](docs/gallery/garage/seu-sl63-summer-day.webp)
 
-[玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [早期漫游短片，约 57 秒](docs/CampusFlight.mp4)
+[玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [实机短片，约 57 秒](docs/CampusFlight.mp4)
+
+## 人物与工程四号楼
+
+[试衣间](https://passiondong.github.io/campus-flight/#wardrobe) · [慢看跑姿](https://passiondong.github.io/campus-flight/CampusFlight.html?studio=run&walk=library&player=kai&outfit=club&tint=0&avatar=1#seu) · [表情动作对照](https://passiondong.github.io/campus-flight/expressions.html) · [人物设计与服装参考](docs/art-direction.md)
+
+八位成年主角各有八套穿搭和八种主色。点头像和衣服试搭，进游戏按 **F2** 旋转、放大、看步态或分享造型。
+
+![小叶的四套新穿搭](docs/gallery/wardrobe/style-ye-3.webp)
+
+[从 E4 庭院进楼](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=e4&avatar=1#nus) · [七层走廊](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=e40706&avatar=1#nus) · [直达办公室](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=office&avatar=1#nus)
+
+进楼后靠近电梯按 **X**，选 **7 层**。出电梯沿箭头直行，左转进入 E4-07-06。可以坐下办公、开台灯或放下卷帘。外立面参考公开照片，室内布局为游戏创作。
+
+![E4 庭院](docs/gallery/e4Entry.webp)
 
 ## 先玩起来
 
@@ -20,14 +34,14 @@
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 16.8 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
+**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 25.4 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
 
 ## 换一种出发方式
 
 | 场景 | 可以试试 |
 | --- | --- |
 | 东南大学九龙湖校区 | 李文正图书馆、东门、湖畔、室内体育馆、游泳馆、梅园食堂，三处室外篮球场各有两场 5 对 5 比赛。沿道路可到江宁无线谷示意街区 |
-| 新加坡国立大学肯特岗校区 | 大学城 Town Green、教育资源中心、露天自习桌、CREATE、University Hall。中央图书馆西侧台阶通往可入座的阅览室 |
+| 新加坡国立大学肯特岗校区 | 工程四号楼 E4 七层可进办公室。大学城 Town Green、教育资源中心、露天自习桌、CREATE、University Hall。中央图书馆西侧台阶通往可入座的阅览室 |
 | 西安电子科技大学南校区 | 从钟塔前的广场漫步，沿教学楼中轴飞行，比较夏季与冬季 |
 | 南洋理工大学云南园校区 | 沿南大牌坊进入花园，走进 The Hive 天井或 Gaia 的连廊 |
 
@@ -37,17 +51,17 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 - 按底栏按钮或 `1–5` 在漫步、驾驶、直升机、矢量飞行和自由飞行间切换。`Shift+J` 展开「更多」。
 - `F` 或 `Enter` 上下载具，`C` 换视角，`F2` 换角色，`X` 与人或设施互动，`/` 搜索，`H` 查看帮助。
 - `7`、`8`、`9` 在东大进入不同主场，`N` 换对手，`B` 看统计，`X` 回到场边。
-- 校园默认和平漫游，可选自由战斗。动作场景含虚构人物受伤、血迹和破坏效果。可关闭血迹。右上角「可恢复」或 `Backspace` 重置人物和现场。
+- 校园默认和平漫游，可选自由战斗。在「更多」或车库里可驾驶履带坦克 X7，按 `F8` 进入自由战斗后用 `J` 开火。动作场景含虚构人物受伤、血迹和破坏效果。可关闭血迹。右上角「可恢复」或 `Backspace` 重置人物和现场。
 - 电脑建议使用开启图形加速的新版 Chrome 或 Edge。手机可以横屏操作，左手移动、右手滑动环视。集成显卡或手机优先试「流畅」。
 
 ## 离线文件和历史版本
 
-在 [出发页](https://passiondong.github.io/campus-flight/#files) 下载当前四校离线版，约 16.8 MB。手机推荐直接打开 [游戏网址](https://passiondong.github.io/campus-flight/)。原有的 [v1.0.0 历史发行包](https://github.com/passiondong/campus-flight/releases/tag/v1.0.0) 仍提供早期模型与视频，场景与当前网页版本存在差异。
+在[出发页](https://passiondong.github.io/campus-flight/#files)下载新版四校离线游戏。手机推荐直接打开[游戏网址](https://passiondong.github.io/campus-flight/)。[v1.0.0 历史发行包](https://github.com/passiondong/campus-flight/releases/tag/v1.0.0)仍提供早期模型与视频，场景与当前网页版本存在差异。
 
 ## 地图和复用
 
 [建筑表](docs/data/buildings.csv) · [地标](docs/data/stops.geojson) · [校界](docs/data/boundary.geojson) · [地理来源](docs/SOURCES.md) · [街景与角色素材](docs/STREET-ASSETS.md) · [许可说明](NOTICE.md)
 
-数据库包含 1,144 条建筑记录，其中 29 条是东大校外的无线谷街区示意。图鉴包括 85 处地标与 27 条预设航线。地形、楼高、室内和比赛位置有估算。场景用于娱乐，不适合作为测绘或现实导航依据。
+数据库包含 1,144 条建筑记录，其中 29 条是东大校外的无线谷街区示意。图鉴包括 86 处地标与 27 条预设航线。地形、楼高、室内和比赛位置有估算。场景用于娱乐，不适合作为测绘或现实导航依据。
 
 底图与派生数据包含 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的资料，遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。地形、影像、模型和依赖各自保留署名与使用条款。角色与故事为虚构创作，校名、球队名和车型名称仅用于识别。项目独立制作，与校方、联盟、车企和设备制造商无隶属关系。

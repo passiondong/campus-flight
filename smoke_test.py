@@ -41,6 +41,12 @@ def run():
                 tab.on("response",lambda r:bad.append((r.status,r.url)) if r.status>=400 else None)
                 tab.on("request",lambda r:bad.append(r.url) if r.url.startswith("http") and not r.url.startswith(origin) else None)
                 maps=json.loads((ROOT/"docs/data/index.json").read_text(encoding="utf8"))["maps"]
+                for key,ink,line in product(('ning','ye','jay','maya','shen','lin','lan','kai'),range(8),('daily','style')):
+                    path=ROOT/'docs/gallery/wardrobe'/f'{line}-{key}-{ink}.webp'
+                    with Image.open(path) as img:
+                        img.load()
+                        assert img.size==(984,410),path
+                print("All 512 outfit previews decoded",flush=True)
                 for key,car,season,light in product(maps,("sl63","sedan","sport","suv"),("summer","rain","winter"),("day","gold","night")):
                     path=ROOT/"docs/gallery/garage"/f"{key}-{car}-{season}-{light}.webp"
                     with Image.open(path) as img:
@@ -93,6 +99,33 @@ def run():
                     tab.wait_for_function("mapOpen && satelliteMap && orbital && orbital.naturalWidth > 0")
                     assert tab.evaluate("D.k")==k and tab.evaluate("renderer.getContext().getError()")==0
                     print(k,"OK",flush=True)
+                tab.goto(origin+"#wardrobe")
+                tab.locator("#portraits [data-name=ye]").click()
+                tab.locator("#rack [data-look=denim]").click()
+                tab.locator('#chips [aria-label="紫藤"]').click()
+                tab.select_option("#studioChoice","run")
+                tab.wait_for_function("Array.from(document.querySelectorAll('#rack img')).every(im=>im.naturalWidth===984&&im.src.endsWith('ye-3.webp'))")
+                for id_,goal in (('studioGo','studio=run'),('trip-e4Room','walk=office'),('trip-seuJiao','walk=jiao')):
+                    link=tab.locator('#'+id_).get_attribute('href')
+                    assert all(key in link for key in [goal,'player=ye','outfit=denim','tint=3']),link
+                tab.locator("#trip-seuJiao").click()
+                tab.wait_for_function("window.ready&&D.k==='seu'&&walking&&Wardrobe.ready")
+                tab.keyboard.press("/")
+                entry=tab.get_by_role("searchbox",name="搜索四个校区")
+                entry.fill("E40706")
+                tab.locator("#results .found").first.click()
+                tab.wait_for_function("window.ready&&D.k==='nus'&&walking&&!!Venues.engineering")
+                assert tab.evaluate("""()=>{
+                    const r=Venues.engineering, pos=Venues.local(r.site,camera.position);
+                    return r.floor(pos)===7&&r.office.contains(pos)&&renderer.getContext().getError()===0
+                }""")
+                tab.locator('#e4guide').click()
+                tab.locator('button').filter(has_text='从 E4 庭院出发').first.click()
+                tab.wait_for_function("walking&&Venues.engineering.floor(Venues.local(Venues.engineering.site,camera.position))===1")
+                tab.evaluate("async()=>await load('seu')")
+                state=tab.evaluate("[window.ready,D.k,!!Venues.engineering,!!E4Visit.moving,renderer.getContext().getError()]")
+                assert state==[True,'seu',False,False,0],(state,bad[:3])
+                print("Wardrobe, E40706 search, seventh floor, courtyard and campus reset OK",flush=True)
                 tab.goto(origin+"#seu")
                 tab.select_option("#season","summer")
                 tab.locator("#shuttle").click()
@@ -104,7 +137,22 @@ def run():
                 clip=tab.evaluate("()=>{let v=document.querySelector('video');return [v.videoWidth,v.videoHeight,v.duration]}")
                 assert clip[:2]==[1920,1080] and clip[2]>50,clip
                 print("Video",clip)
-                for name in ("","atlas.html","manual.html","street.html","sources.html","verification.html","references.html"):
+                tab.goto(origin+'expressions.html')
+                for index in range(8):
+                    tab.locator('nav button').nth(index).click()
+                    assert tab.evaluate("""async()=>{
+                        const panes=Array.from(document.querySelectorAll('.face'))
+                        const pics=await Promise.all(panes.map(async el=>{
+                            const img=new Image()
+                            img.src=getComputedStyle(el).backgroundImage.slice(5,-2)
+                            await img.decode()
+                            return img.width===968&&img.height===792
+                        }))
+                        return pics.length===2&&pics.every(Boolean)
+                    }""")
+                assert 'player=kai' in tab.locator('#try').get_attribute('href')
+                print('Expression sheets OK',flush=True)
+                for name in ("","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html"):
                     tab.goto(origin+name)
                     urls=tab.evaluate("""()=>Array.from(document.querySelectorAll('a[href],img[src],video[src]'),x=>x.href||x.src)""")
                     for url in urls:

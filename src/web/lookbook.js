@@ -2,6 +2,7 @@
 // Shared in-game dressing room. The portrait camera never changes the world
 // camera. No frame callbacks, movement or firing while the dialog is open.
 const Lookbook={
+ styles:['full','face','run','walk','wave','pose'],
  get open(){return !!this.box?.open},
  labels:['轻装出发','漫步街巷','越野跑者','骑行爱好者','校园向导','户外摄影','游泳运动员 · 26 岁','体能教练 · 31 岁'],
  setup(){
@@ -9,12 +10,18 @@ const Lookbook={
   box.className='closet';box.setAttribute('aria-labelledby','castTitle');
   box.innerHTML=`<div class="closet-inner"><section class="cast-studio"><div class="cast-figure"><img alt="" hidden></div>
    <div class="cast-mark"><small>LOOK　/　<b>01</b></small><h2></h2><span></span></div>
-   <div class="pose-nav"><button type="button">全身</button><button type="button">近景</button><button type="button">跑步</button></div>
-   <div class="cast-drag">↔　拖动旋转</div>
+   <div class="pose-nav"><button type="button">全身</button><button type="button">近景</button><button type="button">跑步</button><button type="button">步行</button><button type="button">挥手</button><button type="button" title="自动轮换拍照姿势，可暂停和旋转">摆拍</button></div>
+   <div class="cast-time"><button type="button" aria-label="慢速播放">慢放</button><button type="button" aria-label="暂停动作">暂停</button></div>
+   <div class="cast-drag">拖动旋转　·　滚轮缩放</div>
+   <button type="button" class="cast-share" aria-expanded="false" aria-controls="outfitShare">分享造型</button>
+   <div id="outfitShare" hidden>
+    <div><span></span><button type="button" aria-label="收起链接">×</button></div>
+    <div><input type="text" readonly aria-label="可分享的造型链接"><button type="button">复制链接</button></div>
+   </div>
   </section>
   <section class="cast-edit"><header><div><small>CAST　/　08</small><h2 id="castTitle">选择角色</h2></div><button type="button" class="cast-close" aria-label="关闭角色选择">`+MobilityDock.icon('cross',20)+`</button></header>
    <div class="cast-scroll"><div class="cast-tiles"></div>
-    <p class="cast-color"></p><div class="cast-finish"></div><div class="cast-gear"><span>飞行装备</span><button data-unit="vector">手脚喷射</button><button data-unit="pack">双喷背囊</button></div></div>
+    <div class="cast-wear" role="group" aria-label="服装"></div><p class="cast-color"></p><div class="cast-finish"></div><div class="cast-gear"><span>飞行装备</span><button data-unit="vector">手脚喷射</button><button data-unit="pack">双喷背囊</button></div></div>
    <button type="button" class="cast-ok"></button>
   </section></div>`;
   document.body.append(box);
@@ -33,20 +40,96 @@ const Lookbook={
    b.style.setProperty('--dye','#'+PlayerStyle.colors[i].toString(16).padStart(6,'0'));palette.append(b);
    b.onclick=()=>{this.tint=i;this.change()};return b
   });
+  const wear=get('.cast-wear');
+  this.suits=Atelier.names.map((name,i)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=name;
+   b.dataset.outfit=Atelier.ids[i];
+   if(!i)b.title='室外随季节，室内穿日常服装';
+   b.onclick=()=>{this.outfit=i;this.change()};wear.append(b);return b
+  });
+  this.send=get('.cast-share');this.flyout=get('#outfitShare');this.caption=get('#outfitShare span');
+  this.link=get('#outfitShare input');this.copied=get('#outfitShare div:last-child button');
+  this.send.onclick=()=>this.share(this.flyout.hidden);this.copied.onclick=()=>this.copy();
+  this.link.onclick=()=>this.link.select();
+  get('#outfitShare div:first-child button').onclick=()=>{this.share(false);this.send.focus()};
   this.poses=[...box.querySelectorAll('.pose-nav button')];
   this.poses.forEach((b,i)=>b.onclick=()=>this.setPose(i));
+  this.times=[...box.querySelectorAll('.cast-time button')];
+  this.times[0].onclick=()=>{this.slow=!this.slow;this.updateTime()};
+  this.times[1].onclick=()=>{this.hold=!this.hold;this.updateTime()};
   this.gear=[...box.querySelectorAll('.cast-gear button')];
   this.gear.forEach((b,i)=>b.onclick=()=>{this.dual=!!i;this.change()});
-  this.ok.onclick=()=>{this.hide();RocketPilot.equip(this.dual);PlayerStyle.apply(this.id,this.tint)};
+  this.ok.onclick=()=>{this.hide();RocketPilot.equip(this.dual);PlayerStyle.apply(this.id,this.tint,this.outfit)};
   get('.cast-close').onclick=()=>this.hide();
   box.oncancel=e=>{e.preventDefault();this.hide()};
   box.onpointerdown=e=>{if(e.target===box)this.hide()};
-  const el=this.stage;
-  el.onpointerdown=e=>{e.preventDefault();this.start=e.clientX;this.roll=this.angle;el.setPointerCapture(e.pointerId)};
-  el.onpointermove=e=>{if(el.hasPointerCapture(e.pointerId))this.angle=this.roll+(e.clientX-this.start)*5.79/el.clientWidth};
-  el.ondblclick=()=>this.setPose(this.pose===1?0:1);
+  this.setupStage();
   this.draw=this.draw.bind(this);
   try{this.build()}catch(e){console.warn('Still preview',e);this.still=true}
+ },
+ setupStage(){
+  const el=this.stage,points=new Map();
+  this.pointers=points;
+  const dist=()=>{const [a,b]=points.values();return Math.hypot(a.x-b.x,a.y-b.y)};
+  const put=e=>points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const base=()=>{
+   if(points.size!==2)return;
+   this.pinch=dist();this.initial=this.zoom
+  };
+  el.onpointerdown=e=>{
+   e.preventDefault();el.setPointerCapture(e.pointerId);put(e);base()
+  };
+  el.onpointermove=e=>{
+   const point=points.get(e.pointerId);if(!point)return;
+   put(e);
+   if(points.size===1){
+    this.angle+=(e.clientX-point.x)*5.79/el.clientWidth;
+    if(this.zoom>1.004)this.pan=clamp(this.pan+(e.clientY-point.y)*1.42/el.clientHeight/this.zoom,-.58,.58)
+   }else if(points.size===2&&this.pinch>5)this.zoom=clamp(this.initial*dist()/this.pinch,1,2.25)
+  };
+  el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{points.delete(e.pointerId);base()};
+  el.onwheel=e=>{
+   e.preventDefault();e.stopPropagation();
+   this.zoom=clamp(this.zoom*Math.exp(-clamp(e.deltaY,-174,174)*.00212),1,2.25);
+   if(this.zoom===1)this.pan=0
+  };
+  el.ondblclick=()=>this.setPose(this.pose===1?0:1)
+ },
+ shareLink(){
+  // Share a reproducible public viewpoint. Never include private paths,
+  // coordinates, unrelated URL parameters or local session information.
+  const u=location.protocol==='file:'?new URL('https://passiondong.github.io/campus-flight/CampusFlight.html'):new URL(location.pathname,location.origin);
+  const spots=Object.entries(WalkIn.points[D.k]);
+  const d=([code,[name,x,z]])=>Math.hypot(x-camera.position.x,z-camera.position.z);
+  const fallback={seu:'library',nus:'green',ntu:'hive',xdu:'tower'}[D.k];
+  const pick=walking?spots.sort((a,b)=>d(a)-d(b))[0][0]:fallback;
+  const params={walk:pick,avatar:'on',player:PlayerStyle.ids[this.id],outfit:this.suits[this.outfit].dataset.outfit,
+   tint:this.tint,studio:this.styles[this.pose]};
+  if(winter)params.season=snowOverride?'snow':'winter';
+  if(shower)params.weather='rain';
+  if(lights!=='day')params.light=lights;
+  u.search=new URLSearchParams(params).toString();u.hash=D.k;
+  this.caption.textContent=school.title+' · '+WalkIn.points[D.k][pick][0];
+  this.link.value=u.href;
+  this.copied.textContent='复制链接'
+ },
+ share(show){
+  this.flyout.hidden=!show;this.send.setAttribute('aria-expanded',String(show));
+  if(show){
+   this.shareLink();this.copied.focus({preventScroll:true})
+  }
+ },
+ async copy(){
+  const address=this.link.value;
+  try{
+   await navigator.clipboard.writeText(address);
+   if(address===this.link.value)this.copied.textContent='已复制'
+  }catch{
+   this.link.focus();this.link.select();
+   let copied=false;
+   try{copied=document.execCommand('copy')}catch{}
+   this.copied.textContent=copied?'已复制':'手动复制'
+  }
  },
  build(){
   const r=this.r=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
@@ -55,10 +138,7 @@ const Lookbook={
   r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();this.still=true;this.img.hidden=false;r.domElement.hidden=true});
   r.domElement.addEventListener('webglcontextrestored',()=>{this.still=false;this.img.hidden=true;r.domElement.hidden=false;if(this.open){this.change();this.draw(performance.now())}});
   const scene=this.scene=new T.Scene();
-  scene.add(new T.HemisphereLight(0xfffbf6,0xd6e8ed,1.543));
-  const main=new T.DirectionalLight(0xffebe0,2.41),rim=new T.DirectionalLight(0xc4f4ff,2.67);
-  main.position.set(3.5,5,4);rim.position.set(-2,3,-2);scene.add(main,rim);
-  this.rig=new TeamPose.Skeleton();
+  PortraitStudio.lights(scene);
   const disc=new T.Mesh(new T.PlaneGeometry(1.25,.82),new T.MeshBasicMaterial({color:0x18343d,transparent:true,depthWrite:false}));
   disc.material.onBeforeCompile=s=>{
    s.vertexShader='varying vec2 groundUV;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ngroundUV=uv;');
@@ -67,69 +147,79 @@ const Lookbook={
   disc.rotation.x=-Math.PI*.5;disc.position.z=.052;scene.add(disc)
  },
  change(){
+  if(!this.flyout.hidden)this.shareLink();
   const id=this.id,tint=this.tint,who=PlayerStyle.ids[id],name=PlayerStyle.names[id];
   this.people.forEach((b,i)=>b.setAttribute('aria-pressed',i===id?'true':'false'));
   this.colors.forEach((b,i)=>b.setAttribute('aria-pressed',i===tint?'true':'false'));
+  this.suits.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===this.outfit)));
   this.gear.forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===this.dual)));
   const m=this.mark;m.querySelector('b').textContent='0'+(id+1);m.querySelector('h2').textContent=name;
   m.querySelector('span').textContent=this.labels[id];
-  this.note.textContent=(id===6?'比基尼':id===7?'背心':'上衣')+'配色　·　'+PlayerStyle.tints[tint];
+  const worn=Atelier.where(this.outfit,walking&&!!Venues.current);
+  const label=worn===1?(id===6?'比基尼':id===7?'背心':'日常'):Atelier.names[worn];
+  this.note.textContent=(this.outfit?'':'随季　/　')+label+'配色　·　'+PlayerStyle.tints[tint];
   this.ok.textContent='使用 '+name;
   this.img.src=PlayerCards[who];this.img.hidden=!this.still;
   if(!this.still&&Wardrobe.models.has(who)){
    const color=PlayerStyle.colors[tint];
-   this.model=this.model?this.model.set(who,color):new ActionLook(this.scene,who,color)
+   PortraitStudio.select(this,who,color)
   }
  },
+ updateTime(){
+  this.times[0].setAttribute('aria-pressed',String(!!this.slow));
+  this.times[1].setAttribute('aria-pressed',String(!!this.hold));
+  this.times[1].textContent=this.hold?'继续':'暂停';
+  this.times[1].setAttribute('aria-label',this.hold?'继续动作':'暂停动作')
+ },
  setPose(i){
-  this.pose=i;this.angle=[.24,.13,.946][i];
+  this.pose=i;this.angle=[.294,.174,1.022,.794,.18,.139][i];
+  this.zoom=1;this.pan=0;this.pointers.clear();this.share(false);
+  this.nextWave=0;this.galleryTime=i===5?.462:0;
+  this.box.classList.toggle('detail',i===1);
+  this.hold=false;this.updateTime();
   this.poses.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  },
- show(){
+ show(start=0){
   if(this.open)return;
   if(document.pointerLockElement)document.exitPointerLock();
   if(!this.box)this.setup();
-  this.id=PlayerStyle.face;this.tint=PlayerStyle.tint;this.dual=RocketPilot.dual;
+  this.id=PlayerStyle.face;this.tint=PlayerStyle.tint;this.outfit=PlayerStyle.outfit;this.dual=RocketPilot.dual;
   this.box.showModal();this.box.querySelector('.cast-scroll').scrollTop=0;
-  this.setPose(0);this.change();this.people[this.id].focus({preventScroll:true});
+  this.center=null;this.slow=false;this.setPose(start);this.change();this.people[this.id].focus({preventScroll:true});
   this.last=0;this.startTime=performance.now();this.draw(this.startTime)
  },
  hide(){
-  cancelAnimationFrame(this.frame);this.box.close();this.model?.dispose();this.model=null;
+  cancelAnimationFrame(this.frame);this.box.close();PortraitStudio.release(this);
+  this.r?.renderLists.dispose();
   Journey.clearInput()
  },
  keys(e){
   if(!this.open)return;
   e.stopImmediatePropagation();
+  if(!this.flyout.hidden&&e.key==='Escape'){e.preventDefault();this.share(false);this.send.focus();return}
+  if(e.target===this.link)return;
   if(e.key==='Escape'||e.code==='F2'){e.preventDefault();if(!e.repeat)this.hide()}
   else if(e.key.startsWith('Arrow')){
    e.preventDefault();this.id=(this.id+({ArrowRight:1,ArrowLeft:7,ArrowUp:4,ArrowDown:4}[e.key]||0))%8;
    this.change();this.people[this.id].focus()
-  }else if(e.key==='Enter'){e.preventDefault();if(!e.repeat)this.ok.click()}
+  }else if(e.key==='Enter'&&e.target!==this.send&&!this.flyout.contains(e.target)&&!this.gear.includes(e.target)&&!e.target.classList.contains('cast-close')&&!this.poses.includes(e.target)&&!this.times.includes(e.target)&&!this.suits.includes(e.target)){e.preventDefault();if(!e.repeat)this.ok.click()}
  },
  draw(now){
   if(!this.open||this.still)return;
   this.frame=requestAnimationFrame(this.draw);
-  if(now-this.last<28)return;
-  const t=(now-this.startTime)*.001,dt=clamp((now-this.last)*.001,.002,.06);this.last=now;
+  if(now-this.last<15)return;
+  const dt=clamp((now-this.last)*.001,.002,.06);this.last=now;
   const w=this.stage.clientWidth,h=this.stage.clientHeight;
   if(!w||!h)return;
   const r=this.r,c=this.cam;
   if(this.w!==w||this.h!==h){
    this.w=w;this.h=h;
-   r.setPixelRatio(Math.min(devicePixelRatio,1.7));r.setSize(w,h,false);
+   const nav=this.poses[0].parentElement;
+   this.reserve=clamp((h-nav.offsetTop+4)/h,.066,.36);
+   r.setPixelRatio(Math.min(2.13,Math.max(devicePixelRatio,1.48)));this.center=null;r.setSize(w,h,false);
    c.aspect=w/h;c.updateProjectionMatrix()
   }
-  const run=this.pose===2,near=this.pose===1,k=this.rig;
-  k.locate(0,0,0,this.angle);
-  k.motion({pace:run?4.06:0,time:t,run:run?t*4.06/Stride.distance(4.06):0,twist:run?0:.082*Math.sin(t*.711),
-   pitch:run?0:-.046,look:run?0:.057*Math.sin(.92*t)}).solve();
-  this.model.draw(k,dt);
-  this.model.mood.value.z=near?.623:.426;
-  const span=near?.89:run?2.446:2.365,focus=near?1.618:.99;
-  const distance=span*.5/Math.tan(13.5*Math.PI/180)*Math.max(1,(near?.545:run?.721:.42)/c.aspect);
-  c.position.set(0,focus+(near?.038:.148),distance);c.lookAt(0,focus,0);
-  r.render(this.scene,c)
+  PortraitStudio.view(this,dt)
  }
 };
 addEventListener('keydown',e=>Lookbook.keys(e),true);

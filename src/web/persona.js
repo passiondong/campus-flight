@@ -3,27 +3,32 @@ const PlayerStyle={
  names:['阿宁','小叶','阿杰','小麦','老沈','小林','沐岚','陆骁'],
  colors:[0x28515f,0x265996,0xa04732,0x654365,0x147463,0x99334b,0xc4923d,0x607078],
  tints:['湖蓝','宝蓝','陶红','紫藤','松绿','枣红','暖黄','烟灰'],
- face:0,tint:0,echo:null,
+ face:0,tint:0,outfit:0,echo:null,
  get ids(){return Object.keys(PlayerCards)},
  get color(){return this.colors[this.tint]},
  get active(){return !!(Companion.moving||Riding.active||Mealtime.busy||Aquatics.active||Hoops.active)},
  read(){
-  this.face=0;this.tint=0;
+  this.face=0;this.tint=0;this.outfit=0;
   try{
    const data=JSON.parse(localStorage.getItem('campus.look.1'));
    if(data&&this.ids.includes(data.face))this.face=this.ids.indexOf(data.face);
-   if(data&&Number.isInteger(data.tint)&&this.colors[data.tint])this.tint=data.tint
+   if(data&&Number.isInteger(data.tint)&&this.colors[data.tint])this.tint=data.tint;
+   if(data&&Number.isInteger(data.outfit)&&data.outfit>0&&data.outfit<Atelier.names.length)this.outfit=data.outfit
   }catch{}
   const q=new URLSearchParams(location.search).get('player');
   if(this.ids.includes(q))this.face=this.ids.indexOf(q);
+  const look=Atelier.ids.indexOf(new URLSearchParams(location.search).get('outfit'));
+  if(look>=0)this.outfit=look;
+  const tint=new URLSearchParams(location.search).get('tint');
+  if(/^[0-7]$/.test(tint))this.tint=Number(tint);
   if(window.Avatar)Avatar.face=this.ids[this.face]
  },
- apply(id,color){
+ apply(id,color,outfit=this.outfit){
   if(!this.ids[id]||!this.colors[color])return;
   if(this.active){notice('完成当前动作后再换角色');return}
-  this.face=id;this.tint=color;
+  this.face=id;this.tint=color;this.outfit=outfit;
   Avatar.face=this.ids[id];
-  try{localStorage.setItem('campus.look.1',JSON.stringify({face:Avatar.face,tint:color}))}catch{}
+  try{localStorage.setItem('campus.look.1',JSON.stringify({face:Avatar.face,tint:color,outfit}))}catch{}
   this.echo=null;
   if(Avatar.rig){Avatar.clear();Avatar.teleport=true}
   if(QuickTravel.active)QuickTravel.jet.dress(Avatar.face,this.color);
@@ -35,7 +40,7 @@ const PlayerStyle={
    DriverCab.seat.update(0,Journey.cam===1)
   }
   closePanel();Journey.clearInput();
-  notice('已切换为'+this.names[id]+'　·　'+this.tints[color]+'　·　步行按 U 招手')
+  notice('已切换为'+this.names[id]+'　·　'+this.tints[color]+Atelier.names[this.outfit]+'　·　步行按 U 招手')
  },
  menu(){
   const tip=notice;

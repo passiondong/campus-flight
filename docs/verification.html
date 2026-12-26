@@ -8,9 +8,67 @@ h1,h2{line-height:1.38;margin-top:1.45em}h1{font-size:clamp(26px,4vw,40px)}h2{fo
 a{color:#066969;text-underline-offset:4px}nav a{font-weight:600}li+li{margin-top:.55em}
 table{border-collapse:collapse;display:block;overflow:auto;font-size:.93rem;text-align:left}
 td,th{min-width:88px;border-bottom:1px solid #d2e1de;padding:9px}tr:nth-child(odd){background:#fff}
+main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
-</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>四校模型验证记录</h1>
-<p>本版四校有 1,144 条建筑记录、85 处地标、27 条航线。四份静态 GLB 经 glTF Validator 检查，均为 0 错误、0 警告。浏览器回归覆盖四校切换、驾驶与飞行、三处篮球赛、角色切换、新国大阅览室和离线加载。</p>
+</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>四校模型验证记录</h1>
+<h2>2026 年 12 月 · 角色与 E4 更新</h2>
+<p>本版有 1,144 条建筑记录、86 处地标、27 条航线。四份静态 GLB 使用 Khronos glTF Validator 检查，每份均为 0 错误、0 警告。随后使用 Three.js 独立读取 GLB，对比数据库与场景编号。三条附属轮廓并入了相邻建筑，各校编号的差集均为空。网页游戏与静态模型分别交付。</p>
+<table>
+<thead>
+<tr>
+<th>校区</th>
+<th style="text-align: right;">建筑记录</th>
+<th style="text-align: right;">对应独立编号</th>
+<th style="text-align: right;">静态三角面</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>东大九龙湖及无线谷</td>
+<td style="text-align: right;">231</td>
+<td style="text-align: right;">231</td>
+<td style="text-align: right;">4,012,967</td>
+</tr>
+<tr>
+<td>新国大肯特岗</td>
+<td style="text-align: right;">445</td>
+<td style="text-align: right;">443</td>
+<td style="text-align: right;">2,452,100</td>
+</tr>
+<tr>
+<td>南洋理工云南园</td>
+<td style="text-align: right;">353</td>
+<td style="text-align: right;">352</td>
+<td style="text-align: right;">3,499,371</td>
+</tr>
+<tr>
+<td>西电南校区</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">2,703,790</td>
+</tr>
+</tbody>
+</table>
+<h3>角色动作与衣橱</h3>
+<ul>
+<li><strong>造型和界面</strong>　八名角色、八套固定穿搭、八种主色，共 512 个预览。128 张 WebP 逐一解码，出发页按所选人和色板加载其中两张。测试视口宽度从 320 到 1436 像素，包含小屏竖放、横放、点选与刷新恢复、复制链接后重开游戏和单文件下载。</li>
+<li><strong>运动</strong>　使用八个角色与四套新装，按 30 至 90 Hz 变化的时间步采样 4,928 帧。调整脚尖回弹曲线后，最大单帧趾关节转角从 40.99° 降至 21.80°。脚部整体最大转角从 31.92° 到 33.35°，该指标略有增加。另比对 768 帧站姿和步行动作的骨点，结果一致。鞋底贴合依然有近似误差。</li>
+<li><strong>楼梯</strong>　用沐岚在新国大图书馆楼梯以每秒 1.43、3.21、5.75 米上下楼，取样 1,832 帧。支撑脚与台阶高度差绝对值的各组均值约 0.88 至 1.71 毫米，观测极值约 −9.1 至 +15.8 毫米。仅代表指定路段和动作。</li>
+<li>
+<p><strong>互动</strong>　八位角色分别测试 74 帧键盘姿态，一次打字动作中最低指尖位置与键面相差约 −0.5 至 +3.8 毫米。另做了 720 帧换装与近远模型切换。图书馆和大学城的五名游戏角色进行了站姿、坐姿对话测试，前后动作、闭唇及视线另用八位角色骨架验证。<a href="expressions.html">说话与聆听对照</a>提供每人十二个相同时刻的画面。口型由文字时序推算，衣料及手指仍可能轻微穿插。</p>
+</li>
+<li>
+<p><strong>聆听与手势</strong>　八人各以 20 和 60 帧每秒测试原地站立和停步交谈，包含挥手、短句、等待、追问与离开。第 4.8 至 7 秒等待区间内，双手腕的平均移动速度从约 0.151 降至 0.023 米每秒。另对比原地站立 60 帧每秒的手指和腕部放松过渡，在第 3.85 至 9.81 秒间，观测到的最大单帧手腕转角从约 21.08° 降至 4.75°。两组数值用于排查持续比划和手腕突跳，仅代表这些测试场景。</p>
+</li>
+</ul>
+<h3>走访和载具</h3>
+<ul>
+<li><strong>工学院</strong>　从东大使用搜索框输入 E40706，确认跳到新国大七层室内，经楼层导览回庭院再切回东大。实测步行进入 E4、八层电梯停靠、楼梯往返、走廊开门、工位、会客椅、沙发、卷帘、台灯和离场。对照桌面和触控视口。室内设计和互动不代表现实房间。</li>
+<li><strong>漫步与战斗</strong>　校验东大 11 个和新国大 16 个步行起点。X7 载具测试含切换、原地转向、入座离车、镜头、装填和恢复。自由战斗用游戏中的虚构角色检查受击、躲避、投掷和还原。</li>
+<li><strong>网页</strong>　桌面浏览器本机静态服务实测，东大首次进入约 16.26 MB，保留缓存立即重开时约 0.12 MB。模拟地图暂时不可用，可返回原校区再重试。缓存政策、设备和网速会影响实际体验。完整单文件约 25.4 MB。演示片为 17 段游戏内录制的无声画面，1920 × 1080，30 帧/秒，时长 57 秒。</li>
+</ul>
+<p>项目根目录的 <code>smoke_test.py</code> 可复查公开页面、四校入口、衣橱图集、跨校搜索和影片。以下历史测试沿用各自的版本参数。</p>
 <h2>早期版本测试记录</h2>
 <p>以下为当时的测量结果。场景、构件数与资源体积随版本变化。</p>
 <p>基础场景测试使用 Windows、Chrome、WebGL 2 和 RTX 3080。四站接送的测试设备单独列出。在浏览器独立配置中关闭网络，再用本地文件地址打开打包版本。数据与路径测试也会直接加载同一版 web/index.html。下表为样本场景结果，不能保证所有设备、位置或任意手绘轨迹均有相同表现。</p>

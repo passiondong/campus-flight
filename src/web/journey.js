@@ -34,6 +34,7 @@ const Journey={
   if(this.busy||!this.roads)return;
   this.auto=false;this.autoBrake=false;
   const spec=Motor.profiles[type]||Motor.profiles.sedan;
+  if(spec.tracked&&(Companion.active||Lifts.active)){notice('曜石 X7 为单人载具，请先结束同行或接送');return}
   if(!slot){
    const origin=this.car||camera.position,usingBase=!this.car&&(!walking&&origin.y-height(origin.x,origin.z)>100);
    slot=usingBase?this.baseSlot(spec):this.roads.park(origin.x,origin.z,this.car?.h??yaw,spec);
@@ -46,7 +47,7 @@ const Journey={
   const id=++this.token;
   this.busy=true;$('atWheel').disabled=true;
   try{
-   const model=type==='sl63'?null:await FleetArt.model(spec.model);
+   const model=type==='sl63'||spec.tracked?null:await FleetArt.model(spec.model);
    if(id!==this.token)return;
    if(QuickTravel.active)QuickTravel.leave();
    if(RotorFlight.active)RotorFlight.dismiss();
@@ -54,7 +55,7 @@ const Journey={
    window.RoadFleet?.spawnArea(car);
    if(this.selected!==type){this.paint=type==='sl63'?clamp(Number(new URLSearchParams(location.search).get('paint'))|0,0,SLRoadster.paints.length-1):type==='sport'?1:type==='suv'?2:0}
    this.display?.dispose();this.selected=type;this.car=car;
-   const o=this.display=WarmView.take(car,this.paint)||new PlayerVehicle(model,car,this.paint);
+   const o=this.display=spec.tracked?new CampusTank(car,this.paint):WarmView.take(car,this.paint)||new PlayerVehicle(model,car,this.paint);
    scene.add(o.root);this.lastFree={x:slot.x,z:slot.z,h:slot.h};
    window.StreetFX?.refresh();
    this.road=this.roads.near(slot.x,slot.z);
@@ -98,7 +99,8 @@ const Journey={
   this.wantLamps=lights!=='day'||winter||shower;
   this.hud();this.updateDisplay(0);this.camera(.016,true);
   prev.copy(camera.position);manual();trackSun(true);visibility(true);drawMap();
-  window.StreetLife?.board(this.display,this.car)
+  window.StreetLife?.board(this.display,this.car);
+  if(this.display.isTank)notice(window.CampusAction?.active?'曜石 X7　·　拖动瞄准　J 开炮　C 视角':'曜石 X7　·　拖动旋转炮塔　C 视角　更多 → 自由战斗')
  },
  clearInput(){
   key.clear();zeroStick();joy.x=joy.y=0;drag=null;
@@ -173,7 +175,7 @@ const Journey={
  cycle(){
   if(!this.driving)return;
   this.cam=(this.cam+1)%3;this.aim=this.tilt=0;this.glanceTime=0;
-  this.camera(.01,true);notice(['跟车视角','驾驶位','引擎盖视角'][this.cam]+'　·　C 切换')
+  this.camera(.01,true);notice((this.display.isTank?CampusTank.views:['跟车视角','驾驶位','引擎盖视角'])[this.cam]+'　·　C 切换')
  },
  beams(){
   if(!this.driving)return;
@@ -216,6 +218,7 @@ const Journey={
   const stickTilt=stick.tilt*.83+(key.has('ArrowUp')-key.has('ArrowDown'))*.83;
   if(stickYaw||stickTilt)this.orbit(stickYaw*dt*208,-stickTilt*dt*227);
   this.glanceTime=Math.max(0,this.glanceTime-dt);
+  if(mesh.isTank){mesh.lens(this,t,dt,snap);return}
   if(!this.glanceTime&&!drag){this.aim=mix(this.aim,0,3.8);this.tilt=mix(this.tilt,0,3.8)}
   const reverser=key.has('KeyQ')?PI:0;
   const eyes=this.gaze.frame(t,dt,this.lookMode,!!(reverser||this.glanceTime||drag||Math.abs(this.aim)>.068),snap);
@@ -395,13 +398,13 @@ const Journey={
   if(!RotorFlight.active)button(panel,'AH-64E · 阿帕奇直升机',()=>{closePanel();RotorFlight.enter()},'row','数字 6 登机，C 切换座舱');
   button(panel,'驾驶员　·　'+PlayerStyle.names[PlayerStyle.face],()=>PlayerStyle.menu(),'row','按 F2 换角色或配色');
   for(const [type,p] of Object.entries(Motor.profiles)){
-   button(panel,p.name+' · '+p.description,()=>{closePanel();this.start(type)},'row '+(this.selected===type?'streetActive':''),type==='sl63'?'按 O 开合软顶，八种车漆':type==='sport'?'动力更强，低坐姿':type==='sedan'?'均衡操控，四门座舱':'高视野，平稳起步')
+   button(panel,p.name+' · '+p.description,()=>{closePanel();this.start(type)},'row '+(this.selected===type?'streetActive':''),p.tracked?'原地转向　·　F8 自由战斗　·　J 开炮':type==='sl63'?'按 O 开合软顶，八种车漆':type==='sport'?'动力更强，低坐姿':type==='sedan'?'均衡操控，四门座舱':'高视野，平稳起步')
   }
   if(this.display){
    panel.insertAdjacentHTML('beforeend','<p>车身颜色</p><div class="streetPicks"></div>');
    const picks=panel.lastChild;
-   const sl=this.display.roadster,names=sl?SLRoadster.names:['松石绿','琥珀橙','云母白','靛青蓝','枣红','烟灰'];
-   for(let [i,color] of (sl?SLRoadster.paints:CarFinish).entries()){
+   const sl=this.display.roadster,names=this.display.isTank?CampusTank.names:sl?SLRoadster.names:['松石绿','琥珀橙','云母白','靛青蓝','枣红','烟灰'];
+   for(let [i,color] of (this.display.isTank?CampusTank.colors:sl?SLRoadster.paints:CarFinish).entries()){
     const swatch=button(picks,'',()=>{
      this.paint=i;this.display.color(i);
      for(const b of picks.children)b.classList.toggle('active',b===swatch);

@@ -28,6 +28,14 @@ function searchIndex(k){
   entries.push(item)
  };
  const code=schools[k],data=maps[k];
+ if(k==='nus')for(const [walk,sub,...alias]of [
+  ['office','七层办公室 · 直接进门','E40706','E4-07-06','E4 07 06','E4办公室','E4七楼办公室','工程四号楼办公室','E4 7层','07-06'],
+  ['e4','从庭院进楼 · 电梯与楼梯','E4','Engineering 4','Engineering4','Engineering 4楼','工程四号楼','工程4楼','E4楼'],
+  ['e40706','七层走廊 · 找门牌','E4 corridor','E4走廊','E4七层','七楼走廊']
+ ]){
+  const [name,x,z]=WalkIn.points.nus[walk];
+  add({k,kind:'walk',walk,name,x,z,sub},[name,...alias])
+ }
  for(let p of code.poi){
   let b=data.b.find(t=>t.i&&Math.hypot(t.x-p[1],t.z-p[2])<5);
   if(b&&p[0]!=='钟塔')used.add(b);
@@ -102,6 +110,7 @@ async function jumpTo(entry){
  closePanel();
  if(k!==D.k)await load(k);
  if(k!==D.k||!window.ready)return;
+ if(kind==='walk'){WalkIn.go(entry.walk);return}
  if(kind==='home'){reset();return}
  if(kind==='play'){beginFlyby(route);return}
  if(kind==='road'||kind==='bus'){openStreet(entry);return}
@@ -118,15 +127,16 @@ function search(){
  }
  function add(entry){
   const {k,kind,x,z,name,b,route}=entry,local=k===D.k;
-  const note=kind==='play'?'低空航线 · '+route.seconds+' 秒':kind==='home'?entry.sub:kind==='pin'?'地标':kind==='coord'?'坐标':kind==='bus'?'公交站':kind==='road'?'道路':b?.zh&&b.zh!==name?b.zh:b?.n?'建筑':'OSM '+b?.id;
+  const note=kind==='walk'?entry.sub:kind==='play'?'低空航线 · '+route.seconds+' 秒':kind==='home'?entry.sub:kind==='pin'?'地标':kind==='coord'?'坐标':kind==='bus'?'公交站':kind==='road'?'道路':b?.zh&&b.zh!==name?b.zh:b?.n?'建筑':'OSM '+b?.id;
   const sub=[schools[k].en,note,local&&x!=null?displayDistance(x,z):''].filter(Boolean).join('　·　');
   const row=button(results,name,()=>jumpTo(entry),'row found',sub);
-  row.insertAdjacentHTML('afterbegin',icon(kind==='play'?'play':kind==='home'?'home':kind==='pin'?'pin':'arrow'));
+  row.insertAdjacentHTML('afterbegin',icon(kind==='walk'?'walk':kind==='play'?'play':kind==='home'?'home':kind==='pin'?'pin':'arrow'));
   row.onpointermove=()=>{results.querySelector('.pick')?.classList.remove('pick');index=-1};
  }
  function render(){
   const q=input.value.trim();results.replaceChildren();index=-1;panel.scrollTop=0;
   if(!q){
+   if(D.k==='nus'){title('E4 · 工程四号楼');for(let e of searchIndex('nus'))if(e.kind==='walk')add(e)}
    cameraList(results,'');
    title('低空航线');
    flightButtons(results,'');

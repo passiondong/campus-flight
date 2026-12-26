@@ -54,6 +54,10 @@ function select(n,x,z,b){
   const code=document.createElement('span');code.className='sceneCode';code.textContent=buildingCode(b);code.title='建筑表编号 · 按 / 可搜索';posRow.prepend(code)
  }
  if(stop?.[7])row(stop[7],'caption');
+ if(D.k==='nus'&&b?.id===139970613){
+  button(info,'从 E4 庭院进楼',()=>WalkIn.go('e4'),'flyby').insertAdjacentHTML('afterbegin',icon('walk'));
+  button(info,'直达七层 · E4-07-06',()=>WalkIn.go('e40706'),'flyby').insertAdjacentHTML('afterbegin',icon('arrow'))
+ }
  if(D.k==='seu'){
   const court=CourtPark.venues.find(v=>v.title===n||Math.hypot(v.x-x,v.z-z)<4);
   if(court)button(info,'观战　·　'+court.theme.city+court.theme.title+'主场',()=>CourtDay.open(court.i),'flyby').insertAdjacentHTML('afterbegin',icon('play'))

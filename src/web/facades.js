@@ -1,6 +1,6 @@
 'use strict';
 // Each repeating tile represents four structural bays and four storeys.
-const fronts=['classroom','balcony','glass','brick','ribbon','louvers','service','terrace','stone'];
+const fronts=['classroom','balcony','glass','brick','ribbon','louvers','service','terrace','stone','college','courtyard'];
 function elevation(b){
  const id=Math.abs(b.id),pickType=a=>a[((id^(id>>>8))>>>0)%a.length];
  if(b.k==='cover')return 0;
@@ -76,7 +76,25 @@ function facade(style){
  }
  for(let j=0;j<4;j++)for(let i=0;i<4;i++){
   c.save();c.translate(i*128,j*128);fill(0,0,128,128,'#fbfaf4');
-  if(name==='stone'){
+  if(name==='college'){
+   fill(0,0,128,128,'#fcfbf8');
+   fill(22,13,84,79,'#cbcaca');
+   pane(26,17,77,72,2,{trim:'#394650',dark:true,sill:false});
+   fill(10,11,4,86,'#dfdfdb');fill(115,11,3.5,86,'#ededeb');
+   fill(24,88,82,4,'#c5c8c7');
+   fill(20,14,88,3,'#475054');grad(20,17,88,23,'#202422a7','#373c4000');
+   fill(22,91,84,2,'#fff');fill(0,124,128,.86,'#cfcfcb')
+  }else if(name==='courtyard'){
+   fill(0,0,128,128,'#fffef7');
+   fill(4,4,2,120,'#e6e0d8');fill(122,4,2,120,'#e6e0d8');
+   for(let i=0;i<28;i++){
+    fill(15,16+i*3,14,1.5,'#b8b0a7');fill(99,16+i*3,14,1.5,'#b8b0a7')
+   }
+   pane(30,15,68,88,2,{dark:true,trim:'#343c3e'});
+   fill(30,77,68,2.26,'#434749');fill(30,80,68,22,'#2d383f91');
+   grad(16,14,96,30,'#28252077','#1a1e2200');
+   fill(0,113,128,1,'#c0bbb2');fill(0,116,128,3,'#fffcf3')
+  }else if(name==='stone'){
    for(let n=0;n<8;n++)for(let m=0;m<3;m++){
     let x=m*43,y=n*16;
     fill(x,y,43,16,pick(['#e4e1d7','#e6e3d6','#e3e1db','#e6e4df']));

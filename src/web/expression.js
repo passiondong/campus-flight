@@ -41,60 +41,93 @@ const Expressions={
   a.center={value:new T.Vector4(center.x,center.y,center.z,spec.faceScale)};
   a.shape={value:new V(...this.params[a.fit])};
   a.mood={value:new T.Vector4(0,0,.08,0)};
-  a.focus={value:new T.Vector2(0,0)}
+  a.focus={value:new T.Vector2(0,0)};
+  a.manner={value:new T.Vector4(0,0,.000236,.05)};
+  a.diction={value:new V()};
   a.eyeExposure={value:1};
+  a.expressionPhase=.612*(Array.from(Wardrobe.models.keys()).indexOf(a.fit)+1);
+  a.smileBase={ning:.454,ye:.53,jay:.341,maya:.501,shen:.338,lin:.546,lan:.614,kai:.43}[a.fit]??.4;
+  a.hairMotion={value:new T.Vector4(0,0,0,0)};
+  a.tailVelocity=new T.Vector2();
  },
  frame(a,p,dt,rider=false){
   if(!a?.mood)return;
-  const t=a.elapsed,seed=(a.seed||.419)+(rider?2.74:0);
+  Salon.update(a,p,dt);
+  const t=a.elapsed,seed=(a.seed||.419)+(rider?2.74:0)+a.expressionPhase;
   const m=a.mood.value;
-  a.eyeExposure.value=a.field?a.brightness:lights==='night'?(p?.indoor?.73:.312):lights==='gold'?.809:1;
-  const phase=(t+Math.sin(.764*t+seed)*.24+1.379*seed+5.2)%(3.431+.691*Math.sin(seed));
-  const blink=clamp(phase<.075?phase/.075:1-(phase-.075)/.123,0,1);
+  a.eyeExposure.value=p?.studio?1:a.field?a.brightness:lights==='night'?(p?.indoor?.73:.312):lights==='gold'?.809:1;
+  const running=clamp(((p?.gaitSpeed??p?.pace??0)-1.57)*.271,0,1);
+  // Brief closure, slower release. A correlated second blink occasionally
+  // follows the first. Use a continuous clock so a frame spike can't lock it.
+  const period=3.74+.67*Math.sin(seed);
+  const clock=t+Math.sin(t*.766+seed)*.263+.086*Math.sin(t*1.765)+1.373*seed+5.2;
+  const cycle=Math.floor(clock/period),phase=clock-period*cycle;
+  const pulse=q=>clamp(q<.063?q/.063:q<.093?1:1-(q-.093)/.129,0,1);
+  const blink=Math.max(pulse(phase),Math.sin(cycle*2.675+seed)>.836?pulse(phase-.29)*.94:0);
   m.x=blink*blink*(3-2*blink);
   const talking=p?.inTalk,near=talking||p?.glance||a.waving;
-  if(a.note!==p?.speech){a.note=p?.speech;a.talk=0}
-  a.talk+=dt;
-  const speech=p?.speech&&a.talk<p.speech.time&&(talking||rider);
-  const lilt=.43+.29*Math.sin(23.71*t+seed)+.24*Math.sin(16.57*t+seed*.81)+.12*Math.cos(6.21*t);
-  const stop=clamp(.84+Math.sin(t*4.23)*.69,0,1);
-  m.y=Motor.blend(m.y,speech?clamp(lilt*stop,0,1):0,26,dt);
-  if(a.teeth)a.teeth.visible=!a.simple&&(talking||rider||m.y>.093);
-  m.z=Motor.blend(m.z,near?.794+.126*Math.sin(t*2.25):rider?.45:a.fit==='lan'?.564:a.fit==='kai'?.372:.226,4.9,dt);
-  m.w=Motor.blend(m.w,(speech?.65+.37*Math.sin(5.23*t):near?.43:.13),6.24,dt);
-  const s=Math.floor(t*1.16+seed);
-  const x=.00073*Math.cos(s*2.02),y=.00038*Math.sin(s*4.73);
-  a.focus.value.x=Motor.blend(a.focus.value.x,x,24,dt);
-  a.focus.value.y=Motor.blend(a.focus.value.y,y+(talking?.00068:0),24,dt)
+  const canTalk=talking||rider||p?.companion;
+  const jaw=SpeechCue.animate(a,p,dt,canTalk);
+  const speech=p?.speech&&a.talk<p.speech.time&&canTalk;
+  const air=running*(.044+.066*(.5+.5*Math.sin(6.32*t+seed)));
+  m.y=Motor.blend(m.y,speech?jaw:air,42,dt);
+  if(a.teeth)a.teeth.visible=!a.simple&&m.y>.031;
+  const breathing=.044*Math.sin(t*1.65+seed)+.023*Math.cos(t*3.14);
+  const desk=p?.seated&&p?.desk,keys=desk==='laptop';
+  const studio=!!p?.studio,reading=desk&&!keys&&!near,relax=p?.seated&&p?.sofa;
+  const scan=Math.sin(t*.778),check=keys&&!near?clamp((scan-.419)*1.72,0,1):0;
+  const glance=check*check*(3-2*check);
+  const side=Math.sin(seed*1.831+t*.529);
+  const friendly=studio?.704:near?.816:rider?.5:desk?a.smileBase*.717:a.smileBase;
+  m.z=Motor.blend(m.z,clamp(friendly-.291*running+breathing+(talking?.103*Math.sin(t*2.31):0),.084,.941),4.86,dt);
+  m.w=Motor.blend(m.w,(speech?.163+.718*a.diction.value.z+.154*Math.sin(4.1*t):near?.365:.12)-running*.239+breathing*.83,6.24,dt);
+  // Looking at a page, a monitor and the person in front of us call for
+  // different fixation distances. The eyes shift ahead of the neck.
+  const s=Math.floor(t*.946+seed+.18*Math.sin(t+seed));
+  const drift=near||studio?.246:running?.436:reading?.25:1;
+  const x=drift*.000803*Math.cos(s*2.02),y=drift*.000362*Math.sin(s*4.73);
+  const line=(t*.477+seed)%1;
+  const back=clamp((line-.843)*6.37,0,1);
+  const text=reading?.00328*(line-.422-.857*back*back*(3-2*back)):0;
+  const look=p?.studioFocus;
+  const orient=look?.x??(-.0036*clamp(a.gaze||0,-.523,.523)+.0023*(p?.tilt||0)+text);
+  const elevation=look?.y??(talking?.00016:reading?-.00149:keys?-.00016-.00154*glance:relax?.00013:-.000117*running);
+  a.focus.value.x=Motor.blend(a.focus.value.x,clamp(x+orient,-.0035,.0035),31,dt);
+  a.focus.value.y=Motor.blend(a.focus.value.y,clamp(y+elevation,-.00196,.00157),29,dt);
+  // Independent brow/cheek accents, exertion, convergence and lid tension.
+  const u=a.manner.value;
+  u.x=Motor.blend(u.x,.136*side+.074*Math.sin(seed)+.131*a.diction.value.z,4.2,dt);
+  u.y=Motor.blend(u.y,running,running>u.y?3.4:1.54,dt);
+  u.z=Motor.blend(u.z,reading?.00088:keys?.0005+.00037*glance:near||studio?.00047:.000236,13.7,dt);
+  u.w=Motor.blend(u.w,.036+.076*running+.047*m.z+.022*Number(!!reading)-.021*m.w,7.4,dt)
  },
  shader(a,part,s){
   if(!part||!a.mood)return;
-  Object.assign(s.uniforms,{expression:a.mood,frameOfFace:a.center,dimensions:a.shape,pupilShift:a.focus,eyeGain:a.eyeExposure});
+  Object.assign(s.uniforms,{expression:a.mood,manner:a.manner,diction:a.diction,frameOfFace:a.center,dimensions:a.shape,pupilShift:a.focus,eyeGain:a.eyeExposure});
   const athlete=a.fit==='lan'||a.fit==='kai';
-  const head='uniform vec4 expression; uniform vec4 frameOfFace; uniform vec3 dimensions; uniform vec2 pupilShift;uniform float eyeGain; varying vec3 restPoint;\n';
-  const attrs=part==='face'?'attribute vec4 anatomy;varying vec4 regions;':part==='enamel'?'attribute float lowerTeeth;varying float lowerRow;':'';
+  const head='uniform vec4 manner;uniform vec3 diction;uniform vec4 expression; uniform vec4 frameOfFace; uniform vec3 dimensions; uniform vec2 pupilShift;uniform float eyeGain; varying vec3 restPoint;\n';
+  if(part==='hair')Salon.shader(a,s);
+  if(part==='eyes')s.uniforms.irisTone={value:new T.Vector4(...FaceArt.tint[a.fit])};
+  const attrs=part==='eyes'?'varying vec2 eyeView;':part==='lash'?'attribute vec3 lashRoot;':part==='face'?'attribute vec4 anatomy;varying vec4 regions;':part==='enamel'?'attribute float lowerTeeth;varying float lowerRow;varying vec3 enamelNormal;':'';
   s.vertexShader=head+attrs+'\n'+s.vertexShader.replace('#include <begin_vertex>',`
   #include <begin_vertex>
   restPoint=`+(part==='face'?'(position-frameOfFace.xyz)/frameOfFace.w;':'position-vec3(0.,.045,.063);')+`
   vec3 fp=restPoint;float ax=abs(fp.x);
-  float blink=expression.x;
+  float sideSign=sign(fp.x);
+  float blink=clamp(expression.x+.168*sideSign*expression.x*(1.-expression.x),0.,1.);
+  float aperture=blink+manner.w*(1.-blink);
+  float lidTravel=pupilShift.y*.395*(1.-blink);
+  float liftSide=manner.x*sideSign;
   `+this.vertex[part]);
   if(athlete&&part==='face')s.vertexShader=s.vertexShader.replace('float collar=smoothstep','float collar=0.*smoothstep');
-  const extra=part==='face'?'varying vec4 regions;':part==='enamel'?'varying float lowerRow;':'';
-  s.fragmentShader=head+extra+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',this.shade[part]+(athlete&&part==='face'?this.sport:'')+'\n#include <opaque_fragment>')
+  const extra=part==='eyes'?'uniform vec4 irisTone;varying vec2 eyeView;':part==='face'?'varying vec4 regions;':part==='enamel'?'varying float lowerRow;varying vec3 enamelNormal;':'';
+  s.fragmentShader=head+extra+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',this.shade[part]+'\n#include <opaque_fragment>')
  },
- sport:`
-   float cheekBloom=1.-smoothstep(.009,.031,length(vec2(fx-.043,restPoint.y+.031)));
-   float spin=1.-smoothstep(.004,.014,abs(restPoint.y+.012));
-   float high=spin*(1.-smoothstep(.006,.02,abs(fx-dimensions.x)));
-   outgoingLight+=vec3(.021,.014,.012)*high*eyeGain*mask;
-   outgoingLight*=1.+vec3(.043,-.017,-.022)*cheekBloom*mask;
-   outgoingLight*=mix(vec3(1.),vec3(1.055,.849,.88),rim);`,
  vertex:{
   face:`
    regions=anatomy;
-   float lift=expression.w;
-   float smile=expression.z;
+   float lift=expression.w+liftSide*.49;
+   float smile=expression.z*(1.+.44*liftSide);
    float jaw=expression.y;
    float ready=smoothstep(-.012,.009,fp.z);
    float eyeZone=ready*(1.-smoothstep(.011,.02,abs(ax-dimensions.x)));
@@ -105,116 +138,82 @@ const Expressions={
    float cheek=ready*(1.-smoothstep(.009,.034,abs(fp.y+.033)))*(1.-smoothstep(.014,.033,abs(ax-.038)));
    float corners=mouth*smoothstep(.004,.025,ax);
    vec3 shift=vec3(.0);
-   shift.y+=lid*blink*(-.00138-fp.y)*.989;
+   float eyeArc=clamp((ax-dimensions.x)*75.,-1.,1.);
+   float closed=-.00203+.00132*eyeArc*eyeArc+.00046*eyeArc;
+   shift.y+=lid*(aperture*(closed-fp.y)*.989+lidTravel);
    shift.z+=.00155*lid*blink;
-   shift.y+=.00245*brow*lift*(1.-blink);
-   shift.y+=smile*(.00653*corners+.00245*cheek+.00055*lid);
-   shift.x+=smile*.00164*corners*sign(fp.x);
-   shift.z+=.00122*smile*cheek;
+   shift.y+=.00245*brow*lift*(1.-blink)*(1.+.263*sign(fp.x));
+   shift.y+=smile*(.00463*corners*(1.+.057*sideSign)+.00332*cheek+.00054*lid);
+   float lowerEye=(1.-smoothstep(.0,.0069,abs(fp.y+.004)))*eyeZone;
+   shift.y+=lowerEye*.00107*smile*(1.-blink);
+   shift.z+=.000434*cheek*jaw;
+   shift.y-=.000293*eyeZone*blink;
+   shift.x+=smile*.00248*corners*sign(fp.x);
+   shift.z+=.00134*smile*cheek-.00137*smile*corners;
    // Rotating the jaw hinge with the fitted skin weights separates the lips.
    float th=anatomy.x*(jaw*.078+smile*.0005);
    vec2 jawP=fp.yz+vec2(.018,.061);
    shift.yz+=mat2(cos(th),sin(th),-sin(th),cos(th))*jawP-jawP;
    float upperLip=anatomy.y*(1.-anatomy.x);
-   shift.y+=upperLip*(jaw*.0019+smile*.0008);
-   shift.y-=nearLip*mouth*.266*(1.-jaw)*(1.-smoothstep(.002,.010,abs(nearLip)));
+   float bow=1.-smoothstep(.0013,.0069,ax);
+   shift.y+=upperLip*(jaw*.0019+smile*(.00079-.00052*bow));
+   shift.y+=anatomy.y*(.00049*bow-.00027)*smile*(1.-jaw);
+   shift.z+=upperLip*bow*(.00035+.00041*diction.y);
+   shift.y-=nearLip*mouth*.315*(1.-jaw)*(1.-smoothstep(.002,.010,abs(nearLip)));
    shift.z+=anatomy.y*(.0012*sin(jaw*3.65)-.00065*smile);
+   // Spread the corners for a wide vowel and purse the lips for a round one.
+   shift.x+=corners*sign(fp.x)*(.0027*diction.x-.0038*diction.y);
+   shift.z+=anatomy.y*(.0038*diction.y-.0011*diction.x);
+   shift.y+=anatomy.y*clamp(nearLip*168.,-1.,1.)*.00083*diction.y;
+   shift.y+=.00063*diction.z*cheek*(1.+.41*sign(fp.x));
    // Keep the lower edge of the head mesh under both collars.
    float collar=smoothstep(.049,.093,ax)*smoothstep(.128,.178,-fp.y);
    shift.x-=fp.x*.164*collar;shift.y-=collar*.017;
    transformed+=shift*frameOfFace.w;`,
   enamel:`
    restPoint=position;
-   lowerRow=lowerTeeth;
+   lowerRow=lowerTeeth;enamelNormal=normal;
    float a=lowerTeeth*(expression.y*.078+expression.z*.0005);
    vec2 p=position.yz+vec2(.018,.061);
    transformed.yz+=mat2(cos(a),sin(a),-sin(a),cos(a))*p-p;`,
   eyes:`
-   transformed.y+=(-.00133-fp.y)*blink*.962;
-   transformed.z-=.00413*blink;`,
-  hair:'',
+   float eyeArc=clamp((ax-dimensions.x)*75.,-1.,1.);
+   transformed.y+=(-.002+.00132*eyeArc*eyeArc+.00046*eyeArc-fp.y)*aperture*.962+lidTravel;
+   transformed.z-=.00413*blink;
+   eyeView=normalize((-modelViewMatrix[3].xyz)*mat3(modelViewMatrix)).xy;`,
+  get hair(){return Salon.vertex},
   brow:`
-   float inner=1.-smoothstep(.014,.052,ax);
-   transformed.y+=.00513*inner+.00176*expression.w-.0012*blink;
-   transformed.z+=inner*.00241+expression.w*.00117+.00047;`,
+   float up=(1.-smoothstep(.011,.02,abs(ax-dimensions.x)))*(1.-smoothstep(.008,.021,abs(fp.y-.013)));
+   transformed.y+=.00245*up*(expression.w+liftSide*.49)*(1.-blink)*(1.+.263*sign(fp.x));
+   transformed.z+=.00027+.00054*up*expression.w;`,
   lash:`
-   transformed.y-=fp.y*.152;
-   transformed.y+=(-.00131-fp.y*.82)*blink;
-   transformed.z-=.00153+.00119*blink;`
+   float arc=1.-smoothstep(.011,.02,abs(abs(lashRoot.x)-dimensions.x));
+   float follow=arc*(1.-smoothstep(.004,.013,abs(lashRoot.y)))*smoothstep(-.012,.009,lashRoot.z);
+   float tip=fp.y-lashRoot.y;
+   float eyeArc=clamp((abs(lashRoot.x)-dimensions.x)*75.,-1.,1.);
+   float closed=-.00203+.00132*eyeArc*eyeArc+.00046*eyeArc;
+   transformed.y+=follow*(aperture*(closed-lashRoot.y)*.989+lidTravel+expression.z*.00054);
+   transformed.y+=.00107*expression.z*(1.-blink)*follow*(1.-smoothstep(.0,.0069,abs(lashRoot.y+.004)))-.000293*blink*arc;
+   transformed.y-=blink*tip*(tip>0.?1.727:.62);
+   transformed.z+=blink*follow*.00228;
+   transformed.z+=.00019;`
  },
  shade:{
-  face:`
-   float fx=abs(restPoint.x);
-   float fy=restPoint.y+dimensions.y;
-   float mask=smoothstep(.007,.02,restPoint.z);
-   float line=(1.-smoothstep(.00083,.00201+.00141*expression.y,abs(fy)))*(1.-smoothstep(.011,.024,fx))*mask;
-   float reds=smoothstep(.308,.67,(outgoingLight.r-outgoingLight.g)/(outgoingLight.r+.001));
-   float justLip=(1.-smoothstep(.0025,.008,abs(fy)))*(1.-smoothstep(.019,.027,fx))*mask;
-   float hot=reds*smoothstep(.17,.62,outgoingLight.r)*justLip;
-   float seam=(1.-smoothstep(.00063,.00211,abs(fy)))*(1.-smoothstep(.015,.023,fx))*mask;
-   float rim=regions.y*(1.-smoothstep(.006,.013,abs(fy)));
-   vec3 tint=mix(vec3(.474,.154,.138),vec3(.271,.051,.047),smoothstep(.0001,.006,fy));
-   float exposure=clamp(dot(outgoingLight,vec3(.65,.32,.035))*1.46,.13,1.32);
-   outgoingLight=mix(outgoingLight,tint*exposure,(.46*rim+.34*hot)*(1.-seam));
-   outgoingLight*=1.-.635*seam;
-   float blush=(1.-smoothstep(.008,.026,length(vec2((fx-.04)*.864,restPoint.y+.028))))*mask;
-   outgoingLight*=mix(vec3(1.),vec3(1.034,.914,.89),blush*(.36+.64*expression.z));
-   outgoingLight*=1.-(.084+.562*expression.y)*line;
-   // The back of the lips and the palate use a separate UV island.
-   if(vMapUv.x<.2835&&vMapUv.y<.14068){
-    outgoingLight=vec3(.042,.006,.006)*eyeGain*(.315+.59*smoothstep(.0,.024,restPoint.z));
-   }
-   float temple=smoothstep(.045,.089,fx)*smoothstep(.0,.072,restPoint.y);
-   float rimLight=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-   outgoingLight*=1.-temple*.135;
-   outgoingLight+=rimLight*vec3(.049,.022,.015)*eyeGain;
-   // Low-intensity bounce on the face. Local masks keep the collar,
-   // teeth and tear line separate from the skin response.
-   float closeFace=(1.-smoothstep(2.15,4.28,length(vViewPosition)))*(1.-smoothstep(.117,.192,length(restPoint)));
-   if(closeFace>.001){
-    float cheek=1.-smoothstep(.014,.043,length(vec2(fx-.042,restPoint.y+.032)));
-    float nose=(1.-smoothstep(.005,.022,fx))*(1.-smoothstep(.006,.028,abs(restPoint.y+.032)));
-    float cup=length(vec2((fx-dimensions.x)*.74,restPoint.y-.0021));
-    float orbit=(1.-smoothstep(.006,.017,cup))*mask;
-    float ear=smoothstep(.068,.084,fx)*(1.-smoothstep(.018,.063,abs(restPoint.y+.011)));
-    vec3 fillDir=normalize(vec3(-.462,.397,.796));
-    float wrap=max(0.,dot(normal,fillDir)*.63+.37);
-    float glint=pow(max(0.,dot(normal,normalize(normalize(vViewPosition)+fillDir))),34.);
-    vec3 bounced=diffuseColor.rgb*(.047+.137*wrap)*vec3(1.,.972,.949);
-    bounced+=vec3(.036,.029,.025)*glint*(.39+cheek*.72+nose*.65);
-    bounced+=vec3(.043,.011,.006)*ear*(.36+rimLight);
-    outgoingLight+=bounced*closeFace*(1.-.84*seam)*eyeGain;
-    outgoingLight*=1.-.108*orbit*closeFace;
-   }`,
-  hair:`
-   float gloss=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.3);
-   float striations=.76+.24*sin(581.*vMapUv.x+11.*vMapUv.y);
-   outgoingLight+=vec3(.032,.024,.02)*gloss*striations*eyeGain;`,
+  face:'',
+  get hair(){return Salon.shade},
   enamel:`
-   float depth=.65+.29*smoothstep(.004,.014,restPoint.z);
-   float corners=smoothstep(.003,.022,abs(restPoint.x));
-   outgoingLight*=depth*(1.-corners*.71)*(1.-lowerRow*.596)*smoothstep(.117,.64,expression.y)*eyeGain;
-   outgoingLight+=vec3(.033,.008,.005)*eyeGain;`,
-  brow:'outgoingLight+=eyeGain*vec3(.065,.034,.021);',
-  lash:'outgoingLight+=eyeGain*vec3(.063,.039,.028);',
-  eyes:`
-   vec2 viewShift=pupilShift+vec2(0.,.00021);
-   vec2 ep=restPoint.xy-vec2(sign(restPoint.x)*dimensions.x,0.)-viewShift;
-   float radius=length(ep);
-   float aa=clamp(fwidth(radius)*.6,.00024,.0026);
-   float iris=1.-smoothstep(.00621-aa,.00621+aa,radius);
-   float black=1.-smoothstep(.00317-aa,.00317+aa,radius);
-   float edge=1.-smoothstep(.00436,.00593,radius);
-   float shine=1.-smoothstep(.00032,.00108+.332*aa,length(ep-vec2(-.00186,.00227)));
-   float bounce=1.-smoothstep(.00034,.0016+.29*aa,length(ep-vec2(.00241,-.00276)));
-   float lightLevel=clamp(dot(outgoingLight,vec3(.29,.57,.14)),.18,.68);
-   float sclera=mix(.286,.441,lightLevel)*(1.-.48*smoothstep(.003,.013,radius));
-   float fleck=sin(atan(ep.y,ep.x+.000001)*42.19+.25*cos(2600.*radius));
-   float fiber=1.+.245*fleck*(1.-smoothstep(.00014,.00077,aa));
-   vec3 brown=vec3(.099,.042,.019)*dimensions.z*(.815-.491*clamp(ep.y*163.,-1.,1.))*edge*fiber;
-   vec3 colorI=mix(brown,vec3(.005,.003,.003),black)+.008;
-   outgoingLight=mix(sclera*vec3(1.,.903,.832),colorI,iris);
-   outgoingLight*=1.-.526*smoothstep(-.00051,.0061,ep.y);
-   outgoingLight+=vec3(.91,.96,1.)*(shine*.55+bounce*.073)*(1.-expression.x);outgoingLight*=eyeGain;`
+   vec3 toothN=normalize(enamelNormal);
+   float crown=clamp(dot(toothN,normalize(vec3(-.28,-.28,.924))),0.,1.);
+   float depth=.52+.44*smoothstep(.006,.0192,restPoint.z);
+   float corners=smoothstep(.003,.024,abs(restPoint.x));
+   float key=.45+.74*crown;
+   float light=smoothstep(.102,.566,expression.y);
+   float gingiva=abs(restPoint.y+dimensions.y);
+   float shade=(1.-.52*smoothstep(.00024,.00467,gingiva))*(1.-corners*.717)*(1.-lowerRow*.602);
+   outgoingLight*=key*depth*shade*eyeGain*light;
+   outgoingLight+=eyeGain*(vec3(.038,.009,.005)+vec3(.035,.029,.026)*pow(crown,24.)*shade*light);`,
+  brow:'outgoingLight+=eyeGain*vec3(.016,.01,.008);',
+  lash:'outgoingLight+=eyeGain*vec3(.006,.004,.004);',
+  get eyes(){return SkinLight.eyes}
  }
 };

@@ -54,6 +54,111 @@ const ActorDetail={
   out.setIndex(newIndex);out.computeBoundingSphere();
   cache.set(g,out);return out
  },
+ // A single adaptive PN edge pass rounds only the silhouette and the
+ // tessellated planes near an eye-level camera. The cache is shared by all
+ // instances of a character. Distant versions still use the original mesh.
+ fine:new WeakMap(),
+ refine(g,kind,actor){
+  if(!g.index||!kind)return g;
+  const hit=this.fine.get(g);
+  if(hit)return hit;
+  const skin=kind===1,hair=kind===2,eyes=kind===3;
+  const attr=g.attributes,p=attr.position.array,n=attr.normal.array;
+  const count=p.length/3,orig=g.index.array;
+  const center=actor.center.value;
+  const split=new Map(),faces=[],ends=[];
+  const index=(a,b)=>a<b?a*count+b:b*count+a;
+  // Preserve UV island boundaries. Work in model space so that the decision
+  // is identical on both sides of every edge, including texture seams.
+  const minY=skin?center.y-center.w*.122:hair?-.068:-1;
+  const maxEdge=skin?.00427:hair?.0106:.004;
+  const sq=maxEdge*maxEdge;
+  const edge=(i,j)=>{
+   const a=i*3,b=j*3;
+   const x=p[a]-p[b],y=p[a+1]-p[b+1],z=p[a+2]-p[b+2];
+   if(x*x+y*y+z*z<sq||Math.max(p[a+1],p[b+1])<minY)return -1;
+   const key=index(i,j);
+   let k=split.get(key);
+   if(k!==undefined)return k;
+   k=count+ends.length/2;ends.push(i,j);split.set(key,k);return k
+  };
+  const pair=(a,b,c,d,e)=>faces.push(a,d,c,d,e,c,d,b,e);
+  for(let i=0;i<orig.length;i+=3){
+   const a=orig[i],b=orig[i+1],c=orig[i+2],ab=edge(a,b),bc=edge(b,c),ca=edge(c,a);
+   if(ab>=0){
+    if(bc>=0){
+     if(ca>=0)faces.push(a,ab,ca,b,bc,ab,c,ca,bc,ab,bc,ca);
+     else pair(a,b,c,ab,bc)
+    }else if(ca>=0)pair(c,a,b,ca,ab);
+    else faces.push(a,ab,c,ab,b,c)
+   }else if(bc>=0){
+    if(ca>=0)pair(b,c,a,bc,ca);
+    else faces.push(b,bc,a,bc,c,a)
+   }else if(ca>=0)faces.push(c,ca,b,ca,a,b);
+   else faces.push(a,b,c)
+  }
+  const out=new T.BufferGeometry(),total=count+ends.length/2;
+  for(const key of Object.keys(attr)){
+   const A=attr[key],stride=A.itemSize,origin=A.array,dst=new origin.constructor(total*stride);
+   dst.set(origin);
+   if(key!=='skinIndex'&&key!=='skinWeight'){
+    const integer=!(origin instanceof Float32Array||origin instanceof Float64Array);
+    for(let i=0,k=origin.length;i<ends.length;i+=2){
+     const a=ends[i]*stride,b=ends[i+1]*stride;
+     for(let j=0;j<stride;j++){
+      const f=(origin[a+j]+origin[b+j])*.5;
+      dst[k++]=integer?Math.round(f):f
+     }
+    }
+   }
+   out.setAttribute(key,new T.BufferAttribute(dst,stride,A.normalized))
+  }
+  // Interpolate *by joint*, as adjacent vertices may use different local
+  // orders for their strongest four influences.
+  if(attr.skinIndex){
+   const b=out.attributes.skinIndex.array,w=out.attributes.skinWeight.array;
+   const ids=new Int32Array(8),weights=new Float32Array(8);
+   for(let i=0,k=count*4;i<ends.length;i+=2,k+=4){
+    let N=0;
+    for(let v=0;v<2;v++)for(let j=ends[i+v]*4,end=j+4;j<end;j++){
+     if(w[j]<.00001)continue;
+     let t=0;while(t<N&&ids[t]!==b[j])t++;
+     if(t===N){ids[t]=b[j];weights[t]=0;N++}
+     weights[t]+=w[j]
+    }
+    let sum=0;
+    for(let h=0;h<Math.min(N,4);h++){
+     let t=0;
+     for(let j=1;j<N;j++)if(weights[j]>weights[t])t=j;
+     b[k+h]=ids[t];w[k+h]=weights[t];sum+=weights[t];weights[t]=-1
+    }
+    if(sum>0)for(let h=0;h<4;h++)w[k+h]/=sum
+   }
+  }
+  const pos=out.attributes.position.array,norm=out.attributes.normal.array;
+  for(let i=0,k=count*3;i<ends.length;i+=2,k+=3){
+   const a=ends[i]*3,b=ends[i+1]*3;
+   const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
+   const f=x*n[a]+y*n[a+1]+z*n[a+2],h=x*n[b]+y*n[b+1]+z*n[b+2];
+   const cos=n[a]*n[b]+n[a+1]*n[b+1]+n[a+2]*n[b+2];
+   const inv=1/Math.max(.0001,Math.sqrt(norm[k]**2+norm[k+1]**2+norm[k+2]**2));
+   // Attenuate over sharp creases and around the mouth, where morph target
+   // contacts take precedence over curvature. Keep the neck seam unchanged.
+   let amount=hair?.057:eyes?.063:.121;
+   if(skin){
+    const m=Math.abs(pos[k]-center.x),v=pos[k+1]-center.y;
+    if(m<.051&&Math.abs(v)<.013||m<.033&&v<-.042&&v>-.086)amount*=.34;
+    if(v<-.101)amount*=clamp((v+.122)/.021,0,1)
+   }
+   amount*=clamp((cos+.026)*2.46,0,1);
+   for(let j=0;j<3;j++){
+    pos[k+j]+=amount*(h*n[b+j]-f*n[a+j]);
+    norm[k+j]*=inv
+   }
+  }
+  out.setIndex(faces);out.computeBoundingSphere();
+  this.fine.set(g,out);return out
+ },
  bind(actor){
   if(!actor.fit)return;
   actor.cuts=[];actor.details=[];
@@ -65,24 +170,29 @@ const ActorDetail={
     o.boundingSphere=new T.Sphere(new V(0,.862,0),1.494);
     const g=o.geometry,name=o.material.name;
     const pitch=name.endsWith('-skin')?.0124:name==='hands'?.0129:.023;
-    actor.cuts.push([o,g,pitch])
-   }else if(Expressions.kind(o.material)==='hair'){
-    actor.cuts.push([o,o.geometry,.0086])
-   }else if(['brow','lash','eyes'].includes(Expressions.kind(o.material))||['Eyewear','Lenses'].includes(o.material.name))actor.details.push(o)
+    actor.cuts.push([o,g,pitch,name.endsWith('-skin')?1:0])
+   }else if(o.name==='Fine locks')actor.details.push(o);
+   else if(Expressions.kind(o.material)==='hair'){
+    actor.cuts.push([o,o.geometry,.0086,2])
+   }else if(Expressions.kind(o.material)==='eyes'){
+    actor.cuts.push([o,o.geometry,.0086,3]);actor.details.push(o)
+   }else if(['brow','lash'].includes(Expressions.kind(o.material))||['Eyewear','Lenses'].includes(o.material.name))actor.details.push(o)
   });
-  actor.simple=false;actor.distant=false
+  actor.simple=false;actor.distant=false;actor.macro=false
  },
- choose(actor,small=false,distant=false){
-  if(!actor.cuts||actor.simple===small&&actor.distant===distant)return;
-  actor.simple=small;actor.distant=distant;
-  for(const [o,g,pitch] of actor.cuts)o.geometry=distant?this.reduce(g,pitch*2.04,this.distant):small?this.reduce(g,pitch):g;
-  for(const o of actor.details)o.visible=!small
+ choose(actor,small=false,distant=false,macro=false){
+  if(!actor.cuts||actor.simple===small&&actor.distant===distant&&actor.macro===macro)return;
+  actor.simple=small;actor.distant=distant;actor.macro=macro;
+  for(const [o,g,pitch,kind] of actor.cuts)o.geometry=distant?this.reduce(g,pitch*2.04,this.distant):small?this.reduce(g,pitch):macro&&kind?this.refine(g,kind,actor):g;
+  for(const o of actor.details)o.visible=!small&&(o.name!=='Race / trim'||actor.outfit===1||actor.outfit===2&&actor.fit==='kai')
  },
  update(actor,p){
-  if(!actor.cuts||p.self)return;
+  if(!actor.cuts)return;
+  if(p.self){this.choose(actor,false,false,true);return}
   const radius=[8.2,12.1,20.3][quality]-(actor.simple?1.67:0);
   const far=[17,24,38][quality]-(actor.distant?3:0);
   const d=p.inTalk||p.companion&&Companion.active?0:(camera.position.x-p.x)**2+(camera.position.z-p.z)**2+(camera.position.y-p.y-1.27)**2;
-  this.choose(actor,d>radius*radius,d>far*far)
+  const macro=[1.1,2.53,3.877][quality]+(actor.macro?.682:0);
+  this.choose(actor,d>radius*radius,d>far*far,d<macro*macro)
  }
 };

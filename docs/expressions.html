@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1616">
+<title>说话与聆听 · 八人表情对照 · 云游校园</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.66 system-ui,"Microsoft YaHei",sans-serif;color:#f3f8f6;background:#0b1616;color-scheme:dark}
+main{width:min(1076px,91%);margin:auto;padding:0 0 52px}small,p{color:#adc2bc}button,a,input{touch-action:manipulation;cursor:pointer}
+a{color:#9deacf;text-decoration:none}a:hover{text-decoration:underline}button{font:inherit;color:inherit;border:0;background:#172a27}
+button:hover{background:#28443d}:focus-visible{outline:3px solid #ffc471;outline-offset:4px}
+header,header div,.line,section,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:20px 0;border-bottom:1px solid #253737;color:#afc9bf}header div{gap:24px}
+h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;line-height:1.24;margin:5px 0 12px}h2{font-size:18px;margin:0 0 6px}
+p{margin:5px 0 17px}em{font-style:normal;font-weight:600;color:#a9efd2;letter-spacing:.14em;font-size:11px}
+.title{padding:28px 0 5px}.title p{font-size:clamp(13px,1.3vw,15px)}
+nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin:0 0 22px}
+nav button{border-radius:30px;display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:6px;min-height:46px;font-weight:600}
+nav img{border-radius:50%;width:38px;aspect-ratio:1}
+[aria-pressed=true],.go{background:#9ceeca;color:#0b291f}
+[aria-pressed=true]:hover,.go:hover{background:#bdfce2}
+section{align-items:stretch;gap:29px}
+article,aside{background:#112322;border-radius:22px;padding:21px 23px;border:1px solid #223a37}
+article{width:59%}aside{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+figure{position:relative;margin:0}
+figcaption{position:absolute;top:12px;left:12px;background:#082725c9;border-radius:8px;padding:3px 10px;font-weight:600;font-size:13px}
+figure+figure figcaption{background:#9ef3d3;color:#0c3325}
+.face{aspect-ratio:242/264;background-color:#324746;background-size:400% 300%;border-radius:13px}
+.line{padding:16px 0 6px;font-weight:650;font-variant-numeric:tabular-nums}
+#lineNumber{font:600 13px/1.5 ui-monospace,monospace;letter-spacing:.04em;color:#9cf0d1}
+.scrubRow{display:flex;align-items:center;gap:12px}input{width:100%;accent-color:#9eeee0;min-width:0;height:39px}
+.step,#play{height:40px;border-radius:26px;flex-shrink:0;padding:0 14px;border:1px solid #3b524f}
+.step{width:40px;font:24px/1 system-ui}#play{font-size:14px;min-width:89px;font-weight:600}
+small{display:block;margin-top:10px;line-height:1.67}
+#quote{font-size:clamp(20px,2.1vw,24px);font-weight:640;color:#f5faf9;letter-spacing:.01em;line-height:1.47;min-height:2.94em;margin:10px 0 14px}
+#tip{min-height:4.98em}aside hr{width:100%;margin:6px 0 19px;border:0;border-top:1px solid #334542}
+.go{align-self:flex-start;font-weight:650;display:block;padding:11px 20px;border-radius:28px;margin-top:11px}
+aside p{font-size:14px;margin-bottom:12px}footer{margin-top:24px}footer p{max-width:780px;font-size:13px;margin:0}
+@media(max-width:1000px){nav button{gap:7px;font-size:14px}section{gap:14px}article,aside{padding:17px}nav img{width:32px}}
+@media(max-width:825px){nav{grid-template-columns:repeat(4,1fr)}nav button{gap:11px}section{display:block}article{width:auto;margin-bottom:16px}#quote,#tip{min-height:0}.go{margin-top:5px}aside p{margin:8px 0 13px}footer{display:block}footer a{display:inline-block;margin-top:12px}}
+@media(max-width:520px){main{width:93%}header{font-size:13px;padding:12px 0}header div{gap:14px}.title{padding:19px 0 0}.title p{margin-bottom:11px}nav{gap:7px;margin-bottom:13px}nav button{padding:4px;min-height:43px;gap:6px}nav img{width:31px}article{padding:12px;border-radius:17px}.pair{gap:8px}figcaption{font-size:11px;left:6px;top:6px;padding:2px 6px}.face{border-radius:10px}.line{font-size:14px}.scrubRow{gap:5px}.step{width:33px;padding:0}#play{font-size:13px;min-width:65px;padding:0 8px}small{font-size:12px}#lineNumber{font-size:12px}}
+@media(max-width:370px){nav img{width:26px}nav button{font-size:12px;gap:4px}.line{font-size:13px}header{gap:5px}header div{gap:8px}}
+</style>
+<main>
+<header><a href="index.html#wardrobe">‹　返回试衣间</a><div><a href="art.html">人物设计</a><a href="verification.html">验证记录</a></div></header>
+<div class="title"><em>CAMPUS FLIGHT　/　CAST STUDY</em>
+<h1>说话与聆听</h1>
+<p>点头像换人，拖动时间轴，比较同一句话里目光、嘴角和头部的变化。左侧保留原动作，右侧是当前版本。</p></div>
+<nav aria-label="选择对话角色"></nav>
+<section>
+<article>
+<div class="pair"><figure><div class="face" id="before" role="img" aria-label="原动作"></div><figcaption>原动作</figcaption></figure>
+<figure><div class="face" id="final" role="img" aria-label="调整后"></div><figcaption>调整后</figcaption></figure></div>
+<div class="line"><span id="who"></span><span id="lineNumber"></span></div>
+<div class="scrubRow"><button id="prev" class="step" type="button" aria-label="上一个时刻">‹</button><input type="range" id="scrub" aria-label="取样时刻" min="0" max="11" value="10"><button id="next" class="step" type="button" aria-label="下一个时刻">›</button><button type="button" id="play" aria-pressed="false">逐帧看</button></div>
+<small>共 12 个取样时刻，间隔不等。逐帧对照按相同时间间隔展示，按左右方向键也能切换。</small>
+</article>
+<aside>
+<em>IN CONVERSATION</em>
+<p id="quote">“你好呀，想去哪儿转转？”</p>
+<p id="tip"></p>
+<hr>
+<h2>在游戏中看一看</h2>
+<p>进游戏后可近看人物、调整穿搭。试穿完从东大图书馆出发，靠近路人按 X 或点互动键交谈。</p>
+<a class="go" id="try" href="index.html#wardrobe">去看人物　→</a>
+</aside>
+</section>
+<footer><p>画面来自同一套游戏角色和文字轨道。双侧使用一致的灯光、机位和取样时间。角色均为虚构，口型按文字节奏生成。</p><a href="art.html">了解制作过程　↗</a></footer>
+</main>
+<script>
+'use strict';
+const ids=['ning','ye','jay','maya','shen','lin','lan','kai'],names=['阿宁','小叶','阿杰','小麦','老沈','小林','沐岚','陆骁'];
+const times=[0,.22,.53,.94,1.35,1.72,2.21,2.61,3.28,4.22,5.04,6.96];
+const labels=['说话','闭唇','回应','聆听'];
+const tips=['观察眼睛、眉弓和下巴。角色开口时会有小幅度的抬头和侧倾，视线也会短暂移开。','这句话说到结尾，嘴唇收拢，下颌放松，等待下一次发言。','话音落下，人物用轻微的点头和眉眼变化回应。八个人的动作幅度各有不同。','留意左右两侧眼睛与镜头的相对位置。聆听时头部会慢慢抬起，目光重新回到交谈对象身上。'];
+const by=id=>document.getElementById(id),nav=document.querySelector('nav'),scrub=by('scrub'),asset='gallery/';
+let actor=5,timer=0;
+function draw(){
+ const n=+scrub.value,pose=n<6?0:n<7?1:n<9?2:3;
+ for(const tag of ['before','final']){
+  const pane=by(tag);
+  if(pane.dataset.actor!==ids[actor]){
+   pane.dataset.actor=ids[actor];
+   pane.style.backgroundImage='url("'+asset+'expressions/'+tag+'-'+ids[actor]+'.webp")';
+  }
+  pane.style.backgroundPosition=(n%4*100/3)+'% '+Math.floor(n/4)*50+'%';
+  pane.setAttribute('aria-label',names[actor]+' · '+labels[pose]+(tag==='final'?' · 调整后':' · 原动作'))
+ }
+ const selected=names[actor]+'　·　'+labels[pose],stamp=times[n].toFixed(2)+' 秒';
+ by('who').textContent=selected;by('lineNumber').textContent=String(n+1).padStart(2,'0')+' / 12　'+stamp;
+ scrub.setAttribute('aria-valuetext',selected+' '+stamp);
+ by('tip').textContent=tips[pose];
+ by('try').href='CampusFlight.html?walk=library&avatar=1&outfit=studio&studio=face&player='+ids[actor]+'#seu';
+ by('try').textContent='近看'+names[actor]+'　→';
+ [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===actor)));
+}
+function pause(){
+ clearInterval(timer);timer=0;
+ by('play').setAttribute('aria-pressed','false');by('play').textContent='逐帧看'
+}
+function step(n){scrub.value=(+scrub.value+n+12)%12;draw()}
+function begin(){
+ if(timer){pause();return}
+ by('play').textContent='暂停';by('play').setAttribute('aria-pressed','true');
+ if(+scrub.value>=10)scrub.value=0;
+ draw();timer=setInterval(()=>{step(1);if(+scrub.value===11)pause()},615)
+}
+for(const [i,name] of names.entries()){
+ const button=document.createElement('button'),img=new Image();
+ img.alt='';img.src=asset+'cast-'+ids[i]+'.webp';button.type='button';button.append(img,name);
+ button.onclick=()=>{actor=i;draw()};nav.append(button)
+}
+function loadLook(){
+ const id=ids.indexOf(location.hash.slice(1));
+ let saved;
+ try{saved=ids.indexOf(JSON.parse(localStorage.getItem('campus.departure.v1')||'{}').roleChoice)}catch{}
+ if(id>=0)actor=id;else if(saved>=0)actor=saved;draw()
+}
+scrub.oninput=()=>{pause();draw()};
+by('prev').onclick=()=>{pause();step(-1)};by('next').onclick=()=>{pause();step(1)};
+by('play').onclick=begin;
+addEventListener('keydown',e=>{
+ if(e.target===scrub||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pause();step(e.key==='ArrowRight'?1:-1)}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('pagehide',pause);addEventListener('hashchange',loadLook);
+loadLook();
+</script></html>

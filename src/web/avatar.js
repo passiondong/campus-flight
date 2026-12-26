@@ -44,7 +44,8 @@ window.Avatar={
   if(Riding.active){Riding.switchView();return}
   if(window.Aquatics?.active){Aquatics.toggle();return}
   this.pref=this.mode=!this.mode;this.range=0;
-  if(Mealtime.seated){
+  if(Venues.seat?.office)Venues.seat.office.seatView()
+  else if(Mealtime.seated){
    const seat=Venues.seat;
    yaw=seat.facing+(this.mode?(seat.dir<0?1:-1)*1.873:0);pitch=this.mode?-.291:-.698
   }else if(Mealtime.carrying){pitch=this.mode?-.147:-.428}
@@ -56,7 +57,7 @@ window.Avatar={
   if(b){b.classList.toggle('lit',this.mode);b.setAttribute('aria-pressed',String(this.mode))}
  },
  start(){
-  this.mode=this.pick();this.display();this.range=0;this.last=null;
+  this.mode=this.pick();this.display();this.range=0;this.last=null;this.eyeLift=0;
   this.findFloor=null;this.clock=0;this.teleport=true;this.seat=false
  },
  clear(){
@@ -69,7 +70,17 @@ window.Avatar={
   if(typeof SocialView!=='undefined'&&SocialView.active&&which==='talk')return SocialView.lens;
   if(window.Hoops?.active&&Hoops.lens)return Hoops.lens;
   if(window.Aquatics?.active&&Aquatics.lens)return Aquatics.lens;
-  return this.active&&this.ready?this.lens:camera
+  if(this.active&&this.ready)return this.lens;
+  if(walking&&Venues.current&&Venues.current===Venues.engineering&&!window.CampusLens?.active){
+   const lens=this.roomLens??=camera.clone();
+   lens.copy(camera,false);lens.position.y+=this.eyeLift||0;lens.near=.058;lens.updateProjectionMatrix();lens.updateMatrixWorld(true);return lens
+  }
+  if(this.eyeLift&&walking&&!this.mode&&!this.active&&!window.CampusLens?.active){
+   const lens=this.walkLens??=camera.clone();
+   lens.copy(camera,false);lens.position.y+=this.eyeLift;
+   lens.updateMatrixWorld(true);return lens
+  }
+  return camera
  },
  prepare(){
   const b=camera.position;
@@ -80,8 +91,19 @@ window.Avatar={
   this.lens=camera.clone();this.last=b.clone();this.clock=0
  },
  frame(dt){
+  this.eyeLift=0;
   if(!this.active||!StreetLife.active){
-   if(this.rig)this.clear();return
+   if(this.rig)this.clear();
+   // The collider still steps on each tread. Use the continuous stair
+   // centre line only for the view, including in first person.
+   if(walking&&!this.mode&&!Venues.seat&&!tour&&!travel&&!Journey.driving&&
+      !Riding.active&&!window.Aquatics?.active&&!window.Hoops?.active&&!window.CampusAccess?.active){
+    const pos=camera.position,p=this.probe??={gaitSpeed:0};
+    p.x=pos.x;p.y=pos.y-1.78;p.z=pos.z;p.h=yaw;
+    SmartFeet.ground(p,0);
+    if(p.flight)this.eyeLift=clamp(p.y-(pos.y-1.78),-.196,.196)
+   }
+   return
   }
   if(!this.rig)this.prepare();
   MealProps.restoreHead(this.rig);
@@ -92,7 +114,7 @@ window.Avatar={
   const dx=pos.x-this.last.x,dz=pos.z-this.last.z,delta=Math.hypot(dx,dz);
   const reset=delta>2.2||this.teleport||this.seat!==!!seat;
   this.teleport=false;this.last.copy(pos);
-  if(reset){actor.heading=seat?seat.facing:yaw;this.range=0}
+  if(reset){actor.heading=seat?seat.facing:yaw;actor.turnVelocity=0;actor.treads=null;this.range=0}
   const pace=reset||!dt||seat?0:clamp(delta/dt,0,7.5);
   pawn.pace=Motor.blend(pawn.pace||0,pace,24,dt);
   if(pawn.pace<.27||seat)pawn.pace=0;
@@ -101,28 +123,24 @@ window.Avatar={
   if(window.CampusAction?.aiming&&!seat)pawn.h=yaw;
   this.seat=!!seat;
   pawn.x=pos.x;pawn.y=pos.y-(seat?1.247:1.78);pawn.z=pos.z;pawn.sofa=seat?.sofa;
+  pawn.desk=seat&&!seat.dining&&!seat.sofa?seat.desk||'book':null;
   pawn.indoor=!!Venues.current;pawn.seated=!!seat;
   if(seat)pawn.h=seat.facing;
   else if(!this.mode&&Mealtime.busy)actor.heading=pawn.h=yaw;
   pawn.pose=seat?'reading':'idle';
   if(reset){pawn.pace=0;actor.set(pawn.pose)}
   pawn.frameScale=clamp(actor.legScale,.81,1.14);
-  const onFoot=!seat&&pace>.06&&!reset,rate=dt>0&&onFoot?delta/dt:0;
-  pawn.gaitSpeed=reset?0:Motor.blend(pawn.gaitSpeed||0,rate,19,dt);
-  const length=Stride.distance(pawn.gaitSpeed,1.84*pawn.frameScale);
-  pawn.cycle=reset?0:(pawn.cycle||0)+(onFoot?delta/length:0);
-  pawn.strength=reset?0:Motor.blend(pawn.strength||0,onFoot?1:0,onFoot?23:14,dt);
-  const drift=Motor.turn(actor.heading,pawn.h);
-  pawn.tilt=Motor.blend(pawn.tilt||0,onFoot?clamp(drift,-.372,.372):0,11,dt);
-  pawn.strafe=onFoot?-Math.sin(drift):0;pawn.front=onFoot?Math.cos(drift):1;
+  Kinesthetics.advance(pawn,seat?0:delta,dt,Motor.turn(actor.heading,pawn.h),reset);
   actor.frame(dt,pawn);
   const swivel=seat?.dining?0:clamp(Motor.turn(actor.heading,yaw),-.77,.77);
   actor.offset('neck',clamp(-pitch*.46,-.34,.43),-swivel*.69,0);
   if(Mealtime.busy)MealProps.pose(actor);
   if(!this.mode&&Mealtime.busy){MealProps.eyes(this);return}
+  if(Venues.engineering?.lift?.moving){actor.root.visible=false;this.ready=false;return}
   this.follow(dt,reset)
  },
  clearAt(x,y,z){
+  if(Venues.engineering&&Venues.current===Venues.engineering&&E4Visit.obscured(x,y,z))return false;
   if(solidHeight(x,z,y) > y-.18||ceilingAt(x,z,y)<y+.2)return false;
   const plane=RotorFlight.plane;
   if(plane?.ground&&Math.abs(plane.x-x)<11&&Math.abs(plane.z-z)<11&&y-plane.y<4.16){
@@ -147,11 +165,19 @@ window.Avatar={
   const low=this.seat,chat=which==='talk';
   const dining=!!Venues.seat?.dining;
   const distance=dining?1.689:chat?2.38:inside?low?2.36:3.02:3.81;
-  const lean=dining?-.126:chat?.74:low?.32:inside?.365:.482;
-  const tilt=clamp(pitch-(low?.205:chat?.035:.134),-1.31,.79);
+  // A phone's narrower frame should include the working hands and the
+  // screen. Keep the optical centre between the seat and its keyboard
+  // as the camera orbits, instead of shifting both out of the left edge.
+  const office=low&&Venues.seat?.office;
+  const desk=office&&Venues.seat.desk==='laptop';
+  const framing=desk?-.382*Math.sin(yaw-Venues.seat.facing):office?.066:.32;
+  const lean=dining?-.126:chat?.74:low?framing:inside?.365:.482;
+  const grade=this.p.flight;
+  const down=grade?Math.max(0,-grade.s*Math.sin(yaw)-grade.c*Math.cos(yaw))*this.p.lookDown:0;
+  const tilt=clamp(pitch-(low?.205:chat?.035:.134)-.208*down,-1.31,.79);
   const c=Math.cos(yaw),s=Math.sin(yaw),f=Math.cos(tilt);
   const dx=-s*f+c*lean/distance,dz=c*f+s*lean/distance,dy=-Math.sin(tilt);
-  const target=pos.y-(dining?.263:low?.097:chat?.184:.495);
+  const target=(grade?this.p.y+1.78:pos.y)-(dining?.263:low?.097:chat?.184:.495);
   let free=distance;
   const test=(d,offset)=>this.clearAt(pos.x+dx*d+c*offset,target+dy*d,pos.z+dz*d+s*offset);
   for(let d=low?.531:.28;d<=distance+.13;d+=.118){
@@ -166,7 +192,7 @@ window.Avatar={
   const far=this.range;
   lens.position.set(pos.x+dx*far,target+dy*far,pos.z+dz*far);
   lens.rotation.set(tilt,-yaw,0,'YXZ');lens.aspect=camera.aspect;
-  lens.fov=dining?48:clamp(camera.fov+6+(this.p.pace>4?3:0),55,82);
+  lens.fov=dining?48:clamp(camera.fov+6+3*Footwork.smooth((this.p.pace-3.42)/2.38),55,82);
   lens.near=.086;lens.far=camera.far;lens.updateProjectionMatrix();lens.updateMatrixWorld(true)
  }
 };
@@ -176,14 +202,17 @@ window.Avatar={
 // The same two-bone solver as the cockpit preserves each character's bone lengths.
 const Footwork={
  smooth(x){return (x=clamp(x,0,1))*x*(3-2*x)},
- solve(rig,p){
+ solve(rig,p,dt=1/60){
   if(p.seated){this.read(rig,p);return}
-  if((!p.self&&!p.responding)||p.cycle==null||rig.waving||p.strength<.003)return;
-  const time=rig.elapsed,root=rig.root,weight=this.smooth(p.strength);
+  if(!rig.fit)return;
+  const time=rig.elapsed,root=rig.root,weight=1,k=p.frameScale??clamp(rig.legScale,.81,1.14);
   const r=this.rig??=new TeamPose.Skeleton();
-  const height=1.84*p.frameScale;
-  r.motion({time,run:p.cycle,pace:p.gaitSpeed,height,turn:p.tilt,side:p.strafe,front:p.front}).solve();
-  const base=rig.strideBase,body=rig.bones,k=p.frameScale;
+  const height=1.84*k,speed=p.gaitSpeed||0;
+  const move=this.smooth(p.strength||0);
+  const run=(p.jog??this.smooth((speed/k-1.63)/1.42))*move;
+  r.motion({time,run:p.cycle||0,pace:speed,jog:p.jog,height,grade:p.slope,span:p.flight?p.span/k:0,turn:p.tilt,side:p.strafe,front:p.front});
+  Kinesthetics.blend(rig,p,r,move,run,dt).solve();
+  const base=rig.strideBase,body=rig.bones;
   // Preserve the mixer's state so a constant animation track cannot keep
   // residual IK on the next frame. Clip blending resumes cleanly at rest.
   rig.posed=true;rig.lastHip.copy(body.hips.position);
@@ -192,6 +221,7 @@ const Footwork={
   const rot=root.getWorldQuaternion(new T.Quaternion());
   const h=rig.jointOrigin,hip=Posture.pos(rig,'hips');
   const animated=new V(r.pelvis.x*k,h.y+(r.pelvis.y-1.024)*k,r.pelvis.z*k);
+  SmartFeet.legs(rig,p,r,animated,move,dt);
   Posture.setPelvis(rig,hip.lerp(root.localToWorld(animated),weight));
   // Retarget in the character's reference frame. Imported bone axes are
   // not aligned with world axes and may differ on the left and right.
@@ -206,66 +236,127 @@ const Footwork={
   pose('hips',lean*.22,pelvisYaw,pelvisRoll);
   pose('spine',lean*.47,pelvisYaw*.49+twist*.51,pelvisRoll*.47+sway*.53);
   pose('spine1',lean*.83,twist*.79,sway);
-  pose('chest',lean,twist,sway);
-  pose('neck',lean*.41,twist*.51,sway*.61);
-  pose('head',.021+lean*.115,twist*.15,sway*.156);
-  const run=this.smooth((p.gaitSpeed/k-1.6)/1.63);
+  pose('chest',lean-.009*r.breathe,twist,sway);
+  pose('neck',lean*.41,twist*.51-rig.gaze*.33,sway*.61);
+  pose('head',r.headPitch+lean*.115,twist*.15+r.headYaw-rig.gaze,sway*.156+r.headBank);
   for(const b of r.side){
    const kSign=b.k,s=kSign>0?'L':'R';
    const suffix='_'+s;
-   pose('shoulder'+suffix,lean,twist*1.07,sway-.024*kSign*run);
+   pose('shoulder'+suffix,lean,twist*1.07+b.clavicle,sway-.024*kSign*run+b.shrug);
    // Use the same roll reference for the two segments before solving
    // the elbow. Otherwise the locomotion clip twists a fixed wrist target.
    for(const n of ['thigh','calf','foot','toe'])pose(n+suffix,0,0,0);
-   for(const n of ['upperarm','forearm','hand'])pose(n+suffix,0,twist*.43,0);
+   for(const n of ['upperarm','forearm','hand'])pose(n+suffix,0,twist*.43+b.sleeve,0);
    const heel=Posture.pos(rig,'foot_'+s);
-   const foot=b.ankle.clone().multiplyScalar(k);
-   foot.y+=rig.footLevel-.09*k;
+   const foot=b.contact.clone();
    const from=Posture.pos(rig,'thigh_'+s);
    const delta=root.localToWorld(foot).sub(from);
    // Ease into full extension over the last few centimetres. A rigid
    // clamp here makes the knee pop when a shoe leaves the pavement.
-   const reach=delta.length()/(.95*rig.legScale);
-   if(reach>.946)delta.multiplyScalar((.946+.049*Math.tanh((reach-.946)/.049))/reach);
+   const reach=delta.length()/(b.strideLength*root.scale.x);
+   const phase=(b.phase-b.stance)/(1-b.stance);
+   const air=b.loaded?0:this.smooth(Math.min(phase/.161,(1-phase)/(.108-.069*run)))*move;
+   const land=this.smooth((phase-.768)/.149)*this.smooth((1-phase)/.041)*run;
+   const onset=.991-(.021+.02*run)*air-.034*land,limit=.998-(.007+.0045*run)*air;
+   if(reach>onset)delta.multiplyScalar((onset+(limit-onset)*Math.tanh((reach-onset)/(limit-onset)))/reach);
    heel.lerp(delta.add(from),weight);
    const knee=b.kneePole.clone().applyQuaternion(rot);
    Posture.solve(rig,'thigh_'+s,'calf_'+s,'foot_'+s,heel,knee);
-   rig.aim('foot_'+s,'toe_'+s,new V(b.sole.y,Math.sin(-b.sole.x-.236),Math.cos(b.sole.x+.236)).applyQuaternion(rot),weight,false);
+   pose('foot'+suffix,b.sole.x,b.sole.y,b.sole.z);
+   pose('toe'+suffix,b.toeAngle,b.sole.y,b.sole.z);
    const arm=root.worldToLocal(Posture.pos(rig,'upperarm_'+s));
    const wrist=root.worldToLocal(Posture.pos(rig,'hand_'+s));
    const target=arm.addScaledVector(b.wrist.clone().sub(b.shoulder),rig.armScale);
    const grasp=b.grab.clone();
+   Kinesthetics.restHand(rig,b,r,root,target,grasp);
    Posture.arm(rig,root,kSign,wrist.lerp(target,weight),b.hint.clone(),grasp);
-   if(body['thumb_01'+suffix]){
-    const thumb=new V(-kSign*.51,.48,.71).applyQuaternion(rot);
-    rig.aim('thumb_01'+suffix,'thumb_02'+suffix,thumb,weight*.64);
+   const amount=this.smooth(rig.gestureWeight||0);
+   if(amount>0){
+    for(const stem of ['shoulder','upperarm','forearm','hand']){
+     const name=stem+suffix;
+     body[name].quaternion.slerp(base[name].last,amount)
+    }
+    body['shoulder'+suffix].updateMatrixWorld(true)
    }
-   // Soft fingers, folded further on the faster half of a run.
-   const along=b.grab.clone().normalize().applyQuaternion(rot);
-   const palm=new V(-kSign,-.11,.01).applyQuaternion(rot);
-   palm.addScaledVector(along,-palm.dot(along)).normalize();
-   for(const [i,digit] of ['index','middle','ring','pinky'].entries()){
-    const curl=.227+.064*i+run*.457;
-    const stem=digit+'_0';
-    rig.aim(stem+'1'+suffix,stem+'2'+suffix,along.clone().multiplyScalar(Math.cos(curl)).addScaledVector(palm,Math.sin(curl)),weight);
-    const bend=.984+run*1.272+i*.073;
-    rig.aim(stem+'2'+suffix,stem+'3'+suffix,along.clone().multiplyScalar(Math.cos(bend)).addScaledVector(palm,Math.sin(bend)),weight)
-   }
+   if(amount<1)Gesture.palm(rig,b,rot,1-amount,run,time,1-move);
+
   }
  },
  read(rig,p){
   const root=rig.root,offset=rig.elapsed;
-  rig.bones.hips.position.y=.568;
+  const sofa=!!p.sofa,working=!!p.desk,keys=p.desk==='laptop';
+  const seated=!!(rig.fit&&(working||sofa));
+  if(seated){
+   rig.posed=true;rig.lastHip.copy(rig.bones.hips.position);
+   for(const n in rig.strideBase)rig.strideBase[n].last.copy(rig.bones[n].quaternion)
+  }
+  rig.bones.hips.position.y=seated?(keys?.642:sofa?.586:.616):.568;
   root.updateMatrixWorld(true);
   const q=root.getWorldQuaternion(new T.Quaternion());
+  const converse=this.smooth(rig.gestureWeight||0),rest=1-converse;
+  const tilt=Math.sin(1.724*offset+.4);
+  const pose=(name,x,y,z=0)=>{
+   const b=rig.bones[name],goal=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));
+   goal.multiply(rig.strideBase[name].orientation).premultiply(q);
+   b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(goal));
+   b.updateMatrixWorld(true)
+  };
+  if(seated){
+   // A chair uses a relaxed upright spine, distinct from the lean over a
+   // page. Counter-rotate at the neck rather than inheriting the clip's nod.
+   const lean=lerp(sofa?-.057:keys?.073:.147,.032,converse)+.009*tilt;
+   const spin=.021*Math.sin(.763*offset)+.13*converse*(-rig.gaze);
+   pose('spine',lean*.57,spin*.39);
+   pose('spine1',lean*.81,spin*.73);
+   pose('chest',lean,spin)
+  }
   for(let i of [-1,1]){
    const s=i<0?'R':'L';
-   Posture.solve(rig,'thigh_'+s,'calf_'+s,'foot_'+s,root.localToWorld(new V(i*.132,.094,.423+i*.074)),new V(i*.107,.64,1).applyQuaternion(q));
-   rig.aim('foot_'+s,'toe_'+s,new V(i*.13,-.39,1).applyQuaternion(q),1,false);
+   const reach=.416*clamp(rig.legScale||1,.843,1.07)+i*.062;
+   const ankle=seated?SmartFeet.envelope(Wardrobe.models.get(rig.fit),i).lut[60]:.093;
+   const spread=sofa?.153:.132;
+   Posture.solve(rig,'thigh_'+s,'calf_'+s,'foot_'+s,root.localToWorld(new V(i*spread,ankle,reach)),new V(i*.107,.64,1).applyQuaternion(q));
+   if(seated){
+    pose('foot_'+s,0,.133*i);pose('toe_'+s,0,.133*i);
+    pose('shoulder_'+s,0,sofa?.035*i:-.084*i,(sofa?.008:.142)*i)
+   }else rig.aim('foot_'+s,'toe_'+s,new V(i*.13,-.39,1).applyQuaternion(q),1,false);
+   if(working&&rig.fit){
+    const scan=Math.sin(offset*.96+i*.88);
+    const stride=clamp((rig.armScale-.705)/.115,0,1);
+    const tap=keys?(.5+.5*Math.sin(offset*10.6+2.813*i))*rest:0;
+    const contact=keys?(p.deskTop??.8515):(p.deskTop??.832);
+    const lift=keys?.048+.011*stride:.043+.011*stride;
+    const side=keys?(.113*i-.009+.009*scan*rest):i*(.128+.014*scan*rest);
+    const depth=clamp((p.bookZ??.483)-.143-.02*stride,.303,.419)+.009*tilt*rest;
+    const height=contact+lift+.002*tilt+.002*tap;
+    const wrist=new V(side,height,depth);
+    const pole=new V((keys?.682:.54)*i,-.639,-.271);
+    Posture.arm(rig,root,i,wrist,pole,new V(keys?-.142*i:-.313*i,keys?-.086:-.124,1));
+    Gesture.table(rig,q,i,p.desk,offset,rest);
+    Gesture.seatContact(rig,i,contact+(keys?.002+.0019*tap:.0008),pole);
+    continue
+   }
+   if(sofa&&rig.fit){
+    const span=clamp((rig.armScale-.712)/.106,0,1);
+    const skirt=rig.outfit===6&&FaceStudio.female(rig.fit);
+    const padding=skirt?.015:rig.outfit>=5?0:-.019+.014*span;
+    const wrist=new V(.155*i,.652+.026*span+.003*tilt+padding,.224+.017*i);
+    Posture.arm(rig,root,i,wrist,new V(.71*i,-1,-.37),new V(-.248*i,-.28+.128*span,.938));
+    Gesture.table(rig,q,i,'rest',offset,rest);
+    continue
+   }
    const x=.186*i+Math.sin(offset*1.63)*.012;
-   const wrist=p.sofa?new V(.208*i,.687,.207):new V(x,.858+.013*Math.cos(offset*1.17),.376);
+   const wrist=sofa?new V(.208*i,.687,.207):new V(x,.858+.013*Math.cos(offset*1.17),.376);
    Posture.arm(rig,root,i,wrist,new V(.63*i,-1,-.53),new V(-.61*i,-.16,.94))
   }
-  if(!p.inTalk)rig.offset('head',.142+.062*Math.sin(offset*.83),.087*Math.cos(offset),-.031)
+  if(seated){
+   const scan=Math.sin(offset*.778);
+   const down=sofa?-.028+.021*scan:keys?.083+.109*this.smooth((scan-.419)*1.72):.403+.045*scan;
+   const look=lerp((sofa?.187:.067)*Math.sin((sofa?.533:.956)*offset),-rig.gaze,converse);
+   const pitch=lerp(down,-.048+.023*Math.sin(offset*3.864),converse);
+   const roll=(sofa?.034:.021)*Math.cos(.862*offset);
+   pose('neck',pitch*.54,look*.54,roll*.54);
+   pose('head',pitch,look,roll)
+  }else if(!p.inTalk)rig.offset('head',.142+.062*Math.sin(offset*.83),.087*Math.cos(offset),-.031)
  }
 };

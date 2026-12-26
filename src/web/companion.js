@@ -21,6 +21,7 @@ window.Companion={
  },
  releaseSeat(){this.seat?.dispose();this.seat=this.motion=null},
  begin(field=null,pickup=null){
+  if(Journey.driving&&Journey.display?.isTank){notice('请先换用有副驾的车辆');return}
   if(this.active)return;
   const p=pickup||StreetLife.extras.find(n=>n.id===(D.k==='seu'?'lin':'host'));
   if(!p||!StreetLife.active)return;
@@ -44,7 +45,7 @@ window.Companion={
  },
  say(text,time=4.38){
   this.duration=time;
-  if(this.who)this.who.speech={time:Math.min(.18*text.length,time*.86)};
+  if(this.who)this.who.speech=SpeechCue.line(text,Math.min(.181*text.length,time*.86));
   let el=$('aside');
   if(!el){
    el=document.createElement('div');el.id='aside';el.setAttribute('role','status');

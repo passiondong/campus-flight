@@ -4,7 +4,7 @@ const Venues={
  rooms:[],night:{value:0},gold:{value:0},
  clear(){
   for(const room of this.rooms)room.beforeRemove?.();
-  this.rooms=[];this.library=this.pool=this.arena=this.canteen=this.current=this.seat=null
+  this.rooms=[];this.engineering=this.library=this.pool=this.arena=this.canteen=this.current=this.seat=null
  },
  texture(name){return window.StreetFX?.maps[name]||null},
  local(s,p){
@@ -46,6 +46,7 @@ const Venues={
   if(window.Aquatics?.active)return {name:'上岸',run:()=>Aquatics.finish()};
   if(this.seat?.dining)return Mealtime.seatAction();
   if(this.seat)return {name:'起身',run:()=>this.stand()};
+  if(this.engineering){const a=E4Visit.hint;if(a||E4Visit.moving)return a}
   let near=null,best=Infinity;
   for(const room of this.rooms){
    if(!room.root.visible)continue;
@@ -74,6 +75,7 @@ const Venues={
   if(old.dining)Mealtime.stand()
  },
  contact(x,z,eye){
+  if(this.engineering&&E4Visit.block(x,z,eye))return true;
   for(const r of this.rooms){
    for(const d of r.doors){
     if(Math.abs(eye-r.site.base-d.y-1.78)>1.9)continue;
@@ -249,7 +251,7 @@ class RoomKit{
   const v=new V(),size=new V(),q=new T.Quaternion(),rot=new T.Euler(),mat=new T.Matrix4(),col=new T.Color();
   for(const [kind,items] of this.layers){
    if(!items.length)continue;
-   const g=kind==='round'?new T.CylinderGeometry(1,1,1,18):new T.BoxGeometry();
+   const g=this.geometry?.(kind)||(kind==='round'?new T.CylinderGeometry(1,1,1,18):new T.BoxGeometry());
    const material=this.surface(kind);
    if(kind!=='lamp'&&kind!=='glass'){material.roomAO=this.ao[0];material.upperAO=this.ao[1]}
    const object=new T.InstancedMesh(g,material,items.length);

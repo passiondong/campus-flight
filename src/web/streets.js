@@ -64,6 +64,7 @@ function bridges(f){
    if(lake)archSpan(f,foot,path,raised,w);
    for(let i=0;i<count;i++){
     let d=i*span,n=d+span,p=at(d),q=at(n),y=raised(d,p[0],p[1]),v=raised(n,q[0],q[1]);
+    if(over&&D.k==='nus'&&p[0]>-262&&p[0]<-98&&p[1]>-728&&p[1]<-575&&CreatePlaza.inRoof(p[0],p[1]))continue;
     if(fence){
      if(mode==='fence'){
       f.post(p[0],y-.74,p[1],.07,1.59,iron);

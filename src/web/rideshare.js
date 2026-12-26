@@ -96,6 +96,7 @@ window.Lifts={
  },
  start(j=0){
   if(D.k!=='seu'||!Journey.driving)return;
+  if(Journey.display?.isTank){notice('请换用有副驾的车辆再接送乘客');return}
   if(Companion.active||Companion.moving){notice('先和同行的朋友道别，再来接人吧');return}
   this.reset();this.read();this.active=true;this.index=j;this.status='wait';
   this.waiting=this.make(this.stop);this.completed=0;
@@ -259,6 +260,7 @@ window.Lifts={
  menu(){
   if(!Journey.driving||D.k!=='seu')return;
   if(which==='rides'){closePanel();return}
+  if(Journey.display?.isTank){notice('曜石 X7 为单人载具　·　按 I 打开车库');return}
   if(Companion.moving){notice('乘客正在上下车');return}
   this.read();closePanel();Journey.clearInput();
   if(!openPanel('rides','九龙湖顺风车'))return;

@@ -12,6 +12,8 @@ const Motor = (() => {
    mass:1450,drive:6.22,top:30.5,reverse:6.2,steer:.597,grip:1.13,roll:.028,view:1.11,seat:[.37,1.005,-.47]},
   sl63:{name:'奔驰 AMG SL 63',description:'V8 软顶敞篷',model:'sl63',front:1.369,rear:1.331,r:.356,w:.961,end:2.398,track:1.638,
    mass:1910,drive:6.9,top:33.8,reverse:6.12,steer:.601,grip:1.16,roll:.026,view:1.19,seat:[.37,1.126,-.532]},
+  tank:{name:'曜石 X7',description:'履带坦克',tracked:true,model:null,front:2.38,rear:2.38,r:.39,w:1.815,end:3.464,track:2.927,
+   mass:29400,drive:3.91,top:15.8,reverse:6.6,steer:.649,grip:1.153,roll:.017,view:2.731,seat:[-.482,2.71,-.401]},
   suv:{name:'山岚',description:'运动型多用途车',model:'suv',front:1.385,rear:1.365,r:.355,w:.966,end:2.37,track:1.62,
    mass:1840,drive:3.75,top:19.7,reverse:5.2,steer:.633,grip:.94,roll:.057,view:1.52,seat:[.37,1.373,-.375]}
  };
@@ -111,7 +113,8 @@ const Motor = (() => {
    const stepAngle=bound((goal-this.steer)*(steerInput?7.6:9.5),-1.75,1.75)*dt;
    this.steer+=stepAngle;
    if(Math.abs(this.steer)<.0001&&!steerInput)this.steer=0;
-   const top=(this.gear<0?p.reverse:p.top*(input.boost?1.32:1))*(1-this.rumble*.69);
+   const priorYaw=this.yawRate;
+   const top=(this.gear<0?p.reverse:p.top*(input.boost?1.32:1))*(1-this.rumble*(p.tracked?.23:.69));
    const power=p.drive*(input.boost?1.18:1)*(this.gear<0?.68:1);
    const drag=.17+.013*abs+.0037*abs*abs+this.rumble*(.37+.078*abs);
    const grade=bound(road.pitch||0,-.24,.24);
@@ -145,11 +148,20 @@ const Motor = (() => {
    const lim=Math.max(.05,abs*(hb?.57:.32));
    this.lateral=bound(blend(this.lateral,p.rear*kinetic,17,dt)*(1-blendSpeed)+slide*blendSpeed,-lim,lim);
    if(!vx){this.lateral=0;this.yawRate=0}
+   if(p.tracked){
+    // Counter-running belts allow a stationary pivot. On the move the
+    // turn radius opens with speed and the hull stays over the tracks.
+    const lock=bound(this.steer/limit,-1,1);
+    const yaw=stop||hb?0:lock*(1.096/(1+.0079*abs*abs))*(1-.138*this.wet);
+    this.yawRate=blend(priorYaw,yaw,stop||hb?13:7.64,dt);
+    if(Math.abs(this.yawRate)<.0003&&!steerInput)this.yawRate=0;
+    this.lateral=0
+   }
    const h=this.h+this.yawRate*dt*.5, cs=Math.cos(h), sn=Math.sin(h);
    const dx=(sn*vx+cs*this.lateral)*dt,dz=(-cs*vx+sn*this.lateral)*dt;
    const nh=h+this.yawRate*dt*.5;
    this.impact=Math.max(0,this.impact-dt);
-   const reason=(vx||this.lateral)&&contact?contact(this.x+dx,this.z+dz,nh,this):'';
+   const reason=(vx||this.lateral||p.tracked&&this.yawRate)&&contact?contact(this.x+dx,this.z+dz,nh,this):'';
    if(reason) {
     if(abs>1.1&&this.impact<.01){this.suspensionV=-Math.min(1.29,abs*.12);this.impact=.42}
     this.stopReason=reason;this.stoppedAt=.65;
@@ -166,6 +178,7 @@ const Motor = (() => {
    this.v=vx;
    this.speedAx=blend(this.speedAx,ax,9,dt);
    this.skid=blend(this.skid,bound((Math.max(Math.abs(slipR),Math.abs(slipF))-.09)*4,0,1)*Math.min(1,abs*.25),10,dt);
+   if(p.tracked)this.skid=0;
    this.dive=blend(this.dive,bound(this.speedAx*.0055,-.065,.034),8.1,dt);
    this.roll=blend(this.roll,bound(-this.v*this.yawRate*p.roll/g,-.087,.087),6.5,dt);
    const bump=road.bump||0;

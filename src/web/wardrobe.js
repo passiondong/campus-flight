@@ -50,6 +50,16 @@ const Wardrobe={
    this.materials.set(name,m)
   }));
   if(typeof Pace!=='undefined'&&CFAssets['pace.bin'])await Pace.add(this,getGeometry);
+  await Atelier.load(this,getGeometry);
+  FaceStudio.apply(this);
+  FaceArt.prepare(this);
+  await Complexion.prepare(this);
+  for(const [id,spec] of this.models){FaceStudio.proportions(spec,id);FaceArt.groom(spec,id)}
+  Salon.apply(this);
+  Couture.prepare(this);
+  Knitwear.prepare(this);
+  if(typeof Pace!=='undefined')Pace.finishNecks(this);
+  if(typeof Collection!=='undefined')await Collection.load(this,getGeometry);
   this.ready=true
  },
  build(instance,asset,face){
@@ -70,16 +80,16 @@ const Wardrobe={
   StudentGear.rig(instance,body.getObjectByName('chest'),spec.joints.chest);
   const skin=new T.Skeleton(bones);
   skin.calculateInverses();
-  for(const list of [spec.pieces,spec.coats||[]])for(const [tag,g] of list){
+  for(const [tag,g,slot] of Atelier.pieces(spec,instance.custom)){
    const obj=new T.SkinnedMesh(g,this.materials.get(tag));obj.name=tag;
-   if(spec.coats&&!tag.endsWith('-skin')&&!tag.startsWith('shoes')){
-    (instance.layers??=[]).push({obj,warm:list===spec.coats})
-   }
+   Atelier.layer(instance,obj,slot);
    obj.bind(skin,new T.Matrix4());obj.normalizeSkinWeights();body.add(obj)
   }
   const faceGroup=new T.Group();faceGroup.name='Portrait / '+face;
   const original=Portraits.models.get(face);
-  for(let o of original.children.slice(1))faceGroup.add(o.clone());
+  for(let o of original.children.slice(1)){
+   const copy=o.clone();faceGroup.add(copy);Atelier.accessory(instance,copy)
+  }
   body.getObjectByName('head').add(faceGroup);
   const f=spec.faceScale;
   instance.teeth=spec.teeth.clone();faceGroup.add(instance.teeth);instance.teeth.visible=false;
@@ -103,32 +113,67 @@ const Wardrobe={
   return {body,clips}
  },
  shade(instance,m){
+  this.surface(instance,m);
+  const u=m.userData;
+  if(!(u.collection||u.pace||u.garment||m.name==='hands')||m.name.startsWith('fabric shoes'))return;
+  const apply=m.onBeforeCompile,key=m.customProgramCacheKey;
+  m.customProgramCacheKey=()=>key()+'.joint';
+  m.onBeforeCompile=s=>{
+   apply(s);
+   const j=this.models.get(instance.fit).joints;
+   // Linear skinning collapses a cross-section where two bones bend.
+   // Recover some of the lost radius in the existing skin matrix, without
+   // skinning twice or moving the anchor at the anatomical joint.
+   const anchor=name=>({value:new V(...j[name])});
+   Object.assign(s.uniforms,{bendEL:anchor('forearm_L'),bendER:anchor('forearm_R'),
+    bendKL:anchor('calf_L'),bendKR:anchor('calf_R')});
+   s.vertexShader='uniform vec3 bendEL,bendER,bendKL,bendKR;\n'+s.vertexShader.replace('#include <skinning_vertex>',`
+    #include <skinning_vertex>
+    #ifdef USE_SKINNING
+     bool sleeveZone=position.y>.5*(bendEL.y+bendKL.y);
+     vec3 bendOrigin=sleeveZone?(position.x>0.?bendEL:bendER):(position.x>0.?bendKL:bendKR);
+     vec3 bendDelta=position-bendOrigin;
+     float bendDist2=dot(bendDelta,bendDelta);
+     if(bendDist2<.0256&&skinWeight.y>.001){
+      vec3 bendRadius=mat3(skinMatrix)*bendDelta;
+      float lost=clamp(sqrt(bendDist2/max(.000001,dot(bendRadius,bendRadius)))-1.,0.,.51);
+      float fade=1.-smoothstep(.0031,.0256,bendDist2);
+      transformed+=bendRadius*(sleeveZone?.73:.53)*lost*fade;
+     }
+    #endif
+   `)
+  }
+ },
+ surface(instance,m){
+  if(m.userData.collection)return Collection.shade(instance,m);
+  if(m.userData.knit)return Knitwear.shade(instance,m);
   if(m.userData.pace)return Pace.shade(instance,m);
   const cloth=m.userData.garment;
-  const printed=cloth&&!instance.field&&TeamKit.install(instance,m);
+  const printed=cloth&&TeamKit.install(instance,m);
   const part=Expressions.kind(m);
-  if(part==='lash'){m.alphaTest=.45;m.alphaToCoverage=true}
-  if(part==='brow'){m.alphaTest=.191;m.alphaToCoverage=true}
-  if(m.name.endsWith('-skin')){m.emissiveIntensity=.017;m.color.set(0xffeee7);m.roughness=.623}
+  if(part==='lash'||part==='brow'){
+   m.alphaTest=.018;m.alphaToCoverage=false;m.transparent=true;m.forceSinglePass=true;m.depthWrite=false
+  }
+  if(m.name.endsWith('-skin')){m.emissiveIntensity=0;m.color.set(0xffeee7);m.roughness=.646}
   const unlit=m.name==='hands'||m.name.endsWith('-skin');
   if(m.name==='hands'&&!instance.field)DriverHands.prepare(instance);
-  m.customProgramCacheKey=()=> 'campus-fashion-'+(instance.fit==='lan'||instance.fit==='kai'?instance.fit:'')+(instance.field?'action':'walk')+(printed?'print'+instance.femaleTee:part||(cloth?'garment':unlit?'skin':'misc'));
+  m.customProgramCacheKey=()=> 'campus-fashion-'+(instance.fit==='lan'||instance.fit==='kai'?instance.fit:'')+(instance.field?'action':'walk')+(m.userData.locks?'clumps':cloth?m.name:(part||(unlit?'skin':'misc')));
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{insideLight:instance.interior,clothing:instance.clothing});
    if(printed)Object.assign(s.uniforms,instance.kit);
    s.vertexShader='varying float hem;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nhem=position.y;');
    s.fragmentShader=(printed?'uniform sampler2D shirtInk;uniform float jersey;\n':'')+'varying float hem;uniform float insideLight;uniform vec3 clothing;\n'+s.fragmentShader
-    .replace('#include <map_fragment>','#include <map_fragment>\n'+(printed?TeamKit.ink(instance.femaleTee):cloth?[
-     'float h=smoothstep(.813,.95,hem);',
-     'float dist=dot(diffuseColor.rgb,vec3(.29,.57,.14));',
-     'diffuseColor.rgb=mix(diffuseColor.rgb,clothing*(.052+dist*2.31),h*.63);'
-    ].join('\n'):''))
+    .replace('#include <map_fragment>','#include <map_fragment>\n'+(printed?TeamKit.ink(instance.femaleTee):''))
     .replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*insideLight*'+(unlit?'vec3(.28,.26,.25)':'vec3(.47,.436,.395)')+';\n#include <opaque_fragment>');
+   if(cloth)Couture.shade(instance,m,s,printed);
+   if(m.userData.locks)Salon.taper(s);
    Expressions.shader(instance,part,s);
+   if(part==='face')SkinLight.apply(instance,s);
+   if(part==='brow')Complexion.hairline(instance,s);
    if(unlit||cloth){
     s.vertexShader='attribute float clothAO;varying float directionalAO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndirectionalAO=clothAO;');
     s.fragmentShader='varying float directionalAO;\n'+s.fragmentShader.replace('#include <opaque_fragment>',
-     (part==='face'?'float openness=mix(directionalAO,max(.83,directionalAO),regions.y);outgoingLight*=mix(vec3(.435,.304,.289),vec3(1.),openness);':
+     (part==='face'?'float openness=mix(directionalAO,max(.83,directionalAO),regions.y);outgoingLight*=mix(vec3(.435,.304,.289),vec3(1.),mix(1.,openness,upperHead));':
       unlit?'outgoingLight*=mix(vec3(.435,.304,.289),vec3(1.),directionalAO);':
       'outgoingLight*=.185+.815*directionalAO;')+'\n#include <opaque_fragment>')
    }

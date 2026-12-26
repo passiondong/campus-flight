@@ -2,6 +2,12 @@
 
 这个项目使用开源的 [Three.js r160](https://github.com/mrdoob/three.js/tree/r160)。画面由浏览器实时绘制。人物与任务均为虚构。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 [地理数据来源](SOURCES.md)。
 
+## 角色与衣橱
+
+- 新增的复古球衫、都市针织、机能工装和水洗丹宁使用 MakeHuman 系统服装网格 `male_casualsuit04`、`male_casualsuit03`、`male_casualsuit02` 和 `male_casualsuit05`。原作者 Data Collection AB、Joel Palmius、Jonas Hauquier。四份资产于 2020 年 9 月以 CC0 发布。本项目重新适配到八个角色，制作了版型变化、布料图案、配色、配饰和动作。
+- 角色均为虚构的成年人。通过内置 ImageGen 生成八张原创面部研究图，在离线制作中对齐三维网格，混合皮肤、眼睑和眉毛细节。角色卡片和八套搭配的预览由游戏模型渲染。服装参考与制作说明见[人物设计](art-direction.md)。
+- 坦克 X7 的车体、炮塔、履带和悬挂外观由本项目的 `tracked.js` 生成，造型及性能为游戏设计。
+
 ## 引擎与运行资源
 
 - [Three.js MIT 许可](THREE-LICENSE.txt) 覆盖引擎及相关加载器。附带的 glTF、RGBE 等组件已改写为可直接加载的本地脚本。[Meshoptimizer](https://github.com/zeux/meshoptimizer) 解码器的 [MIT 许可](MESHOPT-LICENSE.txt) 随程序提供。独立网页内保留了两份许可文字。

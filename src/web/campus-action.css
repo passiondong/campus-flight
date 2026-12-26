@@ -58,3 +58,5 @@ body.action-playing #toast{display:none}
  .action-hud .action-controls{bottom:91px;right:var(--pad)}
  body.action-playing:is(.rotor,.rocket-on) .action-controls{right:calc(var(--pad) + 52px);bottom:76px}
 }
+.action-hud.tracked #aCursor:before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#fff3ceef 0 var(--charge),#2335377d var(--charge) 360deg);mask:radial-gradient(circle closest-side,transparent calc(100% - 2px),black calc(100% - 1px));-webkit-mask:radial-gradient(circle closest-side,transparent calc(100% - 2px),black calc(100% - 1px))}
+.action-hud.tracked #aCursor:after{content:"";position:absolute;left:11.5px;top:11.5px;width:3px;height:3px;border-radius:50%;background:#ffe5bb}

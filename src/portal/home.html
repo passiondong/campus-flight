@@ -34,7 +34,7 @@
 </defs></svg>
 <header class="wrap">
  <a class="brand" href="#home" aria-label="云游校园首页"><svg><use href="#logo"/></svg><strong>云游校园</strong><span>Campus Flight</span></a>
- <nav aria-label="主要导航"><a href="#courts">东大球赛</a><a href="#utown">新国大</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="#files">下载</a></nav>
+ <nav aria-label="主要导航"><a href="#wardrobe" id="jumpCast">试衣间</a><a href="#engineering" id="jumpE4">E4</a><a href="#courts">东大球赛</a><a href="#utown">新国大</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="#files">下载</a></nav>
  <button type="button" class="trailer" id="watch"><svg><use href="#play"/></svg>看实机演示 <span>00:57</span></button>
 </header>
 <main class="wrap" id="home">
@@ -84,14 +84,17 @@
    </div>
   </a>
   <div class="gallery" id="picks"></div>
+  <div class="heading"><div><div class="eyeline"><i></i>ON FOOT</div><h2>漫步九龙湖</h2></div><p>选一处建筑出发，用刚才搭配好的角色步行探索。</p></div>
+  <div class="gallery" id="seuWalks"></div>
  </section>
  <section id="files" aria-labelledby="resource-title">
   <div class="heading"><div><div class="eyeline"><i></i>FIELD NOTES</div><h2 id="resource-title">地图与资料</h2></div><p><!--COUNTS--></p></div>
   <div class="resources">
     <a href="atlas.html"><svg><use href="#map"/></svg><span>四校飞行地图<small>查找建筑、航线与卫星底图</small></span></a>
+    <a href="expressions.html"><svg><use href="#camera"/></svg><span>表情动作对照<small>八位角色 · 逐帧看说话与聆听</small></span></a>
     <a href="manual.html"><svg><use href="#book"/></svg><span>玩法手册<small>键鼠、手柄、故事和室内活动</small></span></a>
-    <a id="saveCampus" href="CampusFlight.html" download><svg><use href="#save"/></svg><span>下载四校离线版<small>单个 HTML · 约 16.8 MB</small></span></a>
-    <a href="data/stops.geojson" download><svg><use href="#pin"/></svg><span>四校地标集<small>GeoJSON · 85 处位置与视角</small></span></a>
+    <a id="saveCampus" href="CampusFlight.html" download><svg><use href="#save"/></svg><span>下载四校离线版<small>单个 HTML · 约 <!--OFFLINE_SIZE--> MB</small></span></a>
+    <a href="data/stops.geojson" download><svg><use href="#pin"/></svg><span>四校地标集<small>GeoJSON · <!--STOP_COUNT--> 处位置与视角</small></span></a>
     <a href="garage.html"><svg><use href="#car"/></svg><span>三维展厅<small>旋转模型、查看细节与导出</small></span></a>
     <a href="sources.html"><svg><use href="#pin"/></svg><span>资料与来源<small>建筑参考、地形与影像</small></span></a>
     <a href="verification.html"><svg><use href="#check"/></svg><span>验证记录<small>画面、操作与设备实测</small></span></a>
@@ -122,8 +125,8 @@
  <p id="compareText"></p>
 </dialog>
 <dialog id="cinema" aria-label="游戏实景演示">
- <div class="film-bar"><strong>从东门出发　/　实机演示</strong><button id="close" aria-label="关闭短片"><svg><use href="#cross"/></svg></button></div>
- <video src="CampusFlight.mp4" controls preload="none" playsinline poster="gallery/gate.webp" aria-label="四校漫游，约 57 秒无声实景演示"></video>
+ <div class="film-bar"><strong>从九龙湖到肯特岗　/　实机演示</strong><button id="close" aria-label="关闭短片"><svg><use href="#cross"/></svg></button></div>
+ <video src="CampusFlight.mp4" controls preload="none" playsinline poster="gallery/film-campus.webp" aria-label="四校漫游，约 57 秒无声实景演示"></video>
 </dialog>
 <script>/*PORTAL_JS*/</script>
 </body>

@@ -2,7 +2,7 @@
   "uri": "release/models/nus.glb",
   "mimeType": "model/gltf-binary",
   "validatorVersion": "2.0.0-dev.3.10",
-  "validatedAt": "2026-12-25T09:51:19.819Z",
+  "validatedAt": "2026-12-26T10:20:54.518Z",
   "issues": {
     "numErrors": 0,
     "numWarnings": 0,
@@ -19,15 +19,15 @@
         "pointer": "/buffers/0",
         "mimeType": "application/gltf-buffer",
         "storage": "glb",
-        "byteLength": 127301888
+        "byteLength": 147045596
       },
       {
         "pointer": "/images/0",
         "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 512,
-          "height": 512,
+          "width": 1024,
+          "height": 1024,
           "format": "rgb",
           "bits": 8
         }
@@ -48,8 +48,8 @@
         "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
-          "height": 1024,
+          "width": 512,
+          "height": 512,
           "format": "rgb",
           "bits": 8
         }
@@ -147,48 +147,42 @@
         "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 4096,
-          "height": 4096,
+          "width": 1024,
+          "height": 1024,
           "format": "rgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/12",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
-          "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "width": 1024,
+          "height": 1024,
+          "format": "rgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/13",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
-          "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "width": 1024,
+          "height": 1024,
+          "format": "rgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/14",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
-          "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "width": 4096,
+          "height": 4096,
+          "format": "rgb",
           "bits": 8
         }
       },
@@ -210,7 +204,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 512,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -223,7 +217,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
+          "width": 2048,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -233,23 +227,27 @@
       },
       {
         "pointer": "/images/18",
-        "mimeType": "image/jpeg",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
           "width": 2048,
           "height": 256,
-          "format": "rgb",
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/19",
-        "mimeType": "image/jpeg",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
           "width": 2048,
           "height": 256,
-          "format": "rgb",
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
           "bits": 8
         }
       },
@@ -258,7 +256,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
+          "width": 2048,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -272,7 +270,7 @@
         "storage": "buffer-view",
         "image": {
           "width": 2048,
-          "height": 128,
+          "height": 256,
           "format": "rgba",
           "primaries": "srgb",
           "transfer": "srgb",
@@ -281,12 +279,14 @@
       },
       {
         "pointer": "/images/22",
-        "mimeType": "image/jpeg",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
-          "height": 512,
-          "format": "rgb",
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
           "bits": 8
         }
       },
@@ -305,53 +305,45 @@
       },
       {
         "pointer": "/images/24",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 256,
           "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "format": "rgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/25",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 256,
           "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "format": "rgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/26",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
           "width": 2048,
           "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "format": "rgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/27",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
           "width": 2048,
           "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "format": "rgb",
           "bits": 8
         }
       },
@@ -374,7 +366,7 @@
         "storage": "buffer-view",
         "image": {
           "width": 2048,
-          "height": 256,
+          "height": 128,
           "format": "rgba",
           "primaries": "srgb",
           "transfer": "srgb",
@@ -383,27 +375,23 @@
       },
       {
         "pointer": "/images/30",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 512,
-          "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "width": 2048,
+          "height": 512,
+          "format": "rgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/31",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 512,
-          "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "width": 2048,
+          "height": 512,
+          "format": "rgb",
           "bits": 8
         }
       },
@@ -464,7 +452,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
+          "width": 2048,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -490,7 +478,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 256,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -503,7 +491,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
+          "width": 2048,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -529,7 +517,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
+          "width": 2048,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -555,7 +543,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 1024,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -578,14 +566,12 @@
       },
       {
         "pointer": "/images/45",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 512,
-          "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "width": 1024,
+          "height": 512,
+          "format": "rgb",
           "bits": 8
         }
       },
@@ -594,7 +580,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
+          "width": 512,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -633,7 +619,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 512,
+          "width": 2048,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -643,67 +629,79 @@
       },
       {
         "pointer": "/images/50",
-        "mimeType": "image/jpeg",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
-          "height": 2048,
-          "format": "rgb",
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/51",
-        "mimeType": "image/jpeg",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
-          "height": 512,
-          "format": "rgb",
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/52",
-        "mimeType": "image/jpeg",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
-          "height": 512,
-          "format": "rgb",
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/53",
-        "mimeType": "image/jpeg",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
-          "height": 512,
-          "format": "rgb",
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/54",
-        "mimeType": "image/jpeg",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
-          "height": 512,
-          "format": "rgb",
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
           "bits": 8
         }
       },
       {
         "pointer": "/images/55",
-        "mimeType": "image/jpeg",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
-          "height": 512,
-          "format": "rgb",
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
           "bits": 8
         }
       },
@@ -712,8 +710,8 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 64,
-          "height": 64,
+          "width": 512,
+          "height": 256,
           "format": "rgba",
           "primaries": "srgb",
           "transfer": "srgb",
@@ -725,7 +723,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 1024,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -738,7 +736,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 512,
+          "width": 2048,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -764,19 +762,6 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 1024,
-          "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
-          "bits": 8
-        }
-      },
-      {
-        "pointer": "/images/61",
-        "mimeType": "image/png",
-        "storage": "buffer-view",
-        "image": {
           "width": 2048,
           "height": 256,
           "format": "rgba",
@@ -786,11 +771,22 @@
         }
       },
       {
+        "pointer": "/images/61",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 512,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
         "pointer": "/images/62",
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 256,
+          "width": 1024,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -803,7 +799,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 1024,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -816,7 +812,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 256,
+          "width": 512,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -855,7 +851,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 512,
+          "width": 1024,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -868,7 +864,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 1024,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -894,7 +890,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 1024,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -907,7 +903,7 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 256,
+          "width": 1024,
           "height": 256,
           "format": "rgba",
           "primaries": "srgb",
@@ -917,14 +913,12 @@
       },
       {
         "pointer": "/images/72",
-        "mimeType": "image/png",
+        "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
-          "width": 2048,
+          "width": 256,
           "height": 256,
-          "format": "rgba",
-          "primaries": "srgb",
-          "transfer": "srgb",
+          "format": "rgb",
           "bits": 8
         }
       },
@@ -933,8 +927,8 @@
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
-          "width": 256,
-          "height": 256,
+          "width": 512,
+          "height": 512,
           "format": "rgba",
           "primaries": "srgb",
           "transfer": "srgb",
@@ -943,6 +937,61 @@
       },
       {
         "pointer": "/images/74",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 1024,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/75",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 1024,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/76",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 1024,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/77",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 1024,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/78",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 2048,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/79",
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
@@ -955,7 +1004,155 @@
         }
       },
       {
-        "pointer": "/images/75",
+        "pointer": "/images/80",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/81",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/82",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/83",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/84",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/85",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/86",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/87",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/88",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/89",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/90",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/91",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 512,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/92",
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
@@ -968,18 +1165,122 @@
         }
       },
       {
-        "pointer": "/images/76",
-        "mimeType": "image/jpeg",
+        "pointer": "/images/93",
+        "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
           "width": 1024,
-          "height": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/94",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/95",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/96",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/97",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 256,
+          "height": 512,
           "format": "rgb",
           "bits": 8
         }
       },
       {
-        "pointer": "/images/77",
+        "pointer": "/images/98",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/99",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/100",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/101",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/102",
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
@@ -992,7 +1293,396 @@
         }
       },
       {
-        "pointer": "/images/78",
+        "pointer": "/images/103",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 2048,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/104",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 512,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/105",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 512,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/106",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 512,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/107",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 512,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/108",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 512,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/109",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 64,
+          "height": 64,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/110",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/111",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/112",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/113",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/114",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 256,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/115",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/116",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 256,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/117",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/118",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 256,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/119",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/120",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/121",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/122",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/123",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 256,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/124",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/125",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 256,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/126",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/127",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 256,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/128",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/129",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 512,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/130",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/131",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/132",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 2048,
+          "height": 256,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/133",
+        "mimeType": "image/jpeg",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 1024,
+          "format": "rgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/134",
         "mimeType": "image/png",
         "storage": "buffer-view",
         "image": {
@@ -1005,7 +1695,20 @@
         }
       },
       {
-        "pointer": "/images/79",
+        "pointer": "/images/135",
+        "mimeType": "image/png",
+        "storage": "buffer-view",
+        "image": {
+          "width": 1024,
+          "height": 1024,
+          "format": "rgba",
+          "primaries": "srgb",
+          "transfer": "srgb",
+          "bits": 8
+        }
+      },
+      {
+        "pointer": "/images/136",
         "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
@@ -1016,7 +1719,7 @@
         }
       },
       {
-        "pointer": "/images/80",
+        "pointer": "/images/137",
         "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
@@ -1027,7 +1730,7 @@
         }
       },
       {
-        "pointer": "/images/81",
+        "pointer": "/images/138",
         "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
@@ -1038,7 +1741,7 @@
         }
       },
       {
-        "pointer": "/images/82",
+        "pointer": "/images/139",
         "mimeType": "image/jpeg",
         "storage": "buffer-view",
         "image": {
@@ -1050,14 +1753,14 @@
       }
     ],
     "animationCount": 0,
-    "materialCount": 107,
+    "materialCount": 170,
     "hasMorphTargets": false,
     "hasSkins": false,
     "hasTextures": true,
     "hasDefaultScene": true,
-    "drawCallCount": 3291,
-    "totalVertexCount": 4615823,
-    "totalTriangleCount": 2192356,
+    "drawCallCount": 3395,
+    "totalVertexCount": 5194380,
+    "totalTriangleCount": 2452100,
     "maxUVs": 1,
     "maxInfluences": 0,
     "maxAttributes": 4

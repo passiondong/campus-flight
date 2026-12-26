@@ -6,7 +6,7 @@
  const schools={
   seu:['东南大学','九龙湖校区','南京','NANJING','南工路 · 东门','从东门开上南工路，穿过树荫，去环岛旁的体育馆。','林夏','court','gate','东南大学'],
   xdu:['西安电子科技大学','南校区','西安','XI’AN','内环南路','沿梧桐大道寻找钟塔，跟黎阳去图书馆拍一组照片。','黎阳','library','zhong','西安电子科技大学'],
-  nus:['新加坡国立大学','肯特岗校区','新加坡','SINGAPORE','Kent Ridge Crescent','跟着 Priya 走一段山路，从高处看看中央图书馆。','Priya','library','utown','新加坡国立大学'],
+  nus:['新加坡国立大学','肯特岗校区','新加坡','SINGAPORE','Kent Ridge Crescent','穿过 E4 的庭院，搭电梯去七层，或去大学城看一场日落。','Priya','library','utown','新加坡国立大学'],
   ntu:['南洋理工大学','云南园校区','新加坡','SINGAPORE','Nanyang Drive','从南洋大道出发，和 Ryan 一起找蜂巢的天井。','Ryan','hive','hive','南洋理工大学']
  };
  const cards=[
@@ -20,7 +20,7 @@
   ['frost','冬季','雪落九龙湖','开着山岚 SUV 驶入黄昏，沿导航去看看图书馆前的雪。','drive=suv&season=winter&light=gold&dest=library']
  ];
  const places=Object.keys(schools);
- const controls=['vehicle','cameraMode','season','light','quality','roleChoice'];
+ const controls=['vehicle','cameraMode','season','light','quality','roleChoice','lookChoice','tintChoice','studioChoice'];
  let active='seu',lastImage='seu-sl63-summer-day';
  /*EXTRA*/
  const remember='campus.departure.v1';

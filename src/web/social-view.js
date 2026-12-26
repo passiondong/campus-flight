@@ -11,7 +11,7 @@ const SocialView={
  },
  frame(dt){
   this.active=false;
-  if(which!=='talk'||!StreetLife.hold||mapOpen){this.subject=null;return}
+  if(which!=='talk'||!StreetLife.hold||mapOpen){SocialMotion.release(dt);this.subject=null;return}
   const person=StreetLife.hold,seated=this.inCar;
   const rig=seated?Companion.seat.person:person.rig;
   if(!rig||!rig.bones.head)return;
@@ -30,6 +30,17 @@ const SocialView={
    pos.copy(road.localToWorld(new V(.262,h+.082,kind==='sl63'?.185:kind==='sport'?.174:kind==='suv'?.241:.085)));
    FOV=compact?64:49;
    p.y-=.087;
+  }else if(person.seated&&person.desk){
+   // Leave the camera on the reader's side of the desk partition. When
+   // approached from behind it follows the turn of the face, not the chair.
+   const gaze=clamp(rig.gaze||0,-.68,.68);
+   const angle=rig.heading+gaze+.269*Math.cos(gaze*2.1);
+   const d=person.indoor?.766:.978;
+   pos.copy(p);pos.x+=Math.sin(angle)*d;pos.z-=Math.cos(angle)*d;
+   pos.y+=person.indoor?.084:.129;
+   p.y-=compact?.088:.111;
+   FOV=2*Math.atan2(compact?.44:.39,d)*180/PI;
+   if(Avatar.rig)Avatar.rig.root.visible=false
   }else if(person.vendor){
    const r=Venues.canteen;
    const u=Venues.local(r.site,at);
@@ -62,7 +73,7 @@ const SocialView={
   }
   cam.near=.046;cam.far=camera.far;cam.aspect=ratio;cam.fov=FOV;
   cam.position.copy(pos);cam.up.set(0,1,0);cam.lookAt(p);
-  if(rig.focus){
+  if(rig.focus&&!SocialMotion.frame(rig,person,pos,dt)){
    const local=rig.bones.head.worldToLocal(pos.clone());
    const target=local.sub(new V(...Wardrobe.models.get(rig.fit).eye)).normalize();
    const g=rig.focus.value;

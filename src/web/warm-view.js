@@ -6,6 +6,15 @@ const WarmView={
  ticket:0,car:null,
  clear(){
   this.ticket++;
+  // The last indoor frame can still be linking when a map is replaced.
+  // Retire those program queries before disposing the outgoing materials.
+  // Only unfinished links wait. This never runs on the per-frame path.
+  if(!contextLost&&renderer.extensions.has('KHR_parallel_shader_compile')){
+   const gl=renderer.getContext();
+   for(const p of renderer.info.programs){
+    if(p.program&&p.isReady&&!p.isReady())gl.getProgramParameter(p.program,gl.LINK_STATUS)
+   }
+  }
   this.car?.dispose();this.car=null
  },
  launch(){

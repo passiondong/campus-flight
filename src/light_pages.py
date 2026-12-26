@@ -29,7 +29,7 @@ def frame(db,keys):
     return struct.pack('<I',len(hdr))+hdr+out
 def assets():
     db={k:base64.b64decode(v,validate=True) for k,v in data('street-assets.js').items()}
-    for script in ['pace-pack.js','arboretum.js']:
+    for script in ['pace-pack.js','collection-pack.js','arboretum.js']:
         key,raw=re.search(r"CFAssets\['([^']+)'\]\s*=\s*'([^']+)';",source(script)).groups()
         db[key]=base64.b64decode(raw,validate=True)
     for key in MESH:db[key]=gzip.compress(filter_mesh(key,db[key]),9,mtime=0)
@@ -71,11 +71,19 @@ def build(dest,offline=None):
         return ('/* '+source('THREE-LICENSE.txt')+' */\n' if name=='three.min.js' else '')+source(name)
     media=assets()
     core=set('sky.webp gold.webp road-light.bin bitumen.webp bitumen-normal.webp pavers.webp lawn.webp'.split())
-    people=set('profile.bin uniform.bin pace.bin speech.bin tailored.bin'.split())
+    people=set('profile.bin uniform.bin pace.bin speech.bin tailored.bin collection.bin looks.bin look-study.webp'.split())
     people.update(k for k in media if k.startswith(('cast-','casual-')))
     cars={k[:-4]:asset(k[:-4],media[k]) for k in ('family-sedan.glb','supercar.glb')}
     extra=set(media)-core-people-{k+'.glb' for k in cars}
-    packs=[asset('people',frame(media,people)),asset('ground',frame(media,core))]
+    # Avoid one character download too large for a small browser memory
+    # cache. Retouching a face also leaves the rig and textile packs valid.
+    looks={'looks.bin','look-study.webp'} | {k for k in people if k.endswith('-skin.webp')}
+    clothes={'collection.bin'} | {k for k in people if k.startswith('casual-')}
+    hair={k for k in people if k.startswith('cast-')}-looks
+    roles={'people':people-looks-clothes-hair,'portrait':looks,'wardrobe':clothes,'hair':hair}
+    assert set.union(*roles.values())==people and sum(map(len,roles.values()))==len(people)
+    packs=[asset(label,frame(media,keys)) for label,keys in roles.items()]
+    packs.append(asset('ground',frame(media,core)))
     campusPacks=packs+[asset('streets',frame(media,extra))]
     look={};maps={}
     for k in SCHOOLS:
@@ -85,7 +93,7 @@ def build(dest,offline=None):
     manifest={'assets':campusPacks,'maps':maps,'cars':cars,'index':index}
     campusBody=source('index.html')
     line=r'<script src="([^"]+)"></script>'
-    ignore={k+'.js' for k in SCHOOLS}|{'boarding.js','arrival.js','arboretum.js','pace-pack.js','street-assets.js'}
+    ignore={k+'.js' for k in SCHOOLS}|{'boarding.js','arrival.js','arboretum.js','pace-pack.js','collection-pack.js','street-assets.js'}
     def order(s):return [n for n in re.findall(line,s) if n not in ignore]
     shared={'three.min.js'}
     common=asset('engine',compact({name:js(name) for name in sorted(shared)}))

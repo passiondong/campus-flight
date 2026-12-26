@@ -5,8 +5,12 @@ const WalkIn={
  points:{
   seu:{
    valley:['江宁无线谷 · 南广场',95,1923,94.8,1842,10.4],
-   library:['李文正图书馆',-116.9,22.1,-147,-52,11.7],
-   lakeside:['月牙湾',-135.2,133,-141.8,-78,11],
+   library:['李文正图书馆',-133.73,26.92,-141.21,-50,11.14],
+   humanities:['人文社科综合楼 · 湖畔',-521.168,-354.144,-440.23,-362.94,21.1],
+   jiao:['焦廷标馆',487.79,-97.27,511.03,-139.31,10.49],
+   lecture:['教学区',247.52,-33.75,306,-59,9.7],
+   landing:['图书馆南门',-137.1,-5,-138,-31,8.6],
+   lakeside:['月牙湾',-132.1,117.36,-141.8,-78,11.7],
    shore:['湖岸步道',-171.8,112.7,-131,66,2.6],
    gate:['东门林荫道',827,1,723,.55,5.95],
    arena:['九龙湖体育馆',695.2,2.1,576,19,14],
@@ -22,14 +26,22 @@ const WalkIn={
    gaia:['Gaia',24,676,34,715,9]
   },
   nus:{
-   green:['Town Green',-253,-767,-272,-834,10],
+   e4:['Engineering 4 · 庭院',-403.35,-26.469,-393.542,-53.76,8],
+   e40706:['E4 七层 · 走廊',-391.659,-54.192,-377.527,-50.866,1.65],
+   office:['E4-07-06 · 办公室',-377.721,-52.952,-375.363,-57.993,1.33],
+   green:['Town Green',-275.66,-764,-281.09,-831,9.95],
+   plaza:['University Town',-162.284,-601.819,-160.42,-616.558,4.37],
    create:['CREATE',-258,-747,-209,-644,32],
+   museum:['李光前自然历史博物馆',-252.16,-353.836,-239.312,-376.564,7.61],
+   sde:['SDE4',-567.416,167.256,-561.508,149.079,5.81],
    erc:['Education Resource Centre',-271,-802,-265,-835,6.3],
    terrace:['学习露台',-257,-818,-263,-825,1.42],
-   yusof:['Yusof Ishak House',-110,17,-74,-59,11],
+   yusof:['Yusof Ishak House',-112.204,-95.766,-99.211,-67.951,9.05],
+   yih:['YIH · 门牌与下层入口',-89.513,-121.95,-82.659,-86.72,6.39],
    usc:['University Sports Centre',-128,-131,-12,-190,11],
+   books:['BookBridge',-313.984,180.134,-308.813,181.888,8.33],
    central:['Central Library',-335.39,172.909,-308.86,181.874,10.73],
-   hall:['University Hall',263,16,239,93,14]
+   hall:['University Hall',284.78,17.92,255.24,83.16,13.178]
   }
  },
  go(code){
@@ -38,9 +50,12 @@ const WalkIn={
   const [title,x,z,tx,tz,ty]=group[code];
   stopTour();Venues.stand();closePanel();hideInfo();Journey.abortRoute(true);
   if(mapOpen)toggleMap();
-  const point=view(x,height(x,z)+1.78,z,tx,tz,height(tx,tz)+ty);
+  const point=E4Visit.place(code)||view(x,(pedestrianY(x,z,true)??height(x,z))+1.78,z,tx,tz,height(tx,tz)+ty);
   goto(point,0);walkMode(true);pitch=point.pitch;
   step(0);prev.copy(camera.position);Venues.step(1);visibility(true);trackSun(true);
+  if(D.k==='nus'&&['e4','e40706','office'].includes(code)){
+   notice(({e4:'直行进入门厅　·　靠近电梯按 X 或点选楼层',e40706:'沿七层走廊直走 · 靠近 E4-07-06 自动开门',office:'E4-07-06　·　靠近桌椅按 X 互动'})[code]);return true
+  }
   notice(title+'　·　WASD 漫步，拖动环视，X 互动，G 起飞');
   return true
  }

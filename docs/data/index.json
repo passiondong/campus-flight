@@ -637,7 +637,7 @@
     "inCampus": 231,
     "all": 280,
     "nonBuildingSurroundings": 248,
-    "individual": 161,
+    "individual": 153,
     "subparts": 0,
     "entrances": 158,
     "stops": 28,
@@ -647,12 +647,12 @@
     "roadNames": 23,
     "busPoints": 6,
     "coveredStops": 0,
-    "visibleTreeCandidates": 12481,
-    "residents": 436,
-    "bikes": 144,
+    "visibleTreeCandidates": 12468,
+    "residents": 437,
+    "bikes": 136,
     "vehicles": 75,
     "shuttles": 6,
-    "paths": 124
+    "paths": 121
    },
    "heightSources": {
     "地图楼层换算": 93,
@@ -855,6 +855,16 @@
       49,
       12,
       "光伏板铺满大挑檐，外廊和通高白柱面向南侧草坡。"
+     ],
+     [
+      "Engineering 4 · E4",
+      -376.5,
+      -65.7,
+      76,
+      -20,
+      47,
+      13,
+      "从庭院进入 E4，搭电梯或沿楼梯到七层。办公室是游戏内的想象布置。"
      ]
     ]
    },
@@ -912,28 +922,28 @@
     "inCampus": 445,
     "all": 1042,
     "nonBuildingSurroundings": 565,
-    "individual": 18,
+    "individual": 36,
     "subparts": 75,
-    "entrances": 277,
-    "stops": 18,
+    "entrances": 266,
+    "stops": 19,
     "shortFlights": 7,
     "streetPlates": 103,
     "busPlates": 80,
     "roadNames": 38,
     "busPoints": 39,
     "coveredStops": 28,
-    "visibleTreeCandidates": 6655,
-    "residents": 426,
+    "visibleTreeCandidates": 6628,
+    "residents": 424,
     "bikes": 4,
     "vehicles": 26,
     "shuttles": 1,
     "paths": 227
    },
    "heightSources": {
-    "地图楼层换算": 214,
+    "地图楼层换算": 213,
     "体量估算": 161,
     "遥感辅助估算": 45,
-    "公开资料换算": 10,
+    "公开资料换算": 11,
     "地图高度标注": 15
    },
    "satDate": "2026-03-25",

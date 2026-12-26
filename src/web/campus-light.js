@@ -356,5 +356,35 @@ const CampusLight=(()=>{
   for(let i=0;i<ids.length;i++)a[i*3]=a[i*3+1]=a[i*3+2]=ids[i]%128;
   g.setAttribute('suite',new T.BufferAttribute(a,1))
  }
- return {setup,refresh,dispose,ground,coat,panel,address}
+ // A continuous curtain wall has no apartment grid. Trace the same street
+ // and sky as the other panes, but keep the theatre curtain behind them.
+ function theatre(m){
+  const surface=panel(m).onBeforeCompile;
+  m.customProgramCacheKey=()=>'utown-auditorium-02';
+  m.onBeforeCompile=s=>{
+   surface(s);
+   s.fragmentShader=s.fragmentShader.replace('void main() {',glazing.replace('varying float suiteNumber;','float noise2(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(rnd(i),rnd(i+vec2(1,0)),u.x),mix(rnd(i+vec2(0,1)),rnd(i+1.),u.x),u.y);}')+'\nvoid main() {')
+    .replace('#include <opaque_fragment>',String.raw`
+     vec3 eye=normalize(surfaceEye);
+     vec3 N=surfaceN*sign(dot(eye,surfaceN));
+     float oblique=pow(1.-abs(dot(eye,N)),2.);
+     float panelID=floor(vMapUv.x*7.);
+     float transom=floor(vMapUv.y*3.);
+     float k=rnd(vec2(transom,panelID));
+     vec3 tilt=normalize(N+.006*(k-.5)*vec3(N.z,1.,-N.x));
+     vec3 mirror=streetReflection(vPlace,reflect(-eye,tilt),N,nearView);
+     float h=vMapUv.y;
+     float lamp=pow(max(0.,cos((vMapUv.x+.11)*9.26)),4.)*(.2+pow(max(0.,h),1.4)*1.76);
+     float beams=.54+.46*smoothstep(.00,.049,abs(.5-h));
+     vec3 interior=diffuseColor.rgb*beams*(.285+.91*evening+.125*climateKey.y);
+     interior+=vec3(1.,.43,.12)*evening*evening*lamp*.55;
+     vec3 cool=mix(vec3(.63,.82,.905),vec3(.844,.937,1.),k);
+     vec3 warm=mix(vec3(.065,.085,.091),vec3(.021,.027,.035),evening);
+     float fresnel=min(.945,.38+.411*oblique+.09*rainfall-.207*evening);
+     outgoingLight=mix(warm+interior,mirror*cool*.84,fresnel)+outgoingLight*.034;
+     #include <opaque_fragment>`)
+  };
+  return m
+ }
+ return {setup,refresh,dispose,ground,coat,panel,address,theatre}
 })();

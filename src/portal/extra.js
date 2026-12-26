@@ -1,8 +1,8 @@
  // All launch links are relative to the current deployment, including project subpaths.
  const local=location.protocol==='file:';
  const walks={
-  seu:{lakeside:'月牙湾',library:'李文正图书馆',shore:'湖岸步道',arena:'九龙湖体育馆',gate:'东门林荫道',south:'南大门',valley:'江宁无线谷'},
-  nus:{green:'Town Green',terrace:'学习露台',central:'中央图书馆',hall:'University Hall',erc:'教育资源中心',create:'CREATE',yusof:'Yusof Ishak House',usc:'体育中心'},
+  seu:{lakeside:'月牙湾',library:'李文正图书馆',landing:'图书馆南门',jiao:'焦廷标馆',humanities:'人文社科综合楼',lecture:'教学区',shore:'湖岸步道',arena:'九龙湖体育馆',gate:'东门林荫道',south:'南大门',valley:'江宁无线谷'},
+  nus:{e4:'E4 · 庭院',e40706:'E4 · 七层走廊',office:'E4-07-06 · 办公室',green:'Town Green',plaza:'大学城广场',sde:'SDE4',museum:'李光前自然历史博物馆',books:'图书馆廊桥',yih:'YIH 北侧入口',terrace:'学习露台',central:'中央图书馆',hall:'University Hall',erc:'教育资源中心',create:'CREATE',yusof:'Yusof Ishak House',usc:'体育中心'},
   ntu:{garden:'南大牌坊',hive:'The Hive',gaia:'Gaia'},
   xdu:{tower:'钟塔广场',clock:'钟塔前'}
  };
@@ -18,6 +18,17 @@
   ['reading','肯特岗','中央图书馆','上台阶，穿过自动门。靠近空椅按 X 坐下。','central'],
   ['uhall','肯特岗','University Hall','沿着前庭草坪走向入口，抬头看门廊。','hall']
  ];
+ const seuTrips=[
+  ['seuCrown','湖畔','人文社科综合楼','沿玻璃基座走到庭院，抬头看塔顶的格栅。','humanities'],
+  ['seuJiao','台阶前','焦廷标馆','走上台阶，看红色入口和折线形的金属屋面。','jiao'],
+  ['seuTeach','教二','教学区','沿着教学楼前的林荫路散步，留意身边经过的自行车。','lecture'],
+  ['seuLib','南广场','李文正图书馆','沿中轴走向门厅，回头看看月牙湾。','library']
+ ];
+ const e4Trips=[
+  ['e4Entry','01　/　庭院','Engineering 4','沿连廊走向玻璃门，进门后在电梯前选楼层。','e4'],
+  ['e4Hall','02　/　七层','七层走廊','沿地面标记走，在 E4-07-06 门牌前左转。','e40706'],
+  ['e4Room','03　/　室内','E4-07-06 办公室','坐下打字、开台灯、放下卷帘。按 C 切换视角。','office']
+ ];
  const homeGames=[
   ['spurs','橘园 · 菊菊园','圣安东尼奥马刺','马刺'],
   ['warriors','桃园','金州勇士','勇士'],
@@ -32,11 +43,74 @@
  }
  for(const c of mainTrips)trip('routes',c);
  for(const c of utTrips)trip('singapore',c);
+ for(const c of seuTrips)trip('seuWalks',c);
+ for(const c of e4Trips)trip('e4Trips',c);
  for(const c of homeGames)trip('matches',c);
  const dlg=get('sendLink'),linkPick=get('linkPick'),field=get('shareLine');
  const startPoint=get('walkPoint'),role=get('roleChoice'),startBySchool={};
  let leg=1;
- const roleParam=()=>role.value?{player:role.value}:{};
+ const outfit=get('lookChoice'),tint=get('tintChoice'),pose=get('studioChoice');
+ const roleParam=()=>Object.fromEntries([['player',role.value],['outfit',outfit.value],['tint',tint.value]].filter(([,v])=>v!==''));
+ const paint=['28515f','265996','a04732','654365','147463','99334b','c4923d','607078'];
+ const chipButtons=['湖蓝','宝蓝','陶红','紫藤','松绿','枣红','暖黄','烟灰'].map((name,i)=>{
+  tint.add(new Option(name,i));
+  const b=document.createElement('button');
+  b.type='button';b.title=name;b.setAttribute('aria-label',name);b.style.setProperty('--coat','#'+paint[i]);
+  b.onclick=()=>{tint.value=String(i);refresh()};get('chips').append(b);
+  return b
+ });
+ const faces=[...role.options].filter(o=>o.value).map(o=>{
+  const p=document.createElement('button'),img=document.createElement('img'),caption=document.createElement('span');
+  p.type='button';p.dataset.name=o.value;
+  caption.textContent=o.text.split(' · ')[0];
+  img.alt='';img.src=asset+'cast-'+o.value+'.webp';img.loading='lazy';img.decoding='async';
+  p.append(img,caption);p.title=o.text;p.onclick=()=>{role.value=o.value;refresh()};
+  get('portraits').append(p);
+  return p
+ });
+ // Each button displays one quarter of a real, offline-rendered game capture.
+ // Only the two sheets for the visible character and tint are requested.
+ // Keep the primary action next to the current look on narrow screens,
+ // while retaining one link, one tab stop and one sharing target.
+ const narrowCast=matchMedia('(max-width:730px)');
+ function positionTry(){
+  const test=get('studioGo'),notes=get('castNotes'),row=get('rackNote').parentNode,send=get('wardrobe').querySelector('.sendSmall');
+  row.append(narrowCast.matches?test:notes);
+  send.before(narrowCast.matches?notes:test)
+ }
+ positionTry();narrowCast.addEventListener('change',positionTry);
+ const fitIds=['auto','daily','sport','smart','winter','club','studio','utility','denim'];
+ const rack=[...outfit.options].filter(o=>o.value&&o.value!=='auto').map((o,i)=>{
+  const b=document.createElement('button'),img=document.createElement('img'),caption=document.createElement('span'),frame=document.createElement('i');
+  b.type='button';b.dataset.look=o.value;b.title='选择'+o.text;
+  caption.textContent=o.text;
+  img.alt='';img.loading='lazy';img.decoding='async';
+  img.style.left=(-100*(i%4))+'%';
+  frame.append(img);b.append(frame,caption);get('rack').append(b);
+  b.onclick=()=>{outfit.value=o.value;refresh()};
+  return {b,img,group:i<4?'style':'daily'}
+ });
+ function reflectCast(){
+  let last={};
+  try{last=JSON.parse(localStorage.getItem('campus.look.1'))||{}}catch{}
+  const choice=role.value||(faces.some(p=>p.dataset.name===last.face)?last.face:'ning');
+  const ink=tint.value!==''?tint.value:Number.isInteger(last.tint)&&paint[last.tint]?String(last.tint):'0';
+  const look=outfit.value||fitIds[last.outfit]||'auto';
+  const name=faces.find(p=>p.dataset.name===choice).textContent;
+  const text=get('rackNote'),fitName=[...outfit.options].find(p=>p.value===look).text;
+  const note=name+'　/　'+chipButtons[+ink].title+'　·　'+fitName;
+  if(text.textContent!==note)text.textContent=note;
+  for(const p of faces)p.setAttribute('aria-pressed',String(p.dataset.name===choice));
+  for(const {b,img,group} of rack){
+   const url=asset+'wardrobe/'+group+'-'+choice+'-'+ink+'.webp';
+   if(img.getAttribute('src')!==url)img.src=url;
+   b.setAttribute('aria-pressed',String(b.dataset.look===look))
+  }
+  chipButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(ink===String(i))));
+  return {player:choice,tint:ink,outfit:look}
+ }
+ addEventListener('pageshow',ev=>{if(ev.persisted)refresh()});
+ addEventListener('storage',ev=>{if(ev.key==='campus.look.1')refresh()});
  function setupDepartures(q,season,light,launch){
   const school=schools[active][0];
   if(startPoint.dataset.key!==active){
@@ -46,7 +120,13 @@
   }
   const build=(args,k=active)=>launch({q,season,light,...args},k);
   const set=(id,args,k=active)=>get(id).href=build(args,k);
+  const chosen=reflectCast();
   set('walkNow',{walk:startPoint.value,avatar:1});
+  set('studioGo',{...chosen,walk:startPoint.value,avatar:1,studio:pose.value});
+  set('x7Drive',{drive:'tank',...(get('cameraMode').value?{camera:get('cameraMode').value}:{})});
+  set('x7Free',{drive:'tank',play:'free'});
+  for(const [key,,,,code] of seuTrips)set('trip-'+key,{walk:code,avatar:1},'seu');
+  for(const [key,,,,code] of e4Trips)set('trip-'+key,{walk:code,avatar:1},'nus');
   get('walkHere').href=get('walkNow').href;
   get('walkNow').title=school+' · '+walks[active][startPoint.value];
   set('airNow',{air:'apache'});
@@ -64,8 +144,8 @@
   }
   get('gameOne').setAttribute('aria-pressed',String(leg===1));
   get('gameTwo').setAttribute('aria-pressed',String(leg===2));
-  for(const [key,,,,code] of utTrips)set('trip-'+key,{walk:code},'nus');
-  for(const code of ['create','yusof','erc'])set(code+'Nus',{walk:code},'nus');
+  for(const [key,,,,code] of utTrips)set('trip-'+key,{walk:code,avatar:1},'nus');
+  for(const code of ['create','yusof','erc','sde','plaza','museum'])set(code+'Nus',{walk:code,avatar:1},'nus');
   set('flyNus',{jet:1},'nus');
   const keep=linkPick.value;
   linkPick.replaceChildren();
@@ -74,10 +154,11 @@
    for(const [k,t] of items)opt.append(new Option(t,k));
    linkPick.append(opt)
   }
-  group(school,[['drive','驾驶 · '+get('vehicle').selectedOptions[0].textContent],['walkNow','漫步 · '+walks[active][startPoint.value]],['airNow','阿帕奇直升机'],['jetNow','矢量飞行'],['twojets','双喷背囊'],['fly','自由飞行'],['gunplay','自由战斗 · 含受伤效果']]);
+  group(school,[['drive','驾驶 · '+get('vehicle').selectedOptions[0].textContent],['walkNow','漫步 · '+walks[active][startPoint.value]],['studioGo','试穿 · '+pose.selectedOptions[0].text],['airNow','阿帕奇直升机'],['x7Drive','X7 坦克'],['x7Free','X7 坦克 · 自由战斗'],['jetNow','矢量飞行'],['twojets','双喷背囊'],['fly','自由飞行'],['gunplay','自由战斗 · 含受伤效果']]);
+  group('NUS · Engineering 4',e4Trips.map(([key,,title])=>['trip-'+key,title]));
   group('东南大学 · 模拟比赛',homeGames.map(([key,place,team])=>['trip-'+key,place+' · '+team+' 第'+leg+'场']));
-  group('九龙湖与无线谷',[['trip-valley','无线谷南广场'],['valleyDrive','驾车去无线谷'],['shuttle','四站接送'],['pick-pool','游泳馆'],['pick-ball','投篮练习']]);
-  group('新国大',utTrips.map(([key,,name])=>['trip-'+key,name]));
+  group('九龙湖与无线谷',[...seuTrips.map(([key,,title])=>['trip-'+key,title]),['trip-valley','无线谷南广场'],['valleyDrive','驾车去无线谷'],['shuttle','四站接送'],['pick-pool','游泳馆'],['pick-ball','投篮练习']]);
+  group('新国大',[...utTrips.map(([key,,name])=>['trip-'+key,name]),['sdeNus','SDE4'],['museumNus','李光前自然历史博物馆'],['plazaNus','大学城广场'],['createNus','CREATE'],['yusofNus','Yusof Ishak House'],['ercNus','ERC']]);
   if([...linkPick.options].some(o=>o.value===keep))linkPick.value=keep
  }
  startPoint.onchange=()=>{startBySchool[active]=startPoint.value;refresh()};
@@ -88,7 +169,8 @@
   const url=new URL(anchor.href,location.href);
   get('linkGo').href=url.href;
   const who=url.searchParams.get('player');
-  const extra=who?role.querySelector('[value="'+who+'"]')?.textContent:'各自的角色';
+  const label=(el,key)=>[...el.options].find(o=>o.value===url.searchParams.get(key))?.text;
+  const extra=[who?label(role,'player'):'各自的角色',label(outfit,'outfit'),label(tint,'tint')].filter(Boolean).join(' · ');
   const area=schools[url.hash.slice(1)]?.[0]||'云游校园';
   field.value=local?url.pathname.split('/').at(-1)+url.search+url.hash:url.href;
   get('shareDetails').textContent=local?'当前是本机版本。朋友可收取对应的离线 HTML 文件。发布到网页后，这里就能复制可直接打开的链接。':area+' · '+extra+' · '+get('quality').selectedOptions[0].textContent+'画质';
@@ -97,6 +179,7 @@
   get('nativeShare').hidden=local||!navigator.share
  }
  get('share').onclick=()=>{describeLink();dlg.showModal();linkPick.focus()};
+ for(const b of document.querySelectorAll('[data-link]'))b.onclick=()=>{linkPick.value=b.dataset.link;get('share').click()};
  linkPick.onchange=describeLink;
  get('endShare').onclick=()=>dlg.close();
  dlg.onclick=e=>{if(e.target===dlg)dlg.close()};

@@ -6,6 +6,7 @@ class MobilityDock{
   more:'<circle cx="5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="19" cy="12" r="1.25"/>',
   person:'<circle cx="12" cy="7.3" r="4.1"/><path d="M4 21v-1a7.5 6 0 0 1 16 0v1Z"/>',
   walk:'<circle cx="14" cy="4.25" r="2.14"/><path d="m6 13 2-4 5-2 2 5 4 1m-7-5-2 7 4 2 1.5 5M10 15l-1 3-4 3"/>',
+  tank:'<path d="M6 14h12a3.5 3.5 0 0 1 0 7H6a3.5 3.5 0 0 1 0-7ZM2 14h20l-2-3H5l-3 3Zm5-3 1.5-5h5l2.5 5m-1.7-4 8-3m-16 13.5v.1m5.7-.1v.1m5.8-.1v.1"/>',
   car:'<path d="m4 10 2-5h12l2 5m-16 0h16l2 3v6h-4v-2H6v2H2v-6l2-3Zm1 3 3 1m11-1-3 1M2 9h2m16 0h2"/>',
   air:'<path d="M4 4h16m-8 0v4M4 18h14a4 4 0 0 0 3-6l-3-3a3 3 0 0 0-2-1h-5a4 4 0 0 0-4 4L2 9v4l5 2 1 3m3 0v3m6-3v3m-9 0h12m-5-13v5h6"/>',
   jet:'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M9 6H6L2 16l5-2 2-4m6-4h3l4 10-5-2-2-4M9 17l-1 3m7-3 1 3m-4-2v4"/>',
@@ -102,6 +103,14 @@ class MobilityDock{
    ['poi','地标','fly'],['help','操作指南','more']
   ];
   this.list.replaceChildren();
+  // Keep the five bottom modes stable. Surface the tracked vehicle next
+  // to Free Play, including from on foot or in flight.
+  const heavy=typeof Journey!=='undefined'&&Journey.driving&&Journey.display?.isTank;
+  const option=document.createElement('button');
+  option.type='button';option.dataset.tool=heavy?'roadster':'tank';
+  option.innerHTML=MobilityDock.icon(heavy?'car':'tank',21)+'<strong>'+(heavy?'换跑车':'坦克 X7')+'</strong>';
+  option.onclick=()=>this.choose(heavy?'roadster':'tank');
+  this.list.append(option);
   for(const [key,title,kind] of rows){
    const action=document.getElementById(key);
    if(!action||action.disabled||action.hidden&&['airExit','softTop'].includes(key))continue;
@@ -127,7 +136,7 @@ class MobilityDock{
   this.api.release()
  }
  async choose(id){
-  if(this.busy||!this.items.includes(id))return;
+  if(this.busy||!this.items.includes(id)&&id!=='tank'&&id!=='roadster')return;
   this.close();
   if(id===this.api.mode()){this.api.same?.(id);return}
   this.busy=true;this.rail.setAttribute('aria-busy','true');this.el.classList.add('switching');

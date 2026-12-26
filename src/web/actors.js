@@ -17,19 +17,22 @@ const ActorArt={
  get(code,person=null){
   const face=Wardrobe.ready&&person?Portraits.pick(person):null;
   const id=face?Wardrobe.models.get(face).type:this.data.has(code)?code:'walker';
-  const a=this.pool.get(face||id);
-  return a?.pop()||new CampusRig(id,this.data.get(id),face)
+  const custom=!!(face&&(person.self||person.styling||person.outfit!=null));
+  const key=custom?face+'/custom':face||id;
+  if(!this.pool.has(key))this.pool.set(key,[]);
+  return this.pool.get(key).pop()||new CampusRig(id,this.data.get(id),face,custom)
  },
  release(pawn){
   if(!pawn)return;
   pawn.root.removeFromParent();pawn.stop();
-  const list=this.pool.get(pawn.fit||pawn.type);
+  const list=this.pool.get(pawn.custom?pawn.fit+'/custom':pawn.fit||pawn.type);
   if(list.length<11)list.push(pawn);else pawn.dispose()
  }
 };
 
 class CampusRig{
- constructor(type,asset,face){
+ constructor(type,asset,face,custom=false){
+  this.custom=custom;
   this.type=type;this.root=new T.Group();
   this.fit=face;
   const fitted=face&&Wardrobe.build(this,asset,face);
@@ -102,25 +105,23 @@ class CampusRig{
   this.root.position.set(person.x,person.y,person.z);
   this.heading=person.h;this.elapsed=person.step||0;this.gaze=0;
   this.talk=0;this.waving=0;this.seed=person.step||0;
-  this.note=null;if(this.mood)this.mood.value.set(0,0,.08,0);
+  Kinesthetics.init(this);
+  this.note=null;this.stepLift=null;this.lastHairYaw=null;if(this.tailVelocity)this.tailVelocity.set(0,0);if(this.mood)this.mood.value.set(0,0,.08,0);
   this.set(person.pose||'idle');
   this.current.time=this.seed%this.current.getClip().duration;
   this.mix.update(.001)
  }
  dress(){
-  if(!this.layers)return;
-  const cold=!!(snowAmount.value&&!this.owner?.indoor);
-  if(cold===this.cold)return;
-  this.cold=cold;
-  if(this.gear&&this.owner)StudentGear.dress(this,this.owner,cold);
-  for(const {obj,warm} of this.layers)obj.visible=warm===cold
+  Atelier.change(this,this.owner)
  }
  resetOffsets(){
   if(this.posed){
    for(const n in this.strideBase)this.bones[n].quaternion.copy(this.strideBase[n].last);
    this.bones.hips.position.copy(this.lastHip);this.posed=false
   }
-  for(const [b,q] of this.before)b.quaternion.copy(q);
+  for(let i=this.before.length-1;i>=0;i--){
+   const [b,q]=this.before[i];b.quaternion.copy(q)
+  }
   this.before.length=0
  }
  stop(){
@@ -139,7 +140,8 @@ class CampusRig{
   const old=this.current;
   this.current=dest;this.motion=name;dest.reset().setEffectiveWeight(1).setEffectiveTimeScale(1).play();
   if(old){
-   const transition=name==='wave'?.21:.32;
+   const exchange=name==='idle'&&old===this.clips.talk||name==='talk'&&old===this.clips.idle;
+   const transition=name==='wave'?.21:exchange?.56:.32;
    old.fadeOut(transition);dest.fadeIn(transition)
   }
  }
@@ -194,17 +196,17 @@ class CampusRig{
    }
   }
  }
- relax(side,sign,walking){
+ relax(side,sign,walking,weight){
   const b=this.bones,wrist='hand_'+side;
   if(!b[wrist])return;
   const dir=b[wrist].getWorldPosition(new V()).sub(b['forearm_'+side].getWorldPosition(new V())).normalize();
   dir.y-=walking?.33:.62;
-  this.aim(wrist,'middle_01_'+side,dir,.86);
+  this.aim(wrist,'middle_01_'+side,dir,.86*weight);
   const inward=new V(-sign,-.41,-.08).applyQuaternion(this.root.quaternion);
   for(let digit of ['index','middle','ring','pinky']){
    const curl=({index:.13,middle:.23,ring:.27,pinky:.31})[digit];
-   this.aim(digit+'_01_'+side,digit+'_02_'+side,dir.clone().addScaledVector(inward,curl),.75);
-   this.aim(digit+'_02_'+side,digit+'_03_'+side,dir.clone().addScaledVector(inward,1.53+2.7*curl),.76)
+   this.aim(digit+'_01_'+side,digit+'_02_'+side,dir.clone().addScaledVector(inward,curl),.75*weight);
+   this.aim(digit+'_02_'+side,digit+'_03_'+side,dir.clone().addScaledVector(inward,1.53+2.7*curl),.76*weight)
   }
  }
  frame(dt,p){
@@ -215,11 +217,20 @@ class CampusRig{
   if(p.self&&walking&&p.pace>.58)this.waving=0;
   const near=p.inTalk||p.glance||p.waveAt>StreetLife.clock;
   if(near&&!walking&&!p.seated)heading=Math.atan2(camera.position.x-p.x,p.z-camera.position.z);
-  this.heading+=Motor.turn(this.heading,heading)*(1-Math.exp(-dt*(walking?13:5.7)));
+  Kinesthetics.turn(this,heading,walking,dt);
   this.root.rotation.y=PI-this.heading;
   this.waving=Math.max(0,this.waving-dt);
+  // Ease the shoulders into the social clip without replacing the
+  // grounded pose. A greeting may be interrupted by the first step.
+  // Once a line trails off, keep facing the visitor while both hands settle.
+  // A replacement cue starts immediately. Seated and vehicle poses stay intact.
+  const listening=p.inTalk&&!p.seated&&!p.bike&&!p.aboard&&!p.self&&!p.responding&&
+   p.speech&&this.note===p.speech&&this.talk>p.speech.time+.129;
+  const greet=this.waving||p.inTalk&&!listening;
+  const rate=greet?(this.waving||p.seated?5.67:2.48):listening?-1.96:-3.82;
+  this.gestureWeight=clamp(this.gestureWeight+dt*rate,0,1);
   const gait=p.pace>4.42?'sprint':p.pace>2.14?'jog':'walk';
-  const next=p.seated?(p.inTalk?'seatedTalk':'reading'):this.waving?'wave':walking?gait:p.inTalk?'talk':near?'idle':p.pose||'idle';
+  const next=p.seated?(p.inTalk?'seatedTalk':'reading'):this.waving?'wave':walking?gait:p.inTalk&&!listening?'talk':near?'idle':p.pose||'idle';
   this.set(next);
   this.current.timeScale=walking?clamp((p.pace||1.34)*this.current.getClip().duration/(gait==='sprint'?3.68:gait==='jog'?2.52:1.43),.71,1.36):1;
   this.resetOffsets();
@@ -228,11 +239,17 @@ class CampusRig{
   this.gaze=Motor.blend(this.gaze,gaze,7,dt);
   const nod=p.inTalk?.052*Math.sin(5.88*this.elapsed)*Math.sin(2.18*this.elapsed):.009*Math.sin(this.elapsed*2);
   this.offset('head',nod,-this.gaze,.018*Math.sin(this.elapsed*.8));
+  const stride=Kinesthetics.pedestrian(this,p,dt);
   Expressions.frame(this,p,dt);
-  Footwork.solve(this,p);
-  if(this.waving&&this.fit&&!p.seated&&Math.hypot(camera.position.x-p.x,camera.position.z-p.z)<18)this.greetPalm();
-  if(!this.waving&&!(this.posed&&p.strength>.02)&&Math.hypot(camera.position.x-p.x,camera.position.z-p.z)<22){
-   this.relax('L',1,walking);this.relax('R',-1,walking)
+  if(stride||p.seated)Footwork.solve(this,stride||p,dt);
+  if(p.inTalk&&this.diction){
+   const beat=this.diction.value.z;
+   this.offset('head',beat*.109-.024,.028*Math.sin(this.elapsed*1.907),-.044*beat)
+  }
+  if((this.waving||this.gestureWeight)&&this.fit&&!p.seated&&Math.hypot(camera.position.x-p.x,camera.position.z-p.z)<18)this.greetPalm();
+  if(this.gestureWeight<.711&&!this.posed&&Math.hypot(camera.position.x-p.x,camera.position.z-p.z)<22){
+   const u=1-this.gestureWeight/.711,rest=u*u*(3-2*u);
+   this.relax('L',1,walking,rest);this.relax('R',-1,walking,rest)
   }
   const room=p.indoor||false;
   this.interior.value=room?1:lights==='night'?.39:0;

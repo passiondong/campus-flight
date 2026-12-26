@@ -22,6 +22,14 @@ python -m pip install Markdown==3.6
 python site_build.py
 ```
 
+## 更新衣橱、建筑和实机短片
+
+- `src/web/eng4-block.js` 建立 E4 周边与折板立面，`eng4-house.js` 按楼层创建支撑面与楼梯，`eng4-lift.js` 负责电梯与入口，`eng4-office.js` 负责办公室陈设和互动。`scenic-start.js` 提供 `e4`、`e40706`、`office` 三个漫步起点。
+- `social-motion.js` 在对话镜头中处理短句的头部转向、回应和口型过渡。独立对照页 `src/portal/expressions.html` 使用 `docs/gallery/expressions/` 中的十六张 4 × 3 画面图集，时间点以页面中的 `times` 为准。
+- `lookbook.js` 和 `studio-light.js` 使用与游戏相同的角色。服装顺序和配色保存于 `atelier.js` 和 `persona.js`。修改后保留已有的查询参数和本地存储编号，同时更新 `src/portal/extra.js` 和 `extra.html`。衣橱记录在[人物设计](docs/art-direction.md)。
+- 先在仓库根目录生成离线游戏。安装下节的测试依赖后，在 `src` 中运行 `python lookbook_previews.py`。该脚本在离线浏览器中渲染 128 张 WebP，每张含四套造型。可加 `--players ye kai --tints 0 3 --out qa/looks` 先抽查。发布前核对 `docs/gallery/wardrobe` 全部缩略图。
+- 实机短片使用 `imageio-ffmpeg`。在 `src` 运行 `python reel.py --preview` 检查分镜，`python reel.py` 采集各段，再运行 `python reel.py --join`。可用 `--shots hello,run` 重拍指定分镜。将核对后的无声短片从 `src/release/CampusFlight.mp4` 复制至 `docs/CampusFlight.mp4`。
+
 ## 测试
 
 建议在虚拟环境中安装依赖。用环境变量 `CAMPUS_CHROME` 指向已安装的 Chrome 可执行文件，也可安装 Playwright Chromium。Chromium 需要 WebGL 2，视频测试需要 H.264 支持，建议使用 Chrome。

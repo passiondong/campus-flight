@@ -14,7 +14,7 @@ const Pace={
    fabric.name=tag;fabric.userData.pace=id;
    const skin=w.materials.get(ref+'-skin').clone();skin.name='People · '+id+'-skin';
    const mesh=decode(count,size,offset,dv,n,null);
-   this.collar(face,mesh,man);
+   FaceArt.seam(face,mesh);
    w.materials.set(tag,fabric);w.materials.set(id+'-skin',skin);
    w.models.set(id,{...source,coats:null,pieces:[[tag,mesh],source.pieces.find(p=>p[0].startsWith('shoes')),[id+'-skin',face]]});
    Expressions.params[id]=Expressions.params[ref].slice();Expressions.params[id][2]=man?1.34:1.21;
@@ -50,9 +50,9 @@ const Pace={
  collar(face,body,man){
   // The standard portraits include lower neck polygons tucked under a coat.
   // Sew these back into the sleeveless costume and share boundary normals.
-  const bound=man?1.535:1.419;
+  const bound=man?1.557:1.453;
   const P=face.attributes.position,U=body.attributes.position;
-  const low=[],keep=[],id=(a,i)=>[a.getX(i),a.getY(i),a.getZ(i)].map(v=>Math.round(v*15000)).join();
+  const low=[],strip=[],keep=[],id=(a,i)=>[a.getX(i),a.getY(i),a.getZ(i)].map(v=>Math.round(v*15000)).join();
   const known=new Map(),extras=[];
   for(let i=0;i<U.count;i++)if(U.getY(i)>bound-.216)known.set(id(U,i),i);
   const replace=i=>{
@@ -63,7 +63,7 @@ const Pace={
   for(let j=0,l=face.index.array;j<l.length;j+=3){
    const a=l[j],b=l[j+1],c=l[j+2];
    const mean=(P.getY(a)+P.getY(b)+P.getY(c))/3;
-   if(mean<bound)low.push(replace(a),replace(b),replace(c));
+   if(mean<bound){low.push(replace(a),replace(b),replace(c));strip.push(a,b,c)}
    else keep.push(a,b,c)
   }
   face.setIndex(keep);
@@ -78,14 +78,22 @@ const Pace={
    body.setAttribute(name,new T.BufferAttribute(buf,w,a.normalized))
   }
   body.setIndex([...body.index.array,...low]);body.computeVertexNormals();body.computeBoundingSphere();
-  face.computeVertexNormals();
-  const fn=face.attributes.normal,bn=body.attributes.normal,t=new V(),a=new V();
-  for(let i=0;i<P.count;i++){
-   const k=known.get(id(P,i));if(k===undefined)continue;
-   t.fromBufferAttribute(fn,i);a.fromBufferAttribute(bn,k);
-   if(t.lengthSq()>.4&&a.lengthSq()>.4){
-    t.add(a).normalize();fn.setXYZ(i,t.x,t.y,t.z);bn.setXYZ(k,t.x,t.y,t.z)
-   }
+  FaceArt.seam(face,body);
+  const neck=new T.BufferGeometry();
+  for(const [k,a]of Object.entries(face.attributes))neck.setAttribute(k,a);
+  neck.setIndex(strip);neck.computeBoundingSphere();
+  return neck
+ },
+ finishNecks(w){
+  for(const id of ['lan','kai']){
+   const spec=w.models.get(id);
+   if(!spec)continue;
+   const face=spec.pieces.find(([tag])=>tag===id+'-skin')[1];
+   // Keep the same attributes and lighting across the join. The sports
+   // fabric continues up the shoulder, other looks need the skin beneath.
+   const neck=this.collar(face,spec.pieces[0][1],id==='kai');
+   w.materials.set(id+'-neck',w.materials.get(id+'-skin'));
+   for(const k of ['sport','smart','coats'])if(spec[k])spec[k].push([id+'-neck',neck])
   }
  },
  contour(g,spec,man){
@@ -126,14 +134,14 @@ const Pace={
    const aqua=mat(0x14bbc7,.15),mirror=mat(0x146184,.63,.214);
    const geom=new T.SphereGeometry(1,22,10);
    for(const k of [-1,1]){
-    const x=k*.031,y=.092,z=.0755;
-    const gasket=make(geom,dark,x,y,z-.004);gasket.scale.set(.0318,.0196,.0127);gasket.rotation.set(-.21,k*.332,k*.107);
-    const rim=make(geom,white,x+k*.002,y,z);rim.scale.set(.0308,.018,.0129);rim.rotation.copy(gasket.rotation);
+    const x=k*.0294,y=.094,z=.0763;
+    const gasket=make(geom,dark,x,y,z-.004);gasket.scale.set(.0292,.01735,.0113);gasket.rotation.set(-.21,k*.332,k*.107);
+    const rim=make(geom,white,x+k*.002,y,z);rim.scale.set(.0278,.01594,.01134);rim.rotation.copy(gasket.rotation);
     const lens=make(geom,mirror,x+k*.003,y+.001,z+.003);
-    lens.scale.set(.0277,.0164,.0125);lens.rotation.copy(gasket.rotation);
-    tube([[k*.053,.096,.061],[k*.066,.088,.016],[k*.078,.078,-.018],[k*.072,.079,-.081],[k*.048,.081,-.121],[0,.082,-.128]],.00455,aqua);
+    lens.scale.set(.0256,.0149,.0111);lens.rotation.copy(gasket.rotation);
+    tube([[k*.05,.096,.062],[k*.069,.083,.038],[k*.077,.071,-.006],[k*.076,.062,-.045],[k*.061,.054,-.083],[k*.039,.051,-.109],[0,.052,-.121]],.00381,aqua);
     tube([[k*.012,.097,.079],[0,.101,.083],[-k*.004,.099,.082]],.00324,dark);
-    tube([[k*.024,.102,.0898],[k*.031,.104,.0889],[k*.037,.104,.0863]],.00114,aqua)
+    tube([[k*.024,.102,.0887],[k*.031,.104,.0878],[k*.037,.104,.0851]],.00114,aqua)
    }
   }
  },
@@ -142,16 +150,28 @@ const Pace={
   if(!a.field)DriverHands.prepare(a);
   m.customProgramCacheKey=()=>m.name+(a.field?'field':'campus');
   m.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,{clothing:a.clothing,insideLight:a.interior});
+   Object.assign(s.uniforms,{grainMap:{value:SkinLight.pores()},clothing:a.clothing,insideLight:a.interior});
    const link='varying vec3 fitPos;varying vec2 trim;\n';
    s.vertexShader=link+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfitPos=position;trim=uv;');
-   s.fragmentShader=link+'uniform vec3 clothing;uniform float insideLight;\n'+this.cut+(man?'#define PACE_COACH\n':'')+s.fragmentShader
+   s.fragmentShader=link+Couture.bump+'uniform sampler2D grainMap;uniform vec3 clothing;uniform float insideLight;\n'+this.cut+(man?'#define PACE_COACH\n':'')+s.fragmentShader
     .replace('#include <map_fragment>',this.fabric)
-    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.672,.523,wear);')
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.646,.523,wear);')
+    .replace('#include <normal_fragment_maps>',`
+     #include <normal_fragment_maps>
+     // Raised binding, compressed piping and an elastic edge against the skin.
+     float liftEdge=.00092*exp(-borderDist*365.);
+     float rib=edgeBand(borderDist-.004,.00168)*.00052;
+     float seamHeight=(.00173+liftEdge+rib)*wear;
+     float tension=.00054*sin(y*96.+1.14*sin(51.*x+44.*z))*(.41+.59*smoothstep(.076,.177,x));
+     float spool=.000012*closeUp*sin(x*1364.-y*814.);
+     normal=textileNormal(normal,-vViewPosition,seamHeight+wear*(tension+spool));
+    `)
     .replace('#include <opaque_fragment>',`
      float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.3);
      outgoingLight*=trim.y;
      outgoingLight+=diffuseColor.rgb*(vec3(.31,.28,.25)*insideLight+vec3(.072,.037,.027)*(1.-wear));
+     float sheen=pow(max(0.,dot(normal,normalize(normalize(vViewPosition)+vec3(-.49,.37,.71)))),27.);
+     outgoingLight+=bare*sheen*diffuseColor.rgb*mix(.098,.17,wear);
      outgoingLight+=rim*mix(vec3(.036,.021,.012),vec3(.022,.034,.044),wear);
      #include <opaque_fragment>
     `);
@@ -162,6 +182,9 @@ const Pace={
  float edgeBand(float p,float w){
   float v=clamp(.64*fwidth(p),.0005,.016);
   return 1.-smoothstep(w-v,w+v,abs(p));
+ }
+ float roundMin(float a,float b,float d){
+  float t=max(0.,d-abs(a-b))/d;return min(a,b)-t*t*d*.25;
  }
  float boundary(float p){
   float v=clamp(.6*fwidth(p),.0003,.015);return smoothstep(-v,v,p);
@@ -183,11 +206,11 @@ const Pace={
   vec3 skin=vec3(.572,.278,.172);
   float waist=y-1.047+.09*x;
   float leg=y-.721-.029*smoothstep(.086,.208,x);
-  float neckline=mix(1.479,1.328,front)+.243*smoothstep(.007,.119,x);
+  float neckline=mix(1.45,1.34,front)+.236*smoothstep(.028,.121,x);
   float side=.132-.029*front+.011*pow(clamp((y-1.293)*5.9,0.,1.),2.)-x;
   float neck=neckline-y;
   float trimEdge=min(neck,max(1.141-y,side));
-  wear=boundary(leg)*max(boundary(1.135-y),boundary(trimEdge))*notArm;
+  wear=boundary(leg)*max(boundary(1.14-y),boundary(trimEdge))*notArm;
   panel=mix(midnight,mix(vec3(.052,.067,.084),clothing,.77),boundary(waist));
   float cutX=z+.017-.035*sin(6.2*y);
   float hem=1.-boundary(waist);
@@ -202,46 +225,107 @@ const Pace={
   float wrist=dot(vec2(x-.533,y-1.114),vec2(.704,-.711));
   float wrap=edgeBand(wrist,.019)*smoothstep(.465,.51,x);
   skin=mix(skin,mix(midnight,white,edgeBand(wrist,.0017)),wrap);
+  float borderDist=min(abs(trimEdge),abs(leg));
+  float garmentEdge=min(abs(trimEdge),abs(waist));
+  float sidePanel=smoothstep(.075,.18,x);
+  panel*=1.-.16*sidePanel*front;
+  panel=mix(panel,vec3(.892,.901,.893),.13*edgeBand(waist+.041,.0013));
+  // Tone-on-tone jacquard on the jersey, compression-knit waistband on shorts.
+  float entry=1.223+.312*x;
+  float hinge=sin((y-entry)*258.+2.77*sin(x*63.+z*55.));
+  float chevron=smoothstep(1.11,1.261,y)*(1.-smoothstep(1.323,1.433,y));
+  panel*=1.+(.047*hinge+.083*sin((y-entry)*73.+z*31.))*chevron;
+  panel=mix(panel,vec3(.81,.283,.064),edgeBand(y-entry,.0022)*front*.873);
+  panel*=1.+.067*edgeBand(waist+.017,.017)*sin(x*1287.+z*717.);
+  skin*=1.-.119*exp(-garmentEdge*185.);
+  float clavicle=y-1.474-x*.272+.008*cos(x*38.);
+  float collarbone=(.121*exp(-abs(clavicle)*96.)-.137*exp(-abs(clavicle-.011)*87.))*(1.-smoothstep(.085,.136,x));
+  float breast=y-1.326-.052*smoothstep(.086,.175,x);
+  float crease=exp(-abs(breast)*59.)*smoothstep(.032,.082,x)*(1.-smoothstep(.134,.191,x));
+  float abline=x-.076-.013*cos(y*29.);
+  skin*=1.+front*notArm*(collarbone-.098*crease-.056*exp(-abs(abline)*85.)*edgeBand(y-1.174,.091));
+  skin*=1.-.061*(1.-front)*notArm*exp(-x*87.)*smoothstep(1.125,1.309,y);
  #else
   vec3 skin=vec3(.671,.361,.238);
-  // Two independent pieces in bind space. The broad underband and
-  // crossed shoulder straps remain aligned as the swimmer raises her arms.
-  float seat=mix(.766,.784,front);
-  float rise=mix(.101,.122,front)*smoothstep(.024,.177,x);
+  // The front flows into two narrow shoulder straps. On the back the straps
+  // follow separate arcs. Keep the arm UV island clear when the arm rises.
+  float seat=mix(.766,.785,front);
+  float rise=mix(.103,.121,front)*smoothstep(.019,.176,x);
   float leg=y-(seat+rise);
-  float belt=.940+.014*smoothstep(.034,.171,x)-y;
+  float belt=.941+.019*smoothstep(.034,.171,x)-y;
   float lower=min(leg,belt);
-  float band=y-(1.148+.008*smoothstep(.103,.17,x));
-  float neckline=1.289+.049*smoothstep(.0,.093,x);
-  float cups=min(neckline-y,.148-x+max(0.,1.32-y)*.29);
-  float back=1.204-y;
-  float strapX=mix(.023+.079*smoothstep(1.242,1.377,y),.088+.015*smoothstep(1.315,1.406,y),front);
-  float strap=min(.0154-abs(x-strapX),y-1.171);
-  float upper=min(band,max(strap,mix(back,cups,front)));
+  float band=y-(1.151+.011*smoothstep(.087,.17,x));
+  float progress=smoothstep(1.224,1.387,y);
+  float strapCenter=.068+.028*progress;
+  float width=.079-.014*smoothstep(1.225,1.307,y)-.051*smoothstep(1.28,1.385,y);
+  float innerEdge=x-strapCenter+width+.011*(1.-progress);
+  float outerEdge=strapCenter+width-x+.004*(1.-progress);
+  float frontPiece=roundMin(innerEdge,outerEdge,.009);
+  float collarCurve=1.263+.052*smoothstep(.0,.102,x)+.11*smoothstep(.082,.108,x);
+  frontPiece=roundMin(frontPiece,collarCurve-y+.044*smoothstep(.077,.117,x),.012);
+  float bandOnShoulder=min(.0115-abs(x-(.092+.004*smoothstep(1.327,1.394,y))),y-1.295);
+  frontPiece=-roundMin(-bandOnShoulder,-frontPiece,.009);
+  float strapX=.021+.075*smoothstep(1.202,1.397,y);
+  float strapBack=.0142-abs(x-strapX);
+  float backPiece=-roundMin(-strapBack,y-1.202,.011);
+  float angleMix=smoothstep(-.034,.028,z);
+  float upper=min(band,mix(backPiece,frontPiece,angleMix));
   float border=max(lower,upper);
+  float shoulder=smoothstep(1.269,1.34,y)*(1.-smoothstep(.111,.128,x));
+  notArm=max(notArm,shoulder);
   wear=boundary(border)*notArm;
-  float surf=x-.099-.030*sin((y-1.22)*17.);
-  vec3 lagoon=mix(vec3(.006,.102,.148),clothing,.81);
-  vec3 trimColor=mix(vec3(.019,.644,.591),clothing,.49);
-  panel=mix(lagoon,trimColor,boundary(surf));
-  float hem=max(edgeBand(belt-.012,.012),edgeBand(band-.014,.014));
-  panel=mix(panel,mix(midnight,clothing,.52),hem);
-  float pipes=max(edgeBand(band-.024,.0025),edgeBand(belt-.022,.0022));
-  line=max(max(edgeBand(border-.004,.0027),pipes),edgeBand(surf+.013,.0017)*front);
-  panel=mix(panel,vec3(.97,.602,.163),edgeBand(surf+.005,.003)*front);
-  float badge=edgeBand(fitPos.x,.016)*front;
-  line=max(line,badge*edgeBand(y-1.165-.0038*sin(fitPos.x*187.),.0019));
-  // Soft abdominal form and ambient occlusion along the stitched edges.
-  skin*=1.-.092*exp(-abs(border)*159.);
-  float navel=length(vec2(x,(y-1.016)*.7));
-  skin*=1.-.25*(1.-smoothstep(.002,.009,navel))*front;
+  float surf=x-.106-.028*sin((y-1.203)*19.+z*4.)-.028*smoothstep(1.302,1.39,y);
+  vec3 lagoon=mix(vec3(.005,.123,.182),clothing,.81);
+  vec3 trimColor=mix(vec3(.02,.554,.596),clothing,.35);
+  float inkWave=sin(x*51.+y*39.)+.42*sin(y*93.+z*37.);
+  float marble=sin(inkWave*3.5+z*61.+y*85.);
+  float flow=sin(y*276.+inkWave*2.8);
+  panel=mix(lagoon,trimColor,boundary(surf)*.937);
+  panel=mix(panel,trimColor,.136*(.5+.5*marble)*(.76+.24*flow));
+  float hem=max(edgeBand(belt-.011,.011),edgeBand(band-.012,.012));
+  panel=mix(panel,mix(midnight,clothing,.271),hem);
+  float pipes=max(edgeBand(band-.022,.0018),edgeBand(belt-.021,.0019));
+  line=max(max(edgeBand(border-.003,.00175),pipes),edgeBand(surf+.014,.0016)*front);
+  panel=mix(panel,vec3(.965,.498,.121),edgeBand(surf+.005,.0029)*front);
+  float badge=edgeBand(fitPos.x,.0155)*front;
+  line=max(line,badge*edgeBand(y-1.164-.0038*sin(fitPos.x*187.),.00173));
+  float stitch=edgeBand(border-.006,.00076)*(.5+.5*sin(1841.*y+1092.*x+z*319.));
+  panel*=1.-stitch*.22;
+  skin*=1.-.136*exp(-abs(border)*192.);
   float wrist=dot(vec2(x-.457,y-1.052),vec2(.691,-.722));
   float wrap=edgeBand(wrist,.013)*smoothstep(.398,.427,fitPos.x);
-  skin=mix(skin,mix(accent,white,edgeBand(wrist,.002)),wrap);
+  skin=mix(skin,mix(accent,white,edgeBand(wrist,.00168)),wrap);
+  float navel=length(vec2(x,(y-1.016)*.73));
+  skin*=1.-.272*(1.-smoothstep(.0019,.0086,navel))*front;
+  float belly=smoothstep(.923,1.038,y)*(1.-smoothstep(1.094,1.175,y))*front;
+  skin*=1.-belly*(.044*exp(-x*100.)+.046*exp(-abs(x-.052)*94.));
+  float collarY=y-1.391-.28*x;
+  float hollow=exp(-abs(collarY-.012)*98.);
+  float lift=exp(-abs(collarY)*119.);
+  skin*=1.+(.08*lift-.107*hollow)*front*notArm*(1.-smoothstep(.083,.126,x));
+  float borderDist=abs(border);
  #endif
   panel=mix(panel,white,clamp(line*.96,0.,1.));
   float closeUp=1.-smoothstep(.0008,.0026,fwidth(x)+fwidth(y));
   panel*=1.+.074*closeUp*sin((x+.619*y)*3842.)*sin(y*2124.);
+  vec2 skinUV=vec2(fitPos.x+.36*z,y-.21*z);
+  vec3 pores=texture2D(grainMap,skinUV*9.547).rgb-.5;
+  vec3 grain=texture2D(grainMap,skinUV*1.06).rgb-.5;
+  float bare=1.-smoothstep(1.511,1.562,y);
+ #ifndef PACE_COACH
+  bare=1.-smoothstep(1.39,1.445,y);
+ #endif
+  float kneeY=fitPos.y;
+ #ifdef PACE_COACH
+  kneeY-=.043;
+ #endif
+  float joint=1.-smoothstep(.0,.069,abs(kneeY-.485));
+  float calf=1.-smoothstep(.0,.117,abs(kneeY-.361));
+  float tendon=.063*calf*exp(-abs(x-.106)*55.);
+  float edge=exp(-borderDist*293.);
+  skin*=1.+bare*(grain.x*.042+pores.x*.07+tendon*front);
+  skin*=mix(vec3(1.),vec3(1.027,.951,.921),joint*front*bare);
+  panel*=1.+closeUp*pores.y*.126-.179*edge+.067*edgeBand(borderDist-.007,.0012);
   diffuseColor.rgb=mix(skin,panel,wear);
  `
 };

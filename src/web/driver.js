@@ -51,7 +51,7 @@ class SeatedDriver{
  constructor(display,car,visitor=false){
   this.display=display;this.spec=car.spec;this.car=car;
   const guest=visitor?Companion.who:null;
-  const style={id:visitor?'guest':'driver',name:guest?.name||'驾驶员',face:guest?Portraits.pick(guest):visitor?'lin':(display===Journey.display?Avatar.face:'ning'),model:guest?.model||'walker',
+  const style={styling:!visitor&&display===Journey.display,id:visitor?'guest':'driver',name:guest?.name||'驾驶员',face:guest?Portraits.pick(guest):visitor?'lin':(display===Journey.display?Avatar.face:'ning'),model:guest?.model||'walker',
    x:0,y:0,z:0,h:PI,step:1.13,accent:guest?.accent||(display===Journey.display?PlayerStyle.color:0x334152),shadow:false};
   this.visitor=visitor;
   const person=this.person=ActorArt.get(style.model,style);
@@ -140,6 +140,7 @@ class SeatedDriver{
 window.DriverCab={
  attach(display,car){
   this.clear();
+  if(display.isTank)return;
   this.dash=display.roadster?new SLDash(display,car):new RoadCockpit(display,car);
   this.seat=new SeatedDriver(display,car);
   // Don't compile a dashboard that is removed by a pending camera change

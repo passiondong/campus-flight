@@ -8,12 +8,47 @@
   <label>漫步起点<select id="walkPoint" aria-label="漫步起点"></select></label>
   <a id="walkHere">从这里走起 <svg><use href="#go"/></svg></a>
  </div>
- <div class="heading"><div><div class="eyeline"><i></i>FREE ROAM</div><h2>换个视角</h2></div><p>游戏底栏随时切换交通方式。按 <kbd>F2</kbd> 试穿和换角色。</p></div>
+ <section id="wardrobe" aria-labelledby="castLabel">
+  <div class="heading">
+   <div><div class="eyeline"><i></i>CAST &nbsp; / &nbsp; 08</div><h2 id="castLabel">试衣间</h2></div>
+   <p>点头像和服装试搭，游戏内按 <kbd>F2</kbd> 换装。</p>
+  </div>
+  <div id="portraits" role="group" aria-label="选择出发角色"></div>
+  <div class="rack-title"><span id="rackNote" aria-live="polite"></span><a id="castNotes" href="art.html">造型手记 <svg><use href="#rightarrow"/></svg></a></div>
+  <div id="rack" role="group" aria-label="点选试穿的服装"></div>
+  <div class="fitting">
+   <label>穿搭<select id="lookChoice">
+    <option value="">沿用上次</option><option value="auto">随季</option><option value="club">复古球衫</option><option value="studio">都市针织</option><option value="utility">机能工装</option><option value="denim">水洗丹宁</option><option value="daily">日常</option><option value="sport">训练</option><option value="smart">正装</option><option value="winter">冬装</option>
+   </select></label>
+   <div class="tintBox">
+    <label>配色<select aria-label="服装配色" id="tintChoice"><option value="">沿用上次</option></select></label>
+    <div id="chips" role="group" aria-label="选择配色"></div>
+   </div>
+   <label>动作预览<select id="studioChoice"><option value="pose">摆拍</option><option value="face">近景</option><option value="full">全身</option><option value="run">跑步</option><option value="walk">走路</option><option value="wave">挥手</option></select></label>
+   <a id="studioGo">试穿 <svg><use href="#go"/></svg></a>
+   <button type="button" class="sendSmall" data-link="studioGo" aria-label="分享角色与穿搭"><svg><use href="#shareIcon"/></svg>分享造型</button>
+  </div>
+ </section>
+ <section id="engineering" aria-labelledby="buildingLabel">
+  <div class="heading">
+   <div><div class="eyeline"><i></i>NUS &nbsp; / &nbsp; ENGINEERING 4</div><h2 id="buildingLabel">走进 E4</h2></div>
+   <p>从庭院走进门厅，靠近电梯按 <kbd>X</kbd> 或点屏幕选 7 层。室内为游戏创作。</p>
+  </div>
+  <div id="e4Trips" class="gallery"></div>
+  <div class="extras">
+   <button type="button" class="sendSmall" data-link="trip-e4Room"><svg><use href="#shareIcon"/></svg>分享办公室</button>
+   <a href="#utown">逛逛肯特岗</a>
+  </div>
+ </section>
+ <div class="heading"><div><div class="eyeline"><i></i>FREE ROAM</div><h2>换个视角</h2></div><p>底栏随时切换交通方式。靠近载具按 <kbd>F</kbd> 上下车。</p></div>
  <div class="gallery" id="routes"></div>
  <div class="extras">
   <a href="garage.html">载具展厅</a>
   <a id="twojets">双喷背囊</a>
-  <a id="gunplay">开启自由战斗</a>
+  <a id="x7Drive">X7 履带车</a>
+  <a id="gunplay">矢量飞行 · 自由战斗</a>
+  <a id="x7Free">X7 坦克 · 自由战斗</a>
+  <a href="#seuWalks">东大地标</a>
   <a id="valleyDrive">开车去无线谷</a>
  </div>
  <p class="caption">默认和平漫游。自由战斗含虚构角色受伤、血迹和破坏效果，可关血迹，点右上「可恢复」重置现场。</p>
@@ -34,6 +69,9 @@
  <div class="gallery" id="singapore"></div>
  <div class="extras">
   <a id="createNus">CREATE</a>
+  <a id="sdeNus">SDE4</a>
+  <a id="museumNus">李光前自然历史博物馆</a>
+  <a id="plazaNus">大学城广场</a>
   <a id="yusofNus">Yusof Ishak House</a>
   <a id="ercNus">ERC</a>
   <a id="flyNus">飞越肯特岗</a>

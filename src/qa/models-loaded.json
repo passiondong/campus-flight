@@ -8,16 +8,16 @@
   "render_error": 0
  },
  "seu": {
-  "count": 3430,
-  "total": 3479421,
+  "count": 3456,
+  "total": 4012967,
   "bad": 0,
   "number_of_ids": 231,
   "unmatched": [],
   "render_error": 0
  },
  "nus": {
-  "count": 3291,
-  "total": 2192356,
+  "count": 3395,
+  "total": 2452100,
   "bad": 0,
   "number_of_ids": 443,
   "unmatched": [],

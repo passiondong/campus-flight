@@ -1,6 +1,7 @@
 'use strict';
 // Street objects share the normal building renderer. The paving follows the
 // terrain, including sloped verges. Only one additional stone draw per view.
+const stoneAprons=[];
 class CourtKit{
  constructor(forms){
   this.forms=forms;this.garden=new GardenKit();this.shadow=new SoftGround();this.areas=new Batch();this.sconces=new Batch();
@@ -25,6 +26,8 @@ class CourtKit{
   c.restore()
  }
  pavement(s,x,z,w,d,color=0xe0ddcf,lift=.059,step=2.15,shade=null){
+  // Also mask the near-field grass and flower pass on every custom slab.
+  stoneAprons.push([s.x,s.z,s.angle,x,z,w,d]);
   const n=Math.ceil(w/step),m=Math.ceil(d/step),g=this.areas;
   const c=new T.Color(color);
   function corner(i,j){
@@ -150,10 +153,11 @@ class CourtKit{
  }
 }
 function dressCampus(forms){
+ stoneAprons.length=0;
  if(!['seu','nus'].includes(D.k))return;
  const old=seed,k=new CourtKit(forms);
- if(D.k==='seu'){libraryGarden(k);crescent(k)}
- if(D.k==='nus')TownGreen.grounds(k);
+ if(D.k==='seu'){libraryGarden(k);crescent(k);jiaoPlaza(k)}
+ if(D.k==='nus'){TownGreen.grounds(k);sdeGarden(k)}
  k.build();
  groundTex.needsUpdate=true;
  seed=old

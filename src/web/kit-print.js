@@ -61,7 +61,7 @@ const TeamKit={
   }
  },
  install(a,m){
-  const apply=/male_casualsuit06$|female_casualsuit01$/.test(m.name);
+  const apply=/male_casualsuit06$|female_casualsuit0[12]$/.test(m.name);
   if(!apply)return false;
   a.femaleTee=m.name.includes('female_');
   a.kit??={shirtInk:{value:null},jersey:{value:0}};

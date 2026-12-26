@@ -23,7 +23,7 @@ render="""([mode,n,t,rain,lit,fov])=>{
  goto(v,0);step(0);visibility(true);prev.copy(camera.position);speed=0;trackSun();
  Journey.onFrame(.016);CourtDay.draw(.016,true);Venues.step(.016);
  renderer.shadowMap.needsUpdate=true;reflectWater(performance.now(),true);drawScene();
- return renderer.domElement.toDataURL('image/jpeg',.928)
+ return renderer.domElement.toDataURL('image/jpeg',.893)
 }"""
 def save_image(tab,path,mode,n,t,rain=False,lit='day',fov=58):
  blob=tab.evaluate(render,[mode,n,t,rain,lit,fov])

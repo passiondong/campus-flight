@@ -89,7 +89,7 @@ function crescent(k){
   const center=(t,off=0)=>frame.pt(t,off);
   const sign=inside(...center(dist*.5,.32),area[1])?1:-1;
   const near=i>0&&i<11;
-  const landing=i>=13&&i<=18;
+  const landing=i>=14&&i<=19;
   for(let j=0;j<N;j++){
    const t=L*(j+.5),[px,pz]=center(t,-sign*.107);
    const y=height(px,pz);
@@ -98,7 +98,7 @@ function crescent(k){
     const dx=px-b.x,dz=pz-b.z,t=clamp(dx*b.c+dz*b.s,0,b.l);
     return (dx-b.c*t)**2+(dz-b.s*t)**2<5.3
    });
-   if(!bridge){
+   if(!bridge&&!landing){
     f.box(px,y+.049,pz,L+.01,landing?.283:.225,.348,0x95938c,-a);
     f.box(px,y+(landing?.222:.182),pz,L-.009,.111,.386,0xccc7bb,-a)
    }
@@ -135,5 +135,64 @@ function crescent(k){
    }
   }
  }
- rockBorder(redges);lilyPool(pads)
+ rockBorder(redges);lilyPool(pads);moonLanding(k,pts)
+}
+
+// Interpolate the mapped north shore; the walker's actual contacts are the
+// same flat treads as the visible surface. Nothing is added to the water mask.
+function moonLanding(k,pts){
+ const anchor=Venues.library.site,s=k.site(anchor.x,anchor.z,anchor.angle);
+ const p=pts.slice(14,21).reverse().map(([x,z])=>[(x-s.x)*s.c+(z-s.z)*s.s,(z-s.z)*s.c-(x-s.x)*s.s]);
+ const deck=1.112,back=141.18,foot=131.36,n=48,count=6,step=.144;
+ const at=(i,j)=>{
+  const h=Math.min(5,Math.floor(i/8)),t=i/8-h;
+  const X=p[h][0],Z=p[h][1],A=p[h+1][0],B=p[h+1][1];
+  const bend=1.87*t*(1-t)+.061;
+  const x=lerp(X,A,t),z=lerp(Z,B,t),r=Math.hypot(x+3.19,z-130.49);
+  return [-3.19+(x+3.19)*(1+(bend-.842*j)/r),130.49+(z-130.49)*(1+(bend-.842*j)/r)]
+ };
+ const world=([x,z],y)=>s.v(x,y-s.base,z);
+ const g=k.areas;
+ function face(P,Q,R,S,color,uw,vw){
+  g.tri(P,S,Q,color,[0,0,0,vw,uw,0]);
+  g.tri(Q,S,R,color,[uw,0,0,vw,uw,vw])
+ }
+ const up=(a,b,y,Y,c)=>{
+  const len=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  face(world(b,y),world(b,Y),world(a,Y),world(a,y),c,(y-Y)/1.36,len/4.7)
+ };
+ const top=(a,b,c,d,y,h,color,rise=null)=>{
+  const areas=[a,b,c,d].map(([x,z])=>s.pt(x,z));
+  addShape(areas,-.49,Math.max(y,h),rise??(()=>y));
+  face(world(a,y),world(b,y),world(c,h),world(d,h),color,Math.hypot(a[0]-b[0],a[1]-b[1])/4.5,Math.hypot(a[0]-d[0],a[1]-d[1])/4.5)
+ };
+ for(let i=0;i<n;i++){
+  const color=i%7===2?0xdcd6c8:i%5===0?0xe6e1d2:0xe2dcd1;
+  for(let j=0;j<count;j++){
+   const y=deck-(count-j)*step;
+   const a=at(i,j+1),b=at(i+1,j+1),c=at(i+1,j),d=at(i,j);
+   top(a,b,c,d,y,y,color);
+   up(a,b,y+step,y,0x9e9a91);
+   if(!j)up(d,c,y,-.27,0x908d81);
+   if(!i)up(a,d,y,-.32,0xb7b1a5);
+   if(i===n-1)up(c,b,y,-.32,0xb7b1a5)
+  }
+  const c=at(i+1,count),d=at(i,count);
+  const a=[d[0],back],b=[c[0],back],u=[a[0],foot],v=[b[0],foot];
+  const edge=i<2||i>=n-2;
+  top(a,b,c,d,deck,deck,edge?0xbdbab3:0xe6e0d3);
+  const grade=(x,z)=>lerp(.161,deck,clamp((-(x-s.x)*s.s+(z-s.z)*s.c-foot)/(back-foot),0,1));
+  top(u,v,b,a,.161,deck,edge?0xbdbab3:0xeae6dd,grade);
+  if(!i||i===n-1){
+   const [X,Y,Z]=!i?[u,a,d]:[v,b,c];
+   const q=[world(X,.161),world(Y,deck),world(Y,-.31),world(X,-.31)];
+   face(...(i?q:q.reverse()),0xbeb6a6,2.14,.268);
+   up(!i?Y:Z,!i?Z:Y,deck,-.31,0xb4afa4)
+  }
+ }
+}
+function crescentView(x,z){
+ if(D.k!=='seu'||Math.abs(x+132)>36||z<57||z>175)return false;
+ const u=(x+141.9)*.99795-(z+76.6)*.06396,v=(x+141.9)*.06396+(z+76.6)*.99795;
+ return v>129&&v<168&&Math.abs(u+3.22)<30||v>=168&&v<=248&&Math.abs(u+3.22)<25.1
 }

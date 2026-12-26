@@ -17,7 +17,7 @@ const CampusAccess={
   const c=Journey.car,p=RotorFlight.plane;
   const a=Journey.display,b=RotorFlight.model;
   return VehicleAction.nearest({x:camera.position.x,y:camera.position.y-1.78,z:camera.position.z},[
-   c&&a&&{kind:'car',pos:{x:c.x,y:a.bodyY,z:c.z},anchor:a.body.localToWorld(new V(...Boarding.start('car',c.spec.seat))),range:5.96,ceiling:2.3,title:c.spec.name},
+   c&&a&&{kind:'car',pos:{x:c.x,y:a.bodyY,z:c.z},anchor:a.body.localToWorld(new V(...Boarding.start(c.spec.tracked?'tank':'car',c.spec.seat))),range:5.96,ceiling:2.3,title:c.spec.name},
    p&&b&&p.ground&&{kind:'air',pos:p,anchor:b.body.localToWorld(new V(...Boarding.start('air'))),range:7.978,ceiling:2.44,title:'阿帕奇 AH-64E'}
   ])
  },
@@ -117,6 +117,8 @@ const CampusAccess={
   if(this.active||Journey.busy)return;
   const air=kind==='air',c=Journey.car,car=Journey.display,f=RotorFlight;
   if(air&&!f.model||!air&&!car)return;
+  const tank=!air&&car.isTank;
+  if(tank)kind='tank';
   this.mount();this.pending=false;this.blend=0;
   const model=air?f.model.body:car.body;
   const spec=air?{}:c.spec;
@@ -137,11 +139,11 @@ const CampusAccess={
   const at=enter?camera.position.clone().add(new V(0,-1.78,0)):step.clone();
   let origin=model.worldToLocal(at).toArray();
   if(Math.abs(origin[1])>1.2||Math.hypot(origin[0],origin[2])>7.38)origin=landing;
-  if(enter&&origin[0]<.92){
+  if(enter&&origin[0]<(tank?1.96:.92)){
    // Route around the nearest end rather than through the parked vehicle.
-   const z=air?4.689:origin[2]>0?3.189:-3.18;
+   const z=air?4.689:tank?(origin[2]>0?4.522:-4.486):origin[2]>0?3.189:-3.18;
    this.arc={origin,z,span:Math.max(1.04,Math.min(2.12,Math.hypot(origin[0]-1.931,origin[2]-z)/2.84))};
-   origin=[air?2.36:1.951,0,z]
+   origin=[air?2.36:tank?2.553:1.951,0,z]
   }else this.arc=null;
   const source=Avatar.camera;
   this.old={p:source.position.clone(),q:source.quaternion.clone(),f:source.fov};
@@ -200,7 +202,7 @@ const CampusAccess={
   this.elapsed=Math.min(this.length,this.elapsed+dt);
   const sec=this.enter?this.elapsed:this.length-this.elapsed;
   const t=clamp((sec-(this.arc?.span||0))/c.duration,0,1);
-  c.sample(r,t);this.door(c.door);
+  const visible=c.sample(r,t);this.door(c.door);
   if(this.arc&&sec<this.arc.span){
    const a=this.arc,f=sec/a.span,[u,Y,v]=a.origin,[X,y,Z]=c.origin;
    const p=VehicleForm.section([[0,u,v],[.437,u*.83,a.z],[.82,X*.63,a.z],[1,X,Z]],f);
@@ -210,7 +212,7 @@ const CampusAccess={
    r.motion({time:sec,pace:2.34,run:sec*1.324}).solve();
    c.focus.copy(r.pelvis).applyMatrix4(r.root);c.eye.copy(r.face).applyMatrix4(r.root)
   }
-  this.fit();this.card.lastChild.style.transform='scaleX('+this.elapsed/this.length+')';
+  this.fit();this.actor.root.visible=visible;this.card.lastChild.style.transform='scaleX('+this.elapsed/this.length+')';
   m.updateWorldMatrix(true,false);const M=m.matrixWorld;
   c.focus.applyMatrix4(M);c.eye.applyMatrix4(M);
   let {p,target}=c.lens(M,innerWidth<innerHeight?1.223:1);

@@ -110,8 +110,10 @@ function stairway(R,low,high){
  const rise=z=>low+(high-low)*clamp((z-start)/(end-start),0,1);
  // Continuous collision ramp for smooth head motion over discrete risers.
  const bottom=R.v(0,0,start),s=R.site;
- R.hit(0,low-.43,(start+end)/2,5.64,high-low+.43,end-start+.03,
-  (x,z)=>s.base+rise(start+s.c*(z-bottom.z)-s.s*(x-bottom.x)));
+ const deck=(x,z)=>s.base+rise(start+s.c*(z-bottom.z)-s.s*(x-bottom.x));
+ const [cx,cz]=R.pt(0,end+run);
+ deck.flight={cx,cz,c:-s.c,s:-s.s,run,count:n,high:s.base+high,dh,width:5.64};
+ R.hit(0,low-.43,(start+end)/2,5.64,high-low+.43,end-start+.03,deck);
  for(let j=0;j<n;j++){
   const y=low+(j+1)*dh,z=start+(j+.5)*run;
   R.part('floor',0,(y+low)/2,z,5.64,y-low,run+.006,0xe5d9c3);
@@ -293,7 +295,7 @@ function studyTable(R,x,y,z,side){
   if(assigned){
    const n=R.npc.length;
    R.npcAt('study'+n,u,y,v-d*.047,d<0?PI:0,side>0?'hiker':'walker',['唐言','叶舒','肖清','小禾','夏天','江宁'][n%6],'读者','reading');
-   R.npc.at(-1).seated=true;
+   Object.assign(R.npc.at(-1),{seated:true,desk:'book',bookZ:Math.abs(v-z)-.537});
    R.wood(u,y+.813,z+d*.49,.453,.032,.288,0xf5e7cd);
    R.box(u,y+.835,z+d*.49,.012,.012,.288,0xb9aa90)
   }else R.action(u,y,v,1.87,'坐下自习',()=>Venues.sit(point,a),.24)

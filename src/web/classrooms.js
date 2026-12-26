@@ -45,18 +45,7 @@ function classroomSEU(s){
  s.x=251;s.z=-104;
  const t=setAxis(s,x,z),top=s.b.h-.65,cream=0xddd9ce,pale=0xe5e1da,slate=0x637483;
  const n=s.b.l,white=0xf1eee5,h=top-1.12;
- t.block(0,0,w,d,-2.73,h+2.73,n,0xdcdcd4,0xb2b8b5,0);
- for(let face of [-1,1]){
-  let dz=d*.5*face;
-  for(let j=0;j<=15;j++){
-   const px=w*(j/15-.5);
-   t.box(px,h*.5,dz,j%5===0?1.46:.87,h+.26,1.51,pale);
-   if(j%5===0)t.box(px,h-1.47,dz+face*.61,1.69,1.12,1.28,cream)
-  }
-  for(let l=1;l<=n;l++)t.box(0,l*h/n,dz,w+.6,.58,1.31,0xbfbeb7);
-  t.box(0,h-.18,dz,w+1.96,.57,2.44,white);
-  t.box(0,h+.06,dz,w+2.34,.32,2.57,slate)
- }
+ lectureElevation(t,w,d,h,n,-sign);
  greyHip(t,w+.16,d+.2,h+.13,3.73,4.21);
  for(let side of [-1,1]){
   let front=setAxis(t,w*.5*side,0,-side*PI/2);
@@ -110,4 +99,77 @@ function classroomSEU(s){
   const cross=setAxis(s,0,-53.72,-PI/2);
   hallSpan(cross,-12.07,28.56,6.19,15.18,5.24)
  }
+}
+
+// Reading the Jiulonghu teaching buildings at eye level: the lower storeys
+// have paired punched windows, a line of utility vents and a glazed attic.
+// The common streetside pavilion is kept clear of the existing through walk.
+function lectureElevation(t,w,d,h,n,side){
+ const ivory=0xe5e0d5,pale=0xece8db,cream=0xd3cdbd,rail=0x777770,sill=0xb2aea4;
+ const trim=(x,y,z,W,H,D,c)=>{const [a,b,f]=t.v(x,y,z);t.f.box(a,b,f,W,H,D,c,-t.angle)};
+ const dy=h/n,attic=h-dy,span=w-21.4,bay=span/10;
+ t.block(0,0,w,d,-2.78,2.81,0,0xbdb5a8,null);
+ t.block(0,0,w,d,.017,h-.017,n,0xe5e6df,0xa4aba9,2);
+ for(let face of [-1,1]){
+  const z=face*(d/2+.233),wall=(x,y,W,H,c=ivory,D=.566,dz=0)=>trim(x,y,z+face*dz,W,H,D,c);
+  for(let q of [-1,1]){
+   const X=(span*.5+5.35)*q;
+   wall(X,attic/2,10.71,attic,q===side?cream:ivory);
+   wall(X,1.505,10.727,3.166,0xaaa494,.576,.05);
+   if(side!==q){
+    for(let j=1;j<n-1;j++)for(let k=0;k<4;k++)for(let l=0;l<2;l++){
+     const x=X+q*(k*.963-3.874),y=dy*(j+.329+.396*l);
+     wall(x,y,.479,.745,0x617179,.12,.282);
+     wall(x,y+.38,.616,.067,0xbab6ab,.31,.366)
+    }
+   }
+   wall(q*(w/2-.451),h/2,.976,h,pale,.8,.052)
+  }
+  // Recessed shadow returns provide depth from oblique angles.
+  for(let j=0;j<=10;j++){
+   const x=(j-5)*bay;
+   wall(x,attic*.5,bay*.255,attic,ivory);
+   if(j<10)wall(x+bay*.5,attic*.5,bay*.105,attic,pale);
+   wall(x,h-dy*.41,.493,dy*.89,cream,.751,.078)
+  }
+  for(let j=0;j<n-1;j++){
+   const y=j*dy;
+   wall(0,y+dy*.117,span+.21,dy*.238,j?ivory:0xaaa494);
+   wall(0,y+dy*.924,span+.21,dy*.163,ivory);
+   wall(0,y+dy*.222,span+.2,.081,0xc5bfb2,.459,-.072);
+   wall(0,y+dy*.674,span+.2,.087,0x718083,.172,-.175)
+  }
+  for(const [y,H,D,c] of [[attic-.41,.169,.814,sill],[attic-.19,.39,.76,pale],
+   [attic+.23,.48,.925,cream],[attic+.49,.132,1.072,pale],
+   [h-.63,.093,2.06,rail],[h-.344,.55,2.19,cream],[h+.029,.238,2.34,pale]])
+   wall(0,y,w+D-.15,H,c,D);
+  for(let j=-3;j<=3;j++)wall(j*3.671+side*12.88,h-dy*.404,.171,dy*.7,rail,.064,-.144)
+ }
+ // A lantern above the stair block has a second hipped roof and open sides.
+ const X=side*(w/2-4.057),p=setAxis(t,X,0),H=h+2.176;
+ p.box(0,h+.195,0,8.96,3.976,d+.579,ivory);
+ for(let q of [-1,1]){
+  const B=d*.5*q;
+  p.box(0,h*.573,B,8.888,h*.94,1.51,ivory);
+  p.box(2.64*side,h*.575,B+.787*q,1.445,h*.828,.139,0x586469);
+  for(let r=1;r<n;r++){
+   p.box(2.64*side,dy*r+.32,B+.861*q,1.68,.91,.247,cream);
+   for(let i=0;i<3;i++)p.box(2.64*side,dy*r+1.12+i*.333,B+.892*q,1.449,.052,.135,0xa1a69f)
+  }
+ }
+ p.box(0,H,0,10.17,.56,d+1.888,cream);
+ p.box(0,H+.291,0,10.67,.189,d+2.29,pale);
+ p.box(0,H+.496,0,9.131,.273,d+.79,0x73797a);
+ for(let q of [-1,1])for(let j=-2;j<=2;j++){
+  p.box(q*4.12,H+1.39,j*(d+.02)/4,.411,1.68,.416,ivory);
+  if(Math.abs(j)<2)p.box(j*2.071,H+1.39,q*d/2,.403,1.68,.419,ivory)
+ }
+ p.box(0,H+1.36,0,5.615,1.589,d-4.391,0x737f84);
+ p.box(0,H+2.228,0,10.11,.354,d+1.448,pale);
+ p.box(0,H+2.504,0,10.282,.262,d+1.661,cream);
+ const r=rectangle(0,0,10.449,d+1.918),R=rectangle(0,0,1.319,d-6.142);
+ p.belt(r,R,H+2.619,H+4.724,0x485e73);
+ p.box(0,H+4.754,0,1.371,.17,d-6.136,0x71828a);
+ for(let q of [-1,1])for(let a of [-1,1])
+  brace(p,[5.22*q,H+2.682,(d/2+.956)*a],[.66*q,H+4.773,(d/2-3.057)*a],.097,0x83909c,5)
 }

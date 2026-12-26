@@ -411,6 +411,136 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
  .start-strip label select{font-size:13px}
  #matches .take svg{display:none}
 }
+/* Cast portraits are real, pre-rendered thumbnails of the game meshes. */
+#portraits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(7px,1.2vw,17px)}
+#portraits button{position:relative;min-width:0;overflow:hidden;isolation:isolate;aspect-ratio:.87;background:var(--pane);border-radius:16px;outline-offset:3px}
+#portraits img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;z-index:-2;transition:transform .32s ease}
+#portraits button:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 49%,rgba(7,25,23,.82));z-index:-1;border-radius:inherit}
+#portraits span{position:absolute;left:0;right:0;bottom:5%;color:#fff;font-weight:650;letter-spacing:.07em;text-shadow:0 2px 6px #1e201d}
+#portraits button:hover img{transform:scale(1.045)}
+#portraits [aria-pressed=true]:after{box-shadow:inset 0 0 0 3px var(--mint)}
+#portraits [aria-pressed=true]:before{content:"✓";position:absolute;background:var(--mint);color:#15362b;top:7px;right:7px;font:bold 14px/22px system-ui;width:22px;height:22px;border-radius:50%}
+#portraits [aria-pressed=true] span{color:var(--mint)}
+.fitting,.fitting label,.tintBox,#chips,.sendSmall,#studioGo{display:flex;align-items:center}
+.fitting{gap:16px 24px;flex-wrap:wrap;margin-top:16px}
+.fitting label,.tintBox{gap:16px}
+.fitting label{font-size:13px;color:var(--muted)}
+.fitting select{font-size:15px;min-height:40px}
+#chips button{position:relative;width:32px;height:43px;border-radius:50%}
+#chips button:before{position:absolute;content:"";border-radius:50%;background:var(--coat);width:22px;height:22px;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:inset 0 0 0 1px #f3ffe333}
+#chips button:hover:before,#chips [aria-pressed=true]:before{outline:1.5px solid var(--mint);outline-offset:2px}
+#chips [aria-pressed=true]:after{content:"✓";position:relative;color:white;font-weight:650;line-height:25px;text-shadow:0 1px 4px #1f1a1e}
+.sendSmall,#studioGo{padding:9px 20px;min-height:44px;justify-content:center;gap:8px;font-size:14px;font-weight:600;border-radius:99px}
+#studioGo{margin-left:auto;color:#07271f;background:var(--mint)}
+#studioGo:hover{background:#cdfbe8}
+.sendSmall{border:1px solid #435951;background:#152824;color:var(--mint)}
+.sendSmall:hover{border-color:currentColor}
+.sendSmall svg,#studioGo svg{width:16px;height:16px}
+#e4Trips{grid-template-columns:repeat(3,minmax(0,1fr))}
+.extras #x7Free{background:#30271c;border-color:#675334;color:#ffe0b2}
+.extras #x7Free:hover{border-color:currentColor}
+@media(max-width:1210px){
+ header nav{gap:16px}
+ .fitting{gap:12px 16px}
+ .fitting label,.tintBox{gap:9px}
+ .fitting .sendSmall,#studioGo{padding:8px 14px}
+ .fitting select{font-size:14px}
+}
+@media(max-width:1070px){
+ header nav a[href="#utown"],header nav a[href="#files"]{display:none}
+ .fitting{display:grid;grid-template-columns:auto auto auto 1fr auto;gap:14px}
+ .tintBox{flex-direction:column;align-items:start;gap:2px}
+ .fitting>label{flex-direction:column;align-items:start;gap:4px}
+ .tintBox select{min-height:28px}
+ #portraits button{border-radius:11px}
+ #e4Trips .take h3{font-size:16px}
+ #e4Trips .take>div+div{padding:15px}
+ #e4Trips .take p{font-size:13px}
+}
+@media(max-width:870px){
+ #portraits{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ #portraits button{aspect-ratio:.96}
+ .fitting{grid-template-columns:repeat(4,1fr);gap:10px}
+ .fitting .tintBox{grid-row:2;grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}
+ .tintBox select{min-height:44px}
+ .fitting>label{flex-direction:row;align-items:center;gap:9px}
+ #studioGo{margin-left:0}
+ #jumpE4,#jumpCast{display:block}
+ header nav a[href="#courts"]{display:none}
+}
+@media(max-width:730px){
+ .fitting{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fitting>label{justify-content:space-between;background:var(--pane);border-radius:10px;padding:0 10px}
+ .fitting select{min-height:44px}
+ .fitting .tintBox{justify-content:space-between;gap:2px}
+ #e4Trips{grid-template-columns:1fr}
+ #e4Trips .take{display:grid;grid-template-columns:40% 1fr;align-items:stretch}
+ #e4Trips .take>div:first-child{aspect-ratio:auto;min-height:121px}
+ #e4Trips .take>div+div{align-self:center}
+ #e4Trips .take em{font-size:10px;top:auto;bottom:6px;left:6px;max-width:95%}
+ #e4Trips .take h3{font-size:15px}
+ #e4Trips .take p{font-size:12px;margin-top:6px}
+ #e4Trips .take svg{display:none}
+ header nav a[href="atlas.html"]{display:none}
+}
+@media(max-width:535px){
+ #portraits{gap:7px}
+ #portraits button{aspect-ratio:.81}
+ #portraits span{font-size:13px}
+ #portraits [aria-pressed=true]:before{font-size:11px;width:17px;height:17px;line-height:17px;right:5px;top:5px}
+ #portraits [aria-pressed=true]:after{box-shadow:inset 0 0 0 2px var(--mint)}
+ #chips{flex:auto;justify-content:space-between}
+ #chips button{width:11.9%}
+ #chips button:before{width:min(5.2vw,23px);height:min(5.2vw,23px)}
+ .tintBox label,.fitting>label{font-size:12px;gap:5px}
+ .fitting select{font-size:13px}
+ .tintBox select{padding-right:13px}
+ .fitting{gap:6px}
+ header nav{font-size:13px;gap:12px}
+ header nav a[href="manual.html"]{display:none}
+}
+@media(max-width:375px){
+ #e4Trips .take>div+div{padding:11px}
+ #e4Trips .take h3{font-size:14px}
+ .fitting>label{padding:0 8px}
+ .fitting .tintBox{flex-direction:column;align-items:stretch}
+ #chips button:before{width:23px;height:23px}
+ .tintBox label{justify-content:center}
+ header nav{gap:9px;margin-right:0}
+}
+@media(prefers-reduced-motion:reduce){#portraits img{transition:none}}
+.rack-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin:19px 0 12px;color:var(--muted)}
+.rack-title a{display:inline-flex;align-items:center;gap:4px;color:var(--mint)}
+.rack-title a:hover{text-decoration:underline}
+.rack-title svg{width:14px;height:14px}
+#rack{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(7px,1.2vw,17px)}
+#rack button{position:relative;min-width:0;outline-offset:3px;color:#d1ddd6;border-radius:15px;overflow:hidden;background:#172e29;box-shadow:0 0 0 1px #9cc4b317}
+#rack i{display:block;position:relative;overflow:hidden;aspect-ratio:3/5;background:#405951}
+#rack img{width:400%;height:100%;position:absolute;top:0;max-width:none}
+#rack button span{display:block;font-size:clamp(12px,1.04vw,15px);font-weight:550;line-height:2.8}
+#rack [aria-pressed=true]{background:var(--mint);color:#0f271e;box-shadow:0 0 0 2px var(--mint)}
+#rack [aria-pressed=true]:after{position:absolute;right:7px;top:7px;content:"✓";width:21px;height:21px;background:var(--mint);color:#11281f;border-radius:50%;font:bold 14px/21px system-ui}
+#rack button:hover{box-shadow:0 0 0 2px var(--mint)}
+#seuWalks{scroll-margin-top:20px}
+@media(max-width:950px){#rack button{border-radius:10px}}
+@media(max-width:800px){
+ #rack{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ #rack button span{font-size:14px}
+}
+@media(max-width:520px){
+ #rack{gap:10px 7px}
+ #rack button span{font-size:clamp(11px,3.16vw,14px)}
+ #rack [aria-pressed=true]:after{font-size:10px;width:15px;height:15px;line-height:15px;right:3px;top:3px}
+ .rack-title{font-size:12px;margin:15px 0 9px}
+}
+@media(max-width:730px){
+ #castNotes{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 10px;min-height:44px;font-size:14px;color:var(--mint)}
+ #castNotes svg{width:14px;height:14px}
+ .rack-title{position:sticky;z-index:3;top:0;margin:5px 0;padding:5px 0;background:var(--bg,#091815)}
+ .rack-title #studioGo{padding:8px 17px}
+ .rack-title #studioGo:hover{text-decoration:none}
+ #wardrobe{scroll-margin-top:10px}
+}
 </style>
 </head>
 <body>
@@ -438,7 +568,7 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
 </defs></svg>
 <header class="wrap">
  <a class="brand" href="#home" aria-label="云游校园首页"><svg><use href="#logo"/></svg><strong>云游校园</strong><span>Campus Flight</span></a>
- <nav aria-label="主要导航"><a href="#courts">东大球赛</a><a href="#utown">新国大</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="#files">下载</a></nav>
+ <nav aria-label="主要导航"><a href="#wardrobe" id="jumpCast">试衣间</a><a href="#engineering" id="jumpE4">E4</a><a href="#courts">东大球赛</a><a href="#utown">新国大</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="#files">下载</a></nav>
  <button type="button" class="trailer" id="watch"><svg><use href="#play"/></svg>看实机演示 <span>00:57</span></button>
 </header>
 <main class="wrap" id="home">
@@ -485,12 +615,47 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
   <label>漫步起点<select id="walkPoint" aria-label="漫步起点"></select></label>
   <a id="walkHere">从这里走起 <svg><use href="#go"/></svg></a>
  </div>
- <div class="heading"><div><div class="eyeline"><i></i>FREE ROAM</div><h2>换个视角</h2></div><p>游戏底栏随时切换交通方式。按 <kbd>F2</kbd> 试穿和换角色。</p></div>
+ <section id="wardrobe" aria-labelledby="castLabel">
+  <div class="heading">
+   <div><div class="eyeline"><i></i>CAST &nbsp; / &nbsp; 08</div><h2 id="castLabel">试衣间</h2></div>
+   <p>点头像和服装试搭，游戏内按 <kbd>F2</kbd> 换装。</p>
+  </div>
+  <div id="portraits" role="group" aria-label="选择出发角色"></div>
+  <div class="rack-title"><span id="rackNote" aria-live="polite"></span><a id="castNotes" href="art.html">造型手记 <svg><use href="#rightarrow"/></svg></a></div>
+  <div id="rack" role="group" aria-label="点选试穿的服装"></div>
+  <div class="fitting">
+   <label>穿搭<select id="lookChoice">
+    <option value="">沿用上次</option><option value="auto">随季</option><option value="club">复古球衫</option><option value="studio">都市针织</option><option value="utility">机能工装</option><option value="denim">水洗丹宁</option><option value="daily">日常</option><option value="sport">训练</option><option value="smart">正装</option><option value="winter">冬装</option>
+   </select></label>
+   <div class="tintBox">
+    <label>配色<select aria-label="服装配色" id="tintChoice"><option value="">沿用上次</option></select></label>
+    <div id="chips" role="group" aria-label="选择配色"></div>
+   </div>
+   <label>动作预览<select id="studioChoice"><option value="pose">摆拍</option><option value="face">近景</option><option value="full">全身</option><option value="run">跑步</option><option value="walk">走路</option><option value="wave">挥手</option></select></label>
+   <a id="studioGo">试穿 <svg><use href="#go"/></svg></a>
+   <button type="button" class="sendSmall" data-link="studioGo" aria-label="分享角色与穿搭"><svg><use href="#shareIcon"/></svg>分享造型</button>
+  </div>
+ </section>
+ <section id="engineering" aria-labelledby="buildingLabel">
+  <div class="heading">
+   <div><div class="eyeline"><i></i>NUS &nbsp; / &nbsp; ENGINEERING 4</div><h2 id="buildingLabel">走进 E4</h2></div>
+   <p>从庭院走进门厅，靠近电梯按 <kbd>X</kbd> 或点屏幕选 7 层。室内为游戏创作。</p>
+  </div>
+  <div id="e4Trips" class="gallery"></div>
+  <div class="extras">
+   <button type="button" class="sendSmall" data-link="trip-e4Room"><svg><use href="#shareIcon"/></svg>分享办公室</button>
+   <a href="#utown">逛逛肯特岗</a>
+  </div>
+ </section>
+ <div class="heading"><div><div class="eyeline"><i></i>FREE ROAM</div><h2>换个视角</h2></div><p>底栏随时切换交通方式。靠近载具按 <kbd>F</kbd> 上下车。</p></div>
  <div class="gallery" id="routes"></div>
  <div class="extras">
   <a href="garage.html">载具展厅</a>
   <a id="twojets">双喷背囊</a>
-  <a id="gunplay">开启自由战斗</a>
+  <a id="x7Drive">X7 履带车</a>
+  <a id="gunplay">矢量飞行 · 自由战斗</a>
+  <a id="x7Free">X7 坦克 · 自由战斗</a>
+  <a href="#seuWalks">东大地标</a>
   <a id="valleyDrive">开车去无线谷</a>
  </div>
  <p class="caption">默认和平漫游。自由战斗含虚构角色受伤、血迹和破坏效果，可关血迹，点右上「可恢复」重置现场。</p>
@@ -511,6 +676,9 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
  <div class="gallery" id="singapore"></div>
  <div class="extras">
   <a id="createNus">CREATE</a>
+  <a id="sdeNus">SDE4</a>
+  <a id="museumNus">李光前自然历史博物馆</a>
+  <a id="plazaNus">大学城广场</a>
   <a id="yusofNus">Yusof Ishak House</a>
   <a id="ercNus">ERC</a>
   <a id="flyNus">飞越肯特岗</a>
@@ -540,14 +708,17 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
    </div>
   </a>
   <div class="gallery" id="picks"></div>
+  <div class="heading"><div><div class="eyeline"><i></i>ON FOOT</div><h2>漫步九龙湖</h2></div><p>选一处建筑出发，用刚才搭配好的角色步行探索。</p></div>
+  <div class="gallery" id="seuWalks"></div>
  </section>
  <section id="files" aria-labelledby="resource-title">
-  <div class="heading"><div><div class="eyeline"><i></i>FIELD NOTES</div><h2 id="resource-title">地图与资料</h2></div><p>1,144 条建筑记录　·　85 处地标　·　27 条航线</p></div>
+  <div class="heading"><div><div class="eyeline"><i></i>FIELD NOTES</div><h2 id="resource-title">地图与资料</h2></div><p>1,144 条建筑记录　·　86 处地标　·　27 条航线</p></div>
   <div class="resources">
     <a href="atlas.html"><svg><use href="#map"/></svg><span>四校飞行地图<small>查找建筑、航线与卫星底图</small></span></a>
+    <a href="expressions.html"><svg><use href="#camera"/></svg><span>表情动作对照<small>八位角色 · 逐帧看说话与聆听</small></span></a>
     <a href="manual.html"><svg><use href="#book"/></svg><span>玩法手册<small>键鼠、手柄、故事和室内活动</small></span></a>
-    <a id="saveCampus" href="CampusFlight.html" download><svg><use href="#save"/></svg><span>下载四校离线版<small>单个 HTML · 约 16.8 MB</small></span></a>
-    <a href="data/stops.geojson" download><svg><use href="#pin"/></svg><span>四校地标集<small>GeoJSON · 85 处位置与视角</small></span></a>
+    <a id="saveCampus" href="CampusFlight.html" download><svg><use href="#save"/></svg><span>下载四校离线版<small>单个 HTML · 约 25.4 MB</small></span></a>
+    <a href="data/stops.geojson" download><svg><use href="#pin"/></svg><span>四校地标集<small>GeoJSON · 86 处位置与视角</small></span></a>
     <a href="garage.html"><svg><use href="#car"/></svg><span>三维展厅<small>旋转模型、查看细节与导出</small></span></a>
     <a href="sources.html"><svg><use href="#pin"/></svg><span>资料与来源<small>建筑参考、地形与影像</small></span></a>
     <a href="verification.html"><svg><use href="#check"/></svg><span>验证记录<small>画面、操作与设备实测</small></span></a>
@@ -578,8 +749,8 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
  <p id="compareText"></p>
 </dialog>
 <dialog id="cinema" aria-label="游戏实景演示">
- <div class="film-bar"><strong>从东门出发　/　实机演示</strong><button id="close" aria-label="关闭短片"><svg><use href="#cross"/></svg></button></div>
- <video src="CampusFlight.mp4" controls preload="none" playsinline poster="gallery/gate.webp" aria-label="四校漫游，约 57 秒无声实景演示"></video>
+ <div class="film-bar"><strong>从九龙湖到肯特岗　/　实机演示</strong><button id="close" aria-label="关闭短片"><svg><use href="#cross"/></svg></button></div>
+ <video src="CampusFlight.mp4" controls preload="none" playsinline poster="gallery/film-campus.webp" aria-label="四校漫游，约 57 秒无声实景演示"></video>
 </dialog>
 <script>'use strict';
 (()=>{
@@ -589,7 +760,7 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
  const schools={
   seu:['东南大学','九龙湖校区','南京','NANJING','南工路 · 东门','从东门开上南工路，穿过树荫，去环岛旁的体育馆。','林夏','court','gate','东南大学'],
   xdu:['西安电子科技大学','南校区','西安','XI’AN','内环南路','沿梧桐大道寻找钟塔，跟黎阳去图书馆拍一组照片。','黎阳','library','zhong','西安电子科技大学'],
-  nus:['新加坡国立大学','肯特岗校区','新加坡','SINGAPORE','Kent Ridge Crescent','跟着 Priya 走一段山路，从高处看看中央图书馆。','Priya','library','utown','新加坡国立大学'],
+  nus:['新加坡国立大学','肯特岗校区','新加坡','SINGAPORE','Kent Ridge Crescent','穿过 E4 的庭院，搭电梯去七层，或去大学城看一场日落。','Priya','library','utown','新加坡国立大学'],
   ntu:['南洋理工大学','云南园校区','新加坡','SINGAPORE','Nanyang Drive','从南洋大道出发，和 Ryan 一起找蜂巢的天井。','Ryan','hive','hive','南洋理工大学']
  };
  const cards=[
@@ -603,13 +774,13 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
   ['frost','冬季','雪落九龙湖','开着山岚 SUV 驶入黄昏，沿导航去看看图书馆前的雪。','drive=suv&season=winter&light=gold&dest=library']
  ];
  const places=Object.keys(schools);
- const controls=['vehicle','cameraMode','season','light','quality','roleChoice'];
+ const controls=['vehicle','cameraMode','season','light','quality','roleChoice','lookChoice','tintChoice','studioChoice'];
  let active='seu',lastImage='seu-sl63-summer-day';
   // All launch links are relative to the current deployment, including project subpaths.
  const local=location.protocol==='file:';
  const walks={
-  seu:{lakeside:'月牙湾',library:'李文正图书馆',shore:'湖岸步道',arena:'九龙湖体育馆',gate:'东门林荫道',south:'南大门',valley:'江宁无线谷'},
-  nus:{green:'Town Green',terrace:'学习露台',central:'中央图书馆',hall:'University Hall',erc:'教育资源中心',create:'CREATE',yusof:'Yusof Ishak House',usc:'体育中心'},
+  seu:{lakeside:'月牙湾',library:'李文正图书馆',landing:'图书馆南门',jiao:'焦廷标馆',humanities:'人文社科综合楼',lecture:'教学区',shore:'湖岸步道',arena:'九龙湖体育馆',gate:'东门林荫道',south:'南大门',valley:'江宁无线谷'},
+  nus:{e4:'E4 · 庭院',e40706:'E4 · 七层走廊',office:'E4-07-06 · 办公室',green:'Town Green',plaza:'大学城广场',sde:'SDE4',museum:'李光前自然历史博物馆',books:'图书馆廊桥',yih:'YIH 北侧入口',terrace:'学习露台',central:'中央图书馆',hall:'University Hall',erc:'教育资源中心',create:'CREATE',yusof:'Yusof Ishak House',usc:'体育中心'},
   ntu:{garden:'南大牌坊',hive:'The Hive',gaia:'Gaia'},
   xdu:{tower:'钟塔广场',clock:'钟塔前'}
  };
@@ -625,6 +796,17 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
   ['reading','肯特岗','中央图书馆','上台阶，穿过自动门。靠近空椅按 X 坐下。','central'],
   ['uhall','肯特岗','University Hall','沿着前庭草坪走向入口，抬头看门廊。','hall']
  ];
+ const seuTrips=[
+  ['seuCrown','湖畔','人文社科综合楼','沿玻璃基座走到庭院，抬头看塔顶的格栅。','humanities'],
+  ['seuJiao','台阶前','焦廷标馆','走上台阶，看红色入口和折线形的金属屋面。','jiao'],
+  ['seuTeach','教二','教学区','沿着教学楼前的林荫路散步，留意身边经过的自行车。','lecture'],
+  ['seuLib','南广场','李文正图书馆','沿中轴走向门厅，回头看看月牙湾。','library']
+ ];
+ const e4Trips=[
+  ['e4Entry','01　/　庭院','Engineering 4','沿连廊走向玻璃门，进门后在电梯前选楼层。','e4'],
+  ['e4Hall','02　/　七层','七层走廊','沿地面标记走，在 E4-07-06 门牌前左转。','e40706'],
+  ['e4Room','03　/　室内','E4-07-06 办公室','坐下打字、开台灯、放下卷帘。按 C 切换视角。','office']
+ ];
  const homeGames=[
   ['spurs','橘园 · 菊菊园','圣安东尼奥马刺','马刺'],
   ['warriors','桃园','金州勇士','勇士'],
@@ -639,11 +821,74 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
  }
  for(const c of mainTrips)trip('routes',c);
  for(const c of utTrips)trip('singapore',c);
+ for(const c of seuTrips)trip('seuWalks',c);
+ for(const c of e4Trips)trip('e4Trips',c);
  for(const c of homeGames)trip('matches',c);
  const dlg=get('sendLink'),linkPick=get('linkPick'),field=get('shareLine');
  const startPoint=get('walkPoint'),role=get('roleChoice'),startBySchool={};
  let leg=1;
- const roleParam=()=>role.value?{player:role.value}:{};
+ const outfit=get('lookChoice'),tint=get('tintChoice'),pose=get('studioChoice');
+ const roleParam=()=>Object.fromEntries([['player',role.value],['outfit',outfit.value],['tint',tint.value]].filter(([,v])=>v!==''));
+ const paint=['28515f','265996','a04732','654365','147463','99334b','c4923d','607078'];
+ const chipButtons=['湖蓝','宝蓝','陶红','紫藤','松绿','枣红','暖黄','烟灰'].map((name,i)=>{
+  tint.add(new Option(name,i));
+  const b=document.createElement('button');
+  b.type='button';b.title=name;b.setAttribute('aria-label',name);b.style.setProperty('--coat','#'+paint[i]);
+  b.onclick=()=>{tint.value=String(i);refresh()};get('chips').append(b);
+  return b
+ });
+ const faces=[...role.options].filter(o=>o.value).map(o=>{
+  const p=document.createElement('button'),img=document.createElement('img'),caption=document.createElement('span');
+  p.type='button';p.dataset.name=o.value;
+  caption.textContent=o.text.split(' · ')[0];
+  img.alt='';img.src=asset+'cast-'+o.value+'.webp';img.loading='lazy';img.decoding='async';
+  p.append(img,caption);p.title=o.text;p.onclick=()=>{role.value=o.value;refresh()};
+  get('portraits').append(p);
+  return p
+ });
+ // Each button displays one quarter of a real, offline-rendered game capture.
+ // Only the two sheets for the visible character and tint are requested.
+ // Keep the primary action next to the current look on narrow screens,
+ // while retaining one link, one tab stop and one sharing target.
+ const narrowCast=matchMedia('(max-width:730px)');
+ function positionTry(){
+  const test=get('studioGo'),notes=get('castNotes'),row=get('rackNote').parentNode,send=get('wardrobe').querySelector('.sendSmall');
+  row.append(narrowCast.matches?test:notes);
+  send.before(narrowCast.matches?notes:test)
+ }
+ positionTry();narrowCast.addEventListener('change',positionTry);
+ const fitIds=['auto','daily','sport','smart','winter','club','studio','utility','denim'];
+ const rack=[...outfit.options].filter(o=>o.value&&o.value!=='auto').map((o,i)=>{
+  const b=document.createElement('button'),img=document.createElement('img'),caption=document.createElement('span'),frame=document.createElement('i');
+  b.type='button';b.dataset.look=o.value;b.title='选择'+o.text;
+  caption.textContent=o.text;
+  img.alt='';img.loading='lazy';img.decoding='async';
+  img.style.left=(-100*(i%4))+'%';
+  frame.append(img);b.append(frame,caption);get('rack').append(b);
+  b.onclick=()=>{outfit.value=o.value;refresh()};
+  return {b,img,group:i<4?'style':'daily'}
+ });
+ function reflectCast(){
+  let last={};
+  try{last=JSON.parse(localStorage.getItem('campus.look.1'))||{}}catch{}
+  const choice=role.value||(faces.some(p=>p.dataset.name===last.face)?last.face:'ning');
+  const ink=tint.value!==''?tint.value:Number.isInteger(last.tint)&&paint[last.tint]?String(last.tint):'0';
+  const look=outfit.value||fitIds[last.outfit]||'auto';
+  const name=faces.find(p=>p.dataset.name===choice).textContent;
+  const text=get('rackNote'),fitName=[...outfit.options].find(p=>p.value===look).text;
+  const note=name+'　/　'+chipButtons[+ink].title+'　·　'+fitName;
+  if(text.textContent!==note)text.textContent=note;
+  for(const p of faces)p.setAttribute('aria-pressed',String(p.dataset.name===choice));
+  for(const {b,img,group} of rack){
+   const url=asset+'wardrobe/'+group+'-'+choice+'-'+ink+'.webp';
+   if(img.getAttribute('src')!==url)img.src=url;
+   b.setAttribute('aria-pressed',String(b.dataset.look===look))
+  }
+  chipButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(ink===String(i))));
+  return {player:choice,tint:ink,outfit:look}
+ }
+ addEventListener('pageshow',ev=>{if(ev.persisted)refresh()});
+ addEventListener('storage',ev=>{if(ev.key==='campus.look.1')refresh()});
  function setupDepartures(q,season,light,launch){
   const school=schools[active][0];
   if(startPoint.dataset.key!==active){
@@ -653,7 +898,13 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
   }
   const build=(args,k=active)=>launch({q,season,light,...args},k);
   const set=(id,args,k=active)=>get(id).href=build(args,k);
+  const chosen=reflectCast();
   set('walkNow',{walk:startPoint.value,avatar:1});
+  set('studioGo',{...chosen,walk:startPoint.value,avatar:1,studio:pose.value});
+  set('x7Drive',{drive:'tank',...(get('cameraMode').value?{camera:get('cameraMode').value}:{})});
+  set('x7Free',{drive:'tank',play:'free'});
+  for(const [key,,,,code] of seuTrips)set('trip-'+key,{walk:code,avatar:1},'seu');
+  for(const [key,,,,code] of e4Trips)set('trip-'+key,{walk:code,avatar:1},'nus');
   get('walkHere').href=get('walkNow').href;
   get('walkNow').title=school+' · '+walks[active][startPoint.value];
   set('airNow',{air:'apache'});
@@ -671,8 +922,8 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
   }
   get('gameOne').setAttribute('aria-pressed',String(leg===1));
   get('gameTwo').setAttribute('aria-pressed',String(leg===2));
-  for(const [key,,,,code] of utTrips)set('trip-'+key,{walk:code},'nus');
-  for(const code of ['create','yusof','erc'])set(code+'Nus',{walk:code},'nus');
+  for(const [key,,,,code] of utTrips)set('trip-'+key,{walk:code,avatar:1},'nus');
+  for(const code of ['create','yusof','erc','sde','plaza','museum'])set(code+'Nus',{walk:code,avatar:1},'nus');
   set('flyNus',{jet:1},'nus');
   const keep=linkPick.value;
   linkPick.replaceChildren();
@@ -681,10 +932,11 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
    for(const [k,t] of items)opt.append(new Option(t,k));
    linkPick.append(opt)
   }
-  group(school,[['drive','驾驶 · '+get('vehicle').selectedOptions[0].textContent],['walkNow','漫步 · '+walks[active][startPoint.value]],['airNow','阿帕奇直升机'],['jetNow','矢量飞行'],['twojets','双喷背囊'],['fly','自由飞行'],['gunplay','自由战斗 · 含受伤效果']]);
+  group(school,[['drive','驾驶 · '+get('vehicle').selectedOptions[0].textContent],['walkNow','漫步 · '+walks[active][startPoint.value]],['studioGo','试穿 · '+pose.selectedOptions[0].text],['airNow','阿帕奇直升机'],['x7Drive','X7 坦克'],['x7Free','X7 坦克 · 自由战斗'],['jetNow','矢量飞行'],['twojets','双喷背囊'],['fly','自由飞行'],['gunplay','自由战斗 · 含受伤效果']]);
+  group('NUS · Engineering 4',e4Trips.map(([key,,title])=>['trip-'+key,title]));
   group('东南大学 · 模拟比赛',homeGames.map(([key,place,team])=>['trip-'+key,place+' · '+team+' 第'+leg+'场']));
-  group('九龙湖与无线谷',[['trip-valley','无线谷南广场'],['valleyDrive','驾车去无线谷'],['shuttle','四站接送'],['pick-pool','游泳馆'],['pick-ball','投篮练习']]);
-  group('新国大',utTrips.map(([key,,name])=>['trip-'+key,name]));
+  group('九龙湖与无线谷',[...seuTrips.map(([key,,title])=>['trip-'+key,title]),['trip-valley','无线谷南广场'],['valleyDrive','驾车去无线谷'],['shuttle','四站接送'],['pick-pool','游泳馆'],['pick-ball','投篮练习']]);
+  group('新国大',[...utTrips.map(([key,,name])=>['trip-'+key,name]),['sdeNus','SDE4'],['museumNus','李光前自然历史博物馆'],['plazaNus','大学城广场'],['createNus','CREATE'],['yusofNus','Yusof Ishak House'],['ercNus','ERC']]);
   if([...linkPick.options].some(o=>o.value===keep))linkPick.value=keep
  }
  startPoint.onchange=()=>{startBySchool[active]=startPoint.value;refresh()};
@@ -695,7 +947,8 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
   const url=new URL(anchor.href,location.href);
   get('linkGo').href=url.href;
   const who=url.searchParams.get('player');
-  const extra=who?role.querySelector('[value="'+who+'"]')?.textContent:'各自的角色';
+  const label=(el,key)=>[...el.options].find(o=>o.value===url.searchParams.get(key))?.text;
+  const extra=[who?label(role,'player'):'各自的角色',label(outfit,'outfit'),label(tint,'tint')].filter(Boolean).join(' · ');
   const area=schools[url.hash.slice(1)]?.[0]||'云游校园';
   field.value=local?url.pathname.split('/').at(-1)+url.search+url.hash:url.href;
   get('shareDetails').textContent=local?'当前是本机版本。朋友可收取对应的离线 HTML 文件。发布到网页后，这里就能复制可直接打开的链接。':area+' · '+extra+' · '+get('quality').selectedOptions[0].textContent+'画质';
@@ -704,6 +957,7 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
   get('nativeShare').hidden=local||!navigator.share
  }
  get('share').onclick=()=>{describeLink();dlg.showModal();linkPick.focus()};
+ for(const b of document.querySelectorAll('[data-link]'))b.onclick=()=>{linkPick.value=b.dataset.link;get('share').click()};
  linkPick.onchange=describeLink;
  get('endShare').onclick=()=>dlg.close();
  dlg.onclick=e=>{if(e.target===dlg)dlg.close()};

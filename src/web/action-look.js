@@ -17,12 +17,16 @@ class ActionLook{
    this.bind[n]=new V(...spec.joints[n]);b.matrix.makeTranslation(...spec.joints[n]);return b
   });
   this.skin=new T.Skeleton(bones,bones.map(b=>b.matrix.clone().invert()));
-  for(const [tag,g] of spec.pieces){
+  for(const [tag,g,slot] of Atelier.pieces(spec,true)){
    const obj=new T.SkinnedMesh(g,Wardrobe.materials.get(tag));obj.name=tag;
+   Atelier.layer(this,obj,slot);
    obj.bind(this.skin,new T.Matrix4());this.root.add(obj)
   }
   const face=new T.Group(),f=spec.faceScale;
-  for(const o of Portraits.models.get(id).children.slice(1))face.add(o.clone());
+  for(const o of Portraits.models.get(id).children.slice(1)){
+   const copy=o.clone();face.add(copy);Atelier.accessory(this,copy)
+  }
+  this.outfitOwner={self:true};Atelier.change(this,this.outfitOwner);
   this.teeth=spec.teeth.clone();face.add(this.teeth);this.teeth.visible=false;
   face.position.copy(new V(...spec.eye)).sub(new V(0,.045,.063).multiplyScalar(f));face.scale.setScalar(f);
   if(typeof ReadingFrames!=='undefined')ReadingFrames.attach(face,id);
@@ -34,6 +38,7 @@ class ActionLook{
    o.frustumCulled=false;o.receiveShadow=true;
    const m=o.material=o.material.clone();this.materials.push(m);Wardrobe.shade(this,m)
   });
+  if(this.kit)TeamKit.set(this,{self:true});
   this.fingers=Wardrobe.bones.filter(n=>n.includes('_0'));
   this.a=new V();this.b=new V();this.c=new V();this.d=new V();this.e=new V();
   this.r=new T.Quaternion();this.k=new T.Matrix4();
@@ -91,6 +96,7 @@ class ActionLook{
    this.shaft('hand'+u,'middle_01'+u,l.wrist,l.tip,true)
   }
   for(const n of this.fingers)this.carry(n,'hand'+n.slice(-2));
+  Atelier.change(this,this.outfitOwner);
   this.elapsed+=dt;this.brightness=brightness;Expressions.frame(this,null,dt)
  }
  dispose(){

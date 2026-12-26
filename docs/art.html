@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人物设计 · 云游校园</title><style>
+*{box-sizing:border-box}body{max-width:1000px;margin:auto;padding:18px 5% 60px;color:#1a3439;
+font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif;background:#f8faf9;overflow-wrap:anywhere}
+nav{display:flex;gap:16px;flex-wrap:wrap;padding:8px 0 14px;border-bottom:1px solid #bbd5d1}
+h1,h2{line-height:1.38;margin-top:1.45em}h1{font-size:clamp(26px,4vw,40px)}h2{font-size:24px}
+a{color:#066969;text-underline-offset:4px}nav a{font-weight:600}li+li{margin-top:.55em}
+table{border-collapse:collapse;display:block;overflow:auto;font-size:.93rem;text-align:left}
+td,th{min-width:88px;border-bottom:1px solid #d2e1de;padding:9px}tr:nth-child(odd){background:#fff}
+main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
+th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
+</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>人物与穿搭</h1>
+<p><a href="expressions.html">逐帧对照八人的说话与聆听</a>　·　<a href="index.html#wardrobe">打开试衣间</a>　·　<a href="CampusFlight.html?walk=library&amp;avatar=1&amp;player=maya&amp;outfit=utility&amp;tint=4&amp;studio=face#seu">放大看脸</a>　·　<a href="CampusFlight.html?walk=library&amp;avatar=1&amp;player=kai&amp;outfit=club&amp;tint=0&amp;studio=run#seu">观察跑姿</a>　·　<a href="CampusFlight.html?walk=e4&amp;avatar=1&amp;player=ye&amp;outfit=studio&amp;tint=3&amp;studio=pose#nus">摆拍</a></p>
+<h2>从同一个人看八套衣服</h2>
+<p><img alt="小叶穿着复古球衫、都市针织、机能工装和水洗丹宁的游戏画面" src="gallery/wardrobe/style-ye-3.webp" /></p>
+<p><strong>小叶 · 紫藤</strong>　四件新上装从左到右分别是复古球衫、都市针织、机能工装和水洗丹宁。选一件衣服后点「试穿」，拖动人物看背面，切到「跑步」看手臂和衣袖。慢放和暂停可以停在脚跟触地或手肘经过身体的瞬间。</p>
+<p><img alt="陆骁穿着日常、训练、正装和冬装的游戏画面" src="gallery/wardrobe/daily-kai-4.webp" /></p>
+<p><strong>陆骁 · 松绿</strong>　基础衣橱保留日常、训练、正装和冬装。「随季」按当前场景和室内外情况选择。色板改变布料的主色与部分配件，牛仔水洗、织纹、鞋底和衬衫原色会保留。</p>
+<p>八位成年主角共用一套可操作的骨架和动作规则。八套服装各有八种配色。首页只取对应人物和配色的两张图，每张展示四种搭配。以上预览均由 WebGL 中的实际模型渲染。进入游戏后可以自由环视，预览背景和布光与校园场景略有区别。</p>
+<h2>从面部到脚步</h2>
+<ul>
+<li><strong>面部</strong>　八张虚构成年人脸的美术参考由内置 ImageGen 生成。离线使用 <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe Face Landmarker</a> 的面部特征点对齐参考和网格。眼睑、瞳孔反光、嘴角和视线会随动作变化。程序使用预处理好的贴图和网格，玩家无需打开摄像头。</li>
+<li><strong>身体</strong>　行走和跑步共用落脚、支撑、腾空的时序，速度与体型决定步频和摆动幅度。跑动时肘部弯曲，肩、胸、髋交替旋转。手腕稍晚于前臂回摆。鞋底跟随坡度，起步、急停和换方向时逐步过渡。</li>
+<li><strong>互动</strong>　在 <a href="CampusFlight.html?walk=office&amp;avatar=1&amp;player=ning&amp;outfit=denim&amp;tint=1#nus">工程四号楼办公室</a> 靠近书桌按 <strong>X</strong>。手腕和指尖按键盘位置调整。还可以坐进会客椅或沙发，回到校园后试试挥手和交谈。近处角色使用更精细的手部和表情，远处人群采用轻量模型。</li>
+</ul>
+<h2>近看表情和动作</h2>
+<p><img alt="人物造型面板的脸部预览" src="gallery/cast-close.webp" /></p>
+<p>在<a href="CampusFlight.html?walk=library&amp;avatar=1&amp;player=ye&amp;outfit=winter&amp;tint=3&amp;studio=face#seu">试衣间</a>选「近景」。轻拖看眉弓、眼睑和下颌的侧面，再换人对比发际线与嘴角。</p>
+<p><img alt="李文正图书馆前的跑步动作" src="gallery/cast-motion.webp" /></p>
+<p>在<a href="CampusFlight.html?walk=library&amp;avatar=1&amp;player=kai&amp;outfit=club&amp;tint=4&amp;studio=run#seu">跑姿预览</a>切到侧面，打开慢放。留意落脚时膝盖的回弹、足尖离地和手肘的弯曲。</p>
+<p><img alt="东大图书馆内与虚构馆员交谈" src="gallery/cast-talk.webp" /></p>
+<p>在<a href="CampusFlight.html?walk=landing&amp;avatar=1#seu">李文正图书馆</a>靠近馆员按 <strong>X</strong>。说话和等待回答时，角色会有不同的注视和点头动作。嘴部开合按文字节奏推算。角色的脸和台词均为游戏创作。</p>
+<p><img alt="E4 窗边工位与坐姿" src="gallery/cast-desk.webp" /></p>
+<p>在<a href="CampusFlight.html?walk=office&amp;avatar=1&amp;player=ning&amp;outfit=denim&amp;tint=1#nus">窗边的工位</a>切换第一、第三人称。窄屏相机的中心落在键盘和座位之间。</p>
+<h2>人物服装设计参考</h2>
+<p>2026 年 12 月查阅。只取用潮流方向与搭配思路，游戏内未提取品牌标志、图片、图案或成衣模型。</p>
+<ul>
+<li>复古球衫 club。橄榄球衫的横向色块、翻领和运动休闲混搭，参考 <a href="https://www.whowhatwear.com/fashion/shopping/preppy-sportswear-trend-2026">Who What Wear</a> 与 <a href="https://www.vogue.com/article/6-menswear-trend-predictions-for-spring-summer-2026">Vogue</a>。</li>
+<li>都市针织 studio。V 领套衫、衬衫叠穿和菱格嵌花，参考 <a href="https://www.vogue.com/article/how-to-style-v-neck-sweater">Vogue</a> 与 <a href="https://www.vogue.co.uk/article/best-argyle-knitwear">British Vogue</a>。</li>
+<li>机能工装 utility。抽绳户外外套、立领和工装袋，参考 <a href="https://www.harpersbazaar.com/fashion/trends/a70583541/spring-jacket-trends-2026/">Harper’s Bazaar</a> 与 <a href="https://www.voguearabia.com/article/utility-fashion-trend-summer-2026">Vogue Arabia</a>。</li>
+<li>
+<p>水洗丹宁 denim。宽松外套、直筒牛仔裤和同色水洗搭配，参考 <a href="https://www.vogue.co.uk/article/copenhagen-fashion-week-denim-trends">British Vogue</a> 与 <a href="https://www.vogue.com/article/runway-denim-trends-spring-2026">Vogue</a>。</p>
+</li>
+<li>
+<p>小型斜挎包、织带与利落的金属吊坠，参考 <a href="https://www.vogue.co.uk/article/pocket-bag-trend">British Vogue 口袋包趋势</a>、<a href="https://www.vogue.co.uk/article/2026-jewellery-trends">British Vogue 珠宝趋势</a> 和 <a href="https://www.voguearabia.com/article/long-pendant-necklace">Vogue Arabia 长项链搭配</a>。配饰全部用程序化表面生成，和原套装合批绘制。</p>
+</li>
+</ul>
+<h2>本地素材</h2>
+<ul>
+<li>使用项目已有 MakeHuman 系统资产 male_casualsuit02、male_casualsuit03、male_casualsuit04、male_casualsuit05 的网格。四份 .mhclo 均注明 2020 年 9 月发布为 CC0，原作者 Data Collection AB、Joel Palmius、Jonas Hauquier。保留原角色骨架和身份，裸露的臂、小腿与手来自项目内成人人体模型。服装结构、针织图案、袖章、牛仔水洗、纽扣、口袋、鞋袜、毛发与动作由项目代码计算。服装资料保存在 collection-pack.js 和 collection.js 中。</li>
+</ul>
+<h2>步态与关节参考</h2>
+<ul>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/19181900/">Pontzer 等，Control and function of arm swing in human walking and running</a> 提示摆臂与肩带、躯干的协同关系。</li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/31289110/">Straight arm walking, bent arm running</a> 区分步行时较直的臂姿与跑步时较大的肘屈角。</li>
+<li><a href="https://www.tandfonline.com/doi/full/10.1080/14763141.2021.1873411">The biomechanics of running and running styles</a> 提供落地、支撑和腾空三个阶段的设计参考。游戏中的动作幅度和手腕迟滞参数由手工调节，未复用受保护的动作数据。</li>
+</ul>
+<h2>面部美术参考的完整提示词</h2>
+<p>以下为原始英文生成指令。工具为内置 ImageGen。原图仅作表面细节参考，游戏中的脸由三维网格和材质实时绘制。</p>
+<pre><code>Use case: photorealistic-natural
+Asset type: professional character study for an original 3D campus exploration game, face surface reference sheet.
+Create ONE very high resolution landscape contact sheet of EIGHT distinct fictional adults, head portraits filled edge to edge in an exact 4 columns x 2 rows grid, 3072 x 2048. Each of the eight frames is equally sized, tight straight-on neutral passport angle, eye level camera, 100mm lens. All extremely attractive but still authentic, healthy, individual, clearly adults in their mid to late twenties. In each cell center the face, fill from hairline to just below chin, ears and jawline completely visible. All have hair combed neatly back off the forehead, no hair covers brows or cheeks. Dark high crew neck tees. Eyes looking into lens, lips fully closed together and relaxed with a faint friendly lift at corners. No eyeglasses or other accessories.
+Top row left to right: 1. East Asian male, black straight swept hair, tapered jaw, natural brows, warm amber tan, handsome and athletic, long dark brown eyes. 2. East Asian woman, refined soft oval heart face, delicate nose, almond eyes, subtle muted rose lip tint, black bob tucked back, light skin. 3. Olive skinned Mediterranean man with strong cheekbones, dark thick arched brows, dark hair, fresh hint of stubble. 4. Deep brown skinned Black woman with soft round cheeks, expressive eyes, close coiled black curls, full lips.
+Bottom row left to right: 5. East Asian man with slim longer face, brown hair, straighter brows, lean and scholarly, an easy smile. 6. East Asian woman with a delicate V line jaw, fair peach skin, warm hazel eyes, subtle freckles, brown hair pulled back. 7. Athletic Southeast Asian woman, sun-kissed skin, high cheekbones, almond eyes with long lashes, healthy coral pink lips, dark hair pulled back in a ponytail. 8. Athletic tan man, chiseled square jaw, short dark cropped hair, dark eyes, subtle beard shadow.
+Technical quality: large uniform diffuse white frontal illumination, even exposure without cast shadows, simple light grey background. High microdetail of real skin pores, hairline, individual brows and eyelashes, realistic color variation. All faces tack sharp, no smoothing filters. No typography, no lines, no logo, no recognizable person, no celebrity.
+</code></pre></main></html>

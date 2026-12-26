@@ -2,6 +2,22 @@
 
 本版基于 2026 年 12 月采集或核对的公开资料。各底图、建筑高度和设计资料的年份不同。人工复原使用公开平面、校方介绍、图片和设计说明作参照，网页中的三维几何和材质由程序绘制。原始照片、论文、第三方图纸未随包分发。项目未经四校官方认证。
 
+## 公开照片与场景取舍
+
+### 新加坡国立大学
+
+- **Engineering 4**　[AR43 的 E4 项目及 Albert Lim K.S. 的照片](https://www.ar43.com/en/projects/faculty-of-engineering-e4-nus/)展示八层体量、竖向折板、廊道和遮阳构件。[NUS 的公开楼宇地址](https://www.ece.nus.edu.sg/commslab/aboutus.html)用于核对楼名。模型按公开地图定位，立面重建了折叠遮阳板、栏杆、管线、陶色走廊、蓝色楼牌和门厅，周边有 E4A、E5、雨棚、连廊和庭院绿化。楼层高度、楼梯、电梯、房间方位和家具由游戏设计。E4-07-06 是场景内的互动房间，不表示实际房间的用途或使用人。
+- **图书馆和大学城**　参照 [NUS BookBridge](https://blog.nus.edu.sg/linus/2023/09/14/a-virtual-peek-inside-our-award-winning-bookbridge/)、[Architects 61](https://a61.com.sg/projects/aa-to-nus-central-library)、[NUS 设计奖介绍](https://nus.edu.sg/nuslibraries/whats-on-listing/news/bookbridge-won-the-if-design-award-2022)调整中央图书馆台阶、连桥、玻璃分格和入口。[大学城照片](https://www.todayonline.com/photos/gallery-utown-major-hub-nus-students-and-faculty)、[NUS 住宿书院设计](https://blog.nus.edu.sg/reslife/2022/07/19/3-lesser-known-facts-about-utowns-design/)、[CREATE 校区图](https://sec.ethz.ch/About/find-us.html)和[住宿书院档案](https://legacy.yale-nus.edu.sg/stories/residential-colleges)用于草坪、教育资源中心、CREATE、廊下自习桌、屋顶和宿舍群的比例与色调。
+- **教学与公共建筑**　[SDE4 校方资料](https://www.nus.edu.sg/newshub/pressrel/2019/2019-01/SDE4_Annex_2.pdf)和[建筑摄影](https://divisare.com/projects/461818-serie-architects-multiply-architects-rory-gardiner-nus-school-of-design-environment-4)用于屋檐、外部楼梯和透空立面。[Yusof Ishak House 改造](https://design-anthology.com/story/usof-ishak-house-erik-lheureux-singapore)用于遮阳、入口和夜间层次。[University Hall 外观](https://murauchi.info/weblog/2010/06/singapore2_national_university_of_singapore.html)用于校准架空层和门廊关系。
+- **李光前自然历史博物馆**　参照 [博物馆访谈](https://lkcnhm.nus.edu.sg/the-man-behind-the-lkcnhm-building/)、[Tierra Design 景观资料](https://tierradesign.com.sg/projects/lee-kong-chian-natural-history-museum/)与[照明案例](https://www.lighting.co.jp/en/projects/lee-kong-chian-natural-history-museum/)，组合非对称岩面、层叠绿植、门廊与指示牌。植物为程序生成。
+
+### 东南大学
+
+- **九龙湖西北侧**　[东南大学基本建设处的交付说明](https://jbjsc.seu.edu.cn/2024/0430/c44715a489537/page.htm)载明人文社科科研楼主楼 18 层，高 87 米。参考[项目进度照片](https://jbjsc.seu.edu.cn/2024/0402/c18723a486273/page.htm)与[校方资料](https://jbjsc.seu.edu.cn/2024/0402/c44715a486265/page.htm)处理塔顶格栅、退台、透明基座、庭院与滨湖步道。游戏中也用「人文社科综合楼」索引这处建筑。
+- **月牙湾与教学区**　[东大基金会校园影像](https://seuef.seu.edu.cn/1012/)、[考试地点示意](https://mba.seu.edu.cn/2024/1204/c6611a513542/page.htm)及[东大基建项目图集](https://jbjsc.seu.edu.cn/2012/0530/c7402a68831/page.htm)用于校准李文正图书馆开间、柱廊、湖岸、教室入口与铺地。[焦廷标馆照片](https://seuef.seu.edu.cn/1014/list.htm)和[校园建筑资料](https://www.seu.edu.cn/2017/0531/c17410a190422/page.htm)作为焦廷标馆附近的尺度和用色参照。室内、路人和互动内容为游戏创作。
+
+模型中的照片参照主要影响几何、颜色和构件重复规律。网站预览与演示均由游戏渲染，未将上述网站照片用作游戏贴图。地图轮廓、高度与参考链接见[逐栋建筑表](data/建筑参考资料.md)。
+
 ## 从地图到三维场景
 
 1. **平面和校界**　© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。西电和东大用 OSM API 区域数据。新加坡从 [Geofabrik 马来西亚、新加坡和文莱区域提取](https://download.geofabrik.de/asia/malaysia-singapore-brunei.html)。处理了轮廓内洞、多部件、道路、步道、运动场、林地与水域，并补画或调整若干缺失项。方法见 extract.py、build.py、parts.py、surround.py、lanes.py 和后续分校脚本。GeoJSON、CSV 及源码中从 OSM 派生的数据库按 ODbL 1.0 提供。独立数据源及软件保留各自许可和署名。

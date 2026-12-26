@@ -157,6 +157,7 @@ el.onwheel=scrollMove;
 pilotSetup();playbackSetup();
 window.addEventListener('keydown',e=>{
  if(e.isComposing||e.keyCode===229)return;
+ if(Venues.engineering?.lift?.moving&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(e.code==='Escape')Venues.engineering.lift.abort();e.preventDefault();return}
  if(CampusAccess.active){CampusAccess.key(e);return}
  if(!e.isComposing&&!['INPUT','TEXTAREA'].includes(e.target.tagName)&&window.ready&&CourtDay.key(e)){e.preventDefault();return}
  if(CampusLens.active){CampusLens.key(e);return}
@@ -216,7 +217,7 @@ async function launchFlight(){
  else if(query.get('meet')==='1')PairPhoto.meet();
  else if(query.get('ride')==='bike')Riding.trip();
  else if(query.has('drive')){
-  const val=query.get('drive'),type=Object.hasOwn(Motor.profiles,val)?val:'sedan';
+  const val=query.get('drive'),type=val==='tank'&&(query.has('friend')||query.get('ride')==='shuttle')?'suv':Object.hasOwn(Motor.profiles,val)?val:'sedan';
   const visit=query.get('friend')==='host'&&StreetLife.active?(FieldNotes.catalog().find(o=>o.code===query.get('frame'))||FieldNotes.next):null;
   const south=k==='seu'&&query.get('dest')==='valley';
   await Journey.start(type,visit?FieldNotes.start(visit,type):south?Journey.roads.park(838,-3.1,1.516,Motor.profiles[type],'南工路'):null);
@@ -239,6 +240,8 @@ async function launchFlight(){
  else if(query.get('tour')==='1')startTour();
  requestAnimationFrame(now=>{
   frame(now);Arrival.done();if(direct)WarmView.launch();
+  const pose=Lookbook.styles.indexOf(query.get('studio'));
+  if(pose>=0&&walking&&Wardrobe.ready&&!PlayerStyle.active)Lookbook.show(pose);
   if(query.get('play')==='free'&&!CourtDay.watching)window.CampusAction?.toggle()
  })
 }

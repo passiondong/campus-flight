@@ -13,7 +13,7 @@ function kentLibrary(s){
  s.belt(shell,shell,-8.9,.377,0x91978e);
  s.cap(shell,.361,0x86897d);
  for(let [x,z] of [[-30.3,.15],[28.3,.15]]){
-  for(let i=0;i<7;i++)s.box(x,2,x<0&&i===4?36.33:x<0&&i===3?28.47:z+8.38*i,.68,11,.7,0xe3ded2)
+  for(let i=0;i<7;i++)if(x>0||i!==3&&i!==4)s.box(x,2,z+8.38*i,.68,11,.7,0xe3ded2)
  }
  const old=recording;
  recording=null;
@@ -21,20 +21,21 @@ function kentLibrary(s){
  recording=old;
  const F=setAxis(s,-28.94,32.4,PI/2);
  F.base=s.base+.204;
- const R=new RoomKit(F,'Central Library · 阅览室',57);
- const y=.18,blue=0x0c455d,orange=0xe59044,pale=0xe7e3da,timber=0xc0946c;
+ const R=new BridgeGallery(F,'Central Library · 阅览室',91);
+ const y=.18,blue=0x393b3d,orange=0xb98456,pale=0xeeeae1,timber=0xc28959;
  R.contains=p=>p.z<.08&&p.z> -21.18&&Math.abs(p.x)<9.81&&p.y>.13&&p.y<3.91;
- R.part('floor',0,y-.133,-10.15,19.72,.265,21.77,0xbfc6c5);
+ R.part('floor',0,y-.133,-10.15,19.72,.265,21.77,0xe2ded4);
  R.hit(0,y-7.6,-10.09,19.76,7.6,21.73,true);
  R.box(0,3.79,-10.46,19.72,.191,21.47,pale);
- R.door(0,y,0,3.94,2.48,1,'READING ROOM','CENTRAL LIBRARY');
+ R.door(0,y,0,3.94,2.48,1,'','');
  R.spines=collectionTexture(R);
+ R.displayBridge();
  for(let j of [-1,1]){
   R.part('glass',j*6.51,1.91,0,6.43,3.46,.05,0x87a9b8);
   R.hit(j*6.51,y,0,6.46,3.53,.1);
-  for(let i=0;i<4;i++)R.box(j*(3.35+i*2.13),1.916,0,.1,3.46,.19,blue);
-  R.box(j*6.52,1.33,0,6.38,.067,.087,orange);
-  R.box(j*6.52,3.478,0,6.38,.427,.134,blue);
+  for(let i=0;i<4;i++)R.box(j*(3.35+i*2.13),1.916,0,.1,3.46,.19,0x764329);
+  R.box(j*6.52,1.33,0,6.38,.036,.087,0x99a9a8);
+  R.box(j*6.52,3.478,0,6.38,.427,.134,0x634431);
   R.wood(j*9.68,1.92,-10.44,.17,3.53,20.95,timber);
   R.box(j*9.562,.472,-10.46,.083,.588,20.96,blue);
   R.wood(j*9.577,2.94,-10.44,.09,.121,20.96,0x754329);
@@ -64,4 +65,102 @@ function kentLibrary(s){
  R.npcAt('clb2',1.285,y,-18.28,-.607,'hiker','Ada','读书会成员','look_around');
  R.finish();
  return true
+}
+
+// BookBridge, seen from the west landing. Glass, timber, spines and the
+// slatted soffit have separate depths; no photographs are used as textures.
+class BridgeGallery extends RoomKit{
+ surface(key){
+  if(key==='archive')return new T.MeshStandardMaterial({
+   map:this.spines,emissiveMap:this.spines,emissive:0xffc075,
+   emissiveIntensity:1.85,envMapIntensity:.14,roughness:.72
+  });
+  if(key==='brass')return new T.MeshStandardMaterial({
+   metalness:.44,roughness:.38,envMapIntensity:.5,emissive:0x271707
+  });
+  if(key==='canopy')return new T.MeshStandardMaterial({roughness:.65,metalness:.21,envMapIntensity:.33});
+  return super.surface(key)
+ }
+ displayBridge(){
+  const bronze=0x79462c,frame=0x5d3826,smoke=0x42433f;
+  const brass=(x,y,z,w,h,d,c=bronze)=>this.part('brass',x,y,z,w,h,d,c);
+  const batten=(x,y,z,w,h,d,c)=>this.part('canopy',x,y,z,w,h,d,c);
+  // Full-height fixed panes. The middle pair of leaves still use RoomKit.
+  for(let j=-5;j<=5;j++){
+   const x=j*1.804;
+   brass(x,5.386,.114,.122,3.845,.187,j%3?bronze:frame);
+   if(Math.abs(j)>2)brass(x,1.962,.105,.114,3.41,.152,bronze)
+  }
+  for(let r of [-1,1]){
+   this.part('glass',r*4.737,5.301,.012,9.44,3.964,.055,0xcccaca);
+   brass(r*1.974,1.429,.182,.107,2.439,.135,frame);
+   this.lamp(r*1.975,1.408,.252,.012,2.342,.009,0xe1c9a7);
+   this.box(r*8.588,.437,-.273,2.173,.533,.519,0x803335);
+   this.shade(r*3.868,.18,-.15,1.451,2.41,.53,1.05)
+  }
+  for(let y of [2.751,3.35,4.29,7.176])brass(0,y,.117,19.254,.084,.191,y===2.751?frame:bronze);
+  this.box(0,3.081,.124,6.67,.736,.097,smoke);
+  // The projected halo is drawn into a small sign, not added as scene bloom.
+  const c=canvas(1536,155);
+  c.font='900 99px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.shadowColor='#a1cbff';c.fillStyle='#faffff';
+  for(let d of [32,12,3]){c.shadowBlur=d;c.fillText('CENTRAL   LIBRARY',768,86,1445)}
+  const sign=new T.Mesh(new T.PlaneGeometry(5.54,.589),new T.MeshBasicMaterial({
+   map:texture(c),transparent:true,depthWrite:false,toneMapped:false
+  }));
+  sign.position.set(0,3.031,.258);sign.name='Central Library · illuminated lettering';this.root.add(sign);
+  // The rare-book cases sit on a pale gallery beam with rounded shelf ends.
+  this.box(0,3.921,-.558,19.72,.907,.393,0xcfd1c5);
+  this.box(0,4.47,-.576,19.72,.29,.372,0x8a978c);
+  this.wood(0,5.703,-.812,18.748,2.39,.127,0x754330);
+  this.part('glass',0,4.369,-.259,19.163,1.484,.037,0x91bbbb);
+  for(let i=0;i<=5;i++){
+   const y=4.527+i*.425;
+   this.wood(0,y,-.56,18.011,.072,.571,0xd99d58);
+   brass(0,y-.024,-.252,17.989,.037,.082,0xc89a68);
+   this.lamp(0,y-.05,-.316,17.946,.023,.105,0xffdb82);
+   for(let side of [-1,1])this.round(side*8.996,y,-.555,.286,.071,0xd9a25d);
+   if(i===5)break;
+   for(let j=-7;j<=7;j++){
+    const x=1.18*j,offset=(j*7+i*29+168)%11;
+    const w=offset===3?.767:offset===9?.888:1.105;
+    this.part('archive',x+(w-1.114)*.5,y+.207,-.551,w,.304+.004*offset,.236+offset*.012,0xffefcd,offset%2?PI:0);
+    if(w<1){
+     for(let t=0;t<5;t++){
+      const W=(1.093-w)*(.72+.21*this.rand());
+      this.wood(x+.531-W/2,y+.066+t*.048,-.444,W,.044,.195,0xb98765+t*0x050411)
+     }
+    }
+   }
+  }
+  for(let i=-8;i<=8;i++)this.wood((i+.5)*1.18,5.615,-.52,.027,2.212,.42,0xc89760);
+  this.wood(0,6.744,-.518,18.294,.111,.595,0xe7b468);
+  // At the entrance the bronze baffles recede in perspective. Slim recessed
+  // lights break the rhythm without any point lights or extra shadow passes.
+  for(let i=-62;i<=62;i++){
+   const x=i*.181;
+   batten(x,7.195,3.468,.083,.253,8.489,0x666564);
+   batten(x,7.068,3.468,.067,.018,8.48,0xa6a299);
+   if((i+64)%13===0){
+    for(let j=0;j<3;j++)this.lamp(x+.091,7.107,1.369+2.546*j,.067,.048,1.237,0xfffaea)
+   }
+  }
+  // Continuous alternating-width bands run from the landing into the lobby.
+  batten(0,.186,3.452,21.786,.029,5.374,0xc2bfba);
+  for(let i=-13;i<=13;i++){
+   const x=i*.776;
+   batten(x,.208,3.439,i%3===0?.253:.154,.019,5.373,i%3===0?0x777a7c:0x928f8e);
+   for(let z of [1.471,3.327,5.163])batten(x+.369,.221,z,.773,.006,.015,0xb0b2b3)
+  }
+  for(let z of [-.53,-.899,-1.262])this.part('floor',0,.194,z,6.152,.021,.237,0x656967);
+  for(let x of [-2.317,-1.158,0,1.158,2.317])for(let i=0;i<5;i++){
+   this.lamp(x,3.665,-1.263-i*1.529,.44,.03,.436,0xfff5d8)
+  }
+  for(let j of [-1,1]){
+   this.round(j*2.813,.19,.458,.221,.074,0x383d41);
+   this.round(j*2.813,.72,.458,.027,1.076,0x545860);
+   this.box(j*2.813,1.321,.458,.575,.438,.039,0x393d41);
+   this.label(j<0?'WELCOME':'LIBRARY',j*2.813,1.326,.486,.519,.379,0,'#e8edf1','#214956',j<0?'IN':'OUT');
+  }
+ }
 }

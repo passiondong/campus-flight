@@ -10,7 +10,7 @@ const QuickTravel={
  view(){
   return this.active?RocketPilot.views[this.jet.cam]:
    RotorFlight.active?RotorFlight.labels[RotorFlight.cam]:
-   Journey.driving?['跟车','驾驶位','引擎盖'][Journey.cam]:
+   Journey.driving?(Journey.display?.isTank?CampusTank.views:['跟车','驾驶位','引擎盖'])[Journey.cam]:
    walking?Avatar.mode?'第三人称':'第一人称':['长焦','标准','广角'][sight]
  },
  hide(){
@@ -131,7 +131,9 @@ const QuickTravel={
   if(Companion.moving||Lifts.alighting){notice('等乘客上下车后即可切换');return}
   const {x,y,z,h}=forced||this.origin();
   const startBeside=id==='jet'&&(Journey.driving||RotorFlight.active&&RotorFlight.plane.ground);
-  const type=Journey.car?Journey.selected:'sl63',spec=Motor.profiles[type];
+  const type=id==='tank'?'tank':id==='roadster'?'sl63':Journey.car?Journey.selected:'sl63',spec=Motor.profiles[type];
+  if(id==='tank'||id==='roadster')id='car';
+  if(id==='car'&&type==='tank'&&(Companion.active||Lifts.active)){notice('请先结束同行或接送，再切换单人坦克');return}
   let slot,place;
   if(id==='car'){
    slot=Journey.roads.park(x,z,h,spec)||Journey.baseSlot(spec);

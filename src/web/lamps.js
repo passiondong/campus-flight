@@ -9,6 +9,7 @@ const StreetLamps=(()=>{
   sedan:[.685,.732,2.365,.692,.954,2.403],
   sl63:[.644,.584,2.197,.575,.693,2.239],
   sport:[.693,.421,2.207,.641,.793,2.279],
+  tank:[1.451,1.421,3.18,1.362,1.223,3.531],
   suv:[.673,.936,2.29,.731,1.092,2.285],
   hatchback:[.667,.76,2.071,.651,.938,2.062],
   'estate-car':[.698,.772,2.342,.693,.955,2.388]
@@ -113,7 +114,7 @@ const StreetLamps=(()=>{
   const {x,z}=camera.position;
   const display=Journey.display,car=Journey.car;
   if(Journey.driving&&display){
-   const k=display.finish.state.value;
+   const k=display.isTank?{x:Journey.wantLamps,y:car.brake>.16||Math.abs(car.v)<.1,z:Journey.pulse,w:car.gear<0}:display.finish.state.value;
    glow(display.body,car.type,k.y,k.w,k.z,k.x,true,true)
   }
   if(activity)for(const t of RoadFleet.shown){

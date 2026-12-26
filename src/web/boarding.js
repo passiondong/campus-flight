@@ -21,6 +21,7 @@ const Arrival=(()=>{
   query.get('drive')==='sl63'&&!query.has('friend')?'敞篷跑车　/　W 加速，S 刹车，A、D 转向，O 开合车顶，C 视角，F / Enter 下车。':
   query.get('friend')==='host'?'采风　/　等同伴上车，按 K 巡航。到达后按 F / Enter 下车，再按 X 拍照。':
   query.get('friend')==='lin'?'同行　/　按 X 和林夏聊聊。K 巡航，F / Enter 下车，N 选择目的地。':
+  query.get('drive')==='tank'?'履带坦克　/　A、D 可原地转向，拖动环顾。C 切换视角，更多里可开启自由战斗。':
   query.has('drive')?'驾驶　/　W 加速，S 刹车或倒车，A、D 转向，C 换视角，F / Enter 下车。':
   query.has('ride')?'骑行　/　W 踩踏，Shift 加速，空格刹车，C 换视角，Y 还车。':
   hints[view]||(view?'漫步　/　WASD 行走，拖动环视，X 互动，N 导览，C 换视角。':'飞行　/　拖动环视，WASD 移动，Q、E 升降，G 落地，F / Enter 上下载具。');

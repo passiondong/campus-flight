@@ -69,11 +69,15 @@ def guide():
 def portal():
     directory = SRC/"portal"
     html = read(directory/"home.html")
+    save(DOCS/"expressions.html",read(directory/"expressions.html"))
     html = html.replace("/*PORTAL_STYLE*/",read(directory/"home.css")+"\n"+read(directory/"extra.css"))
     html = html.replace("<!--JOURNEYS-->",read(directory/"extra.html"))
+    size = (SRC/"release"/"CampusFlight.html").stat().st_size / 1_000_000
+    html = html.replace("<!--OFFLINE_SIZE-->",f"{size:.1f}")
     stats = json.loads(read(DOCS/"data/index.json"))
     maps = list(stats["maps"].values())
     html = html.replace("<!--COUNTS-->",f"{stats['records']:,} 条建筑记录　·　{sum(len(s['campus']['poi']) for s in maps)} 处地标　·　{sum(len(s['flights']) for s in maps)} 条航线")
+    html = html.replace("<!--STOP_COUNT-->",str(sum(len(s['campus']['poi']) for s in maps)))
     script = read(directory/"home.js").replace("/*EXTRA*/",read(directory/"extra.js"))
     html = html.replace("/*PORTAL_JS*/",script)
     save(DOCS/"index.html",html.replace("<!--PRIVATE_RESOURCES-->",""))
@@ -82,6 +86,7 @@ def portal():
 def articles():
     import markdown
     pages = {"README.md":("manual.html","玩法手册"),"SOURCES.md":("sources.html","地理来源"),
+             "art-direction.md":("art.html","人物设计"),
              "STREET-ASSETS.md":("street.html","街景素材"),
              "验证报告.md":("verification.html","验证报告"),"data/建筑参考资料.md":("references.html","建筑参考")}
     nav = '<a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a>' + "".join(f'<a href="{url}">{title}</a>' for url,title in pages.values())
@@ -100,6 +105,8 @@ h1,h2{line-height:1.38;margin-top:1.45em}h1{font-size:clamp(26px,4vw,40px)}h2{fo
 a{color:#066969;text-underline-offset:4px}nav a{font-weight:600}li+li{margin-top:.55em}
 table{border-collapse:collapse;display:block;overflow:auto;font-size:.93rem;text-align:left}
 td,th{min-width:88px;border-bottom:1px solid #d2e1de;padding:9px}tr:nth-child(odd){background:#fff}
+main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 </style><nav>"""+nav+"</nav><main>"+body+"</main></html>\n")
 

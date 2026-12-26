@@ -18,6 +18,26 @@
 - 新国大中央图书馆西侧的台阶通往阅览室。走过自动门，靠近座位按 **X** 坐下。想换地点，按 **/** 搜索。
 - 从「更多」或按 **F8** 可以开启自由战斗。**J** 使用当前装备，步行时 **U** 投掷。右上角「可恢复」或 **Backspace** 可还原人物和建筑，血迹可单独关闭。场景内的虚构角色和建筑变化不会写入地图文件。
 
+## 选角色、试衣与分享
+
+[首页试衣间](index.html#wardrobe)并排展示八个角色和所选人物的八套服装。先点头像，再选衣服和配色。按「试穿」进入游戏，拖动旋转人物，用滚轮拉近。切到「跑步」可慢放、暂停看摆臂。选好后确认，人物会穿着这套衣服出发。
+
+- [小叶的针织衫](CampusFlight.html?walk=library&avatar=1&player=ye&outfit=studio&tint=3&studio=pose#seu)　·　[陆骁的跑姿](CampusFlight.html?walk=lakeside&avatar=1&player=kai&outfit=club&tint=4&studio=run#seu)　·　[小麦的近景](CampusFlight.html?walk=e4&avatar=1&player=maya&outfit=utility&tint=6&studio=face#nus)
+- 复古球衫、都市针织、机能工装、水洗丹宁和原有日常、训练、正装、冬装可以手动选择。选「随季」会根据室内外和季节自动搭配。可调色的部分有八个色板。
+- 点「分享造型」能把角色、衣服、颜色和预览动作一起放进链接。朋友用网站链接即可试穿。离线版使用同一个 HTML 文件和启动参数。更多说明见[人物设计](art-direction.md)。
+
+## 走进 NUS Engineering 4
+
+1. 从 [E4 庭院](CampusFlight.html?walk=e4&avatar=1#nus) 直行进楼。靠近电梯后按 **X**，手机点「电梯 · 选层」。选择 **7 层 · E4-07-06**，人物会自动进电梯、转身和出梯。也可以沿楼梯往上走。
+2. 在 [七层走廊](CampusFlight.html?walk=e40706&avatar=1#nus) 沿箭头走向 **E4-07-06**。看到门牌后向左转，走近会开门。在这段路上可点「E4」导览直接选起点。
+3. 进入 [E4-07-06 办公室](CampusFlight.html?walk=office&avatar=1#nus)，靠近键盘按 **X** 坐下打字。靠近台灯、卷帘或座椅时，按屏幕上的互动提示操作。**C** 换视角。回到电梯可选 1 层回庭院。
+
+建筑外观参考 [AR43 项目照片](https://www.ar43.com/en/projects/faculty-of-engineering-e4-nus/)。楼梯、电梯、门牌方位和家具是为游戏设计的。请勿用游戏判断现实中的房间、人员或通行路线。附近也可以逛 [SDE4](CampusFlight.html?walk=sde&avatar=1#nus)、[Yusof Ishak House](CampusFlight.html?walk=yih&avatar=1#nus) 和 [李光前自然历史博物馆](CampusFlight.html?walk=museum&avatar=1#nus)。
+
+## 履带车和模式切换
+
+从「更多」选 [坦克 X7](CampusFlight.html?drive=tank#seu)，或按 **I** 在车库选车。原地按 **A** 或 **D** 可转向，**W** 和 **S** 前进、倒车，**C** 切换视角，按 **F** 或 **Enter** 上下车。坦克是游戏自创载具。默认和平漫游，**F8** 可切换到自由战斗，按 **J** 开火，等装填完成再发射。右上角「可恢复」或 **Backspace** 能恢复人物和建筑。所有人物均为虚构。
+
 ## 第一程去体育馆
 
 1. 打开顺风车，轿车已停在东门。按 **X** 和挥手的纪遥说话，按 **1** 请她上车。等她入座后再出发。
@@ -32,7 +52,7 @@
 | W、S | 加速和制动。停稳后持续按 S 可倒车，驾驶位的辅助线会跟着方向转动 |
 | A、D，空格，Shift | 转向、手刹、加速。雨雪天预留刹车距离 |
 | C，按住 Q，拖动，滚轮 | 切换摄像机、向后看、环视、调整跟车距离 |
-| F 或 Enter，I，F2 | 上下车、车库与车漆、角色和上衣颜色 |
+| F 或 Enter，I，F2 | 上下车、车库与车漆、角色、服装及配色 |
 | B，U | 开关车灯，雨天调节雨刷。步行时 U 向附近的人招手 |
 | [、]、反斜杠 | 左转灯、右转灯、双闪 |
 | N，M，K | 选择目的地、在地图选点、开启或取消辅助巡航 |

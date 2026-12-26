@@ -8,9 +8,17 @@ h1,h2{line-height:1.38;margin-top:1.45em}h1{font-size:clamp(26px,4vw,40px)}h2{fo
 a{color:#066969;text-underline-offset:4px}nav a{font-weight:600}li+li{margin-top:.55em}
 table{border-collapse:collapse;display:block;overflow:auto;font-size:.93rem;text-align:left}
 td,th{min-width:88px;border-bottom:1px solid #d2e1de;padding:9px}tr:nth-child(odd){background:#fff}
+main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
-</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>街景素材、场馆依据与改动</h1>
+</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>街景素材、场馆依据与改动</h1>
 <p>这个项目使用开源的 <a href="https://github.com/mrdoob/three.js/tree/r160">Three.js r160</a>。画面由浏览器实时绘制。人物与任务均为虚构。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 <a href="sources.html">地理数据来源</a>。</p>
+<h2>角色与衣橱</h2>
+<ul>
+<li>新增的复古球衫、都市针织、机能工装和水洗丹宁使用 MakeHuman 系统服装网格 <code>male_casualsuit04</code>、<code>male_casualsuit03</code>、<code>male_casualsuit02</code> 和 <code>male_casualsuit05</code>。原作者 Data Collection AB、Joel Palmius、Jonas Hauquier。四份资产于 2020 年 9 月以 CC0 发布。本项目重新适配到八个角色，制作了版型变化、布料图案、配色、配饰和动作。</li>
+<li>角色均为虚构的成年人。通过内置 ImageGen 生成八张原创面部研究图，在离线制作中对齐三维网格，混合皮肤、眼睑和眉毛细节。角色卡片和八套搭配的预览由游戏模型渲染。服装参考与制作说明见<a href="art.html">人物设计</a>。</li>
+<li>坦克 X7 的车体、炮塔、履带和悬挂外观由本项目的 <code>tracked.js</code> 生成，造型及性能为游戏设计。</li>
+</ul>
 <h2>引擎与运行资源</h2>
 <ul>
 <li><a href="THREE-LICENSE.txt">Three.js MIT 许可</a> 覆盖引擎及相关加载器。附带的 glTF、RGBE 等组件已改写为可直接加载的本地脚本。<a href="https://github.com/zeux/meshoptimizer">Meshoptimizer</a> 解码器的 <a href="MESHOPT-LICENSE.txt">MIT 许可</a> 随程序提供。独立网页内保留了两份许可文字。</li>

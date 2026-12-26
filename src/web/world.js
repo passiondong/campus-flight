@@ -141,7 +141,7 @@ function instances(rows,g,mat,cast=true){
  o.castShadow=cast;o.receiveShadow=true;world.add(o);return o
 }
 function buildings(forms){
- let walls=fronts.map(()=>new Batch()),tops=new Batch();
+ let walls=(D.k==='nus'?fronts:fronts.slice(0,9)).map(()=>new Batch()),tops=new Batch();
  D.b.forEach((b,id)=>{
   delete b.gateways;
   if(b.s===2&&b.l>1&&b.h/b.l>6.4){b.h=Math.round(b.l*4.1*10)/10;b.s=1}
@@ -219,7 +219,7 @@ function surroundings(){
 function makeWorld(img){
  resetContact();setupTiles();treeParts=[];seasonNodes=[];targets=[];directTargets=[];dial=null;seed=12345;tropic=['ntu','nus'].includes(D.k);
  world=new T.Group();scene.add(world);
- CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];buildings(forms);balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);completeLighting();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
+ TownGreen.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);completeLighting();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
 }
 function destroyWorld(){
  clearShelter();CampusLight.dispose();

@@ -10,6 +10,19 @@ function lawnMask(){
  for(const [type,p] of D.areas)if(['pitch','track','water','pool','parking','square'].includes(type))poly(m,p,'#000','#000',.72);
  for(const b of D.b)poly(m,b.p,'#000','#000',2.12);
  for(const [,w,p] of D.roads)road(m,p,w+1.14,'#000');
+ m.fillStyle='#000';
+ if(D.k==='nus'){
+  m.save();m.translate(-210.1,-388.9);m.rotate(.315);m.fillRect(-39.4,22.4,27.684,22.138);m.restore();
+  m.save();m.translate(-376.5,-65.7);m.rotate(.345);
+  m.fillRect(-32,15,48,11);m.fillRect(-17.65,24,11.3,11);m.fillRect(-15.81,32.5,7.62,22);
+  m.restore();
+  m.save();m.translate(-76,-51.2);m.rotate(-.437);
+  m.fillRect(-19.8,-45,17,14);m.fillRect(-14,-66,5.3,24);m.restore()
+ }
+ for(let [a,b,angle,x,z,w,d] of stoneAprons){
+  m.save();m.translate(a,b);m.rotate(angle);
+  m.fillRect(x-w/2-.76,z-d/2-.76,w+1.52,d+1.52);m.restore()
+ }
  const raw=m.getImageData(0,0,n,n).data,ok=new Uint8Array(n*n);
  for(let i=0,j=0;i<raw.length;i+=4,j++){
   const green=raw[i+1],f=green-Math.max(raw[i],raw[i+2]);

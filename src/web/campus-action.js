@@ -68,7 +68,8 @@ window.CampusAction=(()=>{
   g.fx=new ArcadeFX(scene,g,quality);g.fx.blood=paint;
   g.unpatch=arcadeSurface(g);g.crowd=new CrowdResponse(g);
   menuCaption();ui.hidden=false;document.body.classList.add('action-on');
-  say(matchMedia('(pointer:coarse)').matches?'拖动环视，轻点画面或长按开火':'点画面开火　·　J 连射　·　U 投掷　·　F8 退出',3.45)
+  const main=Journey.driving&&Journey.display?.isTank?'拖动炮塔　·　J 开炮':RotorFlight.active?'J 开炮':QuickTravel.active?'J 掌心炮':'J 连射　·　U 投掷';
+  say(matchMedia('(pointer:coarse)').matches?'拖动环视，轻点画面或长按开火':main+'　·　F8 退出',3.45)
  }
  // Reuse the on-foot fitted skeleton and clip pose. Change upper body only.
  function wield(g,cam){
@@ -149,15 +150,16 @@ window.CampusAction=(()=>{
  function discharge(cam){
   const g=game;
   if(!g||g.delay>0||g.toss>0)return;
-  const aerial=RotorFlight.active||QuickTravel.active,jet=QuickTravel.active;
+  const tank=Journey.driving&&Journey.display?.isTank?Journey.display:null;
+  const aerial=!!tank||RotorFlight.active||QuickTravel.active,jet=QuickTravel.active;
   const hit=contact(cam,spot,aerial||!walking?359:197);
   const {point,normal}=hit;
-  const source=jet?QuickTravel.jet.fire():RotorFlight.active?
+  const source=tank?tank.shoot(point):jet?QuickTravel.jet.fire():RotorFlight.active?
    RotorFlight.model.body.localToWorld(new V(g.lastHand?2.18:-2.18,1.122,2.2)):
    walking&&g.kit.gun.visible?g.kit.muzzle.clone():cam.position.clone().add(new V(.37,-.32,-.85).applyQuaternion(cam.quaternion));
   g.lastHand=!g.lastHand;
   const dir=point.clone().sub(source).normalize();
-  g.kick=1;g.brace=.379;g.last=g.time;g.delay=aerial?.39:.118;
+  g.kick=1;g.brace=.379;g.last=g.time;g.delay=tank?.954:aerial?.39:.118;
   g.fx.event({type:'flash',point:source,weapon:jet?'jet':aerial?'air':'smg',dir});
   alarm(g,source,14);
   if(aerial){
@@ -217,7 +219,8 @@ window.CampusAction=(()=>{
   const cam=Avatar.camera;cam.updateMatrixWorld();
   g.time+=dt;g.cool=Math.max(0,g.cool-dt);g.brace=Math.max(0,g.brace-dt);
   g.delay=Math.max(0,g.delay-dt);g.kick*=Math.exp(-dt*14);g.confirm-=dt;
-  const aerial=QuickTravel.active||RotorFlight.active;
+  const tracked=Journey.driving&&Journey.display?.isTank;
+  const aerial=tracked||QuickTravel.active||RotorFlight.active;
   if(alt&&!g.toss&&g.cool<=0&&!aerial){g.toss=.001;g.sent=false}
   alt=false;
   if(aerial)g.toss=0;
@@ -229,7 +232,14 @@ window.CampusAction=(()=>{
   for(const m of g.marks)if(m.w>0)m.w=lerp(m.w,m.target,1-Math.exp(-12*dt));
   g.fx.update(dt,cam,paint);
   cursor.className=g.confirm>0?'confirmed':'';
-  word(fire.lastChild,QuickTravel.active?'掌心炮':RotorFlight.active?'开炮':'开火');
+  ui.classList.toggle('tracked',!!tracked);
+  if(tracked){
+   const amount=clamp(1-g.delay/.954,0,1);
+   cursor.style.setProperty('--charge',Math.round(360*amount)+'deg');
+   const label=amount===1?'主炮开火':'主炮冷却中';
+   if(fire.getAttribute('aria-label')!==label)fire.setAttribute('aria-label',label)
+  }else if(fire.hasAttribute('aria-label'))fire.removeAttribute('aria-label');
+  word(fire.lastChild,QuickTravel.active?'掌心炮':tracked?'主炮':RotorFlight.active?'开炮':'开火');
   toss.hidden=aerial;toss.disabled=!!(g.cool||g.toss);
   $('aHint').hidden=g.time>=g.tip;
   return true

@@ -20,6 +20,7 @@ Object.assign(Journey,{
  choices(){
   if(!openPanel('roadNav',this.driving?'行车导航':'步行目的地'))return;
   button(panel,'校园采风册 (Z)',()=>FieldNotes.album(),'row streetActive',FieldNotes.count+' / 3 · 和'+FieldNotes.students[D.k][0]+'一起采风');
+  if(D.k==='nus'&&walking&&Venues.engineering)button(panel,'E4 · 七层办公室',()=>E4Visit.inspect(),'row streetActive','工程四号楼 · 电梯、楼梯、E4-07-06');
   if(D.k==='seu'&&this.driving)button(panel,'九龙湖顺风车 (J)',()=>Lifts.menu(),'row streetActive','接送四位同学 · 查看乘车评价');
   if(D.k==='seu'&&walking){
    if(Venues.current===Venues.pool)button(panel,'游泳馆 · 楼层导览',()=>Aquatics.info(),'row streetActive','第五泳道、教练、看台和出口');

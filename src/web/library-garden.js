@@ -66,77 +66,7 @@ function libraryGarden(k){
   }
  }
  k.ink(s,0,92,48,5,'#c2bda9');
- const anchor=Venues.library.site,site=k.site(anchor.x,anchor.z,anchor.angle);
- site.base=anchor.base;libraryCladding(site);
- const low=Math.min(4.52,k.y(site,0,57+26.5*.42));
- for(let side of [-1,1]){
-  for(let x=-18;x<=18;x+=3)k.strip(site,x,10.864,side*50.25,1.181,0,0xfff0db,.292);
-  for(let x=-52;x<=52;x+=4){
-   if(Math.abs(x)<8)continue;
-   k.strip(site,x,6.101,side*50.058,.46,.062,0xffd399);
-  }
-  k.strip(site,0,27.538,side*52.167,115.18,.064,0xffd4a3);
-  k.strip(site,0,11.375,side*54.845,39.873,.051,0xffdaa6);
-  for(let i=2;i<27;i+=4){
-   let z=57+i*.42+.249,y=lerp(4.7,low,i/27)-.048;
-   for(let x of [6,19.495])k.strip(site,x*side,y,z,.536,.044,0xffda9d)
-  }
- }
-}
-function libraryCladding(s){
- const sand=0xe4ded0,shade=0xa39e96,dark=0x364147;
- for(const side of [-1,1]){
-  // Stepped capitals, the dark drip under the eave and recessed panel joints.
-  const face=side*49.976;
-  for(let x=-52;x<=52;x+=4){
-   if(Math.abs(x)<8)continue;
-   s.box(x,26.58,side*48.45,1.934,.28,3.37,0xd4cdc0);
-   s.box(x,26.84,side*48.45,2.04,.129,3.56,0xe6dfcf);
-   s.box(x,5.81,side*48.42,2.55,.269,3.63,0xc6bfb1);
-   s.box(x,6,side*48.42,2.01,.121,3.38,0xe7e0d3);
-   for(let f of [-1,1])s.box(x+.707*f,16.21,face,.042,19.81,.05,0xb1a999)
-  }
-  for(let y of [12.52,17.04,21.6,26.2]){
-   s.box(0,y,47.116*side,113,.112,.245,0x344854);
-   s.box(0,y+.113,47.18*side,113,.108,.294,0x7e8f94)
-  }
-  // Half-bay mullions in front of the atrium.
-  for(let i=-4;i<=4;i++){
-   s.box(i*1.479,19.51,47.114*side,.131,15.4,.196,dark);
-   s.box(i*1.479,19.51,47.21*side,.066,15.4,.046,0x8c9898)
-  }
-  for(const [y,d,h,c] of [[27.344,6.16,.145,shade],[28.476,6.32,.133,sand],[29.08,7.58,.102,0xb4ac9e],[29.727,7.72,.196,0xb7ac99]]){
-   s.box(0,y,49*side,117.82,h,d,c)
-  }
-  for(const a of [-1,1]){
-   const x=side*62,z=a*49.556;
-   s.box(x,29.09,z,12.3,.24,.369,0xafa797);
-   s.box(x,30,z,12.78,.42,.65,0xe4decf);
-   for(let i=-1;i<=1;i++){
-    s.box(x+i*3.1,17.5,z,.99,19.3,.029,0xbab4ac);
-    s.box(x+i*3.1,17.5,z+a*.028,.73,19.21,.068,0xc7c1b5)
-   }
-  }
-  // Bronze return and fully modelled underside of the entrance canopy.
-  for(let x=-18.81;x<19;x+=.92)s.box(x,11.064,side*51,.097,.178,7.45,0xc1b398);
-  s.box(0,11.22,side*54.755,40.05,.256,.133,0x8c7c6a);
-  s.box(0,11.961,side*54.811,40.38,.156,.234,sand);
-  for(let x of [-18,-9,9,18]){
-   s.box(x,10.72,side*53.7,2.08,.393,2.08,0xafa895);
-   s.box(x,10.96,side*53.7,2.38,.196,2.38,sand);
-   s.box(x,5.14,side*53.7,1.74,.817,1.74,0x9f988d);
-   s.box(x,5.606,side*53.7,1.932,.153,1.932,0xd9d2c6);
-   for(const u of [-1,1])s.box(x+u*.632,8.091,side*54.464,.036,4.8,.068,shade)
-  }
-  for(let i=-18;i<=18;i+=3)s.box(i,10.908,side*50.25,1.23,.08,.359,0xffe5ba);
-  for(let j of [-1,1]){
-   for(let l=0;l<8;l++){
-    const u=32.51*j,z=side*20-11.95+l*3.37;
-    s.box(u,29.198,z,29.93,.063,2.893,0x3b5764);
-    for(let k=0;k<7;k++)s.box(u-14.7+k*4.89,29.26,z,.096,.093,2.98,0xbec5bf)
-   }
-  }
- }
+ Wenzheng.garden(k)
 }
 
 function libraryPlaque(s){
@@ -166,11 +96,11 @@ function libraryPlaque(s){
    #include <emissivemap_fragment>
    totalEmissiveRadiance*=1.+2.23*boost;`)
  };
- const a=mesh(new T.PlaneGeometry(13.586,2.28),m,false,true);
- a.position.set(...s.v(0,9.62,47.64));a.rotation.y=-s.angle;a.name='李文正图书馆';
+ const a=mesh(new T.PlaneGeometry(9.945,1.839),m,false,true);
+ a.position.set(...s.v(0,12.04,47.693));a.rotation.y=-s.angle;a.name='李文正图书馆';
  for(const k of [-1,1]){
-  s.box(0,9.56+k*1.174,47.575,15.96,.043,.051,0x947744);
-  s.box(k*7.912,9.56,47.58,.043,2.37,.053,0x947744);
-  for(let j of [-1,1])s.box(k*7.686,9.56+j*.949,47.57,.084,.084,.109,0xd5bb77)
+  s.box(0,12.04+k*1.031,47.655,10.86,.043,.051,0x947744);
+  s.box(k*5.412,12.04,47.655,.043,2.09,.053,0x947744);
+  for(let j of [-1,1])s.box(k*5.26,12.04+j*.896,47.643,.084,.084,.109,0xd5bb77)
  }
 }

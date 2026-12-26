@@ -54,8 +54,8 @@ Object.assign(StreetLife,{
  tell(p,line,options){
   closePanel();openPanel('talk',p.name);
   this.hold=p;p.wait=p.inTalk=true;
-  p.speech={time:clamp(.175*line.length,1.32,6.03)};
-  const note=document.createElement('div');note.className='chatRole';note.textContent=p.job+(p.indoor?'　/　'+(p.id?.startsWith('arena-')?'九龙湖体育馆':p.id?.startsWith('pool-')?'九龙湖游泳馆':p.meal?'梅园食堂':'李文正图书馆'):'　/　'+school.sub);
+  p.speech=SpeechCue.line(line);
+  const note=document.createElement('div');note.className='chatRole';note.textContent=p.job+(p.indoor?'　/　'+(D.k==='nus'?'Central Library':p.id?.startsWith('arena-')?'九龙湖体育馆':p.id?.startsWith('pool-')?'九龙湖游泳馆':p.meal?'梅园食堂':'李文正图书馆'):'　/　'+school.sub);
   panel.append(note);
   const message=document.createElement('p');message.className='chatLine';message.textContent=line;panel.append(message);
   const choices=document.createElement('div');choices.className='chatReplies';panel.append(choices);
@@ -113,6 +113,19 @@ Object.assign(StreetLife,{
    say('你好，这里是二楼服务台。身后的楼梯通往一楼，南门边也有自助机。想先找一本书，还是找个地方坐？',[
     ['看看推荐书目',()=>LibraryGame.browse('馆员推荐')],['找个自习位',()=>LibraryGame.go('table')],['楼层指引',()=>LibraryGame.info()],bye
    ]);return
+  }
+  if(p.seated&&/^ut[0-5]$/.test(p.id)&&D.k==='nus'){
+   const pick=[
+    ['我在剪一个校园短片。等到天快黑的时候，对面玻璃上的晚霞特别好看。','green'],
+    ['我看书喜欢坐外面。想找个更安静的角落，可以去中央图书馆。','books'],
+    ['我在画楼梯旁边的那棵树。你从草坪那边看，后面就是学习中心弯弯的屋檐。','green'],
+    ['准备去广场和同学碰面。你也去吗？我们约在白色的屋架下面。','plaza'],
+    ['刚写完报告。和我一起去看一眼中央图书馆门口的书墙吗？','central'],
+    ['我在挑相册的封面。你觉得行政楼门前的草坪怎么样？','hall']
+   ][Number(p.id[2])];
+   const spot=code=>['去 '+WalkIn.points.nus[code][0],()=>WalkIn.go(code)];
+   say(pick[0],[spot(pick[1]),spot(pick[1]==='green'?'plaza':'green'),photo,bye]);
+   return
   }
   if(p.indoor&&D.k==='nus'){
    const line=['窗边的座位光线最好。我在抄一本关于新加坡植物的书。','进门沿中间的过道往里走，就能看到一排书架。','读书会刚结束。要是想歇一会儿，门口的沙发还空着。'];
