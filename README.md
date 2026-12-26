@@ -10,13 +10,26 @@
 
 [玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [实机短片，约 57 秒](docs/CampusFlight.mp4)
 
+## 从照片到校园
+
+[拖动对比四校 20 处场景](https://passiondong.github.io/campus-flight/district.html)　·　[对照公开资料](docs/SOURCES.md)
+
+- [东大九曲桥](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=riverbend&avatar=on#seu)　走到栏杆边，按 **X** 在桥上坐一会儿。**C** 切换到座位上的视角。
+- [西电钟塔](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=tower#xdu)　从看台往上走，过玻璃雨棚，再绕到教学楼连廊。
+- [新国大 E4](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=e4#nus)　看楼前的折面金属屏，穿过庭院去七楼。
+- [南洋理工 The Hive](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=hive#ntu)　穿过塔下的开放通道，在中庭抬头看天井。
+
+![九曲桥上的座位](docs/gallery/rest.webp)
+
 ## 人物与工程四号楼
 
 [试衣间](https://passiondong.github.io/campus-flight/#wardrobe) · [慢看跑姿](https://passiondong.github.io/campus-flight/CampusFlight.html?studio=run&walk=library&player=kai&outfit=club&tint=0&avatar=1#seu) · [表情动作对照](https://passiondong.github.io/campus-flight/expressions.html) · [人物设计与服装参考](docs/art-direction.md)
 
-八位成年主角各有八套穿搭和八种主色。点头像和衣服试搭，进游戏按 **F2** 旋转、放大、看步态或分享造型。
+十二位成年主角可以选择十六套穿搭、八种主色。点头像和衣服试搭，进游戏按 **F2** 旋转、放大、看步态或分享造型。
 
-![小叶的四套新穿搭](docs/gallery/wardrobe/style-ye-3.webp)
+![菲菲的运动装、礼裙、球衣和乐队短袖](docs/gallery/wardrobe/evening-fei-3.webp)
+
+[听吉他](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=music#seu) · [读书会](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=read#xdu) · [一起热身](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=run#ntu)
 
 [从 E4 庭院进楼](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=e4&avatar=1#nus) · [七层走廊](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=e40706&avatar=1#nus) · [直达办公室](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=office&avatar=1#nus)
 
@@ -34,7 +47,7 @@
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 25.4 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
+**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 27.5 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
 
 ## 换一种出发方式
 
@@ -62,6 +75,6 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 [建筑表](docs/data/buildings.csv) · [地标](docs/data/stops.geojson) · [校界](docs/data/boundary.geojson) · [地理来源](docs/SOURCES.md) · [街景与角色素材](docs/STREET-ASSETS.md) · [许可说明](NOTICE.md)
 
-数据库包含 1,144 条建筑记录，其中 29 条是东大校外的无线谷街区示意。图鉴包括 86 处地标与 27 条预设航线。地形、楼高、室内和比赛位置有估算。场景用于娱乐，不适合作为测绘或现实导航依据。
+数据库包含 1,144 条建筑记录，其中 29 条是东大校外的无线谷街区示意。图鉴包括 87 处地标与 27 条预设航线。地形、楼高、室内和比赛位置有估算。场景用于娱乐，不适合作为测绘或现实导航依据。
 
 底图与派生数据包含 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的资料，遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。地形、影像、模型和依赖各自保留署名与使用条款。角色与故事为虚构创作，校名、球队名和车型名称仅用于识别。项目独立制作，与校方、联盟、车企和设备制造商无隶属关系。

@@ -5,7 +5,7 @@ let admRidge=[];
 function grassFaculty(s){
  const p=outline(s),P=i=>typeof i==='number'?p[i]:i;
  const steel=0xa1afb2,cream=0xf1f0e7,alu=0x6e7e83,slate=0x4e6066;
- const turf=0x78a348,edge=0x89918c;
+ const turf=0x87ad4b,edge=0x89918c;
  const floor=pt=>height(...s.pt(...pt))-s.base;
  const make=(elev,row)=>{
   const pt=P(row);return new V(pt[0],elev??floor(pt)+.083,pt[1])
@@ -25,8 +25,8 @@ function grassFaculty(s){
   const lo=-7.08;
   const high=v(a,a.y-.65),High=v(b,b.y-.65);
   const X=q/14.5,U=r/14.5,y=(lo+.34)/15.4,Y=(a.y-.31)/15.4,V1=(b.y-.31)/15.4;
-  s.walls[2].tri(v(a,lo),v(b,lo),High,0xb9d1d9,[X,y,U,y,U,V1],s.i);
-  s.walls[2].tri(v(a,lo),High,high,0xb9d1d9,[X,y,U,V1,X,Y],s.i);
+  s.walls[2].tri(v(a,lo),v(b,lo),High,0x93bfc6,[X,y,U,y,U,V1],s.i);
+  s.walls[2].tri(v(a,lo),High,high,0x93bfc6,[X,y,U,V1,X,Y],s.i);
   s.tops.quad(high,High,v(b),v(a),cream,1,1,s.i);
   if(!finish)return;
   brace(s,pt(a),pt(b),.096,edge,4);
@@ -38,7 +38,7 @@ function grassFaculty(s){
   if(!guard||a.y<base+.71)return;
   if(j%2===0)brace(s,pt(a),pt(a,.85),.043,alu,5);
   brace(s,pt(a,.83),pt(b,.83),.047,steel,5);
-  brace(s,pt(a,.37),pt(b,.37),.025,steel,4)
+  for(let y of [.31,.56])brace(s,pt(a,y),pt(b,y),.023,steel,4)
  }
  function wing(knots,name){
   const path=index=>new T.CatmullRomCurve3(knots.map(a=>make(a[2],a[index])),false,'catmullrom',.41);
@@ -48,7 +48,7 @@ function grassFaculty(s){
   cap(a,b);
   for(let j=1;j<=n;j++){
    const t=j/n,u=A.getPoint(t),w=B.getPoint(t);
-   const green=new T.Color(turf).multiplyScalar(.98+.034*Math.sin(.367*j)+.02*Math.cos(.821*j));
+   const green=new T.Color(turf).multiplyScalar(.983+.021*Math.sin(.169*j)+.008*Math.cos(.649*j));
    rampTriangle(a,b,u,green);rampTriangle(b,w,u,green);
    const main=name==='north',near=name==='south';
    glassEdge(a,u,q,q+a.distanceTo(u),main?(t<.178||t>.347):near&&(t<.185||t>.55),j);
@@ -92,17 +92,54 @@ function grassFaculty(s){
  walkPlate(s,fore,-6.16,-.67,0xb4b2ab,0xbdbdb4,slate);
  const island=[[-11.78,5.49],[-7.45,.43],[-1.75,-5.39],[7.41,-8.68],[19,-6.76],[30.35,-.7],[24.1,7.46],[13.6,12.66],[3.8,15.18],[-4.5,15.06],[-10.13,12.31]];
  walkPlate(s,island,-.69,-.18,edge,0xe5d9bb,edge);
- for(let i=0;i<7;i++){
-  const Q=rectangle(11+i*1.81,-10+i*.34,1.83,13.71-i*.195);
-  walkPlate(s,Q,-1.41,-.28+(.12*i),0xbdb6a2,0xc9bda6,edge)
+ // NTU ADM, 2020 orientation and 2022 school brochure covers. Curved
+ // seating facing the island, with a clear passage along the water.
+ const arc=(r,t)=>[1.18+r*Math.cos(t),4.64+r*Math.sin(t)];
+ for(let j=0;j<3;j++){
+  const radius=8.94+.76*j;
+  const arcRow=r=>Array.from({length:17},(_,k)=>arc(r,lerp(-1.14,.822,k/16)));
+  const points=arcRow(radius).concat(arcRow(radius+.758).reverse());
+  walkPlate(s,points,-.706,-.03+.154*j,0x9a907b,0xe2d8c4,slate)
  }
- for(let [x,z] of [[-5,7.1],[4.65,10.76],[16.3,5.9]]){
-  s.mass(s.ring(x,z,1.38,20),-.22,.51,0,edge,0x7f954d);
-  planted.push([...s.pt(x,z),46,1,s.base+.28])
+ for(let [x,z,h] of [[-6.92,6.53,64],[2.8,12.13,57],[16.3,5.9,71]]){
+  s.mass(s.ring(x,z,1.21,20),-.214,.256,0xaaa698,0x718c42);
+  planted.push([...s.pt(x,z),h,2,s.base+.034])
+ }
+ // Locate each low bubbler between the two banks of the existing
+ // reflection polygon. Keep a single water surface and reflection pass.
+ const pool=D.areas.find(a=>a[4]==='ADM reflecting pool');
+ if(pool){
+  const path=pool[1][0].map(([u,v])=>[u-s.x,v-s.z]);
+  const bank=[[-10.9,-.72],[-13.36,2.16],[-15.07,5.22],[-15.47,8.59],[-14.84,11.62],[-12.47,14.34],[-9.21,15.92],[-5.45,17.12],[-1.43,17.73],[2.82,17.81],[6.91,17.18],[10.74,16.02],[14.31,14.52],[17.98,12.82],[21.44,10.96]];
+  for(const [i,[x,z]] of bank.entries()){
+   if(!inRing(x,z,path)||inRing(x,z,island))continue;
+   const y=-.44,h=.42+.16*Math.sin(i*.84);
+   s.band(x,z,.252,.181,y+.027,y+.031,0xa9ccca,12);
+   s.band(x,z,.068,.028,y+.018,y+h,0xd8edeb,6);
+   for(let j=0;j<5;j++){
+    const a=2.4*j+i,r=.075+j*.008;
+    s.tops.tri(s.v(x,y+h,z),s.v(x+r*Math.cos(a),y+h*.75,z+r*Math.sin(a)),s.v(x+1.62*r*Math.cos(a),y+.042,z+1.62*r*Math.sin(a)),0xc2dcde,undefined,s.i)
+   }
+  }
+ }
+ // Round red tables on the paved apron behind the curtain-wall return.
+ for(let [x,z] of [[4.64,-10.24],[9.06,-12.34],[13.42,-13.51]]){
+  const red=0xb44439;
+  s.post(x,-.294,z,.07,.751,slate);
+  s.post(x,.088,z,.617,.075,red);
+  for(let i=0;i<4;i++){
+   const t=i*PI*.5+.41,u=x+Math.cos(t)*.873,v=z+Math.sin(t)*.873;
+   s.post(u,-.461,v,.043,.428,alu);s.post(u,-.228,v,.247,.072,red)
+  }
  }
  const entry=setAxis(s,-12.33,-5.71,-.737);
  lobby(entry,0,.33,-.49,8.81,4,steel,0x364e55,3.64);
- entry.box(0,3.77,1.21,9.28,.32,3.3,slate);
+ // Slender tie rods suspend the projecting canopy over the pool edge.
+ entry.box(0,3.77,1.21,9.28,.182,3.3,0x3f565e);
+ for(let x of [-4.49,-3.11,-1.659,1.659,3.11,4.49]){
+  brace(entry,[x,3.88,2.78],[x,5.84,-.234],.038,steel,5);
+  entry.box(x,3.886,1.213,.069,.093,3.284,steel)
+ }
  entry.sign('S C H O O L   O F   A R T,   D E S I G N   &   M E D I A',0,4.69,.62,12.41,1.33);
  for(let t of [-1,1])entry.post(t*4.09,1.67,2.3,.093,4.05,steel);
  const approach=setAxis(s,38.42,-9.42,-2.023);

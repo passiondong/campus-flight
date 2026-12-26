@@ -61,7 +61,7 @@ const PedestrianSpace={
     }else give(p.x,p.z,min+.033)
    }
   }
-  t.wait=!!(t.inTalk||t.greeting>0||stop);
+  t.wait=!!(t.inTalk||t.partnerWait||t.greeting>0||stop);
   t.glance=walking&&Math.abs(eye.y-y-1.78)<1.3&&(eye.x-x)**2+(eye.z-z)**2<3.82**2||reaction&&stop;
   let bias=left;
   if(!t.inTalk&&!t.greeting&&(Math.abs(need)>.001||Math.abs(left)>.001)){

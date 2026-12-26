@@ -3,14 +3,16 @@
 // All fits are real garment meshes on the same joints as the wearer. Only
 // the player carries the extra slots. Crowd rigs still swap two sets.
 const Atelier=(()=>{
- const names=['随季','日常','训练','正装','冬装','复古球衫','都市针织','机能工装','水洗丹宁'];
- const ids=['auto','daily','sport','smart','winter','club','studio','utility','denim'];
+ const names=['随季','日常','训练','正装','冬装','复古球衫','都市针织','机能工装','水洗丹宁','学院风','网球装','假日海岸','健身背心','律动训练','礼服西装','篮球球衣','乐队短袖'];
+ const ids=['auto','daily','sport','smart','winter','club','studio','utility','denim','ivy','tennis','coast','lift','track','noir','varsity','gig'];
  const choices=['','pieces','sport','smart','coats',...ids.slice(5)];
  function active(p){
   if(p?.outfit!=null)return p.outfit;
   return (p?.self||p?.styling)&&typeof PlayerStyle!=='undefined'?PlayerStyle.outfit||0:0
  }
- const where=(i,indoor)=>i||(snowAmount.value&&!indoor?4:1);
+ const signature={ning:14,ye:9,jay:15,maya:10,shen:14,lin:10,lan:11,kai:12,hong:14,ku:15,zhan:15,fei:14};
+ const where=(i,indoor,fit)=>i||(snowAmount.value&&!indoor?4:signature[fit]||1);
+ const training=i=>i===11||i===12||i===13||i===15;
  async function load(w,decode){
   if(!CFAssets['looks.bin'])return;
   const data=await PackedMesh.data('looks.bin'),dv=new DataView(data);
@@ -55,13 +57,15 @@ const Atelier=(()=>{
    w.materials.set(name,m)
   }))
  }
- function* pieces(spec,complete){
+ function* pieces(spec,complete,fixed=0){
+  const slotOnly=training(fixed)?11:fixed;
   for(const [tag,g] of spec.pieces){
    const base=tag.endsWith('-skin')||tag.startsWith('shoes');
-   yield [tag,g,base?0:1]
+   if(base||!slotOnly||slotOnly===1)yield [tag,g,base?0:1]
   }
-  if(complete&&typeof Collection!=='undefined')Collection.cut(spec);
+  if(complete&&typeof Collection!=='undefined')Collection.cut(spec,choices[slotOnly]);
   for(let slot=complete?2:4;slot<=(complete?choices.length-1:4);slot++){
+   if(slotOnly&&slot!==4&&slot!==slotOnly)continue;
    for(const [tag,g] of spec[choices[slot]]||[])yield [tag,g,slot]
   }
  }
@@ -75,15 +79,15 @@ const Atelier=(()=>{
  }
  function change(a,p){
   if(!a.layers)return;
-  const code=active(p),id=where(code,p?.indoor);
-  const slot=a.layers.some(part=>part.slot===id)?id:1;
+  const code=active(p),id=where(code,p?.indoor,(a.custom||a.field)&&(p?.self||p?.styling)?a.guest||a.fit:null);
+  const slot=a.layers.some(part=>part.slot===(training(id)?11:id))?id:1;
   if(slot===a.outfit)return;
   a.outfit=slot;a.cold=slot===4;a.contactPads=null;
   (a.wearSlot??={value:slot}).value=slot;
   (a.thermal??={value:0}).value=a.cold?1:0;
   if(a.gear&&a.owner)StudentGear.dress(a,a.owner,a.cold);
-  for(const {obj,slot:s}of a.layers)obj.visible=s===slot;
-  if(a.sportsGear)for(const o of a.sportsGear)o.visible=!a.simple&&(slot===1||slot===2&&a.fit==='kai')
+  for(const {obj,slot:s}of a.layers)obj.visible=s===(training(slot)?11:slot);
+  if(a.sportsGear)for(const o of a.sportsGear)o.visible=!a.simple&&(slot===1||(slot===2||slot===12||slot===13)&&a.fit==='kai')
  }
  const suit=`
     // Matte wool with a subtle herringbone, bright cuffs and a ribbed tie.
@@ -188,5 +192,5 @@ const Atelier=(()=>{
   if(name==='male_elegantsuit01')return suit;
   return 'bool cropped='+(name==='female_sportsuit01'?'true':'false')+';\n'+activewear
  }
- return {names,ids,active,where,load,pieces,layer,accessory,change,fabric}
+ return {names,ids,active,where,training,load,pieces,layer,accessory,change,fabric}
 })();

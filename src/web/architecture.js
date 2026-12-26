@@ -53,7 +53,7 @@ class Site {
  sign(text,x,y,z,w,h,color='#fff2dd',side=0){
   const labelWidth=clamp(Math.round(w/h*160),136,1376);
   let ctx=canvas(labelWidth,160);ctx.font='700 117px "Microsoft YaHei UI",sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
-  ctx.fillStyle=color;ctx.shadowColor='#0008';ctx.shadowBlur=5;ctx.shadowOffsetY=4;ctx.fillText(text,labelWidth*.5,83,labelWidth*.955);
+  ctx.fillStyle=color;ctx.shadowColor='#0008';ctx.shadowBlur=5;ctx.shadowOffsetY=4;if(!StoneNames.render(ctx,text,labelWidth,160,color))ctx.fillText(text,labelWidth*.5,83,labelWidth*.955);
   let o=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture(ctx),transparent:true,depthWrite:false,side:T.FrontSide}),false,false);
   o.position.set(...this.v(x,y,z));o.rotation.y=-this.angle+side
  }

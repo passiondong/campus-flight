@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091615">
+<title>沿着照片走进校园 · 云游校园</title>
+<meta name="description" content="从九龙湖九曲桥、西电钟塔到新国大 E4 和南洋理工 The Hive。拖动分隔线，看看公开照片给三维校园带来的变化。">
+<style>
+:root{color-scheme:dark;--mint:#a2f5cf;--stroke:#314541;--sub:#aec2bd;--panel:#102321;--white:#eff8f3}
+*{box-sizing:border-box}
+body{margin:0;background:#091615;color:var(--white);font:15px/1.62 system-ui,"Microsoft YaHei UI","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+a,button{color:inherit;font:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button{border:0;padding:0;background:none}
+a:hover,button:hover{color:var(--mint)}
+:focus-visible{outline:3px solid #fbd486;outline-offset:4px}
+h1,h2,p{margin:0}
+.wrap{width:min(1440px,92%);margin:0 auto}
+header,nav,.chooser,.route,.place,.choose,.more,footer,.foot,.mast,.note,.split{display:flex;align-items:center}
+header{height:78px;justify-content:space-between;border-bottom:1px solid var(--stroke)}
+.home{display:flex;align-items:center;font-size:19px;font-weight:650;gap:10px;white-space:nowrap}
+.home svg{color:var(--mint);width:30px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
+nav{gap:26px;color:#c4d6d0}
+.mast{justify-content:space-between;gap:15px;margin:clamp(24px,4vh,51px) 0 clamp(20px,3vh,30px)}
+h1{font-size:clamp(28px,2.5vw,46px);line-height:1.3;letter-spacing:.01em;font-weight:640}
+.label{font:600 11px/1.38 "Segoe UI",system-ui,sans-serif;letter-spacing:.18em;color:var(--mint);margin:0 0 9px}
+.chooser{padding:5px;border:1px solid var(--stroke);border-radius:16px;background:#0e211e;gap:4px}
+.chooser button{display:flex;align-items:baseline;justify-content:center;gap:9px;font-size:16px;font-weight:600;border-radius:11px;padding:10px clamp(14px,1.55vw,23px);white-space:nowrap}
+.chooser span{font-size:12px;color:var(--sub);font-weight:450}
+.chooser [aria-pressed=true]{background:var(--mint);color:#11251f}
+.chooser [aria-pressed=true] span{color:#214e3a}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,27vw,418px);gap:clamp(18px,2vw,36px);align-items:stretch}
+.canvas{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;aspect-ratio:16/9;--left:36%;-webkit-user-select:none;user-select:none;background:#1c302c;box-shadow:inset 0 0 0 1px #ffffff12;color:white;cursor:ew-resize}
+.canvas>img,.canvas input{position:absolute;width:100%;height:100%;inset:0;display:block;margin:0}
+.canvas>img{object-fit:cover;pointer-events:none;transition:opacity .1s}
+.canvas.wait>img{opacity:.47}
+#oldPic{clip-path:inset(0 calc(100% - var(--left)) 0 0)}
+.canvas input{z-index:6;opacity:0;cursor:inherit;-webkit-appearance:none;appearance:none;touch-action:pan-y;outline:none}
+.canvas input::-webkit-slider-thumb{height:48px;width:1px;appearance:none}
+.canvas input::-moz-range-thumb{height:48px;width:1px;border:0}
+.canvas:focus-within{outline:3px solid var(--mint);outline-offset:3px}
+.split{position:absolute;justify-content:center;left:var(--left);top:0;height:100%;transform:translateX(-50%);width:2px;background:white;box-shadow:0 0 7px #0a161261}
+.split span{display:grid;place-content:center;flex:none;width:42px;height:42px;border:2px solid white;background:#102521c7;border-radius:50%;box-shadow:0 3px 20px #09141442}
+.split svg,.enter svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{position:absolute;top:16px;padding:5px 11px;background:#0b211bcc;backdrop-filter:blur(9px);font-size:13px;font-weight:600;border-radius:8px}
+.early{left:16px}.latest{right:16px;color:var(--mint)}
+.note{justify-content:space-between;color:var(--sub);font-size:13px;margin:11px 1px 0;gap:14px}
+.note div{display:flex;gap:18px;align-items:center}
+.note b{font-size:10px;letter-spacing:.11em;padding:0 4px;color:var(--mint)}
+.note button{font-weight:550;white-space:nowrap;padding-block:3px;color:#ddf2ea}
+.note button:hover{color:var(--mint)}
+aside{background:var(--panel);border:1px solid #283d38;border-radius:20px;padding:clamp(21px,2.1vw,34px);display:flex;flex-direction:column;align-items:stretch}
+.place{justify-content:space-between;gap:12px;font-size:12px;color:var(--mint);letter-spacing:.11em;line-height:1.4}
+#number{font-variant-numeric:tabular-nums;font-weight:600;color:#b7c8c2;letter-spacing:.1em}
+h2{margin:clamp(12px,1.55vw,24px) 0 12px;font-size:clamp(23px,1.94vw,32px);line-height:1.3}
+#text{font-size:clamp(14px,1.1vw,17px);line-height:1.92;color:#c4d3cc}
+.more{flex-wrap:wrap;gap:7px 15px;margin:15px 0 24px;font-size:13px}
+.more a{color:var(--mint);border-bottom:1px solid #518971}
+.more a:hover{color:white}
+.route{margin-top:auto;align-items:stretch;flex-direction:column;gap:10px;text-align:center}
+.enter{display:flex;align-items:center;justify-content:center;gap:12px;border-radius:12px;padding:12px 10px;background:var(--mint);color:#122820;font-weight:660}
+.enter svg{width:19px}
+.enter:hover{background:#caffe6;color:#14291d}
+#second{display:block;align-self:center;color:#cee4da;font-size:14px;padding:4px 8px}
+#second:hover{color:var(--mint)}
+.choose{gap:14px;margin:24px 0 12px}
+#stops{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+#stops button{position:relative;border-radius:13px;overflow:hidden;isolation:isolate;aspect-ratio:2.29;text-align:left;padding:12px 13px;display:flex;align-items:flex-end;font-weight:640;color:white;text-shadow:0 2px 5px #000;line-height:1.42}
+#stops button:after{position:absolute;inset:0;content:"";border-radius:inherit;background:linear-gradient(0deg,#021613c7,#06111a00 84%);z-index:-1;box-shadow:inset 0 0 0 1px #ffffff29}
+#stops img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-2}
+#stops [aria-pressed=true]:after{box-shadow:inset 0 0 0 3px var(--mint)}
+#stops button[aria-pressed=true],#stops button:hover{color:var(--mint)}
+#prev,#next{width:41px;height:41px;font:26px/38px system-ui;display:grid;place-content:center;border:1px solid var(--stroke);border-radius:50%;background:#142723}
+footer{margin-top:30px;gap:15px;justify-content:space-between;padding:21px 0 31px;border-top:1px solid var(--stroke);color:#90a9a1;font-size:13px}
+footer a{white-space:nowrap;color:var(--sub)}
+@media(max-width:1100px){#stops button{aspect-ratio:1.94;font-size:14px}.layout{gap:14px}.choose,#stops{gap:10px}.mast{margin:23px 0}.note{font-size:12px}.note div{gap:10px}aside{padding:20px}}
+@media(max-width:943px){
+ .layout{grid-template-columns:1fr;gap:15px}.mast{align-items:flex-start;flex-direction:column;gap:16px}.chooser{width:100%}.chooser button{flex:1}
+ aside{display:grid;grid-template-columns:minmax(0,1fr) 210px;column-gap:24px}
+ .place,h2,#text,.more{grid-column:1}.route{grid-column:2;grid-row:1 / 5;align-self:center;margin:0}.more{margin-bottom:0}
+ nav{gap:17px}header{height:65px}.choose{margin-top:15px}.canvas{border-radius:16px}
+ #prev,#next{display:none}h2{margin:9px 0}
+}
+@media(max-width:636px){
+ header{font-size:14px;height:59px}.home{font-size:17px;gap:5px}.home svg{width:25px}nav{gap:14px}nav a:nth-child(2){display:none}
+ .mast{margin:19px 0 12px;gap:14px}h1{font-size:25px}.label{font-size:10px;margin-bottom:4px}
+ .chooser{padding:4px;border-radius:12px}.chooser button{gap:7px;padding:9px 3px;border-radius:9px;font-size:14px}.chooser span{font-size:11px}
+ aside{display:flex;padding:18px;border-radius:15px}
+ .route{width:100%;flex-direction:row;align-items:center;gap:12px;text-align:center}.enter{flex:1;font-size:14px;padding:9px 5px;gap:6px}.more{margin:10px 0 17px}
+ #second{padding:3px;font-size:13px}#text{line-height:1.78}h2{font-size:21px}
+ .note{font-size:12px;gap:7px;margin-top:7px}.note span{display:none}.note div{justify-content:space-between;width:100%}
+ .tag{font-size:11px;top:9px;padding:3px 7px;border-radius:6px}.early{left:8px}.latest{right:8px}.split span{width:34px;height:34px}
+ .layout{gap:7px}.canvas{border-radius:13px}
+ #stops{gap:9px;grid-template-columns:repeat(6,minmax(0,1fr))}
+ #stops button{grid-column:span 2;aspect-ratio:1.58;font-size:13px;padding:9px}
+ #stops button:nth-child(n+4){grid-column:span 3;aspect-ratio:2.3}
+ footer{display:block;margin-top:19px;padding:15px 0 24px;font-size:12px}footer a{display:inline-block;margin:9px 0}
+}
+@media(max-width:380px){.chooser button{flex-direction:column;align-items:center;gap:1px}.route{flex-wrap:wrap}#second{font-size:12px}#stops button{font-size:12px;padding:7px}.note{font-size:11px}nav{gap:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.chooser{gap:3px}
+.chooser button{padding-inline:clamp(11px,1.2vw,23px);font-size:15px}
+@media(min-width:944px) and (max-width:1230px){.chooser button span{display:none}.chooser button{font-size:14px}}
+@media(max-width:943px){.chooser button{padding-inline:8px;gap:6px}.chooser button,.chooser span{font-size:14px}.chooser span{font-size:11px}}
+@media(max-width:840px){.chooser button span{display:none}}
+@media(max-width:674px){
+ .chooser{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .chooser button{padding:8px 2px;flex-direction:row;gap:7px;font-size:13.5px}
+ .chooser span{font-size:10px;display:inline}
+}
+@media(max-width:357px){.chooser button span{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 10 16 3 29 10 16 17Z M5 16 16 22 27 16 M5 22 16 28 27 22"/></svg>云游校园</a>
+ <nav aria-label="导航"><a href="index.html">出发页</a><a href="atlas.html">四校地图</a><a href="sources.html">实景来源</a></nav>
+</header>
+<main>
+ <div class="mast">
+  <div><div class="label">FIELD NOTES &nbsp; / &nbsp; VOL. 01</div><h1>沿着照片走进校园</h1></div>
+  <div class="chooser" role="group" aria-label="选择校园">
+   <button id="seu">东南大学 <span>九龙湖</span></button>
+   <button id="xdu">西安电子科技大学 <span>南校区</span></button>
+   <button id="nus">新加坡国立大学 <span>肯特岗</span></button>
+   <button id="ntu">南洋理工大学 <span>云南园</span></button>
+  </div>
+ </div>
+ <div class="layout">
+  <div>
+   <div id="view" class="canvas wait">
+    <img id="newPic" alt="更新后的场景">
+    <img id="oldPic" alt="更新前的场景">
+    <div class="split"><span><svg viewBox="0 0 24 24"><path d="m9 8-4 4 4 4m6-8 4 4-4 4"/></svg></span></div>
+    <div class="tag early" id="early">改造前</div><div class="tag latest" id="late">改造后</div>
+    <input type="range" min="0" max="100" value="36" id="compare" aria-label="拖动分隔线，对比改造前后的游戏画面">
+   </div>
+   <div class="note"><span>游戏同机位截图</span><div><button id="past">只看改造前</button><button id="center">↔ 拖动对比</button><button id="now">只看改造后</button></div></div>
+  </div>
+  <aside aria-live="polite">
+   <div class="place"><span id="place"></span><span id="number"></span></div>
+   <h2 id="name"></h2>
+   <p id="text"></p>
+   <div class="more" id="refs"></div>
+   <div class="route">
+    <a class="enter" id="walk"><span id="go"></span><svg viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+    <a id="second"></a>
+   </div>
+  </aside>
+ </div>
+ <div class="choose">
+  <button type="button" id="prev" aria-label="上一处">‹</button>
+  <div id="stops" role="group" aria-label="对照地点"></div>
+  <button type="button" id="next" aria-label="下一处">›</button>
+ </div>
+</main>
+<footer><span>左右两张均为游戏截图。建筑尺寸与细部根据公开影像估算，室内以游览为主。原始照片请见各处的来源链接。</span><a href="index.html#wardrobe">挑选角色再出发 ↗</a></footer>
+</div>
+<script>
+
+'use strict';
+const $=id=>document.getElementById(id);
+const photos={
+ bridge:['桥面改造图','https://www.sohu.com/a/146569915_741845'],
+ southeast:['校园影集','https://smse.seu.edu.cn/_t637/xyfg/listm.htm'],
+ library:['东大基金会','https://seuef.seu.edu.cn/1012/'],
+ winter:['东大校友会','https://seuaa.seu.edu.cn/2023/1228/c51495a477424/pagem.htm'],
+ hall:['场馆照片','https://seuef.seu.edu.cn/1014/list.htm'],
+ square:['广场航拍','https://www.sohu.com/a/833842384_100189681'],
+ south:['西电校园风景','https://www.xidian.edu.cn/xxgk/xydy/xyfj/5.htm'],
+ steps:['钟塔近景','https://talent.sciencenet.cn/index.php?s=Info%2Findex%2Fid%2F22300'],
+ gate:['校名石照片','https://dzpx.com/xueli/xiandianzikejidaxue'],
+ motto:['西电新闻网','https://news.xidian.edu.cn/info/1482/197780.htm'],
+ arch:['校园照片','https://www.sohu.com/a/498277119_120093770']
+};
+const locations={seu:'南京　/　九龙湖',xdu:'西安　/　长安',nus:'新加坡　/　肯特岗',ntu:'新加坡　/　云南园'};
+Object.assign(photos,{
+ e4:['AR43 建筑师','https://www.ar43.com/en/projects/faculty-of-engineering-e4-nus/'],
+ e4angle:['转角实拍','https://www.ar43.com/wp-content/uploads/2021/09/C9C4137-1920x1280-1.jpg'],
+ e4inside:['走廊照片','https://www.ar43.com/wp-content/uploads/2021/09/C9C4587-1920x1280-1.jpg'],
+ town:['ERC 西侧实拍','https://www.straitstimes.com/tech/tech-news/nus-to-pilot-sp-groups-digital-solutions-to-improve-energy-efficiency'],
+ townlife:['NUS 宿舍生活','https://blog.nus.edu.sg/reslife/2022/07/19/3-lesser-known-facts-about-utowns-design/'],
+ create:['DP Architects','https://www.dpa.com.sg/projects/createnus-utown/'],
+ books:['NUS 图书馆','https://blog.nus.edu.sg/linus/2023/09/14/a-virtual-peek-inside-our-award-winning-bookbridge/'],
+ bookpress:['联合早报','https://www.zaobao.com.sg/realtime/singapore/story20240815-4494141'],
+ hive:['Heatherwick Studio','https://heatherwick.com/project/learning-hub-the-hive/'],
+ hivewall:['NTU 校园艺术','https://www.ntu.edu.sg/life-at-ntu/museum/campus-art-trail'],
+ gaia:['NTU 商学院','https://www.ntu.edu.sg/business/news-events/news/story-detail/welcome-to-gaia'],
+ interior:['Singapore Architect','https://singaporearchitect.sg/projects/timber-rhythms-exploring-the-new-gaiantu'],
+ entry:['南大牌坊照片','https://thesmartlocal.com/wp-content/uploads/2021/08/image2-min-1.jpg'],
+ gatefront:['南大博物馆','https://www.ntu.edu.sg/life-at-ntu/museum/news/articles/preserving-the-original-nanyang-university-arch-roof-tiles-on-lianhe-zaobao']
+});
+const travel={
+ seu:[
+ ['lake','九曲桥面','湖面上的波纹','沿桥走，脚下的浅灰波纹会顺着折角转弯。花箱移到了透明栏杆旁，水面和远岸从栏杆间露出来。走到长椅前，按 X 或点互动坐下。','bridge','走上九曲桥','riverbend','去桥上坐坐',['southeast','bridge']],
+ ['bend','桥上俯瞰','每一折都能走过去','从正上方看，转折处原先是两段窄桥的拼接。更新后的桥面按岸线展开，栏杆在折点连续相接。顺着路线走到对岸，沿途有九张长椅。','riverbend','从长椅出发','bridge','回到桥头',['southeast','bridge']],
+ ['book','李文正馆','沿南阶走进图书馆','南面台阶通向二层门厅。依照正面与湖畔照片，调整入口玻璃、两侧石栏、绿植和门额的层次。靠近感应门就能进馆。','plaque','去图书馆南门','reflection','隔湖远望',['library','winter']],
+ ['script','南门匾额','檐下的五个金字','在门廊下仰头看，深色匾框与玻璃幕墙分了层。五个金字用了开源书法字形，门上补了吊杆、横梁和楼层指示。','plaque','近看匾额','library','走进馆内',['library','winter']],
+ ['jiao','焦廷标馆','红墙旁的玻璃转角','从人行道看向焦廷标馆，红色墙面和金字立在水平遮阳条前。玻璃后有纵向分格，檐下留出入口，路边停了三辆车。','jiao','去焦廷标馆','foyer','到门厅台阶',['hall','southeast']]
+ ],
+ xdu:[
+ ['tower','钟塔广场','朝着钟塔走上台阶','从广场向 D 楼看，钟面随北京时间转动，远处山脊由地形高程数据生成。扇形看台分成九条上行通道，台阶和宽座面有不同的进深。','tower','走到钟塔前','clock','从台阶起步',['square','south']],
+ ['rise','礼仪广场','把视线移到看台侧面','斜看扇形看台，能分清每一排石座和中间的步级。走上去，在两侧架空体量之间穿过玻璃雨棚，看看后方的连廊。','forum','进入礼仪广场','atrium','去钟塔连廊',['steps','square']],
+ ['gate','东门校名石','从东门读起','校名石换成前浅后深的多面石体，表面有细小的色差和颗粒。红色校名改用开源书法字形，补上两侧乔木、矮篱和地灯。','east','去东门','stone','看题词石',['gate','south']],
+ ['stone','广场题词石','从花坛望向题词石','沿东门中轴往里看，立石前有花坛，两侧是红色石基上的浅色景观柱。走到石前可以看到「全心全意为人民服务」的题词。','stone','走到题词石前','east','回到校名石',['arch','motto']],
+ ['court','东门中轴','门前的两座石刻','从上方看，校名石和广场内的题词石分列中轴两段。广场两边补了十二根景观柱。沿中间的人行道，可以走到教学区。','east','从校名石出发','stone','到广场中间',['arch','gate']]
+ ],
+ nus:[
+ ['e4','E4 庭院','从庭院到七楼','入口上方的楼名、浅色方柱和草缝铺地按庭院照片重排。左边新加的外梯可步行至二层。要去 E4-07-06，沿正门进楼，按 X 选七层。','e4','从 E4 庭院出发','e40706','七楼走廊',['e4','e4inside']],
+ ['e4-oblique','铝折板','阳光下的折面','从转角看，前后两排折板之间露出深色的玻璃和支架。主翼分成九个开间，做了 27 条交替转向的铝折板。走廊内补了管线、吊架和密排竖栏。','e4','去 E4 庭院','office','进入办公室',['e4angle','e4']],
+ ['erc','ERC 雨棚','草坪那头的长檐','从 Town Green 往北走，圆角玻璃幕墙下方是连贯的檐口。柱脚、木色内衬、金属包边和通透的首层围出一排可以歇脚的座位。','erc','去 ERC','terrace','到学习露台',['townlife','town']],
+ ['create','CREATE','从草地看玻璃塔楼','对照建筑师的照片，把高楼的玻璃、浅色外框和遮阳格栅分开。低楼檐口向广场挑出，步行路径仍然贯通。','create','去 CREATE','green','去草坪',['create','townlife']],
+ ['books','中央图书馆','从 BookBridge 入馆','入口的文字缩到两扇门之间，换上深色的侧窗和门框。沿着坡道走到桥头，近看透光格栅，再穿过移门到阅览区。','books','去 BookBridge','central','到中央图书馆',['books','bookpress']]
+ ],
+ ntu:[
+ ['hive','The Hive','圆塔下的入口','圆塔下方让出开放的步行空间，沿缓坡穿过支柱能直达中庭。抬头看，浅褐色的混凝土板沿塔身分层，窗带藏在深处。','hive','走向 The Hive','gaia','去 Gaia',['hive','hivewall']],
+ ['hive-court','采光中庭','在塔群中间抬头','从入口走入挑空的中庭，沿弧线可以看到细栏杆和错落的种植槽。每层退台之间留出缝隙，玻璃顶的放射线汇向天井中央。','hive','走进中庭','garden','去云南园',['hive','hivewall']],
+ ['gaia','Gaia 中庭','木门架下的长廊','从入口往里看，木门架、跨层连桥、浅双坡玻璃顶和白色竖栏把中庭分成明暗交替的段落。沿桌椅旁的通道可以一直往里走。','gaia','走进 Gaia','hive','回到圆塔',['interior','gaia']],
+ ['gaia-east','Gaia 东坡','顺着坡地展开','东侧车道比主要楼面低。沿坡增设种植台，收回入口台阶，给车道留出空间。雨棚下保留 Wee Cho Yaw Plaza 的楼名。','gaia','去商学院','garden','到南大牌坊',['gaia','interior']],
+ ['yun','南大牌坊','看屋脊上的弧线','沿云南园里的小径靠近牌坊，能看到白色立柱、浅褐柱脚、三段屋脊和门楣花饰。牌坊上的四个字按从右往左的顺序排列。','garden','走到牌坊前','hive','去 The Hive',['entry','gatefront']]
+ ]
+};
+let campus='',index=0,request=0;
+const img=(id,suffix)=>'gallery/district/'+id+'-'+suffix+'.webp';
+function shareRoute(key,where){return 'CampusFlight.html?walk='+where+(where==='riverbend'?'&avatar=on':'')+'#'+key}
+function slide(v){
+ $('compare').value=v;
+ $('view').style.setProperty('--left',v+'%');
+ $('early').hidden=v<21;$('late').hidden=v>79;
+ $('compare').setAttribute('aria-valuetext','改造前 '+v+'%，改造后 '+(100-v)+'%');
+}
+function list(key){
+ const content=travel[key];
+ $('stops').replaceChildren(...content.map(([id,n],i)=>{
+  const b=document.createElement('button'),photo=document.createElement('img');
+  photo.alt='';photo.src=img(id,'new');photo.decoding='async';
+  b.append(photo,n);b.type='button';b.onclick=()=>choose(key,i);
+  return b
+ }));
+ for(const k of Object.keys(travel))$(k).setAttribute('aria-pressed',String(k===key));
+}
+function choose(key,n,save=true){
+ if(campus!==key)list(key);
+ campus=key;const all=travel[key];index=(n+all.length)%all.length;
+ const [id,short,title,text,one,a,two,b,links]=all[index];
+ if(save)try{history.replaceState(null,'','#'+id)}catch{}
+ $('place').textContent=locations[key];
+ $('number').textContent='0'+(index+1)+'　/　0'+all.length;
+ $('name').textContent=title;$('text').textContent=text;
+ $('refs').replaceChildren(...links.map(k=>{
+   const [title,href]=photos[k],link=document.createElement('a');
+   link.target='_blank';link.rel='noreferrer';link.href=href;link.textContent=title+' ↗';return link
+ }));
+ $('walk').href=shareRoute(key,one);$('go').textContent=a;
+ $('second').href=shareRoute(key,two);$('second').textContent=b+' ↗';
+ [...$('stops').children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+ const r=++request,images=[new Image(),new Image()];
+ $('view').classList.add('wait');
+ images[0].src=img(id,'old');images[1].src=img(id,'new');
+ Promise.all(images.map(i=>i.decode())).then(()=>{
+   if(r!==request)return;
+   for(const [i,pic]of ['oldPic','newPic'].entries()){
+    $(pic).src=images[i].src;$(pic).alt=short+(i?'改造后':'改造前')+'的游戏画面'
+   }
+   $('view').classList.remove('wait')
+ }).catch(()=>{if(r===request)$('text').textContent='图片没有加载成功。请刷新后再试，或直接进入校园。'});
+ slide(36)
+}
+function locate(){
+ const hash=location.hash.slice(1);
+ for(const [key,stops]of Object.entries(travel)){
+  let i=stops.findIndex(([id])=>id===hash);
+  if(i>=0||hash===key)return choose(key,Math.max(i,0),false)
+ }
+ choose('seu',0,false)
+}
+$('compare').oninput=event=>slide(Number(event.currentTarget.value));
+$('past').onclick=()=>slide(100);$('now').onclick=()=>slide(0);$('center').onclick=()=>slide(50);
+$('prev').onclick=()=>choose(campus,index-1);$('next').onclick=()=>choose(campus,index+1);
+for(const key of Object.keys(travel))$(key).onclick=()=>choose(key,0);
+window.addEventListener('hashchange',locate);locate();
+</script>
+</body></html>

@@ -54,6 +54,7 @@ function bridges(f){
   if(!['walk','road','fence','wall','hedge'].includes(mode))continue;
   const path=segments(pts),{length,at}=path;
   if(length<1)continue;
+  if(Jiuqu.matches(name)){Jiuqu.build(f,foot,pts,path);continue}
   const road=mode==='road',walk=mode==='walk',fence=!road&&!walk;
   if(road&&length>3)paths.push(path);
   if(flag===1||walk&&flag===2||fence){

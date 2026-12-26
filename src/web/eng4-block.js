@@ -28,29 +28,45 @@ const E4Block=(()=>{
  // through to the railing. Dots are faded at sub-pixel size.
  function veil(s){
   const blades=new Batch(),returns=new Batch();
-  function row(f,x0,x1,z,lo,n,step=2.237,wide=1){
+  // Three ribbons to a structural bay. Their narrow hems leave actual
+  // gaps. The alternating rake and triangular ends follow AR43 / C9C4137.
+  function row(f,x0,x1,z,lo,n,step=2.515){
    const N=Math.max(1,Math.round((x1-x0)/step)),pitch=(x1-x0)/N;
-   const alt=[0,.64,1.01,1.7,2.05,2.71,3.05,3.72,4.07,4.74,5.08,5.73,6];
+   const v=(x,y,d)=>f.v(x,lo+H*y,z+d);
    for(let k=0;k<N;k++){
-    const centre=lerp(x0,x1,(k+.5)/N);
-    for(let j=0;j<alt.length-1;j++){
-     const v=(h,idx,s1)=>{
-      const t=idx%4,q=t===1||t===2?1:0;
-      const x=centre+((q-.52)*.38+(.5-s1)*pitch*.363)*wide;
-      const d=z+.294+(1-s1)*(.71+q*.37)*wide+q*.24;
-      return f.v(x,lo+(n/6)*h*H,d)
-     };
-     const a=v(alt[j],j,0),b=v(alt[j],j,1),d=v(alt[j+1],j+1,0),e=v(alt[j+1],j+1,1);
-     const l=(alt[j+1]-alt[j])*n/6*H;
-     blades.quad(a,b,e,d,j%2?0xaeb1b3:k%5?0xd1d3d5:0xc9cbcd,1.68,l,f.i);
-     const re=(i,h)=>f.v(centre+pitch*.178*wide,lo+(n/6)*h*H,z-.235);
-     returns.quad(b,re(j,alt[j]),re(j+1,alt[j+1]),e,0x808789,.74,l,f.i)
+    const x=x0+pitch*(k+.5),w=.218*pitch;
+    const section=(j,y)=>{
+     const sign=j%2?1:-1,mid=x+sign*.173*pitch;
+     return [v(mid-w,y,.98+sign*.34),v(mid+w,y,.98-sign*.34)]
+    };
+    let tip=v(x+.33,-.047,.12),prev;
+    const face=(a,b,h,col)=>{
+     const [l,r]=a,[L,R]=b;
+     blades.quad(l,r,R,L,col,1.284,h,f.i);
+     // The folded edge is a short return, not a web to the balcony.
+     const hem=p=>[p[0]+f.s*.103,p[1],p[2]-f.c*.103];
+     returns.quad(l,L,hem(L),hem(l),0x71797f,h,.103,f.i);
+     returns.quad(R,r,hem(r),hem(R),0x858c90,h,.103,f.i)
+    };
+    for(let j=0;j<n;j++){
+     const a=section(j,j+.316),b=section(j,j+.883);
+     if(j===0)blades.tri(tip,a[1],a[0],0xc2c6c8,[1.1,0,1.28,1.41,0,1.41],f.i);
+     else face(prev,a,H*.433,j%2?0xbfc5c7:0xa3aaae);
+     face(a,b,H*.567,j%2?0xe3e4e1:0xd9dbdb);
+     prev=b;
+     // Bracket fixed to the slab edge, with a short vertical carrier.
+     const u=x+(j%2?1:-1)*.173*pitch;
+     f.box(u,lo+j*H+.044,z+.336,.078,.093,.817,gun);
+     f.box(u,lo+(j+.167)*H,z+.723,.069,H*.37,.092,0x737e83)
     }
+    tip=v(x-.515,n+.212,1.092);
+    blades.tri(prev[0],prev[1],tip,0xd1d3d2,[0,0,1.28,0,.12,1.47],f.i);
+    f.box(x,lo+n*H-.165,z+.428,.078,.086,.966,gun)
    }
   }
   function finish(){
    const mat=new T.MeshStandardMaterial({color:0xffffff,side:T.DoubleSide,vertexColors:true,roughness:.51,metalness:.24,envMapIntensity:.42});
-   mat.customProgramCacheKey=()=> 'engineering-perf-2';
+   mat.customProgramCacheKey=()=> 'engineering-perf-3';
    mat.onBeforeCompile=g=>{
     g.vertexShader='varying vec2 foldUV;\n'+g.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfoldUV=uv;');
     g.fragmentShader='varying vec2 foldUV;\n'+g.fragmentShader.replace('#include <color_fragment>',String.raw`
@@ -60,7 +76,9 @@ const E4Block=(()=>{
      float small=1.-smoothstep(.21,1.02,aa);
      float dist=length(fract(pitchUV)-.5);
      float disk=1.-smoothstep(.155,.226+min(aa,.81)*.38,dist);
-     float hole=mix(.176,disk,small);
+     float hole=mix(.156,disk,small);
+     float edgeDist=min(foldUV.x,abs(1.284-foldUV.x));
+     hole*=smoothstep(.008,.038,edgeDist+min(.08,aa*.01));
      if(hole>.76)discard;
      diffuseColor.rgb*=1.-hole*.64;
     `)
@@ -109,22 +127,43 @@ const E4Block=(()=>{
    for(const [a,b] of [[-30.4,-23.66],[-17.14,-14.58],[-9.42,38.19]])
     s.box((a+b)/2,level-.189,11.99,b-a,.26,2.83,j===1?ocre:0xd3d5d3);
    if(j===8)continue;
-   for(let i=0;i<=9;i++){
+   if(j<2)for(let i of [0,4,6,8]){
     const X=-30.05+i*7.543;
-    if(j===0&&Math.abs(X+12)<4.5)continue;
-    if(j<2)s.box(X,level+H*.5,18.11,.629,H,.624,shell);
-    else s.box(X,level+H*.5,17.784,.326,H,.352,shell)
+    s.box(X,level+H*.5,18.075,.76,H,.815,shell)
    }
   }
   // Local support to the sloping approach; open colonnade to the south.
   s.block(core,13.895,half*2,9.52,-3.04,datum+3.04,0,0xb2afa6,0xcbc8c1);
-  s.box(core,y(2)-.39,13.676,half*2,.684,.527,ocre);
-  for(const [a,b] of [[-30.4,-23.76],[-8.97,38.24]]){
-   const x=(a+b)/2,w=b-a;
-   s.box(x,y(2)+.53,13.641,w,1.109,.491,shell);
-   s.box(x,y(2)+2.861,13.42,w,1.494,.59,shell);
-   s.box(x,y(2)+1.67,13.331,w,1.159,.124,0x415761);
-   for(let u=a;u<b;u+=1.551)s.box(u,y(2)+1.674,13.474,.066,1.21,.14,0x344047)
+  // Carry the ledger at both sides of the open lift lobby, behind
+  // the stair returns. Keep clear of the two ground-level thresholds.
+  for(let x of [-17.695,-6.289,22.852]){
+   s.box(x,datum+H*.5,17.297,.589,H,.739,white);
+   s.box(x,datum+.149,17.297,.618,.298,.765,0xadaea7)
+  }
+  s.box(22.852,y(2)+H*.5,17.233,.498,H,.701,white);
+  // Recessed, glazed first gallery over the open pilotis. Solid sill,
+  // amber beam and the name all belong to the same recessed plane.
+  for(const [a,b] of [[-24.6,22.65],[23.07,37.85]]){
+   const x=(a+b)*.5,w=b-a,lo=y(2);
+   s.box(x,lo-.394,17.214,w,.574,.721,0xd59c23);
+   s.box(x,lo+.514,17.163,w,1.139,.473,white);
+   s.box(x,lo+2.973,17.163,w,1.167,.473,shell);
+   s.box(x,lo+1.73,17.163,w,1.328,.123,0x354e55);
+   for(let side of [-1,1])s.box(x,lo+1.739+side*.675,17.29,w,.074,.364,gun);
+   const bays=Math.round(w/1.735);
+   for(let k=0;k<bays;k++){
+    const u=a+w*k/bays;
+    s.box(u,lo+1.73,17.169,.059,1.371,.271,0x283b43);
+    s.box(u+w/(2*bays),lo+2.134,17.235,w/bays-.075,.443,.021,k%4===0?0x527076:0x46656e)
+   }
+  }
+  // Keep the exposed west stair landing and the link at the east end open.
+  s.box(-12,y(2)+.374,17.425,11.61,.04,.073,0xb2b4ae);
+  s.sign('ENGINEERING  4',-12,y(2)+.69,17.446,7.54,.695,'#202731');
+  for(let j=2;j<=8;j++){
+   const h=y(j+1);
+   s.box(core,h-.178,18.881,68.571,.436,.116,0x848888);
+   s.box(core,h-.386,18.825,68.554,.041,.196,0x454f52)
   }
   // A clear two-flight staircase is visible through the lower colonnade.
   // Side wings and junction to the West. Local axes match the angle in plan.
@@ -140,14 +179,14 @@ const E4Block=(()=>{
   W.block(-36.12,-3.75,16.48,11.327,-3.11,top+3.11,8,0xcaced0,shadow,2);
   screenSide(W,veilMesh,58.52,10.477);
   screenSide(setAxis(W,0,0,PI),veilMesh,56.73,10.516);
-  s.mass([[-40.4,11.1],[-30.61,-7.49],[-25.26,-2.11],[-25.26,13.39],[-31.1,17.85]],-.82,top+.82,8,0xeae8e1,0xb1b0ae,2);
+  s.mass([[-40.4,11.1],[-30.61,-7.49],[-25.26,-2.11],[-27.12,13.39],[-31.1,16.17]],-.82,top+.82,8,0xeae8e1,0xb1b0ae,2);
   // Steel joint and a thin roof fascia along the two roof decks.
   for(let i=0;i<=8;i++){
    const h=y(i+1);
    s.box(-32.04,h-.14,17.778,4.87,.29,2.04,shell,.23);
    if(i<8){
     s.box(38.363,h+H/2,18.879,1.13,H,.88,shell);
-    s.box(-30.023,h+H/2,18.116,.56,H,.655,shell)
+    if(i>=2)s.box(-30.023,h+H/2,18.116,.56,H,.655,shell)
    }
   }
   s.block(3.9,8.185,68.65,21.29,top-.29,.3,0,trim,0xb2b2ae);
@@ -166,8 +205,9 @@ const E4Block=(()=>{
    brace(s,[v,datum+.85,z-.023],[v,y0+.95,z+2.786],.042,gun,9);
    for(let j=0;j<=4;j++)s.post(v,lerp(datum,y0,j/4)+.404,z+j*.687,.039,1.06,gun)
   }
-  s.box(x,y(3)-.599,18.539,17.78,.982,.543,shell);
-  s.sign('ENGINEERING   4',x,y(3)-.604,18.84,9.84,.917,'#232b35');
+  // One thin lip and recessed drip course, leaving the lobby legible.
+  s.box(3.89,y(3)-.353,19.156,68.61,.136,.636,white);
+  s.box(3.89,y(3)-.431,19.392,68.61,.048,.051,gun);
   // Landscape follows the current local heightfield. The approach meets
   // the Engineering Drive 4 grove, with alternate exits at both sides.
   function point(a,b,h=.046){return s.v(a,height(...s.pt(a,b))-s.base+h,b)}
@@ -177,18 +217,18 @@ const E4Block=(()=>{
    const v=20.94+j*.589,w=lerp(4.569,2.469,clamp((j-8)/17,0,1));
    for(let k=-6;k<6;k++){
     const a=x+k*w/6,b=x+(k+1)*w/6;
-    quad(point(a,v),point(b,v),point(b,v+.578),point(a,v+.578),(j+37*k)%7===0?0xaea89e:(k+j)%3?0xc6beb4:0xbcb6ac)
+    quad(point(a,v),point(b,v),point(b,v+.589),point(a,v+.589),(j+37*k)%7===0?0xaea89e:(k+j)%3?0xc6beb4:0xbcb6ac)
    }
    for(let d of [-1,1]){
     let px=x+w*d;
-    quad(point(px,v),point(px+d*.22,v),point(px+d*.22,v+.603),point(px,v+.603),0x777570)
+    quad(point(px,v),point(px+d*.22,v),point(px+d*.22,v+.589),point(px,v+.589),0x777570)
    }
   }
   for(let j=0;j<5;j++){
    const v=21.2+j*.727;
    for(let k=-19;k<=26;k++){
     const u=x+k*.91;
-    if(k>=-5&&k<=4)continue;
+    if(k>=-5&&k<=4||k>=25)continue;
     quad(point(u,v),point(u+.895,v),point(u+.895,v+.708),point(u,v+.708),j===3&&k%2===0?leafGreen:0xb8b1a6)
    }
   }
@@ -199,13 +239,14 @@ const E4Block=(()=>{
    SlopeGarden.bed(s,a-1.64,b+1,a+1.64,b+1,1.35,1.01,0)
   }
   SlopeGarden.bed(s,-7.935,30.61,-7.23,32.6,1.51,.84,1);
-  SlopeGarden.bed(s,-25.51,20.42,-18.3,20.42,1.42,.91,2);
+  SlopeGarden.bed(s,-29.17,22.42,-23.95,22.42,1.37,.77,2);
   SlopeGarden.bed(s,-5.14,20.43,8.95,20.43,1.37,1.11,0);
-  const g=setAxis(s,-17.756,24.796,.075),h=height(g.x,g.z)-s.base;
-  g.box(0,h+1.331,0,.905,2.74,.193,0x1e3a56);
-  g.box(0,h+2.66,.101,.905,.153,.028,0xe98a38);
+  const g=setAxis(s,-18.67,24.796,.075),h=height(g.x,g.z)-s.base;
+  for(let i of [-1,1])g.post(i*.644,h+1.24,0,.052,2.57,0x374f66);
+  g.box(0,h+1.59,0,1.321,2.143,.193,0x214161);
+  g.box(0,h+2.648,.101,1.322,.091,.028,0xe98a38);
   g.sign('E4',0,h+2.253,.119,.739,.66,'#fffdf5');
-  for(let [j,label] of ['ENGINEERING','4  ENGINEERING','DRIVE  3','↑  LIFTS','↑  LEVEL  7'].entries())g.sign(label,0,h+1.74-.213*j,.117,.803,.168,'#f5faf9');
+  for(let [j,label] of ['ENGINEERING','4 ENGINEERING DR 3','↑  LIFTS   /   L7','←  STAIRS','E4-07-06'].entries())g.sign(label,0,h+1.74-.213*j,.117,1.162,.178,'#f5faf9');
   for(let a of [-31.7,7.42]){
    const v=31.6,ground=height(...s.pt(a,v))-s.base;
    s.post(a,ground+1.96,v,.079,4.02,0x50544c);
@@ -234,6 +275,38 @@ const E4Block=(()=>{
       s.tops.tri(pt(f),pt(t),pt(t+.157,d*w,.27+f*.36),col,undefined,s.i)
      }
     }
+   }
+  }
+ }
+ // The old lawn stopped against a 1.8 m plinth under this roof.
+ // Use one plane both for walking and the visible ramp down to E5.
+ function courtRamp(t,x){
+  const a=18.641,b=38.188,w=2.748;
+  const end=height(...t.pt(x,b))-t.base+.06;
+  const surface=v=>lerp(datum,end,clamp((v-a)/(b-a),0,1));
+  const edge=(i,v,d=0)=>t.v(x+i*w/2,surface(v)+d,v);
+  const p=[t.pt(x-w/2,a),t.pt(x+w/2,a),t.pt(x+w/2,b),t.pt(x-w/2,b)];
+  addShape(p,t.base+end-.28,t.base+datum,(u,v)=>t.base+surface(loc(u,v)[1]));
+  for(let j=0;j<16;j++){
+   const z=lerp(a,b,j/16),Z=lerp(a,b,(j+1)/16);
+   t.tops.quad(edge(-1,z),edge(1,z),edge(1,Z),edge(-1,Z),j%4===0?0xbab6ad:0xc8c4ba,1,1,t.i)
+  }
+  for(let i of [-1,1]){
+   const u=x+i*w/2;
+   t.tops.quad(edge(i,a),edge(i,b),edge(i,b,-.28),edge(i,a,-.28),shadow,1,1,t.i);
+   for(let j=0;j<=12;j++){
+    const z=lerp(a,b,j/12),h=surface(z);
+    t.post(u,h+.461,z,.035,.93,gun);
+    if(j%3===0){
+     const low=height(...t.pt(u,z))-t.base-.05;
+     if(h>low+.08)t.box(u-i*.127,(low+h)/2-.02,z,.249,h-low,.24,0x9b9e96)
+    }
+   }
+   for(let h of [.093,.543,.956])brace(t,[u,datum+h,a],[u,end+h,b],h===.093?.074:.038,gun);
+   for(let j=0;j<8;j++){
+    const z=lerp(a,b,j/8),Z=lerp(a,b,(j+1)/8);
+    const strip=[[u-.062,z],[u+.062,z],[u+.062,Z],[u-.062,Z]].map(q=>t.pt(...q));
+    addShape(strip,t.base+surface(Z)-.15,t.base+surface(z)+1.01)
    }
   }
  }
@@ -267,6 +340,15 @@ const E4Block=(()=>{
      t.box(a,(v+h)/2,b,.27,h-v,.27,shell)
     }
    }
+   // Cast channels and a slim rounded cap on the existing mapped canopy.
+   for(const side of [-1,1]){
+    brace(t,[x+side*(w*.5-.24),h+.25,z-d*.5],[x+side*(w*.5-.24),h+.25,z+d*.5],.081,0xc7ccca,8);
+    for(let i=-1;i<=1;i++){
+     const v=z+i*(d*.5-.54);
+     t.box(x+side*(w*.5-.38),h-.312,v,.301,.329,1.63,0xb4b8b6)
+    }
+   }
+   if(!rear&&!link)courtRamp(t,x);
    if(rear)t.box(16.331,3.507,-14.56,5.97,.284,9.27,white,.79);
    return true
   }

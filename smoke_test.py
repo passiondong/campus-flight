@@ -41,12 +41,12 @@ def run():
                 tab.on("response",lambda r:bad.append((r.status,r.url)) if r.status>=400 else None)
                 tab.on("request",lambda r:bad.append(r.url) if r.url.startswith("http") and not r.url.startswith(origin) else None)
                 maps=json.loads((ROOT/"docs/data/index.json").read_text(encoding="utf8"))["maps"]
-                for key,ink,line in product(('ning','ye','jay','maya','shen','lin','lan','kai'),range(8),('daily','style')):
+                for key,ink,line in product(('ning','ye','jay','maya','shen','lin','lan','kai','hong','ku','zhan','fei'),range(8),('daily','style','active','evening')):
                     path=ROOT/'docs/gallery/wardrobe'/f'{line}-{key}-{ink}.webp'
                     with Image.open(path) as img:
                         img.load()
-                        assert img.size==(984,410),path
-                print("All 512 outfit previews decoded",flush=True)
+                        assert img.size==(876,365),path
+                print("All 1536 outfit previews decoded",flush=True)
                 for key,car,season,light in product(maps,("sl63","sedan","sport","suv"),("summer","rain","winter"),("day","gold","night")):
                     path=ROOT/"docs/gallery/garage"/f"{key}-{car}-{season}-{light}.webp"
                     with Image.open(path) as img:
@@ -101,10 +101,16 @@ def run():
                     print(k,"OK",flush=True)
                 tab.goto(origin+"#wardrobe")
                 tab.locator("#portraits [data-name=ye]").click()
+                assert tab.locator('#portraits button').count()==12 and tab.locator('#rack button').count()==16
+                tab.locator('#freshSet').click()
+                tab.locator('#rack [data-look=tennis]').click()
+                assert tab.locator('#rack button:visible').count()==8
+                assert 'outfit=tennis' in tab.locator('#trip-song').get_attribute('href')
+                tab.locator('#dailySet').click()
                 tab.locator("#rack [data-look=denim]").click()
                 tab.locator('#chips [aria-label="紫藤"]').click()
                 tab.select_option("#studioChoice","run")
-                tab.wait_for_function("Array.from(document.querySelectorAll('#rack img')).every(im=>im.naturalWidth===984&&im.src.endsWith('ye-3.webp'))")
+                tab.wait_for_function("Array.from(document.querySelectorAll('#rack button:not([hidden]) img')).every(im=>im.naturalWidth===876&&im.src.endsWith('ye-3.webp'))")
                 for id_,goal in (('studioGo','studio=run'),('trip-e4Room','walk=office'),('trip-seuJiao','walk=jiao')):
                     link=tab.locator('#'+id_).get_attribute('href')
                     assert all(key in link for key in [goal,'player=ye','outfit=denim','tint=3']),link
@@ -138,7 +144,7 @@ def run():
                 assert clip[:2]==[1920,1080] and clip[2]>50,clip
                 print("Video",clip)
                 tab.goto(origin+'expressions.html')
-                for index in range(8):
+                for index in range(12):
                     tab.locator('nav button').nth(index).click()
                     assert tab.evaluate("""async()=>{
                         const panes=Array.from(document.querySelectorAll('.face'))
@@ -150,9 +156,20 @@ def run():
                         }))
                         return pics.length===2&&pics.every(Boolean)
                     }""")
-                assert 'player=kai' in tab.locator('#try').get_attribute('href')
+                assert 'player=fei' in tab.locator('#try').get_attribute('href')
                 print('Expression sheets OK',flush=True)
-                for name in ("","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html"):
+                for k in ('seu','xdu','nus','ntu'):
+                    tab.goto(origin+'district.html#'+k)
+                    for i in range(5):
+                        tab.locator('#stops button').nth(i).click()
+                        tab.wait_for_function("!document.querySelector('#view').classList.contains('wait')")
+                        assert tab.evaluate("['#oldPic','#newPic'].every(s=>document.querySelector(s).naturalWidth===976)")
+                        tab.locator('#compare').press('Home')
+                        tab.locator('#compare').press('ArrowRight')
+                        assert tab.locator('#compare').input_value()=='1'
+                        assert tab.locator('#walk').get_attribute('href').endswith('#'+k)
+                print('Four schools, 20 scene pairs and their links OK')
+                for name in ("","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html"):
                     tab.goto(origin+name)
                     urls=tab.evaluate("""()=>Array.from(document.querySelectorAll('a[href],img[src],video[src]'),x=>x.href||x.src)""")
                     for url in urls:

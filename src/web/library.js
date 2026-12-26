@@ -49,13 +49,13 @@ function makeLibrary(s){
  R.box(0,2.15,13.6,42,4.36,.52,matte);
  R.hit(0,0,13.6,42,4.36,.52);
  R.box(0,9.29,0,42,.31,94,concrete);
- R.box(0,8.907,47.05,13.96,1.18,.23,blue);
+ R.box(0,8.907,47.05,13.96,1.18,.23,0x304247);
  R.box(0,4.08,-47.05,13.96,.59,.25,blue);
  R.part('glass',0,6.93,-47.02,13.75,4.45,.046,0x91b8c5);
  R.hit(0,4.7,-47.02,13.75,4.75,.19);
  for(let i=-3;i<=3;i++)R.box(i*2,6.95,-47.02,.105,4.43,.22,metal);
  R.door(0,low,-47.07,5.92,2.81,-1,'李文正图书馆   ·   北门','LI WENZHENG LIBRARY    /    NORTH ENTRANCE    1F');
- R.door(0,high,47.08,5.92,2.81,1,'南门   ·   二层大厅','SOUTH ENTRANCE    /    LEVEL 2');
+ R.door(0,high,47.08,5.92,2.81,1,'南门   ·   二层大厅','SOUTH ENTRANCE    /    LEVEL 2',true);
  stairway(R,low,high);
  // Ceiling panels, linear lights, support columns and directional cues.
  for(const y of [low,high]){

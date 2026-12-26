@@ -52,6 +52,7 @@ function eastBeds(s){
   let [x,z]=centroid;
   let v=.8867*(z+169.8)-.4627*(x-136.2);
   const center=v>67&&v<79;
+  if(center&&ps.some(([X,Z])=>{const u=(X-136.2)*.8867+(Z+169.8)*.4627;return u>467&&u<509}))continue;
   if(!center&&area>145){
    planted.push([x,z,82,3]);
    if(area>380)planted.push([x+3.7,z-6.3,66,3])
@@ -129,7 +130,7 @@ function eastCourt(s,office){
  }
  for(let j=0;j<8;j++)s.box(x,top+.04,z1+side*(j+.5)*full/8,18.34,.31,.33,trim);
  eastEntry(s,office,x+l-5.5,center);
- if(office)eastBeds(s);
+ if(office){eastBeds(s);eastStones(s)}
  s.box(x,top+.41,center,11.87,.61,full*.62,0xb3c5c8);
  s.box(x,top+.77,center,8.65,.12,full*.56,0x72909f);
  for(let z of [v(36),v(53)])s.box(x+l-2.5,(top-14)*.5,z,.97,top-14,1.06,xSand);

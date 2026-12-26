@@ -2,16 +2,16 @@
 function arterial(x,z){return [136.2+Math.cos(xduAxis)*x-Math.sin(xduAxis)*z,-169.8+Math.sin(xduAxis)*x+Math.cos(xduAxis)*z]}
 function processionGround(c){
  c.save();c.translate(136.2,-169.8);c.rotate(xduAxis);
- c.fillStyle='#d5cebe';c.fillRect(-97.7,-242.61,183,211.63);
- for(let j=0;j<53;j++)road(c,[[-97.6,-242.41+j*4.05],[85.44,-242.41+j*4.05]],.19,'#bbb8ad');
- for(let j=0;j<43;j++)road(c,[[-97.6+j*4.27,-242.5],[-97.6+j*4.27,-31.38]],.15,'#b3ad9e');
+ c.fillStyle='#d5d4cf';c.fillRect(-97.7,-242.61,183,211.63);
+ for(let j=0;j<53;j++)road(c,[[-97.6,-242.41+j*4.05],[85.44,-242.41+j*4.05]],.19,'#c1bfbd');
+ for(let j=0;j<43;j++)road(c,[[-97.6+j*4.27,-242.5],[-97.6+j*4.27,-31.38]],.15,'#c3c2bf');
  // Use the surveyed lawn outlines in the square instead of repainting them as paving.
  c.save();
  c.rotate(-xduAxis);c.translate(-136.2,169.8);
  for(let [mode,ps,,,name,size] of D.areas){
   if(mode!=='grass'||size>700)continue;
   const [x,z]=ps[0][0];
-  if(Math.hypot(x-199,z+291)<185)poly(c,ps,'#85a759','#bbaa99',.49)
+  if(Math.hypot(x-199,z+291)<185)poly(c,ps,'#678947','#bbaa99',.49)
  }
  c.restore();
  for(let j of [-1,1]){
@@ -21,12 +21,24 @@ function processionGround(c){
    c.fillStyle=i%3===0?'#83a74c':'#74924d';
    c.fillRect(begin,z-4.3,28.34,8.6);
    for(let off of [3,14.13,25.3]){
-    planted.push([...arterial(begin+off,z),70+4*(i%4),1])
+    planted.push([...arterial(begin+off,z),96+8*(i%4),1])
    }
    for(let m=0;m<4;m++)road(c,[[begin-7,z-3.1+1.94*m],[begin+35.32,z-3.1+1.94*m]],.39,'#b0aa90')
   }
  }
- for(let i of [-18.16,12.23])road(c,[[i,-242.1],[i,-93]],.66,'#b79980');
+ for(let i of [-18.16,12.23])road(c,[[i,-242.1],[i,-93]],.49,'#b2aeaa');
+ // Alternating sets of bands frame the approach and stop at the lawn.
+ for(let side of [-1,1]){
+  for(let j=0;j<9;j++){
+   const z=-94.22+5.72*j,p=-2.5+side*(j<4?16.52:24);
+   road(c,[[p,z],[-2.5+side*50.3,z]],1.64,'#a39f98');
+   road(c,[[p,z+.12],[-2.5+side*50.3,z+.12]],.56,'#c9c7c3')
+  }
+  for(let j=0;j<21;j++){
+   const x=-2.5+side*(46.91+.368*Math.sin(j*9)),z=-237+j*8.88;
+   planted.push([...arterial(x,z),128+(j*87)%36,1])
+  }
+ }
  c.restore()
 }
 function mast(s,x,z){
@@ -62,76 +74,127 @@ function mast(s,x,z){
  flap.onBeforeRender=()=>{if(phase.value-stamp>.026){stamp=phase.value;update(stamp)}};
  flap.name=D.k==='seu'?'Jiulonghu flag plaza':'Liyi Square flag'
 }
+// The nine radial bays are split between broad limestone seating and
+// stair aisles. Use precisely the same radial transfer for the walking
+// surface and the mesh, including beside the seam at the top landing.
 function fanSteps(s){
- // The semi-circle was classified as water in the base map. University
- // photographs show an amphitheatre, broad landing and a pair of lecture rooms.
- const cx=-2.5,cz=-35.95,grey=0xbdb7a9,dark=0x514e49,marble=0xdedbd2;
- const point=(a,r)=>[cx+r*Math.cos(a),cz-r*Math.sin(a)];
- const pos=(a,r,y)=>s.v(cx+r*Math.cos(a),y,cz-r*Math.sin(a));
- const base=-.45,lo=22.62,span=19.8,steps=33,rise=.155,top=base+rise*steps;
- const slice=(a,b,y,y0,col)=>{
-  for(let i=0;i<52;i++){
-   let m=i*PI/52,n=(i+1)*PI/52;
-   s.tops.quad(pos(m,a,y),pos(n,a,y),pos(n,b,y),pos(m,b,y),col,1,1,s.i);
-   if(y!==y0)s.tops.quad(pos(m,b,y),pos(n,b,y),pos(n,b,y0),pos(m,b,y0),0x948976,1,1,s.i)
-  }
- };
- s.cap([point(0,lo),...Array.from({length:52},(_,i)=>point(PI*(i+1)/52,lo))],top,marble);
- for(let i=0;i<10;i++)slice(1.82+i*2.18,2.06+i*2.18,top+.028,top+.028,0xa19384);
- for(let j=0;j<steps;j++){
-  let a=lo+span*j/steps,b=lo+span*(j+1)/steps,y=top-j*rise;
-  slice(a,b,y,y-rise,j%3===0?0xd4c8b4:0xc5bdaf)
+ const cx=-2.5,cz=-35.95,lo=20.72,span=21.7,r=lo+span;
+ const bottom=-.64,top=4.69,levels=10,start=.241,sweep=PI-2*start,sector=sweep/9,run=span/levels,rise=(top-bottom)/levels;
+ const marble=0xe6e2d8,shale=0x464d51,ash=0x898780,edge=0xb3aca2;
+ const point=(a,l)=>[cx+l*Math.cos(a),cz-l*Math.sin(a)];
+ const pos=(a,l,y)=>s.v(cx+l*Math.cos(a),y,cz-l*Math.sin(a));
+ const cut=(a,b,j)=>j===3?(a+b)*.5-.027:j===4?(a+b)*.5+.027:j<3?a+j*sector*.14:b-(7-j)*sector*.14;
+ function annulus(p,q,a,b,y,col){
+  s.tops.quad(pos(p,a,y),pos(q,a,y),pos(q,b,y),pos(p,b,y),col,1,1,s.i)
  }
- for(let j=0;j<=11;j++){
-  let a=PI*j/11;
-  const pair=(r,o,h)=>s.v(cx+r*Math.cos(a)+o*Math.sin(a),h,cz-r*Math.sin(a)+o*Math.cos(a));
-  for(let sign of [-1,1]){
-   let d=sign*.32;
-   s.tops.quad(pair(lo,d,top+.16),pair(lo,d,top-.48),pair(lo+span,d,base-.35),pair(lo+span,d,base+.2),dark,1,1,s.i)
-  }
-  s.tops.quad(pair(lo,-.32,top+.16),pair(lo,.32,top+.16),pair(lo+span,.32,base+.2),pair(lo+span,-.32,base+.2),dark,1,1,s.i)
+ function step(p,q,a,b,y,dy,seat){
+  const ledge=seat?.145:.095,underside=y-.067;
+  annulus(p,q,a,b-ledge,y,seat?0xc9c1b2:0xd1cabc);
+  annulus(p,q,b-ledge,b,y,seat?0xd9cfbe:0xddd6c6);
+  const bevel=(hi,lower,col)=>s.tops.quad(pos(p,b,hi),pos(q,b,hi),pos(q,b,lower),pos(p,b,lower),col,1,1,s.i);
+  bevel(y,underside,edge);bevel(underside,y-dy,seat?0x797162:ash)
  }
- let r=lo+span;
- for(let sign of [-1,1]){
-  const at=(x,y,z)=>s.v(cx+sign*x,y,cz+z);
-  for(let j=0;j<27;j++){
-   let x=lo+span*j/27,w=span/27,h=top-j*rise*33/27;
-   s.tops.quad(at(x,h,0),at(x+w,h,0),at(x+w,h,1.81),at(x,h,1.81),grey,1,1,s.i);
-   s.tops.quad(at(x+w,h,0),at(x+w,h-.22,0),at(x+w,h-.22,1.81),at(x+w,h,1.81),dark,1,1,s.i);
-   s.tops.quad(at(x,h,1.81),at(x+w,h,1.81),at(x+w,-1.84,1.81),at(x,-1.84,1.81),0xb1aaa0,1,1,s.i);
-   s.tops.quad(at(x,h,0),at(x+w,h,0),at(x+w,-1.84,0),at(x,-1.84,0),0xb7aea1,1,1,s.i);
-   s.box(cx+sign*(x+w*.5),(h-1.85)*.5,cz+.905,w,h+1.85,1.81,grey)
-  }
+ // Survey photographs show an inlaid semicircular pattern expanding
+ // towards the seats, and a pale square landing behind it.
+ const arc=Array.from({length:64},(_,i)=>point(PI*i/63,lo));
+ s.cap(arc,top,marble);
+ for(let i=0;i<63;i++){
+  const p=PI*i/63,q=PI*(i+1)/63;
+  for(let j=1;j<=7;j++)annulus(p,q,j*2.609,j*2.609+.194,top+.026,0xa69582);
+  if(i%3===1)annulus(p,p+.00164,1.07,lo,top+.02,0xbfb4a3)
  }
- const fan=Array.from({length:53},(_,i)=>s.pt(...point(i*PI/52,r)));
- addShape(fan,s.base-1.08,s.base+top,(x,z)=>{
-  let a=Math.hypot(x-origin[0],z-origin[1]);
-  return s.base+top-clamp(Math.floor((a-lo)*steps/span),0,steps)*rise
+ // Three small steps up the middle of each tier. Keep sight lines
+ // open between the hall, the flag and the columns across the atrium.
+ for(let k=0;k<9;k++)for(let g=0;g<7;g++){
+  const p=cut(start+k*sector,start+(k+1)*sector,g),q=cut(start+k*sector,start+(k+1)*sector,g+1),n=g===3?3:1;
+  for(let j=0;j<n*levels;j++)step(p,q,lo+j*run/n,lo+(j+1)*run/n,top-j*rise/n,rise/n,g!==3)
+ }
+ for(let j=0;j<=9;j++){
+  const a=start+sector*j,u=Math.cos(a),v=Math.sin(a);
+  const at=(l,d,h)=>s.v(cx+l*u+d*v,h,cz-l*v+d*u);
+  const y=top+.543,y2=bottom+.546,w=.486;
+  for(let d of [w,-w]){
+   s.tops.quad(at(lo,d,y),at(lo,d,y-.74),at(r+.34,d,y2-.8),at(r+.34,d,y2),shale,1,1,s.i);
+   s.tops.quad(at(lo,d,y),at(lo,d,y-.041),at(r+.34,d,y2-.044),at(r+.34,d,y2),ash,1,1,s.i)
+  }
+  s.tops.quad(at(lo,-w,y),at(lo,w,y),at(r+.34,w,y2),at(r+.34,-w,y2),0x5f6468,1,1,s.i);
+  for(const [a,h]of [[lo,y],[r+.34,y2]])s.tops.quad(at(a,-w,h),at(a,w,h),at(a,w,h-.55),at(a,-w,h-.55),shale,1,1,s.i)
+ }
+ const origin=s.pt(cx,cz),end=[s.pt(...point(0,lo)),s.pt(...point(start,lo)),...Array.from({length:64},(_,i)=>s.pt(...point(start+i*sweep/63,r))),s.pt(...point(PI-start,lo)),s.pt(...point(PI,lo))];
+ addShape(end,s.base-1.27,s.base+top,(x,z)=>{
+  const u=x-origin[0],v=z-origin[1],l=Math.hypot(u,v),angle=Math.atan2(u*s.s-v*s.c,u*s.c+v*s.s);
+  const n=Math.abs((angle-start)%sector-sector*.5)<.027?3:1;
+  return s.base+top-clamp(Math.floor((l-lo)*n/run),0,n*levels)*rise/n
  });
- const origin=s.pt(cx,cz);
- deckSlab(s,cx,cz+6.16,lo*2,12.34,top,.71,marble);
- s.stairs(cx,cz+12.46,20.48,top,32,.45,0);
- // Flanking boxes, metal skin and fine panel joints.
- for(let side of [-1,1]){
-  let x=cx+side*29.66;
-  s.block(x,-21.54,35.3,9.33,-1.56,7.51,1,0xd6dde1,0x808e92,2);
-  s.box(x,4.99,-27.51,35.44,2.04,17.67,0xe6e7e6);
-  for(let j=-2;j<=2;j++)s.box(x+j*8.5,1.47,-35.52,.83,5.72,1.01,0xc4c8cc);
-  s.block(x,-26.47,35.6,18.96,5.95,7.93,0,0xc7cccf,0xb4babc);
-  s.box(x,13.96,-26.48,36,.28,19.08,0xe0e1dc);
-  for(let y=6.88;y<13.92;y+=1.39){
-   s.box(x,y,-36,35.74,.057,.14,0x899091);
-   s.box(x+side*17.89,y,-26.47,.1,.064,19,0x8f999b)
-  }
-  for(let i=-8;i<=8;i++)s.box(x+2.03*i,9.94,-36,.046,7.91,.09,0x8b9396);
-  for(let i=-4;i<=4;i++)s.box(x+i*3.62,14.16,-26.51,.11,.17,18.45,0xdfe0d9)
- }
- for(let j=-6;j<=6;j++){
-  const x=j*7.13;
-  s.box(x,3.92,-31.37,.68,.11,8.48,0x83837f);
-  s.box(x,3.83,-31.37,.35,.08,3.11,0xffedc8);
-  s.box(x,1.42,-26.38,.48,5.41,.37,0x959997)
- }
+ deckSlab(s,cx,cz+6.14,lo*2,12.37,top,.75,marble);
+ for(let i=-9;i<=9;i++)s.f.box(...s.v(cx+i*2.14,top+.023,cz+6.12),.029,.02,12.26,0xbfbcb2,-s.angle);
+ s.stairs(cx,cz+12.46,20.44,top,32,.45,0);
+ for(const side of [-1,1])lecturePavilions(s,cx,cz,side,top);
  mast(s,-3.21,-88.49)
 }
-
+// D lecture rooms on both sides of the ceremonial landing. The blue
+// glazing in each gap has its own lower sill and recessed rooflight.
+function lecturePavilions(s,cx,cz,side,top){
+ const x=a=>cx+a*side,trim=0xf0f0ea,panel=0xc9d3db,steel=0x5d686e;
+ const at=(a,y,z,w,h,d,c)=>s.f.box(...s.v(x(a),y,z),w,h,d,c,-s.angle);
+ for(const [a,b,front,H] of [[11.48,32.66,cz,13.14],[38.55,60.08,cz+1.82,12.87]]){
+  const w=b-a,mid=(a+b)/2,z=(front-17)*.5,d=-front-17;
+  s.block(x(mid),-22.52,w,11.33,-1.21,6.12,1,0xb6c8cc,steel,2);
+  s.box(x(mid),4.83,z,w+.15,.66,d,0x868e97);
+  s.block(x(mid),z,w,d,5.12,H-5.12,0,panel,0xdde2de);
+  for(const k of [a+.32,mid-3.57,mid+3.57,b-.32]){
+   s.box(x(k),1.81,front+1.10,.48,5.72,.49,0xc3c7c9);
+   at(k,4.4,front+3.54,.66,.28,6.94,0xb1babf);
+   at(k,4.21,front+3.94,.24,.084,3.14,0xfff4d8)
+  }
+  // Recessed horizontal seams are much darker on the skirting.
+  for(let i=0;i<=6;i++){
+   const h=5.14+i*(H-5.16)/6;
+   at(mid,h,front-.006,w+.086,i===0?.164:.048,.076,i===0?steel:0x89959f);
+   for(const u of [a-.019,b+.019])at(u,h,z,.077,.051,d,0x8e9ca8)
+  }
+  for(let i=0;i<=10;i++)at(a+w*i/10,(H+5.14)/2,front-.032,.041,H-5.08,.068,0x8c99a1);
+  for(let k=0;k<10;k++)for(let u of [a-.024,b+.024])at(u,(H+5.15)/2,front+(k+.12)*d/10,.065,H-5.08,.046,0x8c979f);
+  for(let i=0;i<=14;i++)at(a+w*i/14,H+.05,z,.066,.136,d,0xf3f3eb);
+  for(let v of [front,-17.04])at(mid,H+.109,v,w+.24,.21,.34,trim)
+ }
+ s.block(x(35.6),-25.86,6.26,17.54,-1.14,13.22,3,0xb6cbd1,steel,2);
+ for(let i=-2;i<=2;i++){
+  at(35.6+i*1.225,6,-34.65,.086,12.15,.18,0x4a5258);
+  at(35.6+i*1.225,12.17,-25.95,.076,.198,17.8,0x8ba3ae)
+ }
+ for(let j=0;j<=5;j++)at(35.6,2.4*j,-34.62,6.18,.11,.25,0x545b5f);
+ at(35.6,12.145,-25.86,5.81,.057,17.6,0x658695);
+ // A pair of open pergolas over recessed ground-level passages.
+ const reach=4.73,mid=27.12;
+ for(let j=0;j<11;j++){
+  const a=19.68+j*1.486;
+  at(a,top-.165,cz-reach*.5+.22,.335,.506,reach+.85,trim);
+  at(a,top+.098,cz-reach*.5+.22,.41,.085,reach+.91,0xfffcf3)
+ }
+ for(let v of [cz-reach,cz-.14,cz-reach*.52]){
+  s.box(x(mid),top-.434,v,15.48,.53,.386,0xc7cdd2);
+  for(let a of [19.56,34.64])s.box(x(a),1.68,v,.54,5.11,.52,0xc6cace)
+ }
+ // The western and eastern end walls are stepped as in the photographs.
+ for(let j=0;j<10;j++){
+  const a=20.52+(j+.5)*2.11,h=top+.253-.533*j;
+  s.box(x(a),(h-1.3)*.5,cz-2.02,2.123,h+1.3,5.43,0x687179);
+  at(a,h+.028,cz-2.02,2.154,.094,5.47,0xacaea9)
+ }
+ // Low curb, evergreen screen and benches beyond the lecture rooms.
+ for(let j=0;j<3;j++){
+  const a=44.59+j*6.4,z=cz-6.75;
+  planter(s,x(a),-.05,z,6.06,2.62,.57,0xb9b2a4,0x42663a,19);
+  planted.push([...s.pt(x(a),z),108+j*6,4]);
+  for(let t of [-1.49,1.49])at(a+t,.319,z-2,.18,.55,.52,steel);
+  for(let k=0;k<4;k++)at(a,.611,z-2.18+k*.146,3.7,.094,.125,0x946447)
+ }
+ if(side<0){
+  for(let a of [39.9,44.12])s.post(x(a),1.62,cz-26.6,.12,4,steel);
+  s.box(x(42),3.14,cz-26.6,6.94,3.24,.33,0x4a555b);
+  at(42,3.14,cz-26.8,6.56,2.93,.073,0x293a47);
+  s.sign('礼 仪 广 场',x(42),3.43,cz-26.86,5.22,1.25,'#f0e4cc',PI);
+  s.sign('LIYI  SQUARE',x(42),2.40,cz-26.86,4.45,.54,'#e6c99c',PI)
+ }
+}

@@ -17,7 +17,7 @@ const PortraitStudio={
   room.model=null;room.person=null
  },
  select(room,face,accent){
-  if(room.model?.fit===face){
+  if((room.model?.guest||room.model?.fit)===face){
    room.person.accent=accent;room.model.clothing.value.set(accent);
    room.person.outfit=room.outfit??0;room.model.dress();
    return

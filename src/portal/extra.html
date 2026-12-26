@@ -2,6 +2,7 @@
  <div class="start-strip">
   <label>角色<select id="roleChoice" aria-label="出发角色">
    <option value="">沿用上次</option>
+   <option value="fei">菲菲 · 舞会礼裙</option><option value="hong">宏宏 · 礼服西装</option><option value="ku">库库 · 蓝金球衣</option><option value="zhan">老詹 · 金紫球衣</option>
    <option value="lan">沐岚 · 游泳运动员</option><option value="kai">陆骁 · 体能教练</option>
    <option value="ning">阿宁</option><option value="ye">小叶</option><option value="jay">阿杰</option><option value="maya">小麦</option><option value="shen">老沈</option><option value="lin">小林</option>
   </select></label>
@@ -10,15 +11,16 @@
  </div>
  <section id="wardrobe" aria-labelledby="castLabel">
   <div class="heading">
-   <div><div class="eyeline"><i></i>CAST &nbsp; / &nbsp; 08</div><h2 id="castLabel">试衣间</h2></div>
-   <p>点头像和服装试搭，游戏内按 <kbd>F2</kbd> 换装。</p>
+   <div><div class="eyeline"><i></i>CAST &nbsp; / &nbsp; 12</div><h2 id="castLabel">试衣间</h2></div>
+   <p>点头像试穿 16 套服装，游戏内按 <kbd>F2</kbd> 换装。</p>
   </div>
   <div id="portraits" role="group" aria-label="选择出发角色"></div>
-  <div class="rack-title"><span id="rackNote" aria-live="polite"></span><a id="castNotes" href="art.html">造型手记 <svg><use href="#rightarrow"/></svg></a></div>
+  <div class="rack-title"><span id="rackNote" aria-live="polite"></span><a id="castNotes" href="expressions.html">表情近景 <svg><use href="#rightarrow"/></svg></a></div>
+  <div class="lookSet" role="group" aria-label="服装系列"><button id="freshSet" type="button" aria-pressed="true">球场与派对</button><button id="dailySet" type="button" aria-pressed="false">日常与通勤</button><button type="button" id="signature">角色推荐</button></div>
   <div id="rack" role="group" aria-label="点选试穿的服装"></div>
   <div class="fitting">
    <label>穿搭<select id="lookChoice">
-    <option value="">沿用上次</option><option value="auto">随季</option><option value="club">复古球衫</option><option value="studio">都市针织</option><option value="utility">机能工装</option><option value="denim">水洗丹宁</option><option value="daily">日常</option><option value="sport">训练</option><option value="smart">正装</option><option value="winter">冬装</option>
+    <option value="">沿用上次</option><option value="auto">随季</option><option value="ivy">学院风</option><option value="tennis">网球装</option><option value="coast">假日海岸</option><option value="lift">健身背心</option><option value="track">律动训练</option><option value="noir">礼服西装</option><option value="varsity">篮球球衣</option><option value="gig">乐队短袖</option><option value="club">复古球衫</option><option value="studio">都市针织</option><option value="utility">机能工装</option><option value="denim">水洗丹宁</option><option value="daily">日常</option><option value="sport">训练</option><option value="smart">正装</option><option value="winter">冬装</option>
    </select></label>
    <div class="tintBox">
     <label>配色<select aria-label="服装配色" id="tintChoice"><option value="">沿用上次</option></select></label>
@@ -27,6 +29,17 @@
    <label>动作预览<select id="studioChoice"><option value="pose">摆拍</option><option value="face">近景</option><option value="full">全身</option><option value="run">跑步</option><option value="walk">走路</option><option value="wave">挥手</option></select></label>
    <a id="studioGo">试穿 <svg><use href="#go"/></svg></a>
    <button type="button" class="sendSmall" data-link="studioGo" aria-label="分享角色与穿搭"><svg><use href="#shareIcon"/></svg>分享造型</button>
+  </div>
+ </section>
+ <section id="promenadeTrips" aria-labelledby="streetsLabel">
+  <div class="heading">
+   <div><div class="eyeline"><i></i>AFTER CLASS &nbsp; / &nbsp; <span id="strollSchool"></span></div><h2 id="streetsLabel">下课以后</h2></div>
+   <p>带上刚搭配的角色去校园里走走。按 <kbd>X</kbd> 或点交谈，听听他们的故事。</p>
+  </div>
+  <div class="gallery" id="clubTrips"></div>
+  <div class="extras">
+   <button type="button" class="sendSmall" data-link="trip-song"><svg><use href="#shareIcon"/></svg>分享路边弹唱</button>
+   <a href="district.html">四校建模前后对照 <svg><use href="#rightarrow"/></svg></a>
   </div>
  </section>
  <section id="engineering" aria-labelledby="buildingLabel">

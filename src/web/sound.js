@@ -1,5 +1,5 @@
 'use strict';
-// Entirely local synthesis. The audio graph is created on an explicit click.
+// Local environment synthesis. The guitar player shares this output only after a click.
 // There are no external sound files and no microphone or network access.
 const fieldSound={volume:0,graph:null,started:false};
 function campusAudio(ctx,output=ctx.destination){
@@ -89,6 +89,7 @@ async function soundLevel(level){
  const a=fieldSound;
  if(!level){
   a.volume=0;a.graph?.setVolume(0);
+  if(typeof Promenade!=='undefined')Promenade.sound.stop();
   setTimeout(()=>{if(!a.volume&&a.graph)a.graph.ctx.suspend().catch(()=>{})},350);
   return
  }

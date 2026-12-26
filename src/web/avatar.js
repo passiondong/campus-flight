@@ -44,7 +44,8 @@ window.Avatar={
   if(Riding.active){Riding.switchView();return}
   if(window.Aquatics?.active){Aquatics.toggle();return}
   this.pref=this.mode=!this.mode;this.range=0;
-  if(Venues.seat?.office)Venues.seat.office.seatView()
+  if(Venues.seat?.bridge)Jiuqu.viewSeat();
+  else if(Venues.seat?.office)Venues.seat.office.seatView()
   else if(Mealtime.seated){
    const seat=Venues.seat;
    yaw=seat.facing+(this.mode?(seat.dir<0?1:-1)*1.873:0);pitch=this.mode?-.291:-.698
@@ -164,7 +165,7 @@ window.Avatar={
   const lens=this.lens,pos=camera.position,inside=!!Venues.current;
   const low=this.seat,chat=which==='talk';
   const dining=!!Venues.seat?.dining;
-  const distance=dining?1.689:chat?2.38:inside?low?2.36:3.02:3.81;
+  const distance=Venues.seat?.bridge?2.57:dining?1.689:chat?2.38:inside?low?2.36:3.02:3.81;
   // A phone's narrower frame should include the working hands and the
   // screen. Keep the optical centre between the seat and its keyboard
   // as the camera orbits, instead of shifting both out of the left edge.

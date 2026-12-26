@@ -1,7 +1,9 @@
 'use strict';
 // Capsule wardrobe fitted to the existing cast.
 const Collection=(()=>{
- const styles=['club','studio','utility','denim'];
+ const cuts=['club','studio','utility','denim'],shapes={ivy:'studio',tennis:'club',noir:'studio',gig:'club'};
+ const styles=[...cuts,...Object.keys(shapes)];
+ const pleated=style=>style==='studio'||style==='ivy'||style==='tennis';
  const blocks=new Map();
  async function load(w,decode){
   if(!CFAssets['collection.bin'])return;
@@ -40,11 +42,14 @@ const Collection=(()=>{
  function tailor(id,spec,style){
   const p=spec.pattern,j=spec.joints,f=FaceStudio.female(id);
   const neck=j.neck[1],hip=j.hips[1];
-  const [ball,knit,shell,jean]=styles.map(a=>a===style);
-  const skirt=f&&knit;
+  const cloth=shapes[style]||style;
+  const [ball,knit,shell,jean]=cuts.map(a=>a===cloth);
+  const ivy=style==='ivy',formal=style==='noir',tennis=style==='tennis',gig=style==='gig';
+  const jacket=ivy||formal,skirt=f&&pleated(style);
+  const sleeveEnd=gig?(f?.188:.219):tennis?(f?.097:.121):f?.141:.178;
   const P=[],F=[],B=[],W=[],R=[],TEX=[];
-  const includes=[p[style],p.pants];if(ball)includes.push(p.collar);
-  const hem=hip+(ball?(f?.038:-.033):knit?(f?.032:-.014):shell?(f?-.009:-.043):f?.068:-.014);
+  const includes=[p[cloth],p.pants];if(ball&&!gig)includes.push(p.collar);
+  const hem=hip+(jacket?(f&&ivy?.035:formal?-.062:-.036):gig?(f?-.028:-.066):tennis?(f?.047:.013):ball?(f?.038:-.033):knit?(f?.032:-.014):shell?(f?-.009:-.043):f?.068:-.014);
   for(const src of includes){
    const {position:v,uv,skinIndex:b,skinWeight:w}=src.attributes;
    const start=P.length/3;
@@ -70,7 +75,7 @@ const Collection=(()=>{
      const taper=sm(.318,.007,u);
      const raised=(f?.092:.034)+(jean?.024:0);
      const yoke=sm(.786,1,u);
-     const width=ball?.137:knit?.125+.144*taper:shell?.188-.359*sm(.123,.003,u):.17+.176*Math.sin(Math.PI*u)-.206*taper;
+     const width=formal?.023+.087*taper:gig?.253-.156*taper:ball?.137:knit?.125+.144*taper:shell?.188-.359*sm(.123,.003,u):.17+.176*Math.sin(Math.PI*u)-.206*taper;
      const axis=lerp(j.foot_L[0],j.thigh_L[0],u);
      const centerZ=lerp(-.014,.021,u);
      const inside=sm(.008,.079,ax);
@@ -85,7 +90,7 @@ const Collection=(()=>{
      const slack=Math.sin(83.*y-11.*z+3.*side)*Math.cos(127.*y+31.*x)*.005;
      z+=slack*leg*(.14+.74*taper+.68*sm(.085,.003,Math.abs(u-.455)));
      ao=.954+.043*u-.096*sm(.21,.0,u);
-     if(ball||skirt){
+     if(ball&&!gig||skirt){
       const knee=j.calf_L[1],edge=knee+(skirt?.121:f?.089:.061),reach=knee+.218;
       if(y<reach){
        // Convert the straight leg into a loose Bermuda panel. The hems fold
@@ -115,7 +120,7 @@ const Collection=(()=>{
      const extent=sm(.079,.223,below)*(1-sm(.151,.245,ax));
      const bottom=sm(.29,.012,t);
      let lift=(hem-low)*(1-sm(.021,.448,t));
-     const relaxed=(ball?.101:knit?.086:shell?.117:.023);
+     const relaxed=(formal?.063:tennis?.008:gig?.194:ball?.101:knit?.086:shell?.117:.023);
      const soften=1-sm(.204,.285,ax);
      // Reshape the two ends of each sleeve independently. Preserve the seam
      // at the armhole. Ease gathers into a firm rib at each wrist.
@@ -124,13 +129,13 @@ const Collection=(()=>{
      const arm=Math.SQRT1_2*(ax-j.upperarm_L[0]-y+j.upperarm_L[1]);
      const fall=sm(.078,.173,arm)*sm(.176,.233,ax);
      const wristBand=1-sm(.033,.079,wrist);
-     const bag=ball?.163:knit?.088:shell?.272:.057;
+     const bag=jacket?.063:ball?.163:knit?.088:shell?.272:.057;
      if(r===2){
       if(ball){
        const extend=sm(.012,.093,arm);
-       const boost=extend*((f?.141:.178)-arm);
+       const boost=extend*(sleeveEnd-arm);
        x+=side*boost*Math.SQRT1_2;y-=boost*Math.SQRT1_2;
-       z+=(z-.014)*.181*extend
+       z+=(z-.014)*(tennis?.035:gig?.248:.181)*extend
       }else{
        const bias=(ax+y-j.upperarm_L[0]-j.upperarm_L[1])*.5;
        const center=lerp(j.forearm_L[2],j.hand_L[2],sm(.199,.539,arm));
@@ -139,16 +144,16 @@ const Collection=(()=>{
        x+=side*bias*amount;y+=bias*amount;
        z+=(z-center)*amount+.0052*ripple;
       }
-      t=ball?(f?.141:.178)-Math.SQRT1_2*(Math.abs(x)-j.upperarm_L[0]-y+j.upperarm_L[1]):wrist;s=arm
+      t=ball?sleeveEnd-Math.SQRT1_2*(Math.abs(x)-j.upperarm_L[0]-y+j.upperarm_L[1]):wrist;s=arm
      }else if(r!==3){
       if(jean&&r===6)lift-=(f?.049:.063)*bottom;
       const loose=relaxed*(.37+.63*sm(.067,.201,below))*(1-throat)*soften;
       const band=sm(.121,.018,t);
-      const blouson=(knit||shell)?-.052*band+.035*sm(.116,.016,Math.abs(t-.122)):0;
+      const blouson=jacket?.082*band-.046*sm(.234,.046,t):tennis?-.054*band:(knit||shell)?-.052*band+.035*sm(.116,.016,Math.abs(t-.122)):0;
       x*=1+(loose+blouson)*body;
       z+=((z-.018)*(loose+blouson)+.0049*Math.sin(65.*x+8.*y)*extent)*body;
       y+=lift*soften;
-      if(ball||knit)y+=.009*Math.sin(16*x+1.1)*bottom;
+      if(!jacket&&(ball||knit))y+=.009*Math.sin(16*x+1.1)*bottom;
       if(jean&&(island===4||island===5||island===10||island===11))r=7;
       // Ease the cloth envelope over the torso and take it back in at the
       // hem. The front and back follow separate curves around the ribcage.
@@ -270,20 +275,20 @@ const Collection=(()=>{
    // Knife pleats over an opaque pair of fitted shorts. The yoke belongs to
    // the hips, each fold progressively picks up its nearest thigh. The seams
    // in the centre keep a transition strip between the two legs.
-   const top=hip+.057,bottom=j.calf_L[1]+.067;
+   const top=hip+.057,bottom=j.calf_L[1]+(ivy?.079:tennis?.094:.067);
    const pelvis=Wardrobe.bones.indexOf('hips');
    const left=Wardrobe.bones.indexOf('thigh_L'),right=Wardrobe.bones.indexOf('thigh_R');
-   const folds=19,steps=5;
+   const folds=ivy?17:tennis?24:19,steps=5;
    sheet(15,folds*steps,18,(u,v,i)=>{
     const a=(u-.5)*2*PI;
-    const fold=[0,-.0024,.0015,.0053,.0068][i%steps];
+    const fold=(ivy?1.46:tennis?.87:1)*[0,-.0024,.0015,.0053,.0068][i%steps];
     const pin=sm(.849,.287,v),twist=.019*pin*Math.sin(a*3.0);
     const t=a+twist+.008*pin*Math.sin(a*7.);
     const sn=Math.sin(t),cs=Math.cos(t),rear=sm(.041,-.88,cs);
     const taper=1-sm(.061,.392,v);
     const flare=1.-v;
     const high=sm(.716,1,v);
-    const x=(.159+.053*flare+.013*sm(.89,.518,v)+fold*pin)*sn;
+    const x=(.159+(tennis?.074:ivy?.061:.053)*flare+.013*sm(.89,.518,v)+fold*pin)*sn;
     const h=lerp(bottom,top,v);
     const back=.005+.014*sm(.11,.376,v);
     const y=h+.011*rear*taper+.0041*Math.cos(3*t-.53)*taper;
@@ -295,7 +300,71 @@ const Collection=(()=>{
     return [x,y,z,weights,shade,u*folds,v]
    })
   }
-  if(knit){
+  if(jacket){
+   // Keep the point of a peak lapel sharp even with a small triangle budget.
+   // Each seam samples the cloth beneath it, including the two folded tips.
+   const measure=sampler([0,3]),drop=formal?(f?.318:.349):.287;
+   const patch=(x,h,lift=.004,ao=1)=>{
+    // Include the raised collar, and bridge the U-shaped open throat
+    // instead of resetting missing samples to a flat point behind the neck.
+    const y=neck-h,under=measure(x,y);
+    let [z,bind]=under||[0,bones('chest')];
+    if(h<.134&&!under){
+     const edge=measure(Math.sign(x||1)*Math.max(.041,Math.abs(x)),y);
+     const chest=measure(x,neck-.104);
+     z=Math.max(edge?.[0]||0,(chest?.[0]||.115)-(.104-h)*(f?.72:.686));
+     bind=edge?.[1]||chest?.[1]||bind
+    }
+    return [x,y,z+lift,bind,ao]
+   };
+   for(const sign of [-1,1]){
+    const outline=formal?[[.051,.085,.021],[.044,.113,.076],[.039,.095,.093],[.038,.139,.069],[.034,.103,.159],[.008,.071,.248],[-.004,.008,drop]]
+     :[[.051,.083,.023],[.042,.094,.083],[.039,.083,.094],[.035,.109,.097],[.026,.082,.148],[.012,.057,.204],[0,.004,drop]];
+    const steps=[2,1,1,3,4,3],points=[];
+    for(let h=0;h<steps.length;h++)for(let i=0;i<steps[h];i++)points.push(outline[h].map((n,t)=>lerp(n,outline[h+1][t],i/steps[h])));
+    points.push(outline.at(-1));
+    sheet(8,6,points.length-1,(u,v,_i,j)=>{
+     const [a,b,y]=points[j];
+     const h=j===0?lerp(.019,.043,u):j===1?lerp(.046,.069,u):j===2?lerp(.062,.083,u):j===3?lerp(.076,.094,u):j===4?lerp(.079,.072,u):y+(u-.5)*.017*sm(.58,.07,v);
+     return patch(sign*lerp(a,b,u),h,.006+.005*(1-u)+.002*Math.sin(PI*u)+.0068*sm(.15,.061,h),.88+.12*(1-u))
+    },sign>0);
+    // Poplin collar and two pressed tails.
+    sheet(9,5,6,(u,v)=>{
+     const x=sign*lerp(lerp(.009,.032,v),lerp(.054,.036,v),u);
+     const h=lerp(lerp(.057,.021,u),.108-.016*u,v);
+     return patch(x,h,.020+.004*v-.004*u,.908+.092*v)
+    },sign>0);
+    if(ivy&&f){
+     sheet(10,8,6,(u,v)=>{
+      const x=sign*(.004+.056*u);
+      const h=.099+(v-.5)*(.019+.035*u)+.0038*Math.sin(PI*u);
+      return patch(x,h,.024+.012*Math.sin(PI*u)-.006*Math.cos(4*PI*v),.84+.16*Math.sin(PI*v))
+     },sign>0);
+     sheet(11,5,7,(u,v)=>patch(sign*(.003+.021*u+.026*v),.098+v*(.085-.014*u),.015+.004*v),sign>0);
+    }
+   }
+   if(!(ivy&&f)){
+    sheet(10,6,4,(u,v)=>patch((u-.5)*(.038-.016*v),.058+.035*v,.019+.01*Math.sin(PI*u)),true);
+    sheet(11,6,12,(u,v)=>{
+     const w=lerp(.024,.042,v),h=.092+v*(drop-.113-.021*Math.abs(u-.5));
+     return patch((u-.5)*w+.0038*Math.sin(v*PI),h,.006+.004*Math.sin(PI*u)-.015*sm(.791,1,v))
+    },true)
+   }
+   const fasten=(x,h,r,e)=>{
+    sheet(12,12,3,(u,v)=>{
+     const rad=r*(1-v*.997),t=PI*2*u;
+     return patch(x+Math.cos(t)*rad,h+Math.sin(t)*rad,e+.0028*Math.sin(PI*.5*v),.74+.26*v)
+    },true)
+   };
+   if(ivy&&f)fasten(0,.099,.0127,.038);
+   for(let i=0;i<3;i++){
+    const d=drop+.018+.062*i;
+    if(neck-d<hem+.017)continue;
+    fasten(0,d,.0076,.0089)
+   }
+   sheet(7,8,3,(u,v)=>patch(.072+.064*u,.181-.009*u+.011*v,.004),true)
+  }
+  if(style==='studio'||gig){
    // The necklace rides on the knit instead of floating on a rigid chest.
    // The chain disappears under the collar. Use a pierced, rounded pendant.
    const front=sampler([0]),drop=f?.222:.244;
@@ -457,15 +526,18 @@ const Collection=(()=>{
   g.setIndex(F);FaceStudio.normals(g);g.computeBoundingSphere();
   return g
  }
- function cut(spec){
-  if(!spec.pattern||spec.club)return;
+ function cut(spec,only=''){
+  if(!spec.pattern||only&&!styles.includes(only)||only&&spec[only]||!only&&spec.allClothes)return;
   const id=spec.pieces.find(([tag])=>tag.endsWith('-skin'))[0].slice(0,-5);
   const fallback=spec.smart.filter(([tag])=>tag.endsWith('-hands')||tag.endsWith('-neck'));
   const base=spec.pattern;
-  if(!base.cuts)base.cuts=Object.fromEntries(styles.map(s=>[s,tailor(id,spec,s)]));
-  for(const style of styles){
+  if(!base.cuts)base.cuts={};
+  if(!only)spec.allClothes=true;
+  for(const style of only?[only]:styles){
+   if(spec[style])continue;
+   base.cuts[style]??=tailor(id,spec,style);
    const pieces=[['Collection / '+style,base.cuts[style]]];
-   for(const [tag,g] of fallback)pieces.push([tag,(style==='club'||style==='studio'&&FaceStudio.female(id))&&tag.endsWith('-hands')?base.arms:g]);
+   for(const [tag,g] of fallback)pieces.push([tag,(style==='club'||style==='tennis'||style==='gig'||pleated(style)&&FaceStudio.female(id))&&tag.endsWith('-hands')?base.arms:g]);
    spec[style]=pieces
   }
  }
@@ -868,6 +940,175 @@ const Collection=(()=>{
  // Use the two thigh directions in the hip frame. At rest the pleats hang
  // freely. A rising knee takes up slack on its side. When seated, the front
  // edge extends across the lap and turns down, with the rear against the seat.
+ const pressing=(formal)=>`
+    vec3 wool=${formal?'mix(vec3(.902,.824,.691),dye,.272)':'mix(vec3(.013,.022,.058),dye,.214)'};
+    vec3 lapel=${formal?'mix(ink,dye,.036)':'wool*.884'};
+    vec3 stripe=mix(dye,vec3(.32,.015,.037),.578);
+    vec3 clasp=${formal?'mix(pearl,ink,.34)':'mix(gold,cream,.31)'};
+    float tartanLong=repeatY((xx+.449*z)*.79,.057);
+    float tartanHigh=repeatY(y,.052);
+    if(c>14.5){
+     // Tartan stripes follow the knife pleats. The grain stays locked to
+     // the rest pattern during a stride, as it would on a woven fabric.
+     float w=repeatY(s*.0727,.052);
+     finish=mix(wool,ink,.42);
+     float check=thread(w,.011)+thread(tartanHigh,.011);
+     finish=mix(finish,stripe,.421*check);
+     float crossing=max(thread(w+.012,.00143),thread(tartanHigh+.012,.00143));
+     finish=mix(finish,pearl,.61*crossing);
+     float fil=max(thread(w-.008,.00079),thread(tartanHigh-.008,.00079));
+     finish=mix(finish,gold,.564*fil);
+     finish*=1.-.28*thread(fract(s)-.23,.082);
+     stitch=thread(t-.043,.004);
+     relief+=.00057*cos(s*6.2831);
+    }else if(leg){
+     finish=${formal?'lapel*1.24':'mix(wool,ink,.266)'};
+     float stripeLeg=thread(x-chart.z-.013*above,.0014)*front;
+     finish*=1.+.36*stripeLeg+.13*broad*thread(tartanLong,.0006);
+     float welt=thread(z-.012,.0043)*smoothstep(.115,.151,x);
+     finish*=1.-.39*welt;
+     stitch=max(edge,stripeLeg);satin=.087;rough=.67;
+     relief+=.001*thread(x-chart.z,.009);
+    }else if(c>11.5){
+     finish=clasp*(.73+.23*cos(6.28*s));satin=.61;rough=.29;
+    }else if(c>9.5){
+     finish=${formal?'mix(dye,ink,.317)':'stripe'};
+     float rep=repeatY(s*.05+t*(c>10.5?.073:.032),.026);
+     finish=mix(finish,cream,thread(rep,.002)*.947);
+     finish=mix(finish,clasp,thread(rep+.005,.0009)*.91);
+     finish*=.919+.071*sin(6.283*s);
+     rough=.396;satin=.206;
+    }else if(c>8.5){
+     finish=pearl*1.046;stitch=thread(s-.087,.031);rough=.5;
+    }else if(c>7.5){
+     finish=mix(lapel,clasp,${formal?'.27':'.93'}*thread(s-.887,.026));
+     finish*=.939+.094*cos(PI*s);
+     rough=${formal?'.433':'.57'};satin=${formal?'.223':'.05'};
+     stitch=thread(s-.794,.011);relief+=.00129*(1.-s);
+    }else if(c>6.5){
+     finish=mix(lapel,pearl,1.-boundary(t-.23));
+    }else if(sleeve){
+     finish=wool;
+     float cuff=boundary(.025-t);
+     finish=mix(finish,pearl,cuff);
+     finish=mix(finish,lapel,thread(t-.034,.0085));
+     finish=mix(finish,clasp,thread(t-.05,.00113));
+     float clip=coin(vec2(repeatY(t-.072,.017),z-.007),.0052)*thread(t-.089,.027)*smoothstep(.479,.551,x);
+     finish=mix(finish,clasp,clip);stitch=max(clip,edge);satin=clip*.31;
+    }else{
+     float at=${formal?'mix(.349,.318,female)':'.287'};
+     float bib=boundary(.054-.054*below/at-x)*front;
+     finish=mix(wool,pearl,bib);
+     float placket=thread(xx-.009,.0012)*front*boundary(below-at);
+     finish*=1.-.168*placket;
+     float slit=thread(above+.016+.081*x,.009)*thread(x-.121,.044)*front;
+     finish=mix(finish,lapel,slit*.77);
+     float tailoring=thread(x-.115-.021*cos(12.*below),.0016);
+     stitch=max(stitch,max(placket,tailoring));
+     relief-=.0013*(tailoring+slit);
+     ${formal?`
+      // A contrasting folded pocket square and a dark satin back vent.
+      float pocket=thread(xx-.109,.022)*boundary(.177+.014*cos(145.*xx)-below)*boundary(below-.162)*front;
+      finish=mix(finish,mix(dye,lapel,.34),pocket);
+      finish*=1.-.149*(1.-front)*thread(x,.0035);
+      rough=.64;
+     `:`
+      vec2 badgeUV=vec2((xx-.066)/.071,(.174-below)/.076);
+      float shield=boundary(distanceToBand(badgeUV))*front*texture2D(pennant,(clamp(badgeUV,0.,1.)+vec2(0.,1.))*.5).a;
+      finish=mix(finish,clasp,.986*shield);relief+=.00185*shield;
+      float trimBand=max(thread(t-.014,.00164),thread(t-.021,.00081));
+      finish=mix(finish,clasp,.56*trimBand);
+     `}
+    }
+ `;
+ top.noir=pressing(true);
+ top.ivy=pressing(false);
+ top.tennis=`
+    vec3 court=mix(dye,vec3(.017,.179,.148),.186);
+    vec3 chalk=mix(pearl,vec3(.697,.874,.903),.181);
+    vec3 grip=mix(court,ink,.535);
+    if(c>14.5){
+     float swish=sin(6.283*s-1.14);
+     finish=chalk*(.963+.052*swish);
+     finish=mix(finish,grip,boundary(.046-t));
+     finish=mix(finish,court,thread(t-.068,.0086));
+     finish*=1.-.154*thread(fract(s)-.225,.072);
+     relief+=.00113*swish;
+    }else if(leg){
+     finish=mix(chalk*.957,grip,max(female,boundary(.026-t)));
+     float lane=max(thread(z+.027,.014),thread(z+.005,.0027))*smoothstep(.111,.166,x);
+     finish=mix(finish,court,lane);
+     finish=mix(finish,court,thread(t-.04,.003));
+     stitch=thread(t-.038,.0013);
+    }else if(collar){
+     finish=mix(chalk,court,thread(t-.003,.003));
+    }else{
+     float yoke=boundary(.106+.21*x-below);
+     finish=mix(court,chalk,yoke);
+     finish=mix(finish,grip,thread(below-.118-.21*x,.0047));
+     if(sleeve){
+      finish=mix(chalk,grip,boundary(.023-t));
+      finish=mix(finish,chalk,thread(t-.01,.0023));
+      finish=mix(finish,court,thread(t-.031,.0037));
+     }else{
+      float tape=thread(x-.138-.01*sin(17.*below),.015);
+      finish=mix(finish,grip,tape*(1.-yoke));
+      float zip=thread(x,.0093)*front*boundary(.185-below);
+      finish=mix(finish,grip,zip);
+      finish=mix(finish,pearl,zip*thread(x,.0017));
+      float pull=thread(x,.005)*front*thread(below-.099,.014);
+      finish=mix(finish,gold,pull);
+      vec2 mark=vec2(xx-.078,below-.172);
+      float hoop=length(mark);
+      float pin=thread(hoop-.017,.0023);
+      float bat=thread(mark.x+.46*mark.y,.0024)*thread(mark.y,.025);
+      finish=mix(finish,chalk,max(pin,bat)*front);
+      stitch=max(zip,thread(x-.129,.00126));
+      relief+=.001*(pin+zip);
+      finish=mix(finish,grip,boundary(.026-t));
+     }
+    }
+    rough=.641;
+ `;
+ top.gig=`
+    // A screenprinted sunset, a deliberately offset half-tone and a chain
+    // cast in brushed silver. The back print uses the same crest type.
+    vec3 base=mix(ink,dye,.187);
+    vec3 pop=mix(dye,vec3(.967,.172,.041),.637);
+    if(c>12.5){
+     finish=vec3(.758,.742,.704)*(.853+.146*cos(6.28*s));
+     rough=.29;satin=.76;
+    }else if(leg){
+     finish=mix(vec3(.083,.089,.103),ink,.289);
+     float lineS=thread(z-.01,.003)*smoothstep(.115,.169,x);
+     float rip=thread(t-.081,.004);
+     float slant=thread(above+.044-.723*(x-.137),.0024)*thread(x-.139,.038)*front;
+     stitch=max(lineS,max(rip,slant));
+     finish*=1.+stitch*.576+.175*grain;
+     relief+=.002*stitch;
+    }else if(sleeve){
+     finish=mix(base,ink,boundary(.023-t));
+     finish=mix(finish,pop,thread(t-.029,.00273)*.925);
+    }else{
+     finish=base*(.958+.116*grain);
+     float dx=xx/.104,dy=(.205-below)/.099;
+     float disk=length(vec2(dx,dy));
+     float slices=boundary(repeatY(dy-.021,.158)+.042);
+     float sun=boundary(.929-disk)*mix(slices,1.,smoothstep(.046,.146,dy));
+     float ridge=abs(sin(5.*dx+.92)+.17*cos(19.*dx));
+     sun*=boundary(dy+.634-.491*ridge);
+     vec3 coral=mix(pop,vec3(.985,.647,.17),smoothstep(-.31,.76,dy));
+     finish=mix(finish,coral,front*sun);
+     float arc=thread(disk-1.064,.0164);
+     float note=thread(dy-.179*sin(24.*dx)*sin(2.86*dx)+.948,.026)*thread(dx,.876);
+     finish=mix(finish,cream,front*max(arc,note));
+     vec2 uv=vec2(.5+xx*1.978,(.352-below)/.228);
+     float type=texture2D(pennant,clamp(uv,0.,1.)*vec2(1.,.5)).a*boundary(distanceToBand(uv));
+     finish=mix(finish,mix(pearl,pop,.227),type*(1.-front));
+     finish*=1.-.159*boundary(.024-t);
+     relief+=.0005*(arc+type);
+    }
+ `;
  const lapMotion=`
     #include <skinning_vertex>
     #ifdef USE_SKINNING
@@ -917,7 +1158,7 @@ const Collection=(()=>{
  `;
  function shade(a,m){
   const style=m.userData.collection;
-  m.customProgramCacheKey=()=>m.name+(style==='studio'&&FaceStudio.female(a.fit)?'.skirt':'.1');
+  m.customProgramCacheKey=()=>m.name+(pleated(style)&&FaceStudio.female(a.fit)?'.skirt':'.1');
   m.onBeforeCompile=s=>{
    const spec=Wardrobe.models.get(a.fit),j=spec.joints;
    Object.assign(s.uniforms,{
@@ -925,7 +1166,7 @@ const Collection=(()=>{
     clothMotion:a.hairMotion||{value:new T.Vector4()},
     chart:{value:new T.Vector4(j.neck[1],j.hips[1],j.thigh_L[0],Number(FaceStudio.female(a.fit)))}
    });
-   if(style==='club')s.uniforms.pennant={value:badge(a.fit)};
+   if(style==='club'||shapes[style])s.uniforms.pennant={value:badge(a.fit)};
    const common='varying vec3 clothPoint; varying vec4 detailCut;uniform vec4 clothMotion,chart;\n';
    s.vertexShader=common+'attribute vec4 trim;\n'+s.vertexShader.replace('#include <begin_vertex>',`
      #include <begin_vertex>
@@ -944,11 +1185,11 @@ const Collection=(()=>{
       transformed.z+=loose*pace*(.0061*swing-.0041);
      }
     `);
-   if(style==='studio'&&FaceStudio.female(a.fit))s.vertexShader=s.vertexShader.replace('#include <skinning_vertex>',lapMotion);
+   if(pleated(style)&&FaceStudio.female(a.fit))s.vertexShader=s.vertexShader.replace('#include <skinning_vertex>',lapMotion);
    s.fragmentShader=common+Couture.bump+weave+`
      uniform float indoor;
      uniform vec3 dye;
-     uniform sampler2D textureGrain;`+(style==='club'?'uniform sampler2D pennant;':'')+'\n'+s.fragmentShader
+     uniform sampler2D textureGrain;`+(style==='club'||shapes[style]?'uniform sampler2D pennant;':'')+'\n'+s.fragmentShader
     .replace('#include <map_fragment>',cloth+top[style]+'\n diffuseColor.rgb=finish*detailCut.w*(.982+.059*weft*tight+.121*dust);')
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=rough;')
     .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=satin;')
@@ -956,5 +1197,5 @@ const Collection=(()=>{
     .replace('#include <opaque_fragment>',finish);
   }
  }
- return {load,cut,shade}
+ return {load,cut,shade,badge}
 })();

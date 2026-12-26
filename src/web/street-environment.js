@@ -143,8 +143,8 @@ window.StreetFX=(()=>{
  }
  function prepareDome(){
   const shader=sky.material;
-  Object.assign(shader.uniforms,{dome:skyState.map,sunset:skyState.warm,windOffset:skyState.wind});
-  shader.fragmentShader='uniform sampler2D dome;uniform float sunset,windOffset;\n'+shader.fragmentShader.replace('gl_FragColor=vec4(col,1.);',sliceSky+'gl_FragColor=vec4(col,1.);');
+  Object.assign(shader.uniforms,Ranges.uniforms,{dome:skyState.map,sunset:skyState.warm,windOffset:skyState.wind});
+  shader.fragmentShader=Ranges.header+'uniform sampler2D dome;uniform float sunset,windOffset;\n'+shader.fragmentShader.replace('gl_FragColor=vec4(col,1.);',sliceSky+Ranges.shade+'gl_FragColor=vec4(col,1.);');
   shader.needsUpdate=true
  }
  async function prepareHDR(){
@@ -168,7 +168,7 @@ window.StreetFX=(()=>{
  }
  function refresh(){
   if(!preparedLighting)return;
-  CampusLight.refresh();
+  CampusLight.refresh();Ranges.bind();
   skyState.map.value=lights==='gold'?maps.gold:(winter||shower)?maps.cloud:maps.sky;
   skyState.warm.value=+(lights==='gold');
   if(waterParams?.uDome){

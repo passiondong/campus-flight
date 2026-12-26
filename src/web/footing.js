@@ -24,7 +24,7 @@ function indexSurfaces(){
   place(Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs),'shelters',b)
  }
  for(let [index,[type,w,p,flag]] of D.roads.entries()){
-  if(type!=='road'&&type!=='walk')continue;
+  if(type!=='road'&&type!=='walk'||Jiuqu.matches(D.roads[index][4]))continue;
   const path=segments(p),r=Math.max(.76,w*.5);
   for(let segment of path.out){
    let {x,z,l,c,s}=segment,u=x+c*l,v=z+s*l;

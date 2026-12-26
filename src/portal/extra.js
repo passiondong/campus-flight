@@ -1,11 +1,18 @@
  // All launch links are relative to the current deployment, including project subpaths.
  const local=location.protocol==='file:';
  const walks={
-  seu:{lakeside:'月牙湾',library:'李文正图书馆',landing:'图书馆南门',jiao:'焦廷标馆',humanities:'人文社科综合楼',lecture:'教学区',shore:'湖岸步道',arena:'九龙湖体育馆',gate:'东门林荫道',south:'南大门',valley:'江宁无线谷'},
+  seu:{lakeside:'月牙湾',library:'李文正图书馆',landing:'图书馆南门',reflection:'月牙湾 · 图书馆倒影',plaque:'图书馆门廊',bridge:'九曲桥',riverbend:'九曲桥 · 观景座',jiao:'焦廷标馆',foyer:'大学生活动中心',humanities:'人文社科综合楼',lecture:'教学区',shore:'湖岸步道',arena:'九龙湖体育馆',gate:'东门林荫道',south:'南大门',valley:'江宁无线谷'},
   nus:{e4:'E4 · 庭院',e40706:'E4 · 七层走廊',office:'E4-07-06 · 办公室',green:'Town Green',plaza:'大学城广场',sde:'SDE4',museum:'李光前自然历史博物馆',books:'图书馆廊桥',yih:'YIH 北侧入口',terrace:'学习露台',central:'中央图书馆',hall:'University Hall',erc:'教育资源中心',create:'CREATE',yusof:'Yusof Ishak House',usc:'体育中心'},
   ntu:{garden:'南大牌坊',hive:'The Hive',gaia:'Gaia'},
-  xdu:{tower:'钟塔广场',clock:'钟塔前'}
+  xdu:{tower:'钟塔广场',clock:'钟塔前',forum:'礼仪广场 · 扇形看台',atrium:'钟塔连廊',gallery:'D 楼过厅',east:'东门校名石',stone:'东门题词石'}
  };
+ const streetTrips=[
+  ['song','GUITAR','路边弹唱','听一段吉他，问问《下课以后》的歌词。','music'],
+  ['reader','BOOK CLUB','长椅读书会','看看身旁的人在读什么，换一本推荐。','read'],
+  ['jog','RUN CLUB','一起热身','找慢跑社的领跑员，沿树荫跑一小段。','run'],
+  ['rest','JIULONGHU','坐在九曲桥上','在东大坐下来看看湖水，按 C 切换视角。','riverbend']
+ ];
+ for(const o of Object.values(walks))Object.assign(o,{music:'路边弹唱',read:'长椅读书会',run:'慢跑社'});
  const mainTrips=[
   ['lake','九龙湖 · 日落','湖畔散步','从月牙湾看夕阳映在图书馆的外墙上。'],
   ['flyover','空中 · 直升机','阿帕奇环校','从选中的学校起飞。按 K 环校，C 进入驾驶舱。'],
@@ -41,6 +48,7 @@
    '<div><div><h3>'+name+'</h3>'+icon('rightarrow')+'</div><p>'+text+'</p></div>';
   get(parent).append(link)
  }
+ for(const c of streetTrips)trip('clubTrips',c);
  for(const c of mainTrips)trip('routes',c);
  for(const c of utTrips)trip('singapore',c);
  for(const c of seuTrips)trip('seuWalks',c);
@@ -64,7 +72,7 @@
   p.type='button';p.dataset.name=o.value;
   caption.textContent=o.text.split(' · ')[0];
   img.alt='';img.src=asset+'cast-'+o.value+'.webp';img.loading='lazy';img.decoding='async';
-  p.append(img,caption);p.title=o.text;p.onclick=()=>{role.value=o.value;refresh()};
+  p.append(img,caption);p.title=o.text;p.onclick=()=>{role.value=o.value;if(!outfit.value||outfit.value==='auto')collection=null;refresh()};
   get('portraits').append(p);
   return p
  });
@@ -79,7 +87,14 @@
   send.before(narrowCast.matches?notes:test)
  }
  positionTry();narrowCast.addEventListener('change',positionTry);
- const fitIds=['auto','daily','sport','smart','winter','club','studio','utility','denim'];
+ const fitIds=['auto','daily','sport','smart','winter','club','studio','utility','denim','ivy','tennis','coast','lift','track','noir','varsity','gig'];
+ const favorite={fei:3,hong:7,ku:1,zhan:6},defaults={ning:14,ye:9,jay:15,maya:10,shen:14,lin:10,lan:11,kai:12,hong:14,ku:15,zhan:15,fei:14};
+ let collection=null;
+ get('freshSet').onclick=()=>{collection='new';refresh()};
+ get('dailySet').onclick=()=>{collection='core';refresh()};
+ get('signature').onclick=()=>{outfit.value='auto';tint.value=String(favorite[role.value]??0);collection=null;refresh()};
+ outfit.addEventListener('change',()=>{collection=null});
+ role.addEventListener('change',()=>{if(!outfit.value||outfit.value==='auto')collection=null});
  const rack=[...outfit.options].filter(o=>o.value&&o.value!=='auto').map((o,i)=>{
   const b=document.createElement('button'),img=document.createElement('img'),caption=document.createElement('span'),frame=document.createElement('i');
   b.type='button';b.dataset.look=o.value;b.title='选择'+o.text;
@@ -88,23 +103,39 @@
   img.style.left=(-100*(i%4))+'%';
   frame.append(img);b.append(frame,caption);get('rack').append(b);
   b.onclick=()=>{outfit.value=o.value;refresh()};
-  return {b,img,group:i<4?'style':'daily'}
+  return {b,img,group:['active','evening','style','daily'][i>>2],series:i<8?'new':'core'}
  });
  function reflectCast(){
   let last={};
   try{last=JSON.parse(localStorage.getItem('campus.look.1'))||{}}catch{}
   const choice=role.value||(faces.some(p=>p.dataset.name===last.face)?last.face:'ning');
-  const ink=tint.value!==''?tint.value:Number.isInteger(last.tint)&&paint[last.tint]?String(last.tint):'0';
-  const look=outfit.value||fitIds[last.outfit]||'auto';
+  get('castNotes').href='expressions.html#'+choice;
+  const guest=role.value&&Object.hasOwn(favorite,role.value);
+  const ink=tint.value!==''?tint.value:guest?String(favorite[choice]):Number.isInteger(last.tint)&&paint[last.tint]?String(last.tint):'0';
+  const look=outfit.value||(guest?'auto':fitIds[last.outfit])||'auto';
+  const auto=look==='auto',worn=auto?fitIds[get('season').value==='winter'?4:defaults[choice]]:look;
+  const groupShown=collection||(fitIds.indexOf(worn)>8?'new':'core');
+  get('freshSet').setAttribute('aria-pressed',String(groupShown==='new'));
+  get('dailySet').setAttribute('aria-pressed',String(groupShown==='core'));
+  get('signature').setAttribute('aria-pressed',String(auto));
   const name=faces.find(p=>p.dataset.name===choice).textContent;
-  const text=get('rackNote'),fitName=[...outfit.options].find(p=>p.value===look).text;
-  const note=name+'　/　'+chipButtons[+ink].title+'　·　'+fitName;
+  const female=['fei','ye','maya','lin','lan'].includes(choice);
+  const labels={noir:choice==='fei'?'缎面礼裙':'礼服西装',coast:female?'比基尼':'海滩短裤',ivy:female?'学院百褶':'学院西服',daily:choice==='lan'?'竞泳风':choice==='kai'?'教练服':'日常'};
+  for(const o of outfit.options)if(Object.hasOwn(labels,o.value))o.textContent=labels[o.value];
+  const text=get('rackNote'),fitName=[...outfit.options].find(p=>p.value===worn).text;
+  const note=name+'　/　'+fitName+'　·　'+chipButtons[+ink].title;
   if(text.textContent!==note)text.textContent=note;
   for(const p of faces)p.setAttribute('aria-pressed',String(p.dataset.name===choice));
-  for(const {b,img,group} of rack){
+  for(const {b,img,group,series} of rack){
+   b.hidden=groupShown!==series;
+   b.setAttribute('aria-pressed',String(b.dataset.look===worn));
+   if(Object.hasOwn(labels,b.dataset.look)){
+    const label=labels[b.dataset.look];if(b.lastElementChild.textContent!==label)b.lastElementChild.textContent=label;b.title='选择'+label
+   }
+   if(b.hidden)continue;
    const url=asset+'wardrobe/'+group+'-'+choice+'-'+ink+'.webp';
    if(img.getAttribute('src')!==url)img.src=url;
-   b.setAttribute('aria-pressed',String(b.dataset.look===look))
+
   }
   chipButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(ink===String(i))));
   return {player:choice,tint:ink,outfit:look}
@@ -121,6 +152,18 @@
   const build=(args,k=active)=>launch({q,season,light,...args},k);
   const set=(id,args,k=active)=>get(id).href=build(args,k);
   const chosen=reflectCast();
+  get('strollSchool').textContent=school;
+  for(const [id,,,,code] of streetTrips){
+   const region=code==='riverbend'?'seu':active,key='trip-'+id;
+   set(key,{...chosen,walk:code,avatar:1},region);
+   if(region!=='seu'){
+    const img=get(key).querySelector('img'),src=asset+id+'-'+region+'.webp';
+    if(img.getAttribute('src')!==src)img.src=src
+   }else{
+    const img=get(key).querySelector('img'),src=asset+id+'.webp';
+    if(img.getAttribute('src')!==src)img.src=src
+   }
+  }
   set('walkNow',{walk:startPoint.value,avatar:1});
   set('studioGo',{...chosen,walk:startPoint.value,avatar:1,studio:pose.value});
   set('x7Drive',{drive:'tank',...(get('cameraMode').value?{camera:get('cameraMode').value}:{})});
@@ -155,6 +198,7 @@
    linkPick.append(opt)
   }
   group(school,[['drive','驾驶 · '+get('vehicle').selectedOptions[0].textContent],['walkNow','漫步 · '+walks[active][startPoint.value]],['studioGo','试穿 · '+pose.selectedOptions[0].text],['airNow','阿帕奇直升机'],['x7Drive','X7 坦克'],['x7Free','X7 坦克 · 自由战斗'],['jetNow','矢量飞行'],['twojets','双喷背囊'],['fly','自由飞行'],['gunplay','自由战斗 · 含受伤效果']]);
+  group('下课以后',streetTrips.map(([key,,title])=>['trip-'+key,title]));
   group('NUS · Engineering 4',e4Trips.map(([key,,title])=>['trip-'+key,title]));
   group('东南大学 · 模拟比赛',homeGames.map(([key,place,team])=>['trip-'+key,place+' · '+team+' 第'+leg+'场']));
   group('九龙湖与无线谷',[...seuTrips.map(([key,,title])=>['trip-'+key,title]),['trip-valley','无线谷南广场'],['valleyDrive','驾车去无线谷'],['shuttle','四站接送'],['pick-pool','游泳馆'],['pick-ball','投篮练习']]);

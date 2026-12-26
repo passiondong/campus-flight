@@ -17,12 +17,12 @@ const TownGreen=(()=>{
   return p
  }
  function auditorium(s){
-  // Floating dark frames wrap a warm box. A separate perforated layer
-  // gives a parallax effect as the observer moves along the lawn.
+  // Pale spandrel glass, dark mullions and a warm timber lining seen at dusk.
   const hull=rounded(12.54,13.89,2.84),edge=rounded(13.63,14.89,3.85);
   const c=canvas(640,512),gradient=c.createLinearGradient(0,0,0,512);
-  gradient.addColorStop(0,'#643834');gradient.addColorStop(.16,'#9e4c32');
-  gradient.addColorStop(.48,'#c4623a');gradient.addColorStop(.84,'#743b2c');gradient.addColorStop(1,'#34282b');
+  gradient.addColorStop(0,'#312e30');gradient.addColorStop(.14,'#834534');
+  gradient.addColorStop(.43,'#a45635');gradient.addColorStop(.82,'#482e29');
+  gradient.addColorStop(.875,'#392f2d');gradient.addColorStop(.88,'#a8b4b4');gradient.addColorStop(1,'#bec5c1');
   c.fillStyle=gradient;c.fillRect(0,0,640,512);
   for(let j=0;j<16;j++){
    const x=40*j;
@@ -31,6 +31,14 @@ const TownGreen=(()=>{
    grad.addColorStop(.65,'#ffa56335');grad.addColorStop(1,'#8b392908');
    c.fillStyle=grad;c.fillRect(x,0,40,512);
    c.fillStyle='#ffb6754d';c.fillRect(x,67,1.4,363)
+  }
+  // A few dim, recessed bays interrupt the reflected glass at each corner.
+  for(let j=0;j<35;j++){
+   c.fillStyle=j%5?'#331a1426':'#331a1442';c.fillRect(0,34+j*11.8,640,1.26)
+  }
+  for(let j of [0,1,6,7,8,9,14,15]){
+   c.fillStyle='#1d202246';c.fillRect(j*40,212,39,229);
+   c.fillStyle='#ede6ca38';c.fillRect(j*40+4,227,31,36)
   }
   const panel=new Batch(),mat=CampusLight.theatre(new T.MeshLambertMaterial({map:texture(c,true),vertexColors:true,side:T.DoubleSide}));
   const lower=7.385,upper=19.666;
@@ -51,23 +59,24 @@ const TownGreen=(()=>{
   s.mass(rounded(12.8,14.01,3.08),upper+.726,.156,0,0xc9c9c4,0xadb6b1);
   const safety=rounded(12.14,13.59,2.916);
   s.belt(safety,safety,upper+.944,upper+1.044,iron);
-  for(const y of [lower+.03,10.12,13.21,16.28,upper-.104]){
+  for(const y of [lower+.03,8.87,13.21,18.12,upper-.104]){
    const seam=rounded(12.61,13.955,2.896);
    s.belt(seam,seam,y-.026,y+.026,0x303b3d)
   }
   for(let i=0;i<hull.length;i++){
    const [x,z]=hull[i],[u,v]=hull[(i+1)%hull.length];
-   const d=Math.hypot(u-x,v-z),angle=Math.atan2(v-z,u-x),n=Math.max(1,Math.round(d/1.535));
+   const d=Math.hypot(u-x,v-z),angle=Math.atan2(v-z,u-x),n=Math.max(1,Math.round(d/1.61));
    for(let j=0;j<n;j++){
     const a=x+(u-x)*j/n+.11*(v-z)/d,b=z+(v-z)*j/n-.11*(u-x)/d;
-    s.box(a,(lower+upper)/2,b,.075,upper-lower+.01,.211,iron,angle);
-    if(d>7&&j%4===0)s.box(a,(lower+upper)/2,b,.097,upper-lower+.055,.271,0x6f807c,angle)
+    const wide=d>7&&j%4===0;
+    s.box(a,(lower+upper)/2,b,wide?.106:.073,upper-lower+.01,wide?.252:.183,iron,angle)
    }
   }
   s.block(-.21,-5.76,17.118,12.429,-3.85,8.29,2,0xbecfcf,slate,2);
   s.block(-.53,-4.72,20.63,12.1,4.37,2.01,1,0xacc4c2,slate,2);
   for(let side of [-1,1]){
-   s.post(side*9.119,2.593,9.211,.452,7.6,0xc6c9ba);
+   s.box(side*9.119,2.593,9.211,1.14,7.6,1.44,0xeaeae4);
+   s.box(side*9.119,6.161,9.211,1.346,.402,1.59,0xd6d8ca);
    s.post(side*10.174,2.786,2.37,.298,7.252,white);
    for(let j=0;j<4;j++)s.box(side*(1.147+j*2.114),1.483,.513,.103,4.439,.159,iron)
   }
@@ -76,7 +85,12 @@ const TownGreen=(()=>{
   s.mass(lid,3.706,.401,0,0xebeade,0xbfc4bb);
   s.cap(lid,3.685,0xf5f0dc);
   s.belt(lid,lid,3.55,3.732,0xf3efdb);
-  for(let x of [-16.26,-10.01,-4.522,4.539,10.013,13.68])s.post(x,1.418,16.041,.126,4.72,white);
+  const trim=lid.map(([x,z])=>[(x+1.87)*1.004-1.87,(z-10.254)*1.009+10.254]);
+  s.belt(trim,trim,4.042,4.224,0x8b8b80);
+  for(let x of [-16.26,-10.01,-4.522,4.539,10.013,13.68]){
+   s.post(x,1.418,16.041,.126,4.72,white);
+   s.post(x,.179,16.041,.161,.27,0x91938f)
+  }
   for(let i=0;i<21;i++){
    const x=-17.112+i*1.529;
    s.box(x,3.619,10.246,.053,.087,13.27,0xd3d0c8)
@@ -140,7 +154,7 @@ const TownGreen=(()=>{
    t.box(j*.958,.233,10.813,1.822,.414,.114,grey)
   }
   t.box(0,2.628,10.812,3.941,.173,.203,white);
-  course(rounded(17.92,11.526,3.69),3.091,1.831,0xaeaca8,0xe5dfcf,0xdbd9cf);
+  course(rounded(17.92,11.526,3.69),3.091,1.831,0xd7d5cc,0xe5dfcf,0xdbd9cf);
   t.sign('EDUCATION RESOURCE CENTRE',-3.665,4.015,11.568,16.066,.879,'#242827');
   t.belt(rounded(18.04,11.643,3.751),rounded(18.04,11.643,3.751),4.913,5.081,0xd9d7cd);
   t.block(-1,-6,31.7,9.761,4.863,3.662,1,0x9eaca9,grey,2);
@@ -154,16 +168,25 @@ const TownGreen=(()=>{
    for(let j=0;j<21;j++){
     const x=X+j*.284,y=5.037+j*.164;
     t.box(x,y-.075,2.823, .318,.205,2.034,0xc48459);
-    for(let side of [-1,1])t.box(x,y-.206,2.842+side*.937,.308,.332,.12,0x9c482c)
+    for(let side of [-1,1])t.box(x,y-.206,2.842+side*.937,.308,.332,.12,0xaf4724)
    }
    for(let side of [-1,1])brace(t,[X,5.893,2.812+side],[X+5.66,9.113,2.812+side],.049,iron)
   }
-  t.box(0,5.662,10.953,28.85,.064,.069,iron);
-  for(let i=-11;i<=11;i++)t.box(i*1.295,5.315,10.949,.05,.762,.09,sill);
+  // Carry the handrail around the open gallery ends. Keep the space below
+  // the window ribbon shadowed, with a second, much thinner cantilever.
+  const rail=rounded(17.704,11.241,3.587);
+  for(let i=0;i<rail.length;i++){
+   const [x,z]=rail[i],[u,v]=rail[(i+1)%rail.length];
+   if(Math.max(z,v)<0)continue;
+   const len=Math.hypot(u-x,v-z),n=Math.ceil(len/1.68);
+   t.box((x+u)/2,5.962,(z+v)/2,len+.012,.063,.079,iron,Math.atan2(v-z,u-x));
+   for(let j=0;j<n;j++)t.box(lerp(x,u,j/n),5.455,lerp(z,v,j/n),.048,1.012,.061,sill)
+  }
+  course(rounded(22.328,13.674,6.65),7.981,.246,0xf2f0ea,0x989b96,0xaaa99e);
   course(rim,8.251,1.36,mint,0xd7d3ca,0xe6e6db);
-  t.belt(rim,rim,8.023,8.267,0xe0d8c9);
+  t.belt(rim,rim,8.18,8.267,0x797e76);
   t.belt(scale(rim,.989),scale(rim,.989),9.603,9.791,0x474f4e);
-  t.mass(upper,9.621,3.364,1,0xf3fffe,0x495659,2);
+  t.mass(upper,9.621,3.364,1,0xc6dcdf,0x495659,2);
   for(let i=0;i<upper.length;i++){
    const [x,z]=upper[i],[u,v]=upper[(i+1)%upper.length];
    const w=Math.hypot(x-u,z-v),n=Math.ceil(w/1.44);
@@ -175,8 +198,15 @@ const TownGreen=(()=>{
   t.belt(garden,garden,14.047,14.413,0x718c4d);
   t.cap(garden,14.421,0x84a35d);
   t.mass(rounded(16.877,8.397,4.545),14.274,2.401,1,0xb9caca,0xc7cdba,2);
-  const [x,z]=t.pt(-9.619,-1.69);
-  planted.push([x,z,145,1,t.base+16.676]);
+  // The planting sits on the exposed rim. Keeping the trunk west of the
+  // penthouse avoids sending it through the sloping canopy.
+  const [x,z]=t.pt(-19.27,1.447);
+  planted.push([x,z,41,1,t.base+14.421]);
+  for(let i=0;i<29;i++){
+   const x=-15.4+i*1.1;
+   t.box(x,14.798,11.533,.059,.971,.077,0xb0b4ac)
+  }
+  for(let h of [14.697,15.26])t.box(0,h,11.54,30.86,.061,.082,0xc2c7bf);
   // Long, lifted edge of the common roof. It ramps gently towards the
   // higher glass box. The leading edge is cubic, behind the parapet.
   const knee=r=>Math.pow(r,2)*(3-2*r);
@@ -280,10 +310,10 @@ const TownGreen=(()=>{
   const lamp=k.site(-294.23,-837.47,.194);
   lamp.base=height(-272,-828);
   const warm=0xffe3ae;
-  for(let i=-8;i<=8;i++)k.strip(lamp,i*1.773,8.034,12.402,1.641,.043,warm);
+  for(let i=-8;i<=8;i++)k.strip(lamp,i*1.773,8.194,13.706,1.641,.043,warm);
   k.strip(lamp,0,12.97,12.611,30.752,.047,0xffecc3);
   for(let j=-4;j<=4;j++){
-   k.strip(lamp,j*3.686,8.191,8.62,2.688,0,warm,.064);
+   k.strip(lamp,j*3.686,7.944,8.62,2.688,0,warm,.064);
    k.strip(s,j*3.413,3.561,18.193,2.667,.042,warm)
   }
   // Curved low risers meet the Town Green lawn.
@@ -354,6 +384,85 @@ const TownGreen=(()=>{
    }
   }
  }
+ // A slim concrete margin follows the surveyed grass polygon. Allow it
+ // to disappear below the stairs and keep it flush at the path crossings.
+ function lawnEdge(k){
+  const ring=D.areas.find(a=>a[4]==='Town Green')?.[1][0];
+  if(!ring)return;
+  const curve=new T.CatmullRomCurve3(ring.map(([x,z])=>new V(x,0,z)),true);
+  const count=Math.ceil(curve.getLength()/1.676);
+  let prev;
+  for(let i=0;i<=count;i++){
+   const u=i/count,{x,z}=curve.getPointAt(u),t=curve.getTangentAt(u);
+   const at=(w,h)=>[x+w*t.z,height(x+w*t.z,z-w*t.x)+h,z-w*t.x];
+   const now=[at(-.117,-.073),at(-.117,.086),at(.117,.086),at(.117,-.073)];
+   if(prev)for(let n=0;n<3;n++)k.areas.quad(prev[n],now[n],now[n+1],prev[n+1],n===1?0xd2c19a:0x857358,.31,.041);
+   prev=now
+  }
+ }
+ // Two low turf banks wrap the west bend. The letters are extruded profiles
+ // in the existing light batch, readable from the lawn without image assets.
+ function westBank(k){
+  const s=k.site(-308.25,-815.75,-.30);
+  const curb=x=>.024*Math.max(0,Math.abs(x)-3)**2;
+  const top=(x,z,row)=>k.y(s,x,z)+.31*(2-row);
+  for(let row of [0,1])for(let i=-9;i<9;i++){
+   const at=(x,f)=>[x,curb(x)-1.038+1.455*(row+f)];
+   const points=[at(i,0),at(i,1),at(i+1,1),at(i+1,0)];
+   const p=points.map(([x,z])=>s.pt(x,z));
+   const [a,b,c,d]=points.map(([x,z])=>s.v(x,top(x,z,row),z));
+   const edge=v=>[v[0],v[1]-.36,v[2]];
+   k.areas.quad(a,b,c,d,0x94b664,.16,.25);
+   k.areas.quad(edge(b),edge(c),c,b,0xb6a58c,.18,.06);
+   if(i===-9)k.areas.quad(edge(a),edge(b),b,a,0xb6a58c,.2,.07);
+   if(i===8)k.areas.quad(edge(c),edge(d),d,c,0xb6a58c,.2,.07);
+   const ys=[a,b,c,d].map(q=>q[1]);
+   addShape(p,Math.min(...ys)-.46,Math.max(...ys),(x,z)=>height(x,z)+.31*(2-row))
+  }
+  k.garden.bed(s,0,-1.959,18.8,2.487,2.16,'hedge',[0x365e32,0x437534,0x4c7e43]);
+  k.garden.bed(s,0,-1.43,16.8,1.456,3.68,'palm',[0x3f7350,0x588c40],.34);
+  k.garden.bed(s,0,-1.06,16.7,1.565,1.826,'fern',0x538841,.25);
+  const base=.778,H=1.54,front=0xff762c,blue=0x143975;
+  s.box(0,base-.106,0,5.976,.208,.607,0xa5aaab);
+  s.box(0,base-.028,0,5.91,.058,.53,0xd6d8d2);
+  addShape(rectangle(0,0,5.95,.62).map(p=>s.pt(...p)),s.base+.47,s.base+base+H);
+  for(let i=-8;i<=8;i++)k.strip(s,i*.348,base-.041,.314,.308,.044,0xffda89);
+  const glyph=(left,loop,tone=front)=>{
+   const face=z=>loop.map(([x,y])=>s.v(left+x*H,base+y*H,z));
+   const f=face(.186),b=face(-.186),dark=tone===front?0xb34211:0x0d214c;
+   const ring=loop.map(p=>new T.Vector2(...p));
+   for(const [i,j,l] of T.ShapeUtils.triangulateShape(ring,[])){
+    k.sconces.tri(f[i],f[j],f[l],tone);
+    k.sconces.tri(b[l],b[j],b[i],dark)
+   }
+   for(let i=0;i<loop.length;i++){
+    const j=(i+1)%loop.length;
+    k.sconces.quad(f[i],b[i],b[j],f[j],dark)
+   }
+  };
+  for(let x of [0,.4])glyph(-2.926+x*H,[[0,0],[.169,0],[.39,1],[.221,1]],blue);
+  for(let y of [.264,.599])s.box(-2.14,base+y*H,.003,1.453,.228,.391,blue);
+  glyph(-1.291,[[0,0],[0,1],[.293,1],[.684,.334],[.684,1],[.93,1],[.93,0],[.628,0],[.243,.661],[.243,0]]);
+  const u=[[0,1],[0,.382]];
+  for(let i=1;i<=14;i++){
+   const t=PI*i/14;
+   u.push([.438-.438*Math.cos(t),.382-.382*Math.sin(t)])
+  }
+  u.push([.876,1],[.615,1],[.615,.388]);
+  for(let i=1;i<=12;i++){
+   const t=PI*i/12;
+   u.push([.438+.177*Math.cos(t),.388-.186*Math.sin(t)])
+  }
+  u.push([.261,1]);glyph(.221,u);
+  const profile=new T.Shape();
+  profile.moveTo(.67,.965);profile.bezierCurveTo(.28,1.076,.024,.957,.024,.71);
+  profile.bezierCurveTo(.024,.372,.474,.444,.474,.286);
+  profile.bezierCurveTo(.474,.182,.258,.166,.029,.281);
+  profile.lineTo(.029,.057);profile.bezierCurveTo(.332,-.064,.743,-.009,.743,.299);
+  profile.bezierCurveTo(.743,.633,.29,.581,.29,.72);
+  profile.bezierCurveTo(.29,.817,.5,.841,.67,.755);
+  glyph(1.661,profile.getPoints(6).map(v=>v.toArray()))
+ }
  function grounds(k){
   plaza(k);
   const lane=k.site(-281.46,-728.49,.707);
@@ -380,6 +489,16 @@ const TownGreen=(()=>{
    k.bench(patio,x,-2.7,PI,0x8d6040,2.52);
    k.garden.bed(patio,x+2.469,-3.481,2.52,1.37,.739,'sedge',[0x94aa3b,0x8ba73c,0x496e36])
   }
+  const state=k.garden.state;
+  lawnEdge(k);
+  westBank(k);
+  const roof=k.site(-294.23,-837.47,.194),y=height(-272,-828)+14.407;
+  for(let i=-6;i<=6;i++){
+   const [x,z]=roof.pt(i*2.34,9.823);
+   k.garden.add('hedge',x,y,z,2.446,.883,1.466,0x658746,roof.angle);
+   k.garden.add('palm',x,y+.398,z,2.14,1.243+.7*Math.cos(i*2.1),1.83,0x568347,roof.angle+i)
+  }
+  k.garden.state=state
  }
  function study(add){
   const a=-.147,c=Math.cos(a),s=Math.sin(a);

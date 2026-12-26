@@ -73,15 +73,7 @@ function campusGround(c){
 function campusDetails(f){
  function site(x,z,a){return new Site({x,z,y:height(x,z),h:0},0,null,null,f,a)}
  if(D.k==='xdu'){
-  let east=site(595,155,-1.092);
-  east.box(0,1.26,0,31,3.35,2.18,0xd7bba8);
-  east.box(0,.3,0,34,.7,4.3,0xa09181);
-  east.sign('西 安 电 子 科 技 大 学',0,1.62,1.11,26,2.99,'#ae3223');
-  for(let j of [-1,1]){
-   east.box(19*j,1.2,-1,5,3.7,4,glass);
-   east.box(19*j,3.3,-1,6.5,.55,5.4,stone);
-   east.box(29*j,.5,-1,.36,1.2,1,iron)
-  }
+  // The two east entrance stones are part of the walkable east court.
   for(let [x,z,t] of [[349,-589,.482+PI],[-464,-577,2.05],[-293,-886,2.05]]){
    let s=site(x,z,t);
    for(let u of [-1,1]){

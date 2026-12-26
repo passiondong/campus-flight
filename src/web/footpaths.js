@@ -24,6 +24,13 @@ function clearTrack(route){
  return true
 }
 function trailClear(x,z){
+ // Wenzheng's flower beds are decorative, too low to count as walls.
+ // Respect their stone edges when seeding walks and placing local groups.
+ if(D.k==='seu'&&Math.abs(x+135)<26&&z>6&&z<45){
+  const u=Math.abs(.9979527*(x+142)-.0639563*(z+77)),v=.0639563*(x+142)+.9979527*(z+77);
+  if((Math.abs(u-9.42)<3.89||Math.abs(u-19.16)<3.89)&&
+     (Math.abs(v-88.12)<2.894||Math.abs(v-101.45)<3.46||Math.abs(v-114.67)<3.46))return false
+ }
  if(motorRoad(x,z,null,.42))return false;
  const ground=height(x,z),h=pedestrianY(x,z,true,ground+1.72);
  if(h===null||Math.abs(h-ground)>.31||solidHeight(x,z,h+1.84)>h+.17)return false;
@@ -102,5 +109,6 @@ function footPaths(){
   commit();
   if(residents.length>=426)break
  }
+ if(typeof Promenade!=='undefined')Promenade.routes();
  seed=saved
 }

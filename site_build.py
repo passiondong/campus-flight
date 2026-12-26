@@ -69,7 +69,8 @@ def guide():
 def portal():
     directory = SRC/"portal"
     html = read(directory/"home.html")
-    save(DOCS/"expressions.html",read(directory/"expressions.html"))
+    for feature in ('expressions.html','district.html'):
+        save(DOCS/feature,read(directory/feature))
     html = html.replace("/*PORTAL_STYLE*/",read(directory/"home.css")+"\n"+read(directory/"extra.css"))
     html = html.replace("<!--JOURNEYS-->",read(directory/"extra.html"))
     size = (SRC/"release"/"CampusFlight.html").stat().st_size / 1_000_000

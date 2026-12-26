@@ -13,7 +13,7 @@ const StudentGear={
   if(!instance.mount)return;
   const code=p.id||'',role=p.vendor?'apron':code==='meal-fan'?'card':code==='lin'||code==='roadside'?'camera':
    code==='gate'||code==='arrive'||code==='librarian'||code==='host'||code==='pool-tutor'?'card':
-   p.walker&&!p.seated&&!p.indoor&&(Number(p.step||0)*113|0)%3!==1?'bag':'';
+   p.walker&&p.habit!=='jog'&&!p.seated&&!p.indoor&&(Number(p.step||0)*113|0)%3!==1?'bag':'';
   if(!role){if(instance.gear)instance.gear.visible=false;return}
   const male=['ning','jay','shen','kai'].includes(instance.fit);
   const tone=role==='bag'?Math.abs(Math.floor(781*(p.step||0)))%4:0;

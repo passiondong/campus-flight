@@ -219,7 +219,7 @@ function surroundings(){
 function makeWorld(img){
  resetContact();setupTiles();treeParts=[];seasonNodes=[];targets=[];directTargets=[];dial=null;seed=12345;tropic=['ntu','nus'].includes(D.k);
  world=new T.Group();scene.add(world);
- TownGreen.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);completeLighting();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
+ TownGreen.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
 }
 function destroyWorld(){
  clearShelter();CampusLight.dispose();

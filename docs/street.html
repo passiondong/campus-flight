@@ -12,13 +12,23 @@ main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 </style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>街景素材、场馆依据与改动</h1>
-<p>这个项目使用开源的 <a href="https://github.com/mrdoob/three.js/tree/r160">Three.js r160</a>。画面由浏览器实时绘制。人物与任务均为虚构。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 <a href="sources.html">地理数据来源</a>。</p>
+<p>这个项目使用开源的 <a href="https://github.com/mrdoob/three.js/tree/r160">Three.js r160</a>。画面由浏览器实时绘制。所有任务和对白均为游戏创作。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 <a href="sources.html">地理数据来源</a>。</p>
 <h2>角色与衣橱</h2>
 <ul>
-<li>新增的复古球衫、都市针织、机能工装和水洗丹宁使用 MakeHuman 系统服装网格 <code>male_casualsuit04</code>、<code>male_casualsuit03</code>、<code>male_casualsuit02</code> 和 <code>male_casualsuit05</code>。原作者 Data Collection AB、Joel Palmius、Jonas Hauquier。四份资产于 2020 年 9 月以 CC0 发布。本项目重新适配到八个角色，制作了版型变化、布料图案、配色、配饰和动作。</li>
-<li>角色均为虚构的成年人。通过内置 ImageGen 生成八张原创面部研究图，在离线制作中对齐三维网格，混合皮肤、眼睑和眉毛细节。角色卡片和八套搭配的预览由游戏模型渲染。服装参考与制作说明见<a href="art.html">人物设计</a>。</li>
+<li>新增的复古球衫、都市针织、机能工装和水洗丹宁使用 MakeHuman 系统服装网格 <code>male_casualsuit04</code>、<code>male_casualsuit03</code>、<code>male_casualsuit02</code> 和 <code>male_casualsuit05</code>。原作者 Data Collection AB、Joel Palmius、Jonas Hauquier。四份资产于 2020 年 9 月以 CC0 发布。本项目重新适配到十二个角色，制作了版型变化、布料图案、配色、配饰和动作。</li>
+<li>八位原创主角均为虚构成年人。通过内置 ImageGen 生成八张原创面部研究图，在离线制作中对齐三维网格，混合皮肤、眼睑和眉毛细节。另有四位按提供的参考图调整造型的成年角色，程序重建头部、衣物与发型，原图不随项目分发。角色卡片和十六套搭配的预览由游戏模型渲染。服装参考与制作说明见<a href="art.html">人物设计</a>。</li>
 <li>坦克 X7 的车体、炮塔、履带和悬挂外观由本项目的 <code>tracked.js</code> 生成，造型及性能为游戏设计。</li>
 </ul>
+<h2>乐器、表演和动作</h2>
+<ul>
+<li>乐器的四个原始 GLB 由 <a href="https://vinish.dev/free-3d-models/musical-instruments">vinish.dev</a> 提供，分别为 Acoustic Guitar、Electric Guitar、Guitar Amp 和 Microphone on Stand，许可为 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。本项目转换顶点、量化数据、合并纹理图集、重建索引，按游戏人物的握把和按弦位置调整比例、挂点与朝向。处理后的资源在 <code>stage-pack.js</code> 中，<code>stage-kit.js</code> 负责加载。此处署名仅用于标明出处。</li>
+<li>《下课以后》的伴奏由 OpenAI Sound 为本项目生成。成品截取 24 秒循环，做了交叉淡化、响度调整和单声道压缩，数据随游戏附在 <code>courtyard-song.js</code> 中。伴奏为器乐，唱词由本项目创作并按节拍显示。游戏没有录制或克隆真人歌声。该音频与乐器模型分别管理。</li>
+<li>近处慢跑者和并肩行走者使用 <a href="https://github.com/PabloMesquida/three-procedural-locomotion/tree/v0.12.0">three-procedural-locomotion v0.12.0</a> 中的步态控制器，作者 Pablo Mesquida。基于提交 <code>55513e46e0998af456953eefc95942ba53b1b90c</code> 构建，沿用项目的 Three.js r160。版权声明与 MIT 全文保存在 <code>locomotion-core.js</code>。游戏将控制器驱动的骨架旋转映射回各人的现有骨架，导航和碰撞由校园控制器处理。</li>
+<li>步行、慢跑、快跑、同伴对话与热身的方向采样来自 <a href="https://mocap.cs.cmu.edu/">CMU Motion Capture Database</a>，经 Bruce Hahne 转换的 <a href="https://github.com/una-dinosauria/cmu-mocap/tree/09a07f54f3bbb58797325f009282d0b2048a2871">BVH 文件镜像</a>。使用 <code>02_01</code>、<code>07_01</code>、<code>35_16</code>、<code>02_03</code>、<code>35_17</code>、<code>09_01</code>、<code>18_09</code>、<code>19_09</code>、<code>77_21</code>、<code>114_12</code>。用 Three.js BVHLoader 读取，提取肢体方向和躯干转角，按周期重采样后压缩到 <code>capture-data.js</code>。游戏按当前身材解算手腕、肘部和落脚，不附原始 BVH。</li>
+</ul>
+<blockquote>
+<p>The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</p>
+</blockquote>
 <h2>引擎与运行资源</h2>
 <ul>
 <li><a href="THREE-LICENSE.txt">Three.js MIT 许可</a> 覆盖引擎及相关加载器。附带的 glTF、RGBE 等组件已改写为可直接加载的本地脚本。<a href="https://github.com/zeux/meshoptimizer">Meshoptimizer</a> 解码器的 <a href="MESHOPT-LICENSE.txt">MIT 许可</a> 随程序提供。独立网页内保留了两份许可文字。</li>
@@ -74,4 +84,4 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 </table>
 <p>出发页的车景和演示片均从本项目的 3D 场景取景。短片为离线分帧渲染、重新构图与剪辑的无声视频，编码为 H.264。画面帧率不能代表任一设备的实时游戏帧率。</p>
 <h2>新增场景</h2>
-<p>敞篷车、直升机、喷射背囊、球场布置和比赛动作为本项目的程序化内容。八位可选角色和场景内的路人为虚构形象。比赛使用自编的球员姓名与模拟数据。</p></main></html>
+<p>敞篷车、直升机、喷射背囊、球场布置和比赛动作为本项目的程序化内容。人物名称与比赛身份为游戏设定。比赛使用自编的球员姓名与模拟数据。</p></main></html>

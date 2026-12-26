@@ -3,18 +3,19 @@ window.StreetLife={
  active:false,actors:new Set(),people:[],extras:[],hold:null,clock:0,actorsSeen:[],conversations:0,
  async init(roads){
   this.roads=roads;
-  await ActorArt.load();
+  await Promise.all([ActorArt.load(),StageKit.prepare()]);
   this.clock=0;this.actors=new Set();this.people=[];this.hold=null;this.extras=[];
   this.ambientCount=0;this.group=new T.Group();this.group.name='Campus life';
   scene.add(this.group);
   this.place();
+  Promenade.install();
   FieldNotes.restore();
   LibraryGame.load();
   this.active=true;
   await window.RoadFleet?.init(roads,this.group)
  },
  dispose(){
-  RoadReaction.clear();SocialView.clear();
+  RoadReaction.clear();SocialView.clear();Promenade.close();
   window.Companion?.reset();
   this.active=false;this.hold=null;
   for(const p of this.actors)this.hide(p);
@@ -23,6 +24,7 @@ window.StreetLife={
   this.roads=null;window.RoadFleet?.dispose()
  },
  show(p){
+  Promenade.day(p);
   if(p.rig)return p.rig;
   const a=p.rig=ActorArt.get(p.model,p);
   a.style(p);this.group.add(a.root);this.actors.add(p);
@@ -30,6 +32,7 @@ window.StreetLife={
   return a
  },
  hide(p){
+  if(p.rig&&typeof StreetPose!=='undefined')StreetPose.release(p.rig);
   p.rig?.cycle?.unseat();ActorArt.release(p.rig);p.rig=null;this.actors.delete(p)
  },
  place(){
@@ -88,7 +91,7 @@ window.StreetLife={
  begin(dt){
   if(!this.active)return;
   window.CampusAction?.crowd?.begin(dt);
-  RoadReaction.begin();
+  RoadReaction.begin();Promenade.prepare();
   this.ambientCount=0;this.dt=dt;this.actorsSeen=[];
   for(const p of this.actors)if(p.walker)p.present=false
  },
@@ -103,6 +106,7 @@ window.StreetLife={
   if(!projected&&this.ambientCount>=[7,15,24][quality]&&d>14**2&&!t.inTalk)return false;
   this.ambientCount++;
   if(!t.name)this.assign(t,i);
+  Promenade.day(t);
   t.x=x;t.y=y;t.z=z;t.h=Math.atan2(c,-v);t.present=true;
   if(d<21**2||t.wait||t.inTalk||t.greeting>0||t.biasWalk)PedestrianSpace.move(t,x,y,z,c,v,this.dt);
   else t.wait=t.glance=false;
@@ -126,15 +130,15 @@ window.StreetLife={
   const pos=camera.position;
   for(const p of this.actors)if(p.walker&&(!p.present||!activity))this.hide(p);
   for(const p of this.extras){
-   if(p.aboard||p.cross&&!activity){if(p.rig)this.hide(p);continue}
+   if(p.aboard||(p.cross||p.site)&&!activity){if(p.rig)this.hide(p);continue}
    const d=(pos.x-p.x)**2+(pos.z-p.z)**2+(pos.y-p.y)**2;
-   const range=p.indoor?55:[38,61,89][quality];
+   const range=p.site?[22,35,47][quality]:p.indoor?55:[38,61,89][quality];
    const keep=RoadReaction.items.has(p)||RoadReaction.nearby(p.x,p.y,p.z)||window.CampusAction?.crowd?.states.has(p)&&d<99**2;
-   if(!keep&&(p.meal&&(Math.abs(p.y-pos.y+1.63)>3.36||d>[18.6,25.7,35.4][quality]**2)||d>range*range||p.indoor&&Math.abs(p.y-pos.y)>8&&!Venues.current)){
+   if(!keep&&(p.site&&d>11**2&&window.ready&&!p.inTalk&&!crowdInView(p.x,p.y,p.z,5)||p.meal&&(Math.abs(p.y-pos.y+1.63)>3.36||d>[18.6,25.7,35.4][quality]**2)||d>range*range||p.indoor&&Math.abs(p.y-pos.y)>8&&!Venues.current)){
     if(p.rig)this.hide(p);
     continue
    }
-   p.glance=!p.cross?.active&&d<6.25**2&&(walking||Journey.driving);
+   p.glance=!p.site&&!p.cross?.active&&d<6.25**2&&(walking||Journey.driving);
    const rig=this.show(p);
    if(p.glance&&d<4.78**2&&!p.greeted&&!p.cross&&this.clock>1.15&&!p.vendor&&!p.seated&&p.job!=='读者'){
     rig.wave();p.greeted=true
@@ -150,6 +154,7 @@ window.StreetLife={
    if(actor.cycle)actor.cycle.step(dt,p);
    else actor.frame(dt,p)
   }
+  Promenade.frame(dt);
   window.RoadFleet?.step(dt);
   StreetLamps.tick();
   window.DriverCab?.frame(dt);
@@ -170,7 +175,7 @@ window.StreetLife={
  },
  blocked(x,z,y){
   if(!this.active||!walking)return false;
-  if(window.RoadFleet?.blocked(x,z,y))return true;
+  if(Promenade.blocked(x,z,y)||window.RoadFleet?.blocked(x,z,y))return true;
   const b=Journey.car;
   if(b&&Math.abs(y-Journey.display.bodyY-1.63)<1.64){
    const box=this.carBounds(b,x,z,b.h);

@@ -277,11 +277,19 @@
     "busPoints": 3,
     "coveredStops": 0,
     "visibleTreeCandidates": 13152,
-    "residents": 427,
+    "residents": 589,
     "bikes": 24,
     "vehicles": 68,
     "shuttles": 3,
-    "paths": 154
+    "paths": 154,
+    "streetActivities": {
+     "joggers": 155,
+     "groups": 92,
+     "reading": 12,
+     "singer": 8,
+     "warmup": 10,
+     "fan": 2
+    }
    },
    "heightSources": {
     "遥感辅助估算": 72,
@@ -580,6 +588,16 @@
       21,
       0,
       "芝加哥公牛主场 · 比赛场地位置示意 · 按 9 观战"
+     ],
+     [
+      "九曲桥",
+      -350,
+      -83,
+      96,
+      46,
+      66,
+      1,
+      "横跨九龙湖的曲折栈道。沿波纹铺地散步，靠近木椅按 X 坐下。"
      ]
     ]
    },
@@ -640,7 +658,7 @@
     "individual": 153,
     "subparts": 0,
     "entrances": 158,
-    "stops": 28,
+    "stops": 29,
     "shortFlights": 7,
     "streetPlates": 168,
     "busPlates": 19,
@@ -648,11 +666,19 @@
     "busPoints": 6,
     "coveredStops": 0,
     "visibleTreeCandidates": 12468,
-    "residents": 437,
+    "residents": 551,
     "bikes": 136,
     "vehicles": 75,
     "shuttles": 6,
-    "paths": 121
+    "paths": 121,
+    "streetActivities": {
+     "joggers": 107,
+     "groups": 65,
+     "reading": 15,
+     "singer": 11,
+     "warmup": 13,
+     "fan": 2
+    }
    },
    "heightSources": {
     "地图楼层换算": 93,
@@ -933,11 +959,19 @@
     "busPoints": 39,
     "coveredStops": 28,
     "visibleTreeCandidates": 6628,
-    "residents": 424,
+    "residents": 651,
     "bikes": 4,
     "vehicles": 26,
     "shuttles": 1,
-    "paths": 227
+    "paths": 227,
+    "streetActivities": {
+     "joggers": 180,
+     "groups": 120,
+     "reading": 14,
+     "singer": 10,
+     "warmup": 12,
+     "fan": 2
+    }
    },
    "heightSources": {
     "地图楼层换算": 213,
@@ -1212,11 +1246,19 @@
     "busPoints": 41,
     "coveredStops": 18,
     "visibleTreeCandidates": 12162,
-    "residents": 429,
+    "residents": 643,
     "bikes": 0,
     "vehicles": 73,
     "shuttles": 5,
-    "paths": 198
+    "paths": 198,
+    "streetActivities": {
+     "joggers": 181,
+     "groups": 110,
+     "reading": 12,
+     "singer": 8,
+     "warmup": 10,
+     "fan": 2
+    }
    },
    "heightSources": {
     "地图楼层换算": 268,

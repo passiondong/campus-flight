@@ -184,7 +184,7 @@ const ActorDetail={
   if(!actor.cuts||actor.simple===small&&actor.distant===distant&&actor.macro===macro)return;
   actor.simple=small;actor.distant=distant;actor.macro=macro;
   for(const [o,g,pitch,kind] of actor.cuts)o.geometry=distant?this.reduce(g,pitch*2.04,this.distant):small?this.reduce(g,pitch):macro&&kind?this.refine(g,kind,actor):g;
-  for(const o of actor.details)o.visible=!small&&(o.name!=='Race / trim'||actor.outfit===1||actor.outfit===2&&actor.fit==='kai')
+  for(const o of actor.details)o.visible=!small&&(o.name!=='Race / trim'||actor.outfit===1||(actor.outfit===2||actor.outfit===12||actor.outfit===13)&&actor.fit==='kai')
  },
  update(actor,p){
   if(!actor.cuts)return;

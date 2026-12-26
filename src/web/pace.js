@@ -47,10 +47,10 @@ const Pace={
    Portraits.materials.set(id+'-skin',skin)
   }
  },
- collar(face,body,man){
+ collar(face,body,man,neckY){
   // The standard portraits include lower neck polygons tucked under a coat.
   // Sew these back into the sleeveless costume and share boundary normals.
-  const bound=man?1.557:1.453;
+  const bound=neckY??(man?1.557:1.453);
   const P=face.attributes.position,U=body.attributes.position;
   const low=[],strip=[],keep=[],id=(a,i)=>[a.getX(i),a.getY(i),a.getZ(i)].map(v=>Math.round(v*15000)).join();
   const known=new Map(),extras=[];
@@ -83,6 +83,29 @@ const Pace={
   for(const [k,a]of Object.entries(face.attributes))neck.setAttribute(k,a);
   neck.setIndex(strip);neck.computeBoundingSphere();
   return neck
+ },
+ async summer(w,decode){
+  // Each tailored base has its own collar, wrist and ankle bind coordinates.
+  // Tops, shorts and cuffs share this mesh, no extra draw when changing style.
+  const data=await PackedMesh.data('summer.bin'),dv=new DataView(data);
+  const n=dv.getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(data,4,n)));
+  const custom={};
+  for(const [id,info] of Object.entries(meta))custom[id]=decode(...info,dv,n,null);
+  for(const [id,spec] of w.models){
+   const source=FaceStudio.female(id)?'lan':'kai',tag='Summer / '+source;
+   const g=id===source?spec.pieces[0][1]:(custom[id]||w.models.get(source).pieces[0][1].clone());
+   if(!w.materials.has(tag)){
+    const m=w.materials.get('pace-'+source).clone();
+    m.name=tag;m.userData.training=true;w.materials.set(tag,m)
+   }
+   if(id!==source){
+    const face=spec.pieces.find(([k])=>k.endsWith('-skin'))[1];
+    const neck=this.collar(face,g,source==='kai',spec.joints.neck[1]+(source==='kai'?-.004:.016));
+    w.materials.set(id+'-neck',w.materials.get(id+'-skin'));
+    for(const k of ['pieces','sport','smart','coats'])if(spec[k])spec[k].push([id+'-neck',neck])
+   }
+   spec.coast=[[tag,g]]
+  }
  },
  finishNecks(w){
   for(const id of ['lan','kai']){
@@ -146,15 +169,26 @@ const Pace={
   }
  },
  shade(a,m){
-  const man=m.userData.pace==='kai';
+  const man=m.userData.pace==='kai',training=m.userData.training;
   if(!a.field)DriverHands.prepare(a);
   m.customProgramCacheKey=()=>m.name+(a.field?'field':'campus');
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{grainMap:{value:SkinLight.pores()},clothing:a.clothing,insideLight:a.interior});
    const link='varying vec3 fitPos;varying vec2 trim;\n';
    s.vertexShader=link+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfitPos=position;trim=uv;');
-   s.fragmentShader=link+Couture.bump+'uniform sampler2D grainMap;uniform vec3 clothing;uniform float insideLight;\n'+this.cut+(man?'#define PACE_COACH\n':'')+s.fragmentShader
-    .replace('#include <map_fragment>',this.fabric)
+   if(training){
+    const ref=Wardrobe.models.get(man?'kai':'lan').joints,own=Wardrobe.models.get(a.fit).joints;
+    const scale=ref.neck[1]/own.neck[1];
+    const t=Wardrobe.materials.get(a.fit+'-hands').color;
+    Object.assign(s.uniforms,{
+     kitNo:a.wearSlot??={value:11},baseTone:{value:t},teamPatch:{value:Collection.badge(a.fit)},
+     sizeFit:{value:new V(.89+.11*scale,scale,1.)}
+    });
+    s.vertexShader='uniform vec3 sizeFit;uniform float kitNo;\n'+(man?'#define PACE_COACH\n':'')+
+     s.vertexShader.replace('trim=uv;','trim=uv;\n'+this.volume)
+   }
+   s.fragmentShader=(training?'#define CUT_TRAINING\nuniform float kitNo; uniform vec3 baseTone;uniform sampler2D teamPatch;\n':'')+link+Couture.bump+'uniform sampler2D grainMap;uniform vec3 clothing;uniform float insideLight;\n'+this.cut+(man?'#define PACE_COACH\n':'')+s.fragmentShader
+    .replace('#include <map_fragment>',training?this.fabric.replace('panel=mix(panel,white,clamp(line',this.textile+'\n panel=mix(panel,white,clamp(line'):this.fabric)
     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.646,.523,wear);')
     .replace('#include <normal_fragment_maps>',`
      #include <normal_fragment_maps>
@@ -178,6 +212,233 @@ const Pace={
    if(!a.field)DriverHands.add(a,s)
   }
  },
+ textile:`
+  // More than a palette swap. These are distinct cuts with their own
+  // armholes, sleeve masks, trims, printing and jacquard patterns.
+  {
+   vec3 black=vec3(.011,.017,.029);
+   vec3 mint=vec3(.34,.95,.729);
+   vec3 ivory=vec3(.944,.857,.696);
+   vec3 neon=mix(vec3(.802,.92,.165),clothing,.211);
+   vec3 sunset=mix(vec3(.741,.081,.042),clothing,.476);
+   vec3 lit=mix(clothing*1.47,vec3(.035,.163,.205),.153);
+   vec3 shade=mix(black,clothing,.16);
+   float u=fitPos.x;
+   float radial=smoothstep(.046,.169,x);
+   float edgeT=1.;
+   float seam=0.;
+   float broad=1.-smoothstep(.0017,.0089,fwidth(y)+fwidth(x));
+   float wind=sin(54.*x+49.*z+28.*y)*sin(72.*y+6.*z);
+   #ifdef PACE_COACH
+    const float knee=.528;
+    const float hip=1.041;
+    const float pit=1.335;
+    const float neckY=1.489;
+    const float armX=.173;
+    float cuff=dot(vec2(x-.532,y-1.122),vec2(.72,-.69));
+    skin=baseTone*(1.+front*notArm*(collarbone-.118*crease-.083*exp(-abs(abline)*85.)*edgeBand(y-1.174,.091)));
+    skin*=1.-.039*(1.-front)*notArm*exp(-x*87.)*smoothstep(1.125,1.309,y);
+   #else
+    const float knee=.479;
+    const float hip=.959;
+    const float pit=1.239;
+    const float neckY=1.391;
+    const float armX=.153;
+    float cuff=dot(vec2(x-.451,y-1.047),vec2(.72,-.69));
+    skin=baseTone*(1.-.312*(1.-smoothstep(.0019,.0086,navel))*front);
+    skin*=1.-belly*(.055*exp(-x*100.)+.041*exp(-abs(x-.052)*94.));
+    skin*=1.+(.112*lift-.113*hollow)*front*notArm*(1.-smoothstep(.083,.126,x));
+   #endif
+   float arm=1.-notArm;
+   float h=y-hip;
+   float collarGap=neckY-y;
+   float stripeBand=max(edgeBand(cuff-.002,.005),edgeBand(cuff+.009,.0014));
+   float wrapFit=arm*edgeBand(cuff,.021)*boundary(u);
+   line=0.;
+   if(kitNo<11.5){
+    // A print reminiscent of the shifting shadows on a pool bottom.
+    #ifdef PACE_COACH
+     float base=y-knee-.125-.039*smoothstep(.103,.196,x);
+     float lace=hip+.006-y+.026*smoothstep(.084,.179,x);
+     edgeT=min(lace,base);
+     wear=notArm*boundary(edgeT);
+     float surfEdge=z-.023*sin(14.*y);
+     float flash=sin(21.*u+y*16.)*.021;
+     float seamY=base-.066-.23*x-flash;
+     panel=mix(lit,shade,boundary(seamY));
+     panel=mix(panel,sunset,edgeBand(seamY,.014));
+     panel=mix(panel,ivory,edgeBand(seamY+.018,.0023));
+     panel=mix(panel,shade,boundary(.039-lace));
+     float draw=edgeBand(x-.009-.076*(1.016-y),.00197)*edgeBand(lace-.069,.032)*front;
+     float beltPipe=max(edgeBand(lace-.029,.0013),edgeBand(base-.019,.0027));
+     line=max(draw,max(edgeBand(surfEdge,.005)*radial,beltPipe));
+     seam=base;
+    #else
+     // Retain the fitted opaque swim lining under a second contrast binding.
+     edgeT=border;
+     float arc=y-1.205-.514*x+.019*cos(27.*x+8.*z);
+     float ray=u*36.+y*11.+z*19.;
+     float wave=sin(ray+2.7*sin(32.*y+13.*z))+.8*sin(u*18.+54.*y+13.*sin(21.*u+35.*z));
+     float flower=sin(28.*y+2.18*sin(44.*z+23.*u)+2.26*wave);
+     panel=mix(lit,shade,.53+.38*flower);
+     panel=mix(panel,mix(white,lit,.31),.82*boundary(wave-.726));
+     panel=mix(panel,ivory,.924*edgeBand(flower-.89,.092));
+     float ribbon=max(edgeBand(belt-.015,.015),edgeBand(band-.014,.014));
+     panel=mix(panel,shade,ribbon);
+     panel=mix(panel,sunset,max(edgeBand(arc,.0032)*front,edgeBand(edgeT-.005,.0042)));
+     float buckle=length(vec2(x,(y-1.18)*1.056));
+     panel=mix(panel,vec3(.99,.47,.115),edgeBand(buckle-.012,.0033)*front);
+     line=max(edgeBand(edgeT-.0012,.00144),max(edgeBand(belt-.026,.00125),edgeBand(band-.024,.0016)));
+     seam=arc;
+    #endif
+    skin=mix(skin,mix(lit,ivory,stripeBand),wrapFit);
+   }else{
+    bool ball=kitNo>14.5;
+    bool zip=kitNo>12.5&&!ball;
+    float wristDist=-cuff;
+    float sideZ=z+.014*sin(14.*y+.76);
+    float hemCurve=.186+.026*radial;
+    float shorts=y-knee-.065-.049*radial;
+    float legDist=ball?shorts:y-.177;
+    float lowCollar=mix(.052,.126,front);
+    if(ball)lowCollar+=-.048-.37*x;
+    float scoop=collarGap-lowCollar+.188*smoothstep(.011,.115,x);
+    float sideX=armX-x-(ball?.048:.055)*smoothstep(pit-.1,pit+.092,y)+.007*front;
+    sideX=max(sideX,pit-.083-y);
+    float under=max(hip+.021-y,min(scoop,sideX));
+    float neckD=neckY-y-.045+.096*smoothstep(.021,.084,x);
+    neckD=max(neckD,x-.095);
+    #ifndef PACE_COACH
+     sideX=max(sideX,pit+.022-y);
+     scoop=max(scoop,pit+.025-y);
+     under=max(hip+.033-y,min(scoop,sideX));
+    #endif
+    float beltY=hip+.012-.011*(1.-radial);
+    if(zip)beltY+=.047;
+    float shoulderBlend=boundary(.129-x)*smoothstep(pit,pit+.091,y);
+    float torso=max(notArm,shoulderBlend);
+    float bridge=1.;
+    #ifndef PACE_COACH
+     if(!ball)bridge=max(beltY-y,y-pit+(zip?.127:.141));
+    #endif
+    edgeT=min(legDist,min(under,bridge));
+    wear=boundary(edgeT)*torso;
+    if(zip){
+     float armCloth=max(wristDist,.28-x);
+     edgeT=min(legDist,min(mix(bridge,.27,smoothstep(.162,.191,x)),min(neckD,armCloth)));
+     wear=boundary(edgeT);
+    }
+    // Broad knitted welt at the waist. At the ankle, the hem sits down
+    // inside the trainer in front and runs higher around the heel.
+    float waistY=y-beltY+.002*cos(24.*x);
+    float beltBand=boundary(.029-abs(waistY+.017));
+    float topPanel=boundary(waistY);
+    float crease=sideZ+.017-.0028*wind;
+    float flank=smoothstep(.112,.144,x)*smoothstep(-.117,-.038,z); 
+    float tape=flank*edgeBand(crease,.0127);
+    float bias=edgeBand(waistY+.047,.0012);
+    float elastic=edgeBand(edgeT-.009,.00664);
+    float letter=0.;
+    if(ball){
+     panel=mix(lit,shade,.097+.321*(1.-topPanel));
+     float bandEdge=max(edgeBand(shorts-.032,.004),edgeBand(shorts-.043,.002));
+     float stripeB=radial*edgeBand(z-.018*sin(11.*y),.037);
+     float edgeB=max(edgeBand(edgeT-.014,.0047),edgeBand(edgeT-.024,.0015));
+     panel=mix(panel,shade,max(max(beltBand,elastic),stripeB));
+     float edgeZ=edgeBand(abs(z-.018*sin(11.*y))-.024,.0057)*radial;
+     panel=mix(panel,sunset,max(edgeZ,edgeB));
+     line=max(bandEdge,max(edgeZ*.85,edgeBand(edgeT-.006,.003)));
+     vec2 numberUV=vec2(.5+u/mix(-.217,.201,front),(pit-.005-y)/.182+.285);
+     numberUV.y=1.-numberUV.y;
+     vec2 clipped=clamp(numberUV,0.,1.);
+     float valid=boundary(min(min(numberUV.x,1.-numberUV.x),min(numberUV.y,1.-numberUV.y)));
+     letter=texture2D(teamPatch,clipped*vec2(1.,.5)).a*valid;
+     line=max(line,letter);
+     panel*=1.+.092*broad*cos(912.*y)*cos(1191.*x+z*229.);
+     seam=shorts-.039;
+    }else if(zip){
+     // Contoured quarter-zip jacket and leggings with arced side panels.
+     float shoulderLine=neckY-y-.363*x+.01*sin(18.*z);
+     float shapeCut=x-.108-.028*sin(17.*y)-.013*front;
+     float d=min(shapeCut,shoulderLine+.069);
+     panel=mix(shade,lit,topPanel);
+     panel=mix(panel,mix(lit,black,.463),.827*boundary(d));
+     float insert=radial*edgeBand(sideZ-.021,.018)*(1.-topPanel);
+     panel=mix(panel,lit,insert);
+     panel=mix(panel,mint,edgeBand(d-.009,.0035)*clamp(topPanel+arm,0.,1.));
+     panel=mix(panel,shade,max(beltBand,elastic));
+     float placket=edgeBand(x,.008)*front*topPanel;
+     panel=mix(panel,black,placket);
+     float pull=edgeBand(collarGap-.113,.016)*placket;
+     panel=mix(panel,neon,pull);
+     line=max(max(arm*edgeBand(cuff+.056,.0026),.62*bias),max(front*edgeBand(x,.00164)*topPanel,insert*.16));
+     line=max(line,edgeBand(d-.018,.00122)*topPanel);
+     seam=shoulderLine;
+    }else{
+     panel=mix(shade,lit,topPanel);
+     panel=mix(panel,mix(white,lit,.88),tape*.67);
+     float ribC=edgeBand(waistY-.038,.0245);
+     panel=mix(panel,black,max(elastic,beltBand));
+     panel=mix(panel,neon,max(flank*edgeBand(crease+.02,.0027),edgeBand(edgeT-.012,.0031)));
+     float lines=sin(1922.*x+658.*abs(z))+.4*sin(2951.*x+1922.*z);
+     panel*=1.+.072*broad*lines*topPanel;
+     line=max(edgeBand(edgeT-.021,.0021),.29*bias);
+     seam=max(.137-x,crease);
+    }
+    vec2 crest=vec2(u-.073,y-pit-.012);
+    float brand=edgeBand(crest.y-.481*crest.x,.0023)*edgeBand(crest.x,.022);
+    brand=max(brand,edgeBand(crest.y-.481*crest.x+.009,.0023)*edgeBand(crest.x,.013));
+    if(!ball)line=max(line,front*brand);
+    if(!zip)skin=mix(skin,mix(shade,neon,stripeBand),wrapFit);
+   }
+   borderDist=min(abs(edgeT),.00086+abs(seam));
+   skin*=1.-.104*exp(-abs(edgeT)*147.);
+   panel*=1.+.037*wind;
+  }
+ `,
+ volume:`
+  // Adapting the ease, leg opening and armhole changes the silhouette too.
+  // The pattern domain stays fixed to undistorted bind coordinates.
+  fitPos=position*sizeFit;
+  float ax=abs(fitPos.x),y=fitPos.y,z=fitPos.z;
+  float trunk=1.-smoothstep(.27,.53,trim.x);
+  float upper=smoothstep(.052,.152,ax);
+  float front=smoothstep(.026,.094,abs(z));
+  float side=sign(fitPos.x);
+  float outside=smoothstep(.096,.167,ax);
+  #ifdef PACE_COACH
+   float centre=1.086;
+   float line=.103;
+   float knee=.53;
+  #else
+   float centre=.996;
+   float line=.094;
+   float knee=.478;
+  #endif
+  float fwd=sign(z-.01);
+  float hem=knee+.127;
+  if(kitNo>14.5)hem=knee+.066;
+  if(kitNo<11.5){
+   #ifdef PACE_COACH
+   float flare=smoothstep(hem-.047,hem+.012,y)*(1.-smoothstep(hem+.073,centre,y))*trunk;
+   transformed.x+=side*.022*outside*flare;
+   transformed.z+=.027*front*fwd*flare;
+   #endif
+  }else{
+   float loose=kitNo>14.5?1.:kitNo<12.5?.532:.105;
+   float top=smoothstep(centre-.094,centre-.051,y)*(1.-smoothstep(centre+.146,centre+.338,y));
+   float chest=top*trunk;
+   float leg=smoothstep(hem-.051,hem+.024,y)*(1.-smoothstep(hem+.077,centre+.033,y))*trunk;
+   float ankle=smoothstep(.168,.242,y)*(1.-smoothstep(knee+.077,centre-.172,y))*trunk;
+   float waist=smoothstep(centre-.151,centre-.043,y)*(1.-smoothstep(centre+.027,centre+.088,y))*trunk;
+   float gather=1.+.138*sin(y*58.+ax*63.+z*51.)+.124*cos(ax*123.+z*61.);
+   float calf=(kitNo<12.5?.009:kitNo<13.5?.002:0.)*ankle;
+   float width=.018*loose*chest+.018*loose*leg+.003*waist;
+   transformed.x+=side*gather*(width*outside+calf*clamp((ax-line)*19.,-1.,1.));
+   transformed.z+=front*fwd*gather*(.797*width+calf*(2.*smoothstep(.015,.078,abs(z))-.4));
+   transformed.y-=.004*waist*cos(82.*ax+z*44.);
+  }
+ `,
  cut:`
  float edgeBand(float p,float w){
   float v=clamp(.64*fwidth(p),.0005,.016);

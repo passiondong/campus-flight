@@ -10,11 +10,12 @@ function refreshDial(){
  dial.minute=minutes;
  const c=dial.c;
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,512,512);c.translate(256,256);
- c.fillStyle='#172837';c.beginPath();c.arc(0,0,255,0,tau);c.fill();
- c.strokeStyle='#bbc7c7';c.lineWidth=5;c.beginPath();c.arc(0,0,242,0,tau);c.stroke();
+ const wash=c.createLinearGradient(0,-250,0,252);
+ wash.addColorStop(0,'#1a2a32');wash.addColorStop(1,'#0b141e');c.fillStyle=wash;c.fillRect(-256,-256,512,512);
+ c.strokeStyle='#415563';c.lineWidth=2.5;c.beginPath();c.arc(0,0,245,0,tau);c.stroke();
  for(let i=0;i<60;i++){
-  c.fillStyle=i%5?'#93abbb':'#fff3d7';
-  c.fillRect(i%5?-1.5:-5,-230,i%5?3:10,i%5?12:34);c.rotate(PI/30)
+  c.fillStyle=i%5?'#57696e':'#fefdf6';
+  c.fillRect(i%5?-1.7:-7.8,-236,i%5?3.4:15.6,i%5?9:49);c.rotate(PI/30)
  }
  function hand(angle,width,len,color){
   c.save();c.rotate(angle);c.fillStyle=color;
@@ -29,32 +30,56 @@ function refreshDial(){
 function clockTower(s){
  const [x,z]=clockPoint,base=s.base;
  let t=new Site({x,z,y:base,h:0},s.i,s.walls,s.tops,s.f,xduAxis);
- const steel=0x475462,edge=0x949da1;
- t.block(0,0,8.45,8.45,-2,50.4,12,0xd9e6e7,iron,2);
- for(let i of [-1,1])for(let j of [-1,1])t.box(4.26*i,24,4.26*j,.56,49.4,.56,steel);
- for(let i=1;i<=14;i++){
-  const y=i*3.43;
-  t.box(0,y,0,i%2?8.81:9.45,i%2?.27:.54,i%2?8.81:9.45,steel);
-  if(!(i%2))t.box(0,y+.28,0,9.55,.08,9.55,edge)
+ // Dark steel edge channels around the folded curtain wall. Very fine
+ // secondary mullions do not need separate collision volumes.
+ const steel=0x394852,edge=0x808e90,silver=0xbbc6c3;
+ const bar=(u,y,v,w,h,d,c)=>s.f.box(...t.v(u,y,v),w,h,d,c,-t.angle);
+ t.block(0,0,8.21,8.21,-2,50.4,14,0xd1e3df,iron,2);
+ for(const i of [-1,1]){
+  for(const j of [-1,1]){
+   t.box(4.14*i,24,4.14*j,.32,49.4,.32,steel);
+   bar(4.28*i,24,4.28*j,.109,49.4,.109,edge)
+  }
+  for(let k=-3;k<=3;k++){
+   bar(4.14*i,24,k*1.021,.168,48,.061,steel);
+   bar(k*1.021,24,4.14*i,.061,48,.168,steel)
+  }
+  for(let j=1;j<37;j++){
+   const y=j*1.31;
+   bar(4.12*i,y,0,.074,.044,8.34,edge);bar(0,y,4.12*i,8.34,.044,.074,edge)
+  }
  }
- for(let i of [-1,1])for(let j of [-2,0,2]){
-  t.box(4.28*i,24,j,.14,48,.14,steel);t.box(j,24,4.28*i,.14,48,.14,steel)
+ for(let i=1;i<=9;i++){
+  const y=i*5.24;
+  bar(0,y,0,8.72,.315,8.72,steel);bar(0,y+.139,0,8.78,.061,8.78,edge)
  }
- t.block(-1.48,0,5.85,8.18,48.4,6.65,2,0xd0dadd,steel,2);
- for(let i of [0,1,2])t.box(-1.48,48.4+3.3*i,0,6.7,.41,8.9,steel);
- t.box(-2.8,56.75,-.3,2,3.44,7.35,0x667580);
- for(let y of [55.5,57.6,58.7])t.box(-2.7,y,0,2.8,.23,7.99,steel);
- t.post(.7,60.2,0,.24,22.5,edge);t.post(.7,69,0,.1,12.2,pearl);
- const dx=4.32,[cx,cz]=t.pt(dx,0);
- t.box(dx,41,0,9.08,7.48,10.08,0x233345);
- t.box(dx,37.2,0,9.55,.36,10.61,steel);
- t.box(dx,44.8,0,9.55,.36,10.61,steel);
- for(let sign of [-1,1])brace(t,[3.6,34.77,sign*3.9],[8.11,37.01,sign*3.9],.24,steel);
+ t.block(-1.29,0,5.48,8.18,48.27,6.4,2,0xd3e5df,steel,2);
+ for(let i of [0,1,2]){
+  bar(-1.29,48.33+3.2*i,0,6.16,.24,8.51,steel);
+  bar(-1.29,48.49+3.2*i,0,6.17,.075,8.52,silver)
+ }
+ for(let i of [-1,1])for(let j of [-2,-1,0,1,2])bar(-1.29+1.34*j,51.48,4.14*i,.11,6.5,.14,steel);
+ t.block(-.22,0,2.4,5.44,54.72,3.55,1,0xafc0c9,iron,2);
+ for(const y of [54.85,56.53,58.35])bar(-.22,y,0,2.75,.174,5.67,steel);
+ for(let i of [-1,1]){
+  for(let j=0;j<4;j++)bar(-3.86+1.4*j,55.35,3.89*i,.073,1.19,.073,steel);
+  bar(-1.31,55.93,3.89*i,5.42,.089,.09,steel)
+ }
+ t.post(-.086,62.34,0,.153,14.8,silver);t.post(-.086,70.8,0,.077,9.41,pearl);
+ const dx=4.18,[cx,cz]=t.pt(dx,0);
+ t.box(dx,41,0,6.95,6.42,9.1,0x1c2a35);
+ for(let i of [-1,1]){
+  bar(dx,41+i*3.274,0,7.36,.199,9.55,steel);
+  bar(dx,41+i*3.39,0,7.36,.069,9.55,edge);
+  for(const j of [-1,1])bar(dx+3.485*i,41,4.556*j,.092,6.47,.092,steel);
+  brace(t,[3.78,35.87,i*3.62],[7.4,37.59,i*3.62],.13,steel);
+  brace(t,[3.78,36.51,i*3.62],[5.49,37.61,i*3.62],.07,edge)
+ }
  let c=canvas(512);dial={c,map:texture(c),minute:0};refreshDial();
  const m=new T.MeshBasicMaterial({map:dial.map,transparent:true});
  for(let j=0;j<3;j++){
-  let a=j*PI/2-xduAxis,o=mesh(new T.PlaneGeometry(6.85,6.85),m,false,false);
-  let offset=j===1?4.6:5.09;
+  let a=j*PI/2-xduAxis,o=mesh(new T.PlaneGeometry(6.28,6.28),m,false,false);
+  let offset=j===1?3.51:4.584;
   o.rotation.y=a;o.position.set(cx+offset*Math.sin(a),base+41,cz+offset*Math.cos(a));
   o.name='UTC+08';o.userData.stop='钟塔';directTargets.push(o)
  }

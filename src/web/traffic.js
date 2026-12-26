@@ -35,6 +35,7 @@ function parkedCars(data){
   row.detail={x,y:h,z,color:shade,id:garageRows.length,parked:true,parts:[]};
   garageRows.push(row.detail);rows.push(row)
  }
+ if(D.k==='seu')jiaoParking(rows);
  const painted=lines.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),false,false);
  if(painted)partition(painted,435,378);
  if(!rows.length)return;

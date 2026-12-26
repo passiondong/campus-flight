@@ -2,7 +2,10 @@
 function columnSign(s,text,x,y,z,w,h,col){
  const glyphs=Array.from(text),c=canvas(128,128*glyphs.length);
  c.font='700 99px "Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;
- glyphs.forEach((ch,i)=>c.fillText(ch,64,i*128+66));
+ glyphs.forEach((ch,i)=>{
+  if(text==='焦廷标馆')StoneNames.letter(c,ch,64,i*128+64,93,84,col,'#9a6427',1.6);
+  else c.fillText(ch,64,i*128+66)
+ });
  const o=mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:texture(c),transparent:true,depthWrite:false}),false,false);
  o.position.set(...s.v(x,y,z));o.rotation.y=-s.angle
 }

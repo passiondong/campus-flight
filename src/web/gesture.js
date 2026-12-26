@@ -35,7 +35,7 @@ const Gesture=(()=>{
   const layers=fitted&&rig.outfit>=5;
   // The palm rests higher on a tapered waist. Leave the ring and little
   // fingers straighter there so tips graze the fabric as it widens below.
-  const flat=hip&&(fitted?rig.outfit===2?.092:rig.outfit<5?.078:.007:rig.outfit===3?.146:rig.outfit<5?.116:.056);
+  const flat=hip&&(rig.outfit===14||!fitted&&rig.outfit===9?.148:[11,12,13,15].includes(rig.outfit)?.098:fitted?rig.outfit===2?.092:rig.outfit<5?.078:.007:rig.outfit===3?.146:rig.outfit<5?.116:.056);
   if(active>.0001){
    const guide=hip>0?new V(.092*b.k,.938,-.211):peace>0?new V(-b.k,.118,.212):new V(.031*b.k,1,-.039);
    guide.applyQuaternion(root).addScaledVector(forward,-guide.dot(forward)).normalize();

@@ -4,7 +4,7 @@
 const Lookbook={
  styles:['full','face','run','walk','wave','pose'],
  get open(){return !!this.box?.open},
- labels:['轻装出发','漫步街巷','越野跑者','骑行爱好者','校园向导','户外摄影','游泳运动员 · 26 岁','体能教练 · 31 岁'],
+ labels:['轻装出发','漫步街巷','越野跑者','骑行爱好者','校园向导','户外摄影','游泳运动员 · 26 岁','体能教练 · 31 岁','创作歌手','外线射手','全能前锋','银幕演员'],
  setup(){
   const box=this.box=document.createElement('dialog');
   box.className='closet';box.setAttribute('aria-labelledby','castTitle');
@@ -19,8 +19,9 @@ const Lookbook={
     <div><input type="text" readonly aria-label="可分享的造型链接"><button type="button">复制链接</button></div>
    </div>
   </section>
-  <section class="cast-edit"><header><div><small>CAST　/　08</small><h2 id="castTitle">选择角色</h2></div><button type="button" class="cast-close" aria-label="关闭角色选择">`+MobilityDock.icon('cross',20)+`</button></header>
+  <section class="cast-edit"><header><div><small>CAST　/　12</small><h2 id="castTitle">选择角色</h2></div><button type="button" class="cast-close" aria-label="关闭角色选择">`+MobilityDock.icon('cross',20)+`</button></header>
    <div class="cast-scroll"><div class="cast-tiles"></div>
+    <div class="cast-line" role="group" aria-label="服装系列"><button type="button" data-range="new">潮流新款</button><button type="button" data-range="core">经典常穿</button><small></small></div>
     <div class="cast-wear" role="group" aria-label="服装"></div><p class="cast-color"></p><div class="cast-finish"></div><div class="cast-gear"><span>飞行装备</span><button data-unit="vector">手脚喷射</button><button data-unit="pack">双喷背囊</button></div></div>
    <button type="button" class="cast-ok"></button>
   </section></div>`;
@@ -33,7 +34,7 @@ const Lookbook={
    const b=document.createElement('button');b.className='cast-card';b.type='button';b.dataset.look=name;
    const img=document.createElement('img');img.src=PlayerCards[name];img.alt='';img.draggable=false;
    const tag=document.createElement('span');tag.textContent=PlayerStyle.names[i];b.append(img,tag);tiles.append(b);
-   b.onclick=()=>{this.id=i;this.change()};return b
+   b.onclick=()=>this.pick(i);return b
   });
   this.colors=PlayerStyle.tints.map((name,i)=>{
    const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',name);b.title=name;
@@ -44,9 +45,12 @@ const Lookbook={
   this.suits=Atelier.names.map((name,i)=>{
    const b=document.createElement('button');b.type='button';b.textContent=name;
    b.dataset.outfit=Atelier.ids[i];
-   if(!i)b.title='室外随季节，室内穿日常服装';
+   if(!i)b.title='自动搭配角色招牌造型，雪天室外换冬装';
    b.onclick=()=>{this.outfit=i;this.change()};wear.append(b);return b
   });
+  this.ranges=[...box.querySelectorAll('.cast-line button')];
+  this.line=get('.cast-line small');
+  this.ranges.forEach(b=>b.onclick=()=>this.range(b.dataset.range));
   this.send=get('.cast-share');this.flyout=get('#outfitShare');this.caption=get('#outfitShare span');
   this.link=get('#outfitShare input');this.copied=get('#outfitShare div:last-child button');
   this.send.onclick=()=>this.share(this.flyout.hidden);this.copied.onclick=()=>this.copy();
@@ -146,6 +150,18 @@ const Lookbook={
   };
   disc.rotation.x=-Math.PI*.5;disc.position.z=.052;scene.add(disc)
  },
+ pick(i){
+  const id=PlayerStyle.ids[i];
+  if(!this.outfit&&Object.hasOwn(GuestIdentity.tint,id))this.tint=GuestIdentity.tint[id];
+  this.id=i;this.change()
+ },
+ range(group){
+  this.group=group;
+  const fresh=group==='new';
+  this.ranges.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.range===group)));
+  this.suits.forEach((b,i)=>b.hidden=!!i&&(i>8)!==fresh);
+  this.line.textContent=fresh?'01　/　02':'02　/　02';
+ },
  change(){
   if(!this.flyout.hidden)this.shareLink();
   const id=this.id,tint=this.tint,who=PlayerStyle.ids[id],name=PlayerStyle.names[id];
@@ -153,10 +169,15 @@ const Lookbook={
   this.colors.forEach((b,i)=>b.setAttribute('aria-pressed',i===tint?'true':'false'));
   this.suits.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===this.outfit)));
   this.gear.forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===this.dual)));
-  const m=this.mark;m.querySelector('b').textContent='0'+(id+1);m.querySelector('h2').textContent=name;
+  const m=this.mark;m.querySelector('b').textContent=String(id+1).padStart(2,'0');m.querySelector('h2').textContent=name;
   m.querySelector('span').textContent=this.labels[id];
-  const worn=Atelier.where(this.outfit,walking&&!!Venues.current);
-  const label=worn===1?(id===6?'比基尼':id===7?'背心':'日常'):Atelier.names[worn];
+  const female=FaceStudio.female(GuestIdentity.resolve(who));
+  this.suits[9].textContent=female?'学院百褶':'学院西服';
+  this.suits[14].textContent=who==='fei'?'缎面礼裙':'礼服西装';
+  this.suits[11].textContent=female?'比基尼':'海滩短裤';
+  this.suits[1].textContent=id===6?'竞泳风':id===7?'教练服':'日常';
+  const worn=Atelier.where(this.outfit,walking&&!!Venues.current,who);
+  const label=this.suits[worn].textContent;
   this.note.textContent=(this.outfit?'':'随季　/　')+label+'配色　·　'+PlayerStyle.tints[tint];
   this.ok.textContent='使用 '+name;
   this.img.src=PlayerCards[who];this.img.hidden=!this.still;
@@ -184,6 +205,7 @@ const Lookbook={
   if(document.pointerLockElement)document.exitPointerLock();
   if(!this.box)this.setup();
   this.id=PlayerStyle.face;this.tint=PlayerStyle.tint;this.outfit=PlayerStyle.outfit;this.dual=RocketPilot.dual;
+  this.range(this.outfit&&this.outfit<9?'core':'new');
   this.box.showModal();this.box.querySelector('.cast-scroll').scrollTop=0;
   this.center=null;this.slow=false;this.setPose(start);this.change();this.people[this.id].focus({preventScroll:true});
   this.last=0;this.startTime=performance.now();this.draw(this.startTime)
@@ -200,9 +222,11 @@ const Lookbook={
   if(e.target===this.link)return;
   if(e.key==='Escape'||e.code==='F2'){e.preventDefault();if(!e.repeat)this.hide()}
   else if(e.key.startsWith('Arrow')){
-   e.preventDefault();this.id=(this.id+({ArrowRight:1,ArrowLeft:7,ArrowUp:4,ArrowDown:4}[e.key]||0))%8;
-   this.change();this.people[this.id].focus()
-  }else if(e.key==='Enter'&&e.target!==this.send&&!this.flyout.contains(e.target)&&!this.gear.includes(e.target)&&!e.target.classList.contains('cast-close')&&!this.poses.includes(e.target)&&!this.times.includes(e.target)&&!this.suits.includes(e.target)){e.preventDefault();if(!e.repeat)this.ok.click()}
+   e.preventDefault();
+   const n=this.people.length,columns=getComputedStyle(this.people[0].parentNode).gridTemplateColumns.split(' ').length;
+   this.pick((this.id+n+({ArrowRight:1,ArrowLeft:-1,ArrowUp:-columns,ArrowDown:columns}[e.key]||0))%n);
+   this.people[this.id].focus({preventScroll:true})
+  }else if(e.key==='Enter'&&e.target!==this.send&&!this.flyout.contains(e.target)&&!this.gear.includes(e.target)&&!e.target.classList.contains('cast-close')&&!this.poses.includes(e.target)&&!this.times.includes(e.target)&&!this.suits.includes(e.target)&&!this.ranges.includes(e.target)&&!this.colors.includes(e.target)){e.preventDefault();if(!e.repeat)this.ok.click()}
  },
  draw(now){
   if(!this.open||this.still)return;

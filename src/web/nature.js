@@ -60,7 +60,7 @@ function woodland(){
   if(form!==3&&eastClear(x,z)||CourtPark.plumClear(x,z,3.6))return;
   if(D.k==='xdu'&&Math.abs(x-136)<110&&z<-149&&z>-283){
    let u=(x-136.2)*.887+(z+169.8)*.463,v=(z+169.8)*.887-(x-136.2)*.463;
-   if(Math.abs(u)<52&&v>-49&&v<0)return
+   if(form!==4&&Math.abs(u)<52&&v>-49&&v<0)return
   }
   if(D.k==='ntu'&&pavilionClear(x,z,3.3))return;
   if(D.k==='seu'&&x>479&&x<543&&Math.abs(z+100.5+.04*(x-507))<8.73)return;

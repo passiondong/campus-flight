@@ -80,33 +80,35 @@ const CreatePlaza=(()=>{
     }
    }
   }
-  // White aluminium returns and horizontal glass sunshades.
+  // Thin pairs of blades below the dark head rail, with a pale spandrel
+  // above each window. The projecting profile wraps the tower corners.
   for(let row=0;row<13;row++){
    const y=15.347+row*4.1;
    for(let side of [-1,1]){
     const z=-5+14.176*side;
-    s.box(-9,y,z,65.262,.116,1.927,0xb7cac9);
-    s.box(-9,y+.204,z+.897*side,65.42,.187,.165,0x9bb0b4);
-    s.box(-9,y-.275,z+.972*side,65.221,.099,.075,0x65747c)
+    s.box(-9,y,z,65.262,.104,1.671,0x709390);
+    s.box(-9,y+.172,z+.79*side,65.42,.17,.158,0x496669);
+    s.box(-9,y-.218,z+.723*side,65.221,.073,.253,0x435659)
    }
    s.box(-42.928,y,1,1.42,.184,22.11,0xd4dddb)
   }
-  for(let i=0;i<26;i++)s.box(-40.43+i*2.47,38.938,-19.16,.088,52.709,.141,0x4e6775);
+  for(let i=0;i<32;i++)s.box(-39.16+i*2,38.938,-18.656,.088,52.709,.244,0x4e6775);
   s.box(-41.32,35.969,-18.892,2.793,58.89,1.821,white);
   // Sky gardens are open, with vertical green screens, shade rails and
   // the large ventilated frame above the top deck.
   for(let j=0;j<4;j++){
    const y=13.36+j*12.6;
-   s.box(28.87,y+11.669,-.83,12.317,.571,21.27,0xcead7e);
+   s.box(29.29,y+11.922,-.9,12.21,.295,22.129,0xc49b69);
    for(let q of [-1,1]){
-    s.box(29.12,y+.737,q*10.99,11.933,.066,.164,0x949f99);
-    s.box(29.12,y+1.087,q*10.99,11.933,.11,.132,white);
-    s.box(29.12,y+.48,q*10.99,11.978,.786,.76,0xa4b1ad);
+    const z=-.9+q*10.72;
+    s.box(29.12,y+.737,z,11.933,.066,.164,0x949f99);
+    s.box(29.12,y+1.087,z,11.933,.11,.132,white);
+    s.box(29.12,y+.48,z,11.978,.786,.76,0xa4b1ad);
     for(let n=0;n<7;n++){
      const x=24.916+1.381*n;
-     s.box(x,y+1.224+.153*Math.sin(j+n),q*10.927,1.387,1.213+.31*Math.sin(n+j),.68,
+     s.box(x,y+1.224+.153*Math.sin(j+n),z,1.387,1.213+.31*Math.sin(n+j),.68,
       [0x629342,0x52783b,0x7f9b52][(j+n)%3]);
-     if(!(n%3))s.box(x,y+5.63,q*10.73,.487,10.053,.482,0x5e853c)
+     if(!(n%3))s.box(x,y+5.928,z,.162,11.696,.173,0x597456)
     }
    }
   }
@@ -121,6 +123,24 @@ const CreatePlaza=(()=>{
  }
  function entry(k){
   const s=k.site(...ref);
+  // Use the existing near/far planting meshes on the actual tower datum.
+  const tower=D.b.find(b=>b.id===125842215);
+  if(tower)for(let j=0;j<4;j++){
+   const y=tower.y-tower.h+13.1+j*12.6;
+   const plant=(x,z,h,w,d,kind,tone,lift,turn=0)=>{
+    const [u,v]=s.pt(x,z);
+    k.garden.add(kind,u,y+lift,v,w,h,d,tone,s.angle+turn)
+   };
+   for(let z of [-5.7,-.94,3.816]){
+    plant(29.5,z,3.61,4.41,3.71,'palm',0x578037,2.283,j*.691+z);
+    plant(29.5,z,.77,2.81,2.44,'fern',0x557c3d,.779);
+    plant(29.5,z,2.12,2.74,2.56,'palm',0x658b47,2.661,j*.513)
+   }
+   for(let q of [-1,1])for(let i=0;i<3;i++)for(let h=0;h<4;h++)
+    plant(24.916+4.143*i,-.9+q*10.72,3.379,.91+.097*(h%2),.74,'hedge',
+     (i+j+h)%2?0x5b8437:0x518044,.73+2.619*h);
+   k.strip(s,35.42,y+12.482-s.base,-.9,.044,0,0xffdfac,21.94)
+  }
   const a=k.siteAt(s,62.43,.793,-.811);
   k.pavement(a,1.66,1.581,23.955,24.293,0xd5d4cc,.067,1.024);
   k.pavement(s,53.8,-13.442,21.409,25.338,0xbcbeb9,.066,1.17);

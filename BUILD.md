@@ -24,10 +24,16 @@ python site_build.py
 
 ## 更新衣橱、建筑和实机短片
 
+- `district.html` 在 `src/portal/`，其 20 组游戏前后对照图位于 `docs/gallery/district/`。在同一校区、季节、画质和机位拍摄，图片按 16:9 裁切。将新地标追加到现有列表末尾，确保原链接的序号保持稳定，再同步 `data/index.json` 和 `data/stops.geojson`。
+- 中国校区重点模块为 `jiuqu.js`、`wenzheng.js`、`axis.js` 和 `east-stone.js`。新加坡校区的 `sg-ground.js` 在 `dressCampus` 后执行，建筑模块包含 `hive.js`、`gaia.js`、`adm.js`、`park.js` 和大学城模块。两个校区组共用室内寻路、接触面与渲染器。
+- `guest-cast.js` 存储四套外形调整。全部为程序参数和几何，制作参考照片不会在网页中加载。原有的角色及服装序号保持不变。运动服共用一套按体型裁剪的网格，在着色器中选择配色、图案和版型。
+- `src/light_pages.py` 从打包脚本收集全部资源。单个文件可能含多个 `CFAssets` 赋值，缺失声明或同名重复会让构建报错。乐器、动作片段和伴奏随本站资源交付，用户手动点按后才播放伴奏。
+
+
 - `src/web/eng4-block.js` 建立 E4 周边与折板立面，`eng4-house.js` 按楼层创建支撑面与楼梯，`eng4-lift.js` 负责电梯与入口，`eng4-office.js` 负责办公室陈设和互动。`scenic-start.js` 提供 `e4`、`e40706`、`office` 三个漫步起点。
-- `social-motion.js` 在对话镜头中处理短句的头部转向、回应和口型过渡。独立对照页 `src/portal/expressions.html` 使用 `docs/gallery/expressions/` 中的十六张 4 × 3 画面图集，时间点以页面中的 `times` 为准。
+- `social-motion.js` 在对话镜头中处理短句的头部转向、回应和口型过渡。独立对照页 `src/portal/expressions.html` 使用 `docs/gallery/expressions/` 中的二十四张 4 × 3 画面图集，时间点以页面中的 `times` 为准。
 - `lookbook.js` 和 `studio-light.js` 使用与游戏相同的角色。服装顺序和配色保存于 `atelier.js` 和 `persona.js`。修改后保留已有的查询参数和本地存储编号，同时更新 `src/portal/extra.js` 和 `extra.html`。衣橱记录在[人物设计](docs/art-direction.md)。
-- 先在仓库根目录生成离线游戏。安装下节的测试依赖后，在 `src` 中运行 `python lookbook_previews.py`。该脚本在离线浏览器中渲染 128 张 WebP，每张含四套造型。可加 `--players ye kai --tints 0 3 --out qa/looks` 先抽查。发布前核对 `docs/gallery/wardrobe` 全部缩略图。
+- 先在仓库根目录生成离线游戏。安装下节的测试依赖后，在 `src` 中运行 `python lookbook_previews.py`。该脚本在离线浏览器中渲染 384 张 WebP，每张含四套造型。可加 `--players ye kai --tints 0 3 --out qa/looks` 先抽查。发布前核对 `docs/gallery/wardrobe` 全部缩略图。
 - 实机短片使用 `imageio-ffmpeg`。在 `src` 运行 `python reel.py --preview` 检查分镜，`python reel.py` 采集各段，再运行 `python reel.py --join`。可用 `--shots hello,run` 重拍指定分镜。将核对后的无声短片从 `src/release/CampusFlight.mp4` 复制至 `docs/CampusFlight.mp4`。
 
 ## 测试

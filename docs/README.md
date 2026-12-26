@@ -10,7 +10,7 @@
 
 ## 移动和角色
 
-电脑按 **1 至 5**，或在底栏点选漫步、驾驶、直升机、矢量飞行和自由飞行。**更多** 里有当前模式的操作。按 **C** 换视角，靠近载具按 **F** 或 **Enter** 上下。手机横屏可用左侧控制移动，右边滑动看四周。按 **F2** 或点「角色」可以选择沐岚、陆骁等八名角色。角色选择保存在当前浏览器中。
+电脑按 **1 至 5**，或在底栏点选漫步、驾驶、直升机、矢量飞行和自由飞行。**更多** 里有当前模式的操作。按 **C** 换视角，靠近载具按 **F** 或 **Enter** 上下。手机横屏可用左侧控制移动，右边滑动看四周。按 **F2** 或点「角色」可以选择沐岚、陆骁等十二名角色。角色选择保存在当前浏览器中。
 
 [奔驰敞篷车](CampusFlight.html?drive=sl63#seu) · [直升机](CampusFlight.html?air=apache#seu) · [双喷口背囊](CampusFlight.html?jet=1&gear=pack&player=lan#seu) · [无线谷](CampusFlight.html?walk=valley#seu) · [新国大中央图书馆](CampusFlight.html?walk=central&avatar=1#nus)
 
@@ -20,11 +20,26 @@
 
 ## 选角色、试衣与分享
 
-[首页试衣间](index.html#wardrobe)并排展示八个角色和所选人物的八套服装。先点头像，再选衣服和配色。按「试穿」进入游戏，拖动旋转人物，用滚轮拉近。切到「跑步」可慢放、暂停看摆臂。选好后确认，人物会穿着这套衣服出发。
+[首页试衣间](index.html#wardrobe)有十二位成年角色。服装分两组，每组八套。先点头像，再选衣服和配色。按「试穿」进入游戏，拖动旋转人物，用滚轮拉近。切到「跑步」可慢放、暂停看摆臂。选好后确认，人物会穿着这套衣服出发。
 
 - [小叶的针织衫](CampusFlight.html?walk=library&avatar=1&player=ye&outfit=studio&tint=3&studio=pose#seu)　·　[陆骁的跑姿](CampusFlight.html?walk=lakeside&avatar=1&player=kai&outfit=club&tint=4&studio=run#seu)　·　[小麦的近景](CampusFlight.html?walk=e4&avatar=1&player=maya&outfit=utility&tint=6&studio=face#nus)
-- 复古球衫、都市针织、机能工装、水洗丹宁和原有日常、训练、正装、冬装可以手动选择。选「随季」会根据室内外和季节自动搭配。可调色的部分有八个色板。
+- 「球场与派对」有学院装、网球装、海岸装、健身背心、律动训练、礼服、篮球球衣和乐队短袖。「日常与通勤」有复古球衫、都市针织、机能工装、水洗丹宁和原有日常、训练、正装、冬装。选「随季」会根据室内外和季节自动搭配。可调色的部分有八个色板。
 - 点「分享造型」能把角色、衣服、颜色和预览动作一起放进链接。朋友用网站链接即可试穿。离线版使用同一个 HTML 文件和启动参数。更多说明见[人物设计](art-direction.md)。
+
+## 下课以后
+
+在出发页选好学校和衣服，下滑到「下课以后」。也可以在「漫步起点」里选一个去处。电脑按 **X**，触屏点互动键。
+
+- [路边弹唱](CampusFlight.html?walk=music&player=fei&avatar=on#seu)　靠近话筒和歌手，点「听吉他」播放伴奏。走远音量变小，回来后重新靠近。和歌手交谈还可以读歌词。伴奏不含人声，嘴型由歌词驱动。
+- [长椅读书会](CampusFlight.html?walk=read#xdu)　坐在长椅上的人会低头看书、翻页。问问他们在看什么，听完还可以请他们再推荐一本。
+- [慢跑社](CampusFlight.html?walk=run#ntu)　看看领跑员的热身动作，和对方打个招呼。路边能遇到慢跑的人和边走边聊的同学。
+- [坐在九曲桥上](CampusFlight.html?walk=riverbend&avatar=on#seu)　走近木椅后按 **X** 坐下或起身，按 **C** 换视角。
+
+## 四校照片与模型
+
+[打开四校对照](district.html)，选校区和下方的缩略图。拖动分隔线或按左右方向键，比较同机位游戏截图。点来源链接可查看实景参考。点绿色按钮直接进入三维场景。
+
+[东大图书馆](CampusFlight.html?walk=plaque#seu) · [西电钟塔广场](CampusFlight.html?walk=tower#xdu) · [西电东门](CampusFlight.html?walk=east#xdu) · [新国大大学城](CampusFlight.html?walk=green#nus) · [The Hive](CampusFlight.html?walk=hive#ntu) · [Gaia](CampusFlight.html?walk=gaia#ntu)
 
 ## 走进 NUS Engineering 4
 
@@ -62,7 +77,7 @@
 | Y，C | 在室外步行时借还自行车，C 切换骑行或步行视角 |
 | H，Esc | 查看分模式的操作说明，关闭面板或退出当前模式 |
 
-在 [自行车入口](CampusFlight.html?ride=bike&avatar=1#seu) 按 W 踩踏，Shift 加速，S 或空格制动。步行时按住 Ctrl 慢走，Shift 跑步。按 F2 可选八个角色并预览全身、脸部和跑步姿势。可调色的服装有八个色板。
+在 [自行车入口](CampusFlight.html?ride=bike&avatar=1#seu) 按 W 踩踏，Shift 加速，S 或空格制动。步行时按住 Ctrl 慢走，Shift 跑步。按 F2 可选十二个角色并预览全身、脸部和跑步姿势。可调色的服装有八个色板。
 
 右上角的设置里可选三种**驾车镜头**。「自然」轻微朝弯道内侧看，「弯道前瞻」转得更多。偏好固定视野或容易晕车时选「平稳」。按住 Q 回看、挂倒挡或拖动视角时，自动前瞻会让出控制。
 

@@ -55,30 +55,113 @@ function gardenMonuments(forms){
  const tops=new Batch();
  function gardenSite(x,z){return new Site({x,z,h:0,y:height(x,z)},-1,null,tops,forms,-.683)}
  const arch=gardenSite(229.25,662.36);
- arch.box(0,-.22,0,14.61,.66,3.31,0xa59d8b);
- for(let side of [-1,1])arch.box(0,.14,1.62*side,14.6,.12,.11,limestone);
- for(let side of [-1,1]){
+ // Yunnan Garden replica. Keep the four shafts on the existing movement
+ // controller's axes. The paving follows the ground instead of levelling it.
+ const white=0xf6f2e7,rim=0xdad4c7,relief=0x967962,baseStone=0xb49a8e;
+ const grade=(x,z)=>height(...arch.pt(x,z))-arch.base;
+ const plane=(x,z,h)=>arch.v(x,grade(x,z)+h,z);
+ for(let i=0;i<36;i++){
+  const z=-5.8+i*.5;
+  const joints=i%2?[-1.09,-.5,.7,1.29]:[-1.09,.1,1.29];
+  for(let j=1;j<joints.length;j++){
+   const x=joints[j-1]+.009,u=joints[j]-.009;
+   tops.quad(plane(x,z,.042),plane(x,z+.482,.042),plane(u,z+.482,.042),plane(u,z,.042),
+    [0x7e786f,0x756f67,0x847d70][(i+j)%3])
+  }
+  for(let d of [-1,1]){
+   const x=.1+d*1.26;
+   arch.box(x,grade(x,z+.25)-.028,z+.25,.139,.173,.495,0xd2cabb)
+  }
+ }
+ for(let d of [-1,1]){
+  // Keep the channels on either side of the narrow causeway exposed.
+  for(let j=0;j<8;j++){
+   const x=d*((j<4?1.88:5.67)+(j%4)*.45),z=1.173+.12*Math.sin(j*1.32);
+   arch.post(x,grade(x,z)+.198,z,.39,.48+.1*Math.sin(j*3.47),[0x789243,0x6c843d,0x768c42][j%3]);
+   if(j%3===1)arch.post(x,grade(x,z+.45)+.053,z+.45,.24,.201,0xaaa79c)
+  }
   for(let off of [2.64,6.43]){
-   let h=off>3?6.65:7.75;
-   arch.box(off*side,h*.5-.5,0,.64,h+1,.75,limestone);
-   arch.box(off*side,.13,0,1.14,.74,1.94,0xa79287);
-   arch.box(off*side,.65,0,.97,.7,1.36,0xb7a490);
-   arch.box(off*side,1.43,0,.76,.98,.98,0xb7a490);
-   arch.box(off*side,5.36,0,.77,.14,.94,0xdfd3b9);
-   for(let front of [-1,1]){
-    arch.box(off*side,5.98,.4*front,.44,.5,.08,0xb6a291);
-    arch.box(off*side,5.98,.452*front,.24,.28,.06,0x735d54)
+   const x=off*d,h=off>3?6.92:8.04;
+   arch.box(x,.175,0,.91,.65,1.38,baseStone);
+   arch.box(x,.498,0,.985,.104,1.48,0x917d74);
+   arch.belt(rectangle(x,0,.68,.72),rectangle(x,0,.45,.55),.55,5.61,white);
+   arch.box(x,(h+5.61)*.5,0,.448,h-5.61,.56,white);
+   for(let f of [-1,1]){
+    // Rolled stone feet and small bracket sets beneath each eave.
+    const p=[.35,.57,.678,.65,.5,.413];
+    for(let j=0;j<p.length-1;j++){
+     const a=p[j]*f,b=p[j+1]*f,y=.61+j*.217;
+     arch.belt(rectangle(x,a,.315,.232),rectangle(x,b,.315,.232),y,y+.217,baseStone)
+    }
+    brace(arch,[x-.173,.793,.591*f],[x+.173,.793,.591*f],.235,baseStone,12);
+    for(let k of [-1,1])brace(arch,[x+.17*k,.793,.591*f],[x+.191*k,.793,.591*f],.167,0x98837a,12);
+    for(let k=0;k<3;k++)arch.box(x,h-.381+k*.147,f*(.36+k*.105),.255+.087*k,.157,.25+.2*k,k===1?rim:white)
    }
   }
-  arch.box(4.54*side,6,0,3.38,1.1,.62,limestone);
-  arch.box(4.54*side,5.38,0,3.38,.17,.69,limestone);
-  tiledHip(arch,4.59*side,6.97,0,4.99,2.11,.69)
  }
- arch.box(0,6.57,0,5,2.14,.61,limestone);
- for(let y of [5.49,6.63,7.58])arch.box(0,y,0,5.6,.13,.88,0xd9d0ba);
- tiledHip(arch,0,8.08,0,6.56,2.6,.82);
- arch.sign('1 9 5 5',0,7.12,.36,2.37,1.13,'#272a32');
- arch.sign('學  大  洋  南',0,6.04,.36,4.31,1.15,'#262c37');
+ function portal(x,w,lo,hi,center){
+  const y=center?6.34:5.94;
+  arch.box(x,(lo+hi)/2,0,w,hi-lo,.413,white);
+  for(let line of [lo+.052,y-.34,y+.34,hi-.061])
+   arch.box(x,line,0,w,.091,.52,rim);
+  for(let f of [-1,1])for(let d of [-1,1]){
+   const u=x+(w*.5-.53)*d;
+   // Shallow inset rosettes in the six square panels. Abstract the
+   // carving with small stone petals rather than a photographic texture.
+   arch.box(u,y,f*.219,.549,.553,.052,relief);
+   for(let k=0;k<8;k++){
+    const a=k*PI/4,r=k%2?.238:.158;
+    const at=(t,v)=>arch.v(u+Math.cos(a)*t-Math.sin(a)*v,y+Math.sin(a)*t+Math.cos(a)*v,f*.251);
+    tops.quad(at(.038,0),at(r*.81,.058),at(r+.052,0),at(r*.81,-.058),limestone)
+   }
+   const edge=x+(w*.5-.2)*d;
+   const tip=(dx,dy)=>arch.v(edge-d*dx,lo-dy,f*.179);
+   tops.tri(tip(0,0),tip(0,.504),tip(.58,0),relief);
+   tops.tri(tip(.046,.042),tip(.046,.368),tip(.443,.042),limestone);
+   for(let k=0;k<3;k++)arch.box(edge-d*(.062+.16*k),lo-.391+k*.143,0,.145,.175,.324,white)
+  }
+ }
+ function crown(x,y,w,depth){
+  // Green barrel courses with splayed hips, a raised pale ridge and
+  // stepped corner caps. Each course ends with a rounded drip.
+  const n=Math.round(w/.225),r=w*.5-depth*.378;
+  arch.box(x,y-.139,0,w*.918,.263,depth*.88,0xe5ddc6);
+  arch.box(x,y+.592,0,r*2,.203,.23,limestone);
+  for(let dir of [-1,1]){
+   const pt=(k,f)=>{
+    const q=k*2/n-1;
+    return [x+q*lerp(w*.5,r,f),y+.579*f**1.62+.211*q**8,dir*lerp(depth*.5,.055,f)]
+   };
+   for(let k=0;k<n;k++){
+    for(let j=0;j<3;j++){
+     const a=pt(k,j/3),b=pt(k+1,j/3),c=pt(k+1,(j+1)/3),e=pt(k,(j+1)/3);
+     tops.quad(arch.v(...a),arch.v(...b),arch.v(...c),arch.v(...e),0x336954);
+     const raise=p=>[p[0],p[1]+.012,p[2]];
+     brace(arch,raise(pt(k+.5,j/3)),raise(pt(k+.5,(j+1)/3)),.068,k%3?0x497d62:jade,5)
+    }
+    if(k%2===1){
+     const [u,h,z]=pt(k+.5,0);
+     arch.box(u,h-.104,z*.862,.102,.12,.249,limestone)
+    }
+   }
+   const corner=dir*w*.5+x;
+   tops.tri(arch.v(corner,y+.21,depth*.5),arch.v(corner,y+.21,-depth*.5),arch.v(x+dir*r,y+.77,0),jade);
+   for(let f of [-1,1]){
+    brace(arch,[corner,y+.231,f*depth*.5],[x+dir*r,y+.786,0],.072,jade);
+    arch.box(x+dir*(r-.173),y+.717,f*.04,.44,.137,.157,rim)
+   }
+   arch.box(x+dir*r,y+.809,0,.124,.365,.24,limestone)
+  }
+ }
+ for(let d of [-1,1]){
+  portal(4.535*d,3.79,5.112,6.99,false);
+  crown(4.714*d,7.157,4.943,2.19)
+ }
+ portal(0,5.28,5.58,8.08,true);
+ crown(0,8.263,7.28,2.66);
+ arch.sign('1 9 5 5',0,7.432,.249,2.94,.97,'#25262a');
+ arch.sign('學  大  洋  南',0,6.344,.249,3.66,.891,'#262a30');
+
  const memorial=gardenSite(173.96,593.86);
  memorial.mass(memorial.ring(0,0,4.8,8),-.95,1.82,0,0x96938f,stone);
  for(let j=0;j<8;j++){

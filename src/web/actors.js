@@ -18,23 +18,26 @@ const ActorArt={
   const face=Wardrobe.ready&&person?Portraits.pick(person):null;
   const id=face?Wardrobe.models.get(face).type:this.data.has(code)?code:'walker';
   const custom=!!(face&&(person.self||person.styling||person.outfit!=null));
-  const key=custom?face+'/custom':face||id;
+  const fixed=custom&&!person.self&&!person.styling&&person.outreach||0;
+  const key=fixed?face+'/day/'+(Atelier.training(fixed)?11:fixed):custom?face+'/custom':face||id;
   if(!this.pool.has(key))this.pool.set(key,[]);
-  return this.pool.get(key).pop()||new CampusRig(id,this.data.get(id),face,custom)
+  const rig=this.pool.get(key).pop()||new CampusRig(id,this.data.get(id),face,custom,fixed);
+  rig.poolKey=key;return rig
  },
  release(pawn){
   if(!pawn)return;
   pawn.root.removeFromParent();pawn.stop();
-  const list=this.pool.get(pawn.custom?pawn.fit+'/custom':pawn.fit||pawn.type);
-  if(list.length<11)list.push(pawn);else pawn.dispose()
+  const list=this.pool.get(pawn.poolKey||(pawn.custom?pawn.fit+'/custom':pawn.fit||pawn.type));
+  if(list&&list.length<(pawn.fixed?2:11))list.push(pawn);else pawn.dispose()
  }
 };
 
 class CampusRig{
- constructor(type,asset,face,custom=false){
-  this.custom=custom;
+ constructor(type,asset,face,custom=false,fixed=0){
+  this.custom=custom;this.fixed=fixed;
   this.type=type;this.root=new T.Group();
-  this.fit=face;
+  this.guest=GuestIdentity.resolve(face)!==face?face:null;
+  this.fit=face=GuestIdentity.resolve(face);
   const fitted=face&&Wardrobe.build(this,asset,face);
   this.body=fitted?fitted.body:CFLoad.SkeletonUtils.clone(asset.scene);
   this.root.add(this.body);this.mix=new T.AnimationMixer(this.body);
@@ -43,6 +46,10 @@ class CampusRig{
   this.clothing={value:new T.Color(0xffffff)};
   this.interior={value:0};this.uniform=new T.Color();
   if(fitted)Expressions.setup(this);
+  if(this.guest){
+   this.body.traverse(o=>{if(o.isBone)this.bones[o.name]=o});
+   GuestCast.dress(this)
+  }
   this.body.traverse(o=>{
    if(o.isBone)this.bones[o.name]=o;
    if(!o.isMesh)return;
@@ -50,7 +57,7 @@ class CampusRig{
    o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;
    const m=o.material=o.material.clone();
    this.materials.push(m);
-   if(fitted){Wardrobe.shade(this,m);return}
+   if(fitted){Wardrobe.shade(this,m);if(this.guest)GuestCast.surface(this,m);return}
    m.roughness=Math.max(.74,m.roughness);m.envMapIntensity=.39;
    m.customProgramCacheKey=()=> 'walkers-swatch-04';
    m.onBeforeCompile=s=>{
@@ -85,6 +92,7 @@ class CampusRig{
   const dist=(i,j)=>Posture.pos(this,i+'_L').distanceTo(Posture.pos(this,j+'_L'));
   this.armScale=(dist('upperarm','forearm')+dist('forearm','hand'))/.645;
   this.legScale=(dist('thigh','calf')+dist('calf','foot'))/.95;
+  if(typeof NativeStride!=='undefined')NativeStride.stage(this);
   MotionBank.install(this);
   if(!fitted)this.body.scale.set(.942,1,.99);
   this.stop()
@@ -131,7 +139,7 @@ class CampusRig{
   this.body.position.set(0,0,0);this.body.rotation.set(0,0,0);this.body.visible=true;
   this.root.rotation.set(0,0,0);this.root.scale.setScalar(1);
   this.root.position.set(0,0,0);
-  this.waving=0;this.elapsed=0
+  this.waving=0;this.elapsed=0;this.native=null
  }
  set(name){
   if(name===this.motion)return;
@@ -239,7 +247,8 @@ class CampusRig{
   this.gaze=Motor.blend(this.gaze,gaze,7,dt);
   const nod=p.inTalk?.052*Math.sin(5.88*this.elapsed)*Math.sin(2.18*this.elapsed):.009*Math.sin(this.elapsed*2);
   this.offset('head',nod,-this.gaze,.018*Math.sin(this.elapsed*.8));
-  const stride=Kinesthetics.pedestrian(this,p,dt);
+  const guided=typeof NativeStride!=='undefined'&&NativeStride.frame(this,p,dt);
+  const stride=guided?null:Kinesthetics.pedestrian(this,p,dt);
   Expressions.frame(this,p,dt);
   if(stride||p.seated)Footwork.solve(this,stride||p,dt);
   if(p.inTalk&&this.diction){

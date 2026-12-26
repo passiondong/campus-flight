@@ -174,7 +174,7 @@
  #e4Trips .take h3{font-size:15px}
  #e4Trips .take p{font-size:12px;margin-top:6px}
  #e4Trips .take svg{display:none}
- header nav a[href="atlas.html"]{display:none}
+ header nav a[href*="atlas.html"]{display:none}
 }
 @media(max-width:535px){
  #portraits{gap:7px}
@@ -234,3 +234,35 @@
  .rack-title #studioGo:hover{text-decoration:none}
  #wardrobe{scroll-margin-top:10px}
 }
+
+/* Keep complete portrait rows on wide displays and tall touch devices. */
+#landmarkNav{white-space:nowrap;color:var(--mint)}
+nav a{white-space:nowrap}
+.lookSet{display:flex;align-items:center;gap:9px;margin:8px 0 18px;font-size:14px;line-height:1.3;font-weight:600}
+.lookSet button{color:#cedbd6;border:1px solid #435854;min-height:42px;padding:8px 17px;border-radius:30px;white-space:nowrap}
+.lookSet [aria-pressed=true]{color:#132921;background:var(--mint);border-color:var(--mint)}
+#signature{margin-left:auto}
+#signature[aria-pressed=true]{color:var(--mint);background:#15382d;border-color:#508c71}
+#rack [hidden]{display:none!important}
+@media(min-width:1101px){
+ #portraits{grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(8px,.85vw,14px)}
+ #portraits span{font-size:14px}
+ #portraits button{border-radius:13px;aspect-ratio:.8}
+}
+@media(min-width:731px) and (max-width:1100px){
+ #portraits{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:1240px){header nav a[href="#files"]{display:none}}
+@media(max-width:1190px){header nav a[href="#utown"]{display:none}}
+@media(max-width:950px){header nav a[href="#courts"]{display:none}}
+header .trailer{white-space:nowrap;flex-shrink:0}
+@media(max-width:535px){
+ .lookSet{gap:6px;margin:2px 0 14px;font-size:clamp(11.5px,3.3vw,14px)}
+ .lookSet button{padding:8px clamp(9px,2.65vw,14px)}
+}
+
+@media(max-width:355px){header{gap:4px}.brand strong{font-size:16px}header .brand{gap:4px}.trailer{padding-inline:8px}}
+@media(max-width:770px){header nav a#landmarkNav{display:block}}
+@media(max-width:636px){header nav #jumpE4{display:none}header nav #jumpCast{display:block}header nav a[href^="manual.html"]{display:none}}
+@media(max-width:380px){header nav #jumpCast{display:none}}
+@media(min-width:771px) and (max-width:839px){header nav a[href^="manual.html"]{display:none}}

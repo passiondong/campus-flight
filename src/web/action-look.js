@@ -4,7 +4,8 @@
 // applies the inverse bind just once, including for separate cloth layers.
 class ActionLook{
  constructor(parent,id,color){
-  this.fit=id;this.field=true;this.brightness=1;
+  this.guest=GuestIdentity.resolve(id)!==id?id:null;
+  this.fit=id=GuestIdentity.resolve(id);this.field=true;this.brightness=1;
   const spec=this.spec=Wardrobe.models.get(id);
   this.root=new T.Group();this.root.name='Field / '+id;parent.add(this.root);this.root.matrixAutoUpdate=false;
   this.elapsed=0;this.seed=.217;this.talk=0;
@@ -30,13 +31,14 @@ class ActionLook{
   this.teeth=spec.teeth.clone();face.add(this.teeth);this.teeth.visible=false;
   face.position.copy(new V(...spec.eye)).sub(new V(0,.045,.063).multiplyScalar(f));face.scale.setScalar(f);
   if(typeof ReadingFrames!=='undefined')ReadingFrames.attach(face,id);
-  this.bones.head.add(face);
+  this.bones.head.add(face);this.portrait=face;
   Expressions.setup(this);
+  if(this.guest)GuestCast.dress(this);
   this.materials=[];
   this.root.traverse(o=>{
    if(!o.isMesh)return;
    o.frustumCulled=false;o.receiveShadow=true;
-   const m=o.material=o.material.clone();this.materials.push(m);Wardrobe.shade(this,m)
+   const m=o.material=o.material.clone();this.materials.push(m);Wardrobe.shade(this,m);if(this.guest)GuestCast.surface(this,m)
   });
   if(this.kit)TeamKit.set(this,{self:true});
   this.fingers=Wardrobe.bones.filter(n=>n.includes('_0'));
@@ -46,7 +48,7 @@ class ActionLook{
   this.scale=new V(this.s,this.s,this.s)
  }
  set(id,color){
-  if(this.fit===id){this.clothing.value.set(color);return this}
+  if((this.guest||this.fit)===id){this.clothing.value.set(color);return this}
   const root=this.root.parent;this.dispose();return new ActionLook(root,id,color)
  }
  orient(n,q,i,o,sz=this.s){

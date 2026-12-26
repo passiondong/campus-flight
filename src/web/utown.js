@@ -1,7 +1,7 @@
 'use strict';
 function createTower(s){
  const ps=s.b.p[0].map(([x,z])=>[(x-s.x)*s.c+(z-s.z)*s.s,(z-s.z)*s.c-(x-s.x)*s.s]);
- const white=0xf0f0e9,steel=0xb2c2c6,slate=0x617c82;
+ const white=0xf0f0e9,steel=0xb2c2c6,slate=0x476572;
  // The mapped outline includes the low podium and its curved edge.
  s.mass(ps,-5,17.35,3,0xe2eff3,0xadb9b7,2);
  CreatePlaza.podium(s);
@@ -12,12 +12,12 @@ function createTower(s){
  for(let j=0;j<14;j++){
   let y=12.3+j*4.1;
   for(let a of [-1,1]){
-   s.box(-9,y,-5+a*13.87,65.6,.53,1.45,white);
-   s.box(-9,y-.51,-5+a*13.79,65.5,.13,1.29,steel)
+   s.box(-9,y,-5+a*13.31,65.6,.79,.58,0xc8d4d2);
+   s.box(-9,y-.49,-5+a*13.69,65.5,.123,1.29,slate)
   }
   if(j<=9){
-   s.box(3,y,18.02,39,.65,1.76,white);s.box(3,y-.49,17.97,39,.14,1.34,steel);
-   s.box(22.94,y,11,1.56,.52,14,white)
+   s.box(3,y,17.56,39,.72,.43,0xc6d5d2);s.box(3,y-.49,17.97,39,.14,1.34,slate);
+   s.box(22.94,y,11,1.56,.145,14,slate)
   }
  }
  for(let j=0;j<17;j++){
@@ -29,21 +29,44 @@ function createTower(s){
  for(let j=0;j<10;j++)s.box(-28+j*.58,39,9.61,.41,52,.44,[0x54864b,0x6c8e51,0x46714b][j%3]);
  s.box(-13.9,66.55,-4,47.7,2.2,21,0x8f9c9b);
  for(let x of [-34,-17,0])solarRoof(s,x,-5,67.77,15.6,15.56,11,8);
- for(let j=0;j<5;j++){
-  let y=13.1+j*12.6;
+ // The four triple-height loggias face the plaza. Keep a clear opening
+ // between the pale columns instead of a solid wall across the trees.
+ for(let j=0;j<=4;j++){
+  const y=13.1+j*12.6;
   s.box(29,y,-.9,12.8,.56,22.6,white);
-  let rise=j===4?1.73:12.6;
-  for(let x of [24,33.8])for(let z of [-10.2,8.1])s.box(x,y+rise/2,z,.62,rise,.63,steel);
-  s.box(34.77,y+1.24,0,.2,.19,21,white);
-  s.box(34.49,y+.49,0,.96,.57,21,stone);
-  for(let i=0;i<5;i++)s.box(34.49,y+1.1,-8+i*3.7,.99,1.13,2.99,0x608444);
-  s.box(29.4,y+1.07,10,10,.25,.13,steel)
+  if(j===4)break;
+  for(let x of [24,33.8])for(let z of [-9.34,7.49])s.post(x,y+6.3,z,.378,12.6,white);
+  for(let h of [.19,1.175])s.box(35.226,y+.28+h,-.9,.094,.086,22.361,steel);
+  for(let i=-4;i<=4;i++)s.box(35.211,y+.907,-.9+i*2.69,.066,1.154,.066,slate);
+  for(let z of [-5.7,-.94,3.816]){
+   s.box(29.5,y+.57,z,3.36,.64,2.688,0x919f8e);
+   s.post(29.5,y+1.885,z,.112,2.137,0x6c5c43)
+  }
  }
+ // A narrow screened core rises beside the gardens. Keep the slats
+ // independent of the glass so the return remains legible at an angle.
+ s.block(25.13,-15.49,4.54,6.18,12.342,53.189,13,0xbac9cc,slate,2);
+ for(let i=0;i<65;i++)s.box(27.614,12.834+i*.812,-15.49,.656,.127,6.55,0x54616a);
+ for(let z of [-18.655,-12.325])s.box(27.711,39.003,z,.278,53.29,.177,slate);
  for(let j=0;j<7;j++)s.box(21.3+j*2.7,65.2,-.5,.27,.55,25.7,white);
  for(let j=0;j<10;j++)s.box(29.45,65.5,-12.7+j*2.7,16.6,.28,.25,white);
- for(let i=0;i<9;i++)s.box(-40+i*7.1,69.35,-18.8,.32,7.85,.32,white);
- for(let i=0;i<4;i++)s.box(-11.7,66.1+i*2.26,-18.76,57.1,.3,.32,white);
- s.box(2.2,48.19,18.65,25.2,2.78,.48,white);s.sign('C R E A T E',2.2,48.23,18.95,19,3.1,'#a13936');
+ // Tilt the upper frame out over the roof plant and tie it back to the
+ // main roof. The longer spars remain visible against the sky.
+ for(let i=0;i<14;i++){
+  const x=-31.414+i*4.963;
+  if(x>23.5){
+   s.box(x,64.515,-11.477,.31,1.971,.31,white);
+   s.box(x,65.274,-14.96,.344,.39,7.51,white)
+  }
+  brace(s,[x,65.441,-18.461],[x,73.392,-21.378],.212,white);
+  brace(s,[x,73.26,-21.331],[x,73.26,-11.477],.179,white);
+  if(i%3===0||i===13)brace(s,[x,65.521,-11.477],[x,73.26,-11.477],.184,white)
+ }
+ for(let i=0;i<=3;i++)s.box(.846,65.68+i*2.556,-18.544-i*.935,64.94,.298,.345,white);
+ s.box(.846,73.26,-11.477,64.94,.274,.345,white);
+ s.box(-16.523,32.62,11.9,1.36,41.03,13.362,white);
+ for(let i=0;i<17;i++)s.box(-15.632+i*2.381,31.343,17.721,.08,37.09,.131,slate);
+ s.box(2.2,48.19,18.65,25.2,2.78,.48,0xcbcfca);s.sign('C R E A T E',2.2,48.23,18.95,19,3.1,'#a13936');
  for(let j=0;j<12;j++)s.box(-38+j*5.74,4.3,-22.75,.61,16.15,.61,white)
 }
 function gardenTerraces(s,step){

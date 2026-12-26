@@ -1,12 +1,21 @@
 # 街景素材、场馆依据与改动
 
-这个项目使用开源的 [Three.js r160](https://github.com/mrdoob/three.js/tree/r160)。画面由浏览器实时绘制。人物与任务均为虚构。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 [地理数据来源](SOURCES.md)。
+这个项目使用开源的 [Three.js r160](https://github.com/mrdoob/three.js/tree/r160)。画面由浏览器实时绘制。所有任务和对白均为游戏创作。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 [地理数据来源](SOURCES.md)。
 
 ## 角色与衣橱
 
-- 新增的复古球衫、都市针织、机能工装和水洗丹宁使用 MakeHuman 系统服装网格 `male_casualsuit04`、`male_casualsuit03`、`male_casualsuit02` 和 `male_casualsuit05`。原作者 Data Collection AB、Joel Palmius、Jonas Hauquier。四份资产于 2020 年 9 月以 CC0 发布。本项目重新适配到八个角色，制作了版型变化、布料图案、配色、配饰和动作。
-- 角色均为虚构的成年人。通过内置 ImageGen 生成八张原创面部研究图，在离线制作中对齐三维网格，混合皮肤、眼睑和眉毛细节。角色卡片和八套搭配的预览由游戏模型渲染。服装参考与制作说明见[人物设计](art-direction.md)。
+- 新增的复古球衫、都市针织、机能工装和水洗丹宁使用 MakeHuman 系统服装网格 `male_casualsuit04`、`male_casualsuit03`、`male_casualsuit02` 和 `male_casualsuit05`。原作者 Data Collection AB、Joel Palmius、Jonas Hauquier。四份资产于 2020 年 9 月以 CC0 发布。本项目重新适配到十二个角色，制作了版型变化、布料图案、配色、配饰和动作。
+- 八位原创主角均为虚构成年人。通过内置 ImageGen 生成八张原创面部研究图，在离线制作中对齐三维网格，混合皮肤、眼睑和眉毛细节。另有四位按提供的参考图调整造型的成年角色，程序重建头部、衣物与发型，原图不随项目分发。角色卡片和十六套搭配的预览由游戏模型渲染。服装参考与制作说明见[人物设计](art-direction.md)。
 - 坦克 X7 的车体、炮塔、履带和悬挂外观由本项目的 `tracked.js` 生成，造型及性能为游戏设计。
+
+## 乐器、表演和动作
+
+- 乐器的四个原始 GLB 由 [vinish.dev](https://vinish.dev/free-3d-models/musical-instruments) 提供，分别为 Acoustic Guitar、Electric Guitar、Guitar Amp 和 Microphone on Stand，许可为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本项目转换顶点、量化数据、合并纹理图集、重建索引，按游戏人物的握把和按弦位置调整比例、挂点与朝向。处理后的资源在 `stage-pack.js` 中，`stage-kit.js` 负责加载。此处署名仅用于标明出处。
+- 《下课以后》的伴奏由 OpenAI Sound 为本项目生成。成品截取 24 秒循环，做了交叉淡化、响度调整和单声道压缩，数据随游戏附在 `courtyard-song.js` 中。伴奏为器乐，唱词由本项目创作并按节拍显示。游戏没有录制或克隆真人歌声。该音频与乐器模型分别管理。
+- 近处慢跑者和并肩行走者使用 [three-procedural-locomotion v0.12.0](https://github.com/PabloMesquida/three-procedural-locomotion/tree/v0.12.0) 中的步态控制器，作者 Pablo Mesquida。基于提交 `55513e46e0998af456953eefc95942ba53b1b90c` 构建，沿用项目的 Three.js r160。版权声明与 MIT 全文保存在 `locomotion-core.js`。游戏将控制器驱动的骨架旋转映射回各人的现有骨架，导航和碰撞由校园控制器处理。
+- 步行、慢跑、快跑、同伴对话与热身的方向采样来自 [CMU Motion Capture Database](https://mocap.cs.cmu.edu/)，经 Bruce Hahne 转换的 [BVH 文件镜像](https://github.com/una-dinosauria/cmu-mocap/tree/09a07f54f3bbb58797325f009282d0b2048a2871)。使用 `02_01`、`07_01`、`35_16`、`02_03`、`35_17`、`09_01`、`18_09`、`19_09`、`77_21`、`114_12`。用 Three.js BVHLoader 读取，提取肢体方向和躯干转角，按周期重采样后压缩到 `capture-data.js`。游戏按当前身材解算手腕、肘部和落脚，不附原始 BVH。
+
+> The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
 ## 引擎与运行资源
 
@@ -44,4 +53,4 @@
 
 ## 新增场景
 
-敞篷车、直升机、喷射背囊、球场布置和比赛动作为本项目的程序化内容。八位可选角色和场景内的路人为虚构形象。比赛使用自编的球员姓名与模拟数据。
+敞篷车、直升机、喷射背囊、球场布置和比赛动作为本项目的程序化内容。人物名称与比赛身份为游戏设定。比赛使用自编的球员姓名与模拟数据。

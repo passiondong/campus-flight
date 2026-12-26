@@ -41,7 +41,7 @@ class EngineeringHouse extends RoomKit{
   this.level=E4Block.y;this.officeY=this.level(7);this.H=E4Block.H;
   this.dark=0x223d4e;this.warm=0xd49e67;this.ivory=0xf2f1e9;
   for(let n=1;n<=8;n++)this.gallery(n);
-  this.stairTower();
+  this.stairTower();this.courtStair();
   this.lift=new E4Lift(this);this.office=new E4Office(this);
   this.print.finish();this.finish();
  }
@@ -83,15 +83,23 @@ class EngineeringHouse extends RoomKit{
     this.lamp(u,floor+3.265,15.194,2.381,.056,.287,0xfff5de);
     this.box(u,floor+3.351,16.524,.081,.179,1.76,steel)
    }
-   if(!ground){
-    this.box(x,floor+1.81,17.778,.409,3.591,.434,ivory);
-    this.hit(x,floor,17.772,.473,3.56,.511);
-    this.shade(x,floor,17.784,.431,.431,.458,.157)
+   if(n>=3){
+    // Move the columns inboard of the service run. The outer rail is
+    // continuous and daylight passes on both sides of each pier.
+    this.box(x,floor+1.81,16.624,.519,3.591,.513,ivory);
+    this.hit(x,floor,16.624,.539,3.56,.533);
+    this.shade(x,floor,16.624,.543,.542,.524,.181)
    }
   }
   // Ventilated gallery. The mesh of the folded screen is outside this rail.
-  if(!ground){
-   for(let [dy,d] of [[.118,.092],[.919,.054],[1.103,.066]])this.box(3.911,floor+dy,18.347,68.153,d,.087,trim);
+  if(n===2){
+   // Break the guard at the top of the outdoor flight. The remainder
+   // follows the deep window sill of the enclosed part of this gallery.
+   this.hit(6.681,floor,17.163,62.973,3.51,.455);
+   this.box(-25.681,floor+.528,18.419,2.131,1.072,.105,steel);
+   this.hit(-25.681,floor,18.419,2.131,1.072,.126)
+  }else if(n>2){
+   for(let [dy,d] of [[.129,.177],[.951,.043],[1.102,.065]])this.box(3.911,floor+dy,18.347,68.153,d,.103,dy<.3?trim:0x9ea7a6);
    for(let j=0;j<50;j++)this.box(-30.111+j*1.388,floor+.567,18.351,.072,1.132,.068,trim);
    // Thin vertical balusters are rendered together using one procedural
    // opacity grid, leaving open space for the view.
@@ -104,21 +112,34 @@ class EngineeringHouse extends RoomKit{
   this.hit(38.021,floor,15.94,.37,3.658,5.42);
   // Parallel service runs and brackets at the open edge.
   for(let [z,dy,width,col] of [[17.03,3.253,.185,0xced1cd],[17.297,3.323,.134,0xd1d1cb],[17.539,3.115,.072,red]]){
-   this.beam([-30.11,floor+dy,z],[38.137,floor+dy,z],width,col)
+   const q=new T.Quaternion().setFromAxisAngle(new V(0,0,1),PI/2);
+   this.part('round',4.01,floor+dy,z,width*.57,68.21,width*.57,col,q)
   }
   for(let k=0;k<22;k++){
    const x=-29.783+k*3.18;
    this.box(x,floor+3.041,17.283,.078,.065,.922,steel);
-   this.box(x,floor+3.312,17.703,.053,.562,.055,steel)
+   this.box(x,floor+3.312,17.703,.053,.562,.055,steel);
+   this.box(x,floor+3.312,16.906,.04,.562,.042,steel);
+   this.box(x,floor+3.008,17.283,.121,.022,.922,0xaab3b1)
   }
   // Wall panels, trim and occasional transoms visible through the fins.
-  const bands=n===7?[[ -30,-23.697],[-6.912,.08],[7.248,38.06]]:[[-30,-23.697],[-6.912,38.06]];
+  const bands=[[-30,-23.697],[-6.912,n===7?.08:7.248],[7.248,38.06]];
   for(const [u,v] of bands){
    const w=v-u,x=(u+v)*.5;
    this.wall(u,v,13.431,floor,3.56,.307,ivory);
    this.box(x,floor+.081,13.623,w,.165,.111,0x724438);
    this.shade(x,floor,13.55,w,.14,.367,.136);
-   for(let j=u+3.12;j<v-2.43;j+=6.44){
+   if(n>2&&u>=7){
+    const bays=4,L=w/bays;
+    for(let i=0;i<bays;i++){
+     const mid=u+L*(i+.5);
+     this.box(mid,floor+1.826,13.621,L-.58,1.997,.078,trim);
+     this.part('metal',mid,floor+1.826,13.669,L-.707,1.884,.018,0x38505a);
+     this.box(mid,floor+2.37,13.719,L-.604,.052,.116,trim);
+     this.box(mid,floor+.79,13.725,L-.42,.098,.296,0xb0b6b4);
+     for(let j=-1;j<=1;j++)this.box(mid+j*(L-.65)*.25,floor+1.825,13.711,.062,1.919,.093,trim)
+    }
+   }else for(let j=u+3.12;j<v-2.43;j+=6.44){
     this.box(j,floor+2.327,13.616,3.511,.86,.056,trim);
     this.part('metal',j,floor+2.325,13.652,3.409,.791,.021,0x405861);
     for(let a of [-.559,.559])this.box(j+a,floor+2.327,13.681,.048,.808,.074,0x555c5b);
@@ -156,6 +177,43 @@ class EngineeringHouse extends RoomKit{
   }
  }
 
+ // Public stair seen to the left of the name in the AR43 courtyard
+ // photograph. The connection to level 2 is an in-game interpretation.
+ courtStair(){
+  const floor=this.level(1),high=this.level(2),A=-26.81,B=-18.17,z=19.931;
+  const metal=0x596464,stone=0xc8c2b7,run=(B-A)/24;
+  this.slab(-29.84,A,18.646,21.177,high,.251,stone);
+  this.slab(B,-16.81,18.646,21.177,floor,.25,stone);
+  const flight={cx:this.pt(A,z)[0],cz:this.pt(A,z)[1],s:-this.site.c,c:this.site.s,run,count:24,high:high+this.site.base,dh:this.H/24,width:2.5};
+  for(let j=0;j<24;j++){
+   const x=A+(j+.5)*run,Y=high-j*flight.dh;
+   const contact=()=>Y+this.site.base;contact.flight=flight;
+   this.box(x,Y-.151,z,run+.003,.302,2.49,stone);
+   this.hit(x,Y-.302,z,run+.004,.302,2.49,contact);
+   this.box(x+run/2-.039,Y-.011,z,.078,.035,2.412,0x856d59)
+  }
+  for(let side of [-1,1]){
+   const Z=z+side*1.19;
+   for(let j=0;j<=24;j++){
+    const x=A+j*run,Y=high-j*flight.dh;
+    this.round(x,Y+.422,Z,.026,.999,metal);
+    if(j===24)break;
+    this.round(x+run*.5,Y+.354,Z,.019,.989,metal);
+    this.hit(x+run*.5,Y-.26,Z,run+.006,1.228,.105)
+   }
+   this.beam([A,high+.968,Z],[B,floor+.968,Z],.065,metal);
+   this.beam([A,high-.131,Z],[B,floor-.131,Z],.273,this.ivory)
+  }
+  for(let [x,Z,w,d] of [[-29.785,z,.092,2.39],[-28.295,z+1.186,2.98,.092]]){
+   this.hit(x,high,Z,w,1.03,d);
+   for(let h of [.153,.548,.974])this.box(x,high+h,Z,w,.068,d,metal);
+   for(let j=-3;j<=3;j++)this.box(x+j*w/6,high+.48,Z+j*d/6,.054,.976,.054,metal)
+  }
+  for(let j of [0,1]){
+   const Y=floor-.15*(j+1),v=21.366+j*.388;
+   this.slab(B-.012,-16.806,v-.196,v+.196,Y,.301,stone)
+  }
+ }
  stairTower(){
   const stone=0xb5b6b1,rail=0x454d52,white=0xf0ede6;
   const H=this.H,d=.335,n=12,A=8.25,B=A+n*d;

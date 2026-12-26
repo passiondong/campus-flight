@@ -1,4 +1,11 @@
 'use strict';
+// Guest IDs are stable for shared links and saved games. Keep a separate fit
+// key so the cut patterns, body bind poses and face maps can stay shared.
+const GuestIdentity={
+ base:{hong:'ning',ku:'kai',zhan:'jay',fei:'lin'},
+ tint:{hong:7,ku:1,zhan:6,fei:3},
+ resolve(id){return Object.hasOwn(this.base,id)?this.base[id]:id}
+};
 // Clothed actor meshes, fitted offline. The source animation nodes retain their rest
 // rotations. Local offsets and inverse bind matrices follow each actor's own proportions.
 const Wardrobe={
@@ -29,7 +36,7 @@ const Wardrobe={
    g.setIndex(new T.BufferAttribute(idx,1));g.computeBoundingSphere();
    return g
   };
-  const colors={lin:0xe3b190,ning:0xc79879,shen:0xba8d75,ye:0xe2b393,jay:0xd3a07a,maya:0x784532};
+  const colors={lin:0xe3b190,ning:0xc79879,shen:0xba8d75,ye:0xe2b393,jay:0x81472c,maya:0x784532};
   const garments=new Set();
   for(const [key,item] of Object.entries(catalog.models)){
    this.materials.set(key+'-skin',Portraits.materials.get(key+'-skin'));
@@ -58,8 +65,15 @@ const Wardrobe={
   Salon.apply(this);
   Couture.prepare(this);
   Knitwear.prepare(this);
-  if(typeof Pace!=='undefined')Pace.finishNecks(this);
+  if(typeof Pace!=='undefined'){
+   if(CFAssets['summer.bin'])await Pace.summer(this,getGeometry);
+   Pace.finishNecks(this)
+  }
   if(typeof Collection!=='undefined')await Collection.load(this,getGeometry);
+  if(typeof GuestCast!=='undefined'){
+   for(const [id,base] of Object.entries(GuestIdentity.base))this.models.set(id,this.models.get(base));
+   await GuestCast.setup(this)
+  }
   this.ready=true
  },
  build(instance,asset,face){
@@ -80,7 +94,7 @@ const Wardrobe={
   StudentGear.rig(instance,body.getObjectByName('chest'),spec.joints.chest);
   const skin=new T.Skeleton(bones);
   skin.calculateInverses();
-  for(const [tag,g,slot] of Atelier.pieces(spec,instance.custom)){
+  for(const [tag,g,slot] of Atelier.pieces(spec,instance.custom,instance.fixed)){
    const obj=new T.SkinnedMesh(g,this.materials.get(tag));obj.name=tag;
    Atelier.layer(instance,obj,slot);
    obj.bind(skin,new T.Matrix4());obj.normalizeSkinWeights();body.add(obj)
@@ -154,7 +168,7 @@ const Wardrobe={
   if(part==='lash'||part==='brow'){
    m.alphaTest=.018;m.alphaToCoverage=false;m.transparent=true;m.forceSinglePass=true;m.depthWrite=false
   }
-  if(m.name.endsWith('-skin')){m.emissiveIntensity=0;m.color.set(0xffeee7);m.roughness=.646}
+  if(m.name.endsWith('-skin')){m.emissiveIntensity=0;m.color.set(instance.fit==='jay'?0x987966:0xffefe8);m.roughness=.646}
   const unlit=m.name==='hands'||m.name.endsWith('-skin');
   if(m.name==='hands'&&!instance.field)DriverHands.prepare(instance);
   m.customProgramCacheKey=()=> 'campus-fashion-'+(instance.fit==='lan'||instance.fit==='kai'?instance.fit:'')+(instance.field?'action':'walk')+(m.userData.locks?'clumps':cloth?m.name:(part||(unlit?'skin':'misc')));

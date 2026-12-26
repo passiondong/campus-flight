@@ -2,7 +2,7 @@
 
 Run python lookbook_previews.py in src after building the offline player.
 Useful options include --players ye kai --tints 0 3 --out qa/looks
-Only two files per player and tint are fetched by the portal.
+Each sheet contains four complete looks. The portal requests two per collection.
 """
 from pathlib import Path
 from test import launch,sync_playwright
@@ -31,9 +31,9 @@ setup="""()=>{
    m.restore();
    const tex=texture(m);scene.background=tex;
    camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w*2,h*2);
-   const face=['lin','jay','maya','kai'].includes(id)?1:-1;
+   const face=['lin','jay','maya','kai'].includes(GuestIdentity.resolve(id))?1:-1;
    for(let i=0;i<4;i++){
-    const o=(tab?1:5)+i,side=face*[.23,-.287,.44,-.48][i];
+    const o=[5,1,9,13][tab]+i,side=face*[.23,-.287,.44,-.48][i];
     const person={id:'preview',face:id,outfit:o,model:'walker',name:PlayerStyle.names[PlayerStyle.ids.indexOf(id)],
      x:0,z:0,y:0,pose:'idle',h:PI,self:true,step:1.21,accent:colors[color],shadow:false};
     const a=ActorArt.get('walker',person);
@@ -58,10 +58,10 @@ setup="""()=>{
 
   return PlayerStyle.ids
 }"""
-def run(players,tints,out):
+def run(players,tints,out,software=False):
  out.mkdir(exist_ok=True,parents=True)
  with sync_playwright() as pl:
-  browser=launch(pl)
+  browser=launch(pl,['--use-angle=swiftshader','--enable-unsafe-swiftshader'] if software else [])
   try:
    tab=browser.new_page(viewport={'width':900,'height':720},device_scale_factor=1)
    errors=[]
@@ -76,8 +76,8 @@ def run(players,tints,out):
    for who in (players or ids):
     before=total
     for ink in (tints or range(8)):
-     for line,prefix in enumerate(['style','daily']):
-      result=tab.evaluate('args=>fashion(args)',[who,ink,line,410,.86])
+     for line,prefix in enumerate(['style','daily','active','evening']):
+      result=tab.evaluate('args=>fashion(args)',[who,ink,line,365,.804])
       data=base64.b64decode(result)
       assert data[8:12]==b'WEBP' and len(data)>7500 and not errors,errors[:2]
       (out/f'{prefix}-{who}-{ink}.webp').write_bytes(data)
@@ -88,8 +88,9 @@ def run(players,tints,out):
    browser.close()
 if __name__=='__main__':
  parser=argparse.ArgumentParser()
+ parser.add_argument('--software',action='store_true')
  parser.add_argument('--players',nargs='+',default=[])
  parser.add_argument('--tints',type=int,nargs='+',choices=range(8),default=[])
  parser.add_argument('--out',type=Path,default=Path('../docs/gallery/wardrobe'))
  args=parser.parse_args()
- run(args.players,args.tints,args.out)
+ run(args.players,args.tints,args.out,args.software)

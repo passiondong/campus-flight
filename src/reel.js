@@ -54,15 +54,15 @@
  }
  switch(id){
   case 'gate':{
-   const Y=height(-136,-31);
-   path([-108,Y+6,136],[-140,Y+11,117],[-142,Y+10,-45],[-141,Y+12,-45],37);
+   const Y=height(-340,-87);
+   path([-314,Y+18,-54],[-328,Y+11,-69],[-350,Y+5,-93],[-353,Y+6.1,-94],49);
    break
   }
   case 'hello':
    initial=()=>{Avatar.frame(.04);Avatar.rig.wave();Avatar.rig.waving=2.78};
    actorLens(u=>{
-    const p=Avatar.p,a=p.h-.24+u*.515,r=1.482-u*.363;
-    return [new V(p.x+Math.sin(a)*r,p.y+1.626,p.z-Math.cos(a)*r),new V(p.x,p.y+1.309+.04*u,p.z),39]
+    const p=Avatar.p,a=p.h-.24+u*.515,r=1.509-u*.328;
+    return [new V(p.x+Math.sin(a)*r,p.y+1.626,p.z-Math.cos(a)*r),new V(p.x,p.y+1.338+.04*u,p.z),39]
    });
    warm=4;break;
   case 'run':
@@ -75,7 +75,22 @@
    warm=21;break;
   case 'jiao':initial=()=>{pitch=.182;key.add('KeyW')};warm=7;break;
   case 'court':initial=()=>{CourtDay.open(1,1,1);CourtDay.speed(1)};warm=52;break;
-  case 'xdu':orbit(0,.349,1.03,.93);break;
+  case 'xdu':{
+   const X=(x,y,z)=>[136.2+x*Math.cos(.481)-z*Math.sin(.481),height(136,-169)+y,-169.8+z*Math.cos(.481)+x*Math.sin(.481)];
+   path(X(-38,45,-210),X(10,31,-167),X(-4,14,-22),X(-2,16,-23),35);break
+  }
+  case 'song':
+  case 'read':{
+   const song=id==='song';
+   const p=Promenade.venues[0][song?'voice':'reader'];
+   actorLens(u=>{
+    const a=p.h-PI+(song?-.279+.188*u:.332-.562*u);
+    const d=song?3.22-.582*u:2.93-.228*u;
+    return [new V(p.x-d*Math.sin(a),p.y+(song?1.27+.165*u:1.33-.148*u),p.z+d*Math.cos(a)),
+     new V(p.x,p.y+(song?1.051+.113*u:.854),p.z),song?33:31]
+   });
+   warm=song?27:17;break
+  }
   case 'ntu':orbit(0,.487,1.07,.98);break;
   case 'nus':{
    const Y=height(-275,-792);

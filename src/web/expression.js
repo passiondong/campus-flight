@@ -81,6 +81,7 @@ const Expressions={
   const friendly=studio?.704:near?.816:rider?.5:desk?a.smileBase*.717:a.smileBase;
   m.z=Motor.blend(m.z,clamp(friendly-.291*running+breathing+(talking?.103*Math.sin(t*2.31):0),.084,.941),4.86,dt);
   m.w=Motor.blend(m.w,(speech?.163+.718*a.diction.value.z+.154*Math.sin(4.1*t):near?.365:.12)-running*.239+breathing*.83,6.24,dt);
+  if(a.guest)GuestCast.expression?.(a);
   // Looking at a page, a monitor and the person in front of us call for
   // different fixation distances. The eyes shift ahead of the neck.
   const s=Math.floor(t*.946+seed+.18*Math.sin(t+seed));
@@ -143,12 +144,12 @@ const Expressions={
    shift.y+=lid*(aperture*(closed-fp.y)*.989+lidTravel);
    shift.z+=.00155*lid*blink;
    shift.y+=.00245*brow*lift*(1.-blink)*(1.+.263*sign(fp.x));
-   shift.y+=smile*(.00463*corners*(1.+.057*sideSign)+.00332*cheek+.00054*lid);
+   shift.y+=smile*(.00371*corners*(1.+.057*sideSign)+.00332*cheek+.00054*lid);
    float lowerEye=(1.-smoothstep(.0,.0069,abs(fp.y+.004)))*eyeZone;
    shift.y+=lowerEye*.00107*smile*(1.-blink);
    shift.z+=.000434*cheek*jaw;
    shift.y-=.000293*eyeZone*blink;
-   shift.x+=smile*.00248*corners*sign(fp.x);
+   shift.x+=smile*.001622*corners*sign(fp.x);
    shift.z+=.00134*smile*cheek-.00137*smile*corners;
    // Rotating the jaw hinge with the fitted skin weights separates the lips.
    float th=anatomy.x*(jaw*.078+smile*.0005);

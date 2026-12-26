@@ -4,9 +4,9 @@
 const Salon=(()=>{
  const tones={
   ning:[0xb89e93,0x2e2525,.57], ye:[0xa3938e,0x272121,.618],
-  jay:[0xa89a92,0x312424,.558], maya:[0x977569,0x3f2c22,.409],
-  shen:[0xb79c82,0x523825,.49],lin:[0x957264,0x482f27,.65],
-  lan:[0x5b464b,0x281d21,.78],kai:[0x876960,0x241c1d,.49]
+  jay:[0x65534d,0x211916,.43], maya:[0x977569,0x3f2c22,.409],
+  shen:[0xb79c82,0x523825,.49],lin:[0x61505f,0x251f2b,.64],
+  lan:[0x5b464b,0x281d21,.78],kai:[0x836457,0x2c211d,.46]
  };
  const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
  const prng=s=>()=>(s=Math.imul(1664525,s)+1013904223>>>0)/4294967296;
@@ -602,6 +602,118 @@ const Salon=(()=>{
   for(const [name,arr,width]of [['position',pos,3],['uv',uv,2],['comb',comb,3],['loose',loose,2]])g.setAttribute(name,new T.Float32BufferAttribute(arr,width));
   g.setIndex(tri);g.computeVertexNormals();g.computeBoundingSphere()
  }
+ // Loose waves and coiled fades share the existing hair material and draw.
+ function finishStyle(g,cap,id){
+  const high=id==='kai',close=id==='jay',long=id==='lin',part=id==='ning';
+  if(!high&&!close&&!long&&!part&&id!=='ye')return;
+  const {edge,at}=crest(cap),rnd=prng(250108+id.charCodeAt(1)*71);
+  const v=g.attributes,tri=Array.from(g.index.array);
+  const pos=Array.from(v.position.array),uv=Array.from(v.uv.array);
+  const comb=Array.from(v.comb.array),loose=Array.from(v.loose.array);
+  const dir=new V(),across=new V(),pt=new V(),prev=new V(),normal=new V();
+  // Keep one strand basis oriented across the curve, even on a tight turn.
+  function blade(points,width,layer,flutter,round=false){
+   const N=round?2:1,n=points.length-1;
+   prev.set(0,0,0);
+   for(let j=0;j<=n;j++){
+    const a=points[j],t=j/n;
+    dir.subVectors(points[Math.min(j+1,n)],points[Math.max(0,j-1)]).normalize();
+    normal.set(a.x*1.2,Math.max(a.y-61,-23),a.z+22).normalize();
+    if(flutter&&a.y<35)normal.set(a.x*.0041,0,a.z< -42?-1:1).normalize();
+    across.crossVectors(dir,normal).normalize();
+    if(across.dot(prev)<0)across.negate();
+    if(j)across.lerp(prev,flutter?.262:.153).normalize();
+    prev.copy(across);
+    const half=width*(.41+.59*Math.sin(Math.PI*t)**.444)*(1.-.71*smooth(.78,1.,t));
+    for(let i=0;i<=N;i++){
+     const f=2*i/N-1;
+     pt.copy(a).addScaledVector(across,f*half).addScaledVector(normal,.167*(1.-f*f)*half);
+     pos.push(pt.x*.001,pt.y*.001,pt.z*.001);
+     uv.push((layer+.011+i/N*.978)/4,flutter?.042+.875*t:.037+.929*t);
+     comb.push(dir.x,dir.y,dir.z);
+     const tail=smooth(49,-181,a.y);
+     loose.push(flutter*tail,.1+.326*t);
+     if(i&&j){const q=pos.length/3-1,h=q-N-2;tri.push(h,q-1,q,h,q,h+1)}
+    }
+   }
+  }
+  function sweep(path,w,loose,layer=0){
+   const spline=new T.CatmullRomCurve3(path.map(p=>new V(...p)));
+   blade(spline.getPoints(path.length*2+1),w,layer,loose,w>4.2)
+  }
+  if(high||close){
+   const count=high?424:345;
+   for(let k=0;k<count;k++){
+    const phi=((k*2.399963+PI*rnd()*.091+PI)%(2*PI))-PI;
+    const max=Math.min(1.48,edge(phi)-.029);
+    const u=Math.acos(1-(1-Math.cos(max))*Math.min(1,(k+rnd())/count));
+    const taper=smooth(1.47,.824,u),s=Math.sin(phi),c=Math.cos(phi);
+    const rad=(high?6.24:4.19)*(1.02+rnd()*.51)*(.47+.53*taper);
+    const length=(high?12.7:7.8)*(.56+.44*taper)*(.71+.49*rnd());
+    const origin=at(phi,u,-1.1),out=new V(s*Math.sin(u),Math.cos(u),c*Math.sin(u));
+    const across=new V(c,0,-s),down=across.clone().cross(out);
+    const phase=rnd()*PI*2,loop=PI*(high?2.51:1.89),curve=[];
+    for(let j=0;j<=10;j++){
+     const t=j/10,b=.04+t*.96,h=phase+b*loop;
+     const bulb=.657+.343*Math.sin(t*PI);
+     curve.push(origin.clone().addScaledVector(out,-1+Math.sin(Math.PI*.947*t)*length)
+      .addScaledVector(across,rad*bulb*Math.cos(h)).addScaledVector(down,rad*bulb*Math.sin(h)))
+    }
+    blade(curve,rad*(1.34+.71*rnd()),k%5===0?1:0,0,k%6===0)
+   }
+  }
+  if(long){
+   // Sweep two layers around the ears, trailing over the upper back.
+   for(const k of [-1,1]){
+    for(let i=0;i<28;i++){
+     const t=(i+.53*rnd())/28,f=Math.cos(t*1.6),s=Math.sin(t*1.62);
+     const x=k*(9+79*f),z=-28-101*s,phase=6*t+3*k;
+     const end=-155-rnd()*49-32*s;
+     const guide=[[k*21,135,7],[x*.69,129,29-95*s],[x*.896,96,z+19],[x,52,z+4],[x*1.058,10,z-1]];
+     for(let m=1;m<9;m++){
+      const u=m/8,angle=u*7.55+phase,off=4.7+u*9.7;
+      guide.push([x*(.998+.093*u)+k*off*Math.sin(angle),10+u*(end-10),z+off*Math.cos(angle)-u*41-49*smooth(.236,.718,u)*(1.-s)])
+     }
+     sweep(guide,14.71+rnd()*3.48,.71+.29*s,i%4?0:1)
+    }
+    for(let i=0;i<13;i++){
+     const q=rnd(),x=66+q*18,z=-22+q*51,offset=k===1?9:0;
+     const path=[[k*6,134,40],[k*41,135,61],[k*68,108,50],[k*(x-4),63,z+29],[k*x,23,z+19],
+      [k*(x-7),-17,z+5],[k*(x-1),-47,z-25+offset],[k*(x+13),-79,z-68],[k*(x+4),-125-rnd()*34,z-105]];
+     sweep(path,i<10?12.14:3.71,.381,i%3?0:2)
+    }
+    for(let i=0;i<8;i++){
+     const b=rnd()*7;
+     sweep([[k*4,133,41],[k*27,131,68],[k*51,109,68+b],[k*59,85,57+b],[k*65,56,48+b],[k*63,34,39+b],[k*65,8,34+b],[k*60,-4-rnd()*28,28]],3+rnd()*4,.11,i%3?1:2)
+    }
+   }
+  }
+  if(part){
+   // Offset forelock and split ends follow the measured curved hairline.
+   for(let k of [-1,1])for(let j=0;j<25;j++){
+    const t=(j+rnd()*.84)/25,side=k>0?1:-1;
+    const angle=.049+k*(.12+.83*t),arc=edge(angle);
+    const reach=(1.-t)*(k<0?12:6)+rnd()*4.9+3*Math.sin(t*8.2);
+    const curve=[];
+    for(let i=0;i<=16;i++){
+     const f=i/16,w=Math.sin(f*PI);
+     const a=angle+side*(-.142+.163*f+.061*Math.sin(PI*f*1.58))+.009*Math.cos(f*7.87+t);
+     const u=arc-(1-f)**1.38*.78+reach/110*smooth(.52,1.,f);
+     curve.push(at(a,u,-3.6+9.53*w+(2.82+rnd())*f))
+    }
+    blade(curve,2.46+rnd()*2.12,j%3?1:2,.033)
+   }
+  }
+  if(id==='ye'){
+   for(let k of [-1,1])for(let j=0;j<11;j++){
+    const r=j/11,x=77+7*r,z=-21+49*r;
+    sweep([[k*36,128,37],[k*69,103,44],[k*x,55,z+25],[k*84,18,z+11],[k*(x-2),-17,z],[k*62,-46,z-8-rnd()*9],[k*50,-48-rnd()*21,z+13]],7+rnd()*8,.132,j%3?0:1)
+   }
+  }
+  g.deleteAttribute('normal');
+  for(const [name,arr,width]of [['position',pos,3],['uv',uv,2],['comb',comb,3],['loose',loose,2]])g.setAttribute(name,new T.Float32BufferAttribute(arr,width));
+  g.setIndex(tri);g.computeVertexNormals();g.computeBoundingSphere()
+ }
  function apply(w){
   for(const [id,spec] of w.models){
    const head=Portraits.models.get(id),hair=head.children.find(o=>Expressions.kind(o.material)==='hair');
@@ -614,7 +726,7 @@ const Salon=(()=>{
    hair.material.alphaTest=id==='maya'?.109:.232;hair.material.emissiveIntensity=.024;
    const m=new T.MeshStandardMaterial({color:tone,alphaTest:.033,map:textureLocks(),transparent:true,depthWrite:false,forceSinglePass:true,side:T.DoubleSide,roughness:.66,envMapIntensity:.213});
    m.name='People · locks';m.userData.locks=true;
-   const ends=new T.Mesh(cards(id),m);surface(ends.geometry,hair.geometry,id);finishHair(ends.geometry,hair.geometry,id);ends.name='Fine locks';ends.receiveShadow=true;
+   const ends=new T.Mesh(cards(id),m);surface(ends.geometry,hair.geometry,id);finishHair(ends.geometry,hair.geometry,id);finishStyle(ends.geometry,hair.geometry,id);ends.name='Fine locks';ends.receiveShadow=true;
    head.add(ends)
   }
  }

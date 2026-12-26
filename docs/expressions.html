@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1616">
-<title>说话与聆听 · 八人表情对照 · 云游校园</title>
+<title>说话与聆听 · 十二人表情对照 · 云游校园</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.66 system-ui,"Microsoft YaHei",sans-serif;color:#f3f8f6;background:#0b1616;color-scheme:dark}
@@ -15,7 +15,7 @@ header{padding:20px 0;border-bottom:1px solid #253737;color:#afc9bf}header div{g
 h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.03em;line-height:1.24;margin:5px 0 12px}h2{font-size:18px;margin:0 0 6px}
 p{margin:5px 0 17px}em{font-style:normal;font-weight:600;color:#a9efd2;letter-spacing:.14em;font-size:11px}
 .title{padding:28px 0 5px}.title p{font-size:clamp(13px,1.3vw,15px)}
-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin:0 0 22px}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 22px}
 nav button{border-radius:30px;display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:6px;min-height:46px;font-weight:600}
 nav img{border-radius:50%;width:38px;aspect-ratio:1}
 [aria-pressed=true],.go{background:#9ceeca;color:#0b291f}
@@ -67,14 +67,14 @@ aside p{font-size:14px;margin-bottom:12px}footer{margin-top:24px}footer p{max-wi
 <a class="go" id="try" href="index.html#wardrobe">去看人物　→</a>
 </aside>
 </section>
-<footer><p>画面来自同一套游戏角色和文字轨道。双侧使用一致的灯光、机位和取样时间。角色均为虚构，口型按文字节奏生成。</p><a href="art.html">了解制作过程　↗</a></footer>
+<footer><p>画面来自同一套游戏角色和文字轨道。双侧使用一致的灯光、机位和取样时间。口型按文字节奏生成，台词与情境均为游戏创作。</p><a href="art.html">了解制作过程　↗</a></footer>
 </main>
 <script>
 'use strict';
-const ids=['ning','ye','jay','maya','shen','lin','lan','kai'],names=['阿宁','小叶','阿杰','小麦','老沈','小林','沐岚','陆骁'];
+const ids=['ning','ye','jay','maya','shen','lin','lan','kai','hong','ku','zhan','fei'],names=['阿宁','小叶','阿杰','小麦','老沈','小林','沐岚','陆骁','宏宏','库库','老詹','菲菲'];
 const times=[0,.22,.53,.94,1.35,1.72,2.21,2.61,3.28,4.22,5.04,6.96];
 const labels=['说话','闭唇','回应','聆听'];
-const tips=['观察眼睛、眉弓和下巴。角色开口时会有小幅度的抬头和侧倾，视线也会短暂移开。','这句话说到结尾，嘴唇收拢，下颌放松，等待下一次发言。','话音落下，人物用轻微的点头和眉眼变化回应。八个人的动作幅度各有不同。','留意左右两侧眼睛与镜头的相对位置。聆听时头部会慢慢抬起，目光重新回到交谈对象身上。'];
+const tips=['观察眼睛、眉弓和下巴。角色开口时会有小幅度的抬头和侧倾，视线也会短暂移开。','这句话说到结尾，嘴唇收拢，下颌放松，等待下一次发言。','话音落下，人物用轻微的点头和眉眼变化回应。每个人的动作幅度各有不同。','留意左右两侧眼睛与镜头的相对位置。聆听时头部会慢慢抬起，目光重新回到交谈对象身上。'];
 const by=id=>document.getElementById(id),nav=document.querySelector('nav'),scrub=by('scrub'),asset='gallery/';
 let actor=5,timer=0;
 function draw(){
@@ -92,7 +92,7 @@ function draw(){
  by('who').textContent=selected;by('lineNumber').textContent=String(n+1).padStart(2,'0')+' / 12　'+stamp;
  scrub.setAttribute('aria-valuetext',selected+' '+stamp);
  by('tip').textContent=tips[pose];
- by('try').href='CampusFlight.html?walk=library&avatar=1&outfit=studio&studio=face&player='+ids[actor]+'#seu';
+ by('try').href='CampusFlight.html?walk=library&avatar=1&outfit=auto&studio=face&player='+ids[actor]+'#seu';
  by('try').textContent='近看'+names[actor]+'　→';
  [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===actor)));
 }
@@ -110,7 +110,7 @@ function begin(){
 for(const [i,name] of names.entries()){
  const button=document.createElement('button'),img=new Image();
  img.alt='';img.src=asset+'cast-'+ids[i]+'.webp';button.type='button';button.append(img,name);
- button.onclick=()=>{actor=i;draw()};nav.append(button)
+ button.onclick=()=>{actor=i;draw();try{history.replaceState(null,'','#'+ids[i])}catch{}};nav.append(button)
 }
 function loadLook(){
  const id=ids.indexOf(location.hash.slice(1));

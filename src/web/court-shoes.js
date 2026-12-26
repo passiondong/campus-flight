@@ -142,7 +142,7 @@ const CourtShoes=(()=>{
     core=mix(vec3(.084,.036,.025),clothing,.031);
     pop=vec3(.19,.108,.055);
    #endif
-   if(abs(wearSlot-3.)<.36){
+   if(abs(wearSlot-3.)<.36||abs(wearSlot-14.)<.36){
     if(pattern.x>.5&&pattern.x<1.5&&y>.101)discard;
     vec3 oxford=mix(vec3(.025,.019,.022),vec3(.067,.034,.020),step(.212,clothing.r));
     float cap=thread(z-.113+.043*u,.00137);
@@ -152,14 +152,14 @@ const CourtShoes=(()=>{
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.183,.103,.065),.77*welt);
     if(pattern.x>.5)diffuseColor.rgb=vec3(.013,.014,.02);
    }else if(pattern.x>.5&&pattern.x<1.5){
-    bool longPant=wearSlot>5.5||(wearSlot<4.5&&((styleID.x<5.6&&abs(styleID.x-1.)>.45)||winterLayer>.5||abs(wearSlot-2.)<.36));
-    bool skirt=abs(wearSlot-6.)<.36&&(abs(styleID.x-1.)<.17||abs(styleID.x-3.)<.17||abs(styleID.x-5.5)<.72);
+    bool longPant=(wearSlot>5.5&&wearSlot<9.5)||wearSlot>15.5||(wearSlot<4.5&&((styleID.x<5.6&&abs(styleID.x-1.)>.45)||winterLayer>.5||abs(wearSlot-2.)<.36));
+    bool skirt=(abs(wearSlot-6.)<.36||abs(wearSlot-9.)<.36)&&(abs(styleID.x-1.)<.17||abs(styleID.x-3.)<.17||abs(styleID.x-5.5)<.72);
     if(longPant&&!skirt&&y>.112)discard;
     float band=max(thread(y-.226,.002),thread(y-.236,.0029));
     float rib=atan(weft.z+.027,abs(weft.x)-styleID.y);
     float sockWeave=cos(58.*rib)*.055*(1.-smoothstep(.046,.083,fwidth(rib)));
     sock=mix(ice,vec3(.018,.027,.037),nightShoe*step(wearSlot,4.5));
-    if(skirt)sock=mix(slate,core,.093);
+    if(skirt||abs(wearSlot-12.5)<.97)sock=mix(slate,core,.093);
     sock=mix(sock,core,band);
     sock=mix(sock,pop,thread(y-.217,.0014));
     diffuseColor.rgb=sock*(.81+sockWeave+.089*join(y-.226))*(.88+.12*smoothstep(.066,.106,y));

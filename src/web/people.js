@@ -123,9 +123,10 @@ function figure(t,x,y,z,c,s,walkTime){
  const root=rootPerson;
  root.position.set(x,y,z);root.rotation.set(0,-Math.atan2(s,c),pitch,'YZX');root.scale.setScalar(t.s);root.updateMatrix();
  garment('shadow',0xffffff,0,0,0,0,bike?.39:.228,.72,bike?.29:.32);
- const a=t.step+tau*walkTime/(bike?4.31:1.43);
- const hipX=bike?-.214:0,hipY=bike?1.002:.862-.023*Math.cos(2*a);
- const torso=bike?-.425:-.043+.021*Math.sin(a);
+ const running=t.habit==='jog'&&!bike;
+ const a=t.step+tau*walkTime/(bike?4.31:running?2.53:1.43);
+ const hipX=bike?-.214:0,hipY=bike?1.002:running?.893-.047*Math.cos(2*a):.862-.023*Math.cos(2*a);
+ const torso=bike?-.425:running?-.173+.026*Math.cos(2*a):-.043+.021*Math.sin(a);
  const shoulderX=hipX-Math.sin(torso)*.512,shoulderY=hipY+Math.cos(torso)*.512;
  const headX=shoulderX-Math.sin(torso)*.12+.024,headY=shoulderY+Math.cos(torso)*.106;
  if(bike)garment('cycle',t.accent,0,0,0);
@@ -140,6 +141,12 @@ function figure(t,x,y,z,c,s,walkTime){
   const phase=(a/tau+(side===1?.5:0))%1,L=phase<=.55,V=(phase-.55)/.45;
   let footX=bike?-.027+.167*Math.cos(a)*side:L?(.275-phase)*1.43:-.393*Math.cos(V*PI);
   let footY=bike?.414+.167*Math.sin(a)*side:.084+(L?0:.167*Math.sin(PI*V));
+  if(running){
+   const w=(phase+1)%1;
+   const p1=clamp((w-.353)/.647,0,1);
+   footX=w<.353?.379-w*2.353:-.453*Math.cos(p1*PI)-.074+.104*Math.sin(p1*3*PI);
+   footY=.086+.361*Math.sin(PI*p1)*(.937+.278*Math.cos(PI*p1));
+  }
   const legZ=side*(bike?.131:.093);
   if(!bike)footY+=clamp((height(x+c*t.s*footX-s*legZ,z+s*t.s*footX+c*legZ)-height(x,z))/t.s,-.089,.089);
   const dx=footX-hipX,dy=footY-hipY;
@@ -148,10 +155,10 @@ function figure(t,x,y,z,c,s,walkTime){
   limb('leg',t.trousers,hipX,hipY,legZ,kneeX,kneeY);
   limb('calf',t.trousers,kneeX,kneeY,legZ,footX,footY);
   garment('shoe',t.shoe,footX,footY,legZ,bike?0:L?0:-.46*Math.sin(V*PI));
-  const armZ=side*.222,forward=-.31*Math.cos(phase*tau)-.091;
+  const armZ=side*.222,forward=running?-.484*Math.cos(phase*tau)-.292:-.31*Math.cos(phase*tau)-.091;
   const elbowX=bike?.126:shoulderX+.303*Math.sin(forward),elbowY=bike?1.195:shoulderY-.298*Math.cos(forward);
-  const handX=bike?.409:shade&&side===1?.208:elbowX+.259*Math.sin(forward+.42);
-  const handY=bike?1.108:shade&&side===1?1.12:elbowY-.256*Math.cos(forward+.42);
+  const handX=bike?.409:shade&&side===1?.208:elbowX+.259*Math.sin(forward+(running?1.24:.42));
+  const handY=bike?1.108:shade&&side===1?1.12:elbowY-.256*Math.cos(forward+(running?1.24:.42));
   limb('sleeve',t.accent,shoulderX,shoulderY,armZ,elbowX,elbowY);
   limb('forearm',cold?t.accent:t.skin,elbowX,elbowY,armZ,handX,handY);
   garment('hand',t.skin,handX,handY,armZ,forward+.33)

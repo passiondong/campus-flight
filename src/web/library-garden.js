@@ -76,15 +76,15 @@ function libraryPlaque(s){
   for(const [t,col] of stops)g.addColorStop(t,col);
   return g
  };
- const face=grad(30,278,[[0,'#ffefbf'],[.33,'#dba247'],[.56,'#ebc167'],[.69,'#ffe997'],[1,'#c38b2e']]);
- c.font='bold 274px KaiTi, STKaiti, "Noto Serif SC", SimSun, serif';
- c.textBaseline='middle';c.textAlign='center';c.lineJoin='round';
- [...'李文正图书馆'].forEach((letter,i)=>{
-  const x=(i+.5)*w/6,y=h*.515;
-  for(let j=5;j>=1;j--){
-   c.lineWidth=8;c.strokeStyle=j===1?'#ffe498':'#683e19';c.strokeText(letter,x+j*.71,y+j*1.31,262)
-  }
-  c.fillStyle=face;c.fillText(letter,x,y,262)
+ const face=(t,b)=>grad(t,b,[[0,'#ffefbf'],[.33,'#e9b24e'],[.56,'#f5ca74'],[.69,'#ffe9a1'],[1,'#bc8622']]);
+ // Slight offsets and a broad, bevelled gold edge keep the lettering
+ // legible on the shaded portal. Same paths on phones and desktop.
+ [...'李文正图书馆'].forEach((ch,i)=>{
+  const x=(i+.5)*w/6,y=h*[.517,.509,.523,.49,.513,.50][i];
+  const a=[-.039,.022,-.025,-.012,.039,-.018][i];
+  const paint=(dx,dy,fill,edge,width)=>StoneNames.letter(c,ch,x+dx,y+dy,243,239,fill,edge,width,a);
+  paint(6.5,9.7,'#62381a','#381e0d',6);paint(3.8,6.2,'#bc7b27','#a86725',4.45);
+  paint(0,0,face,'#ffda86',2.6)
  });
  const map=texture(c);
  const m=new T.MeshStandardMaterial({map,emissive:0xffb451,emissiveMap:map,emissiveIntensity:.274,

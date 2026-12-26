@@ -403,3 +403,55 @@ body.usingLens :is(.hud,#reticle,#labels,#toast,#touch,#mobileMap,#controls,#wal
 #panel .guideIndexList p{font-size:14px;line-height:1.63;color:#d5eeeb}
 #panel .keyPair{display:grid;grid-template-columns:minmax(82px,30%) 1fr;gap:16px;padding:9px 1px;border-bottom:1px solid #ffffff15;font-size:13.5px;line-height:1.61;color:#ebf5f3}
 #panel .keyPair b{font-size:13px;font-weight:630;color:#9decda}
+/* Nearby words stay clear of the left route panel and lower travel dock. */
+#promenade{
+ position:fixed;inset:auto auto max(118px,calc(env(safe-area-inset-bottom) + 100px)) 50%;
+ transform:translateX(-50%);padding:9px 11px 10px 17px;
+ width:max-content;max-width:min(460px,calc(100vw - 32px));
+ display:flex;gap:18px;align-items:center;pointer-events:none;
+ color:#fff;background:linear-gradient(124deg,#092936e8,#122636e6);
+ box-shadow:0 9px 30px #08293732,inset 0 0 0 1px #ffffff2b;
+ border-radius:16px;backdrop-filter:blur(13px);line-height:1.4;
+}
+.hud #promenade{pointer-events:none}
+#promenade small,#promenade span{display:block}
+#promenade small{font-size:12px;font-weight:650;color:#9af1d1;letter-spacing:.05em;margin-bottom:2px}
+#promenade span{font-weight:540;font-size:15px;letter-spacing:.045em}
+#promenade button{padding:8px 14px;min-height:37px;min-width:81px;border:0;pointer-events:auto;color:#103635;background:#9cf0d6;font-size:13px;font-weight:690;white-space:nowrap;border-radius:12px}
+#promenade button[aria-pressed=true]{color:#c9ffec;background:#7ae1c12b}
+#promenade button:focus-visible{outline:2px solid white;outline-offset:3px}
+body:is(.swimming,.shooting,.usingLens) #promenade{display:none}
+@media (max-width:820px),(max-height:580px){
+ #promenade{gap:9px;padding:7px 9px 7px 11px;bottom:calc(138px + env(safe-area-inset-bottom))}
+ #promenade span{font-size:13px}
+ #promenade small{font-size:11px}
+ #promenade button{font-size:12px;min-height:34px;min-width:66px;padding:6px 10px}
+}
+@media (max-height:530px) and (orientation:landscape){
+ #promenade{bottom:calc(68px + env(safe-area-inset-bottom));max-width:46vw}
+ #promenade span{font-size:12px}
+ #promenade small{margin:0}
+}
+.hud #promenade{top:max(85px,calc(72px + env(safe-area-inset-top)));bottom:auto}
+@media(max-width:925px){
+ .hud #promenade{top:calc(134px + env(safe-area-inset-top));bottom:auto}
+}
+@media(max-height:525px) and (orientation:landscape){
+ .hud #promenade{top:calc(53px + env(safe-area-inset-top));bottom:auto}
+}
+
+/* The lyrics share a row with the compact view switch on phones. */
+@media(max-width:600px) and (min-height:526px){
+ .hud #promenade{inset:calc(129px + env(safe-area-inset-top)) var(--pad,11px) auto auto;transform:none;max-width:calc(100vw - 121px);padding:6px 8px 6px 11px;gap:8px}
+ .hud #promenade div{min-width:0}
+ .hud #promenade span{font-size:clamp(11px,3.25vw,13px);letter-spacing:0}
+ .hud #promenade small{font-size:10px;letter-spacing:.02em;white-space:nowrap}
+ .hud #promenade button{min-width:57px;padding:6px 8px}
+ #toast{max-width:calc(100vw - 22px);font-size:12px;white-space:normal;text-align:center}
+ body:has(#promenade:not([hidden])) #toast{top:27.5%}
+}
+@media(max-width:357px) and (min-height:526px){
+ .hud #promenade{padding:6px 7px;gap:4px;max-width:calc(100vw - 118px)}
+ .hud #promenade small{overflow:hidden;text-overflow:ellipsis}
+ .hud #promenade button{min-width:50px;font-size:11px;padding:5px}
+}

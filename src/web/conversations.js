@@ -24,7 +24,8 @@ Object.assign(StreetLife,{
     }
    }
    if(!valid)continue;
-   const score=d+(1-face)*2.45+(p.walker?.27:0)+(p.companion?1.34:p.id==='lin'?-.4:0);
+   const intent=!atWheel&&p.station?.index===0?Promenade.arrival(p,origin,face):0;
+   const score=d+(1-face)*2.45-intent+(p.habit==='singer'&&face>.876?-.667:p.habit==='fan'?.304:0)+(p.walker?.27:0)+(p.companion?1.34:p.id==='lin'?-.4:0);
    if(score<best){target=p;best=score}
   }
   return target
@@ -78,7 +79,7 @@ Object.assign(StreetLife,{
    yaw=Math.atan2(x,-z);pitch=Math.atan2(p.y+1.49-camera.position.y,Math.hypot(x,z));
    manual()
   }
-  this.conversations++;if(!p.bike&&!p.vendor&&!p.seated)p.rig?.wave();
+  this.conversations++;if(!p.bike&&!p.vendor&&!p.seated&&!p.site)p.rig?.wave();
   const say=(t,r)=>this.tell(p,t,r);
   const bye=['回头见',null];
   const photo=['附近哪里适合拍照？',()=>this.photoTip(p)];
@@ -87,6 +88,7 @@ Object.assign(StreetLife,{
    say(winter?'天冷了，慢慢逛。图书馆里有座位可以歇会儿。':'嗨！你也来逛校园呀。进楼时别忘了看看两层之间的中庭。',[photo,bye])
   }];
   const route=['帮我标一下图书馆',()=>Journey.navigate('图书馆北门',-145,-128)];
+  if(p.habit&&Promenade.request(p,say,bye))return;
   if(p.lift){Lifts.talk(p,say,bye);return}
   if(p.id==='host'){
    if(Companion.active)Companion.dialog(say,bye);

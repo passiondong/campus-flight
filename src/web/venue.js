@@ -47,6 +47,7 @@ const Venues={
   if(this.seat?.dining)return Mealtime.seatAction();
   if(this.seat)return {name:'起身',run:()=>this.stand()};
   if(this.engineering){const a=E4Visit.hint;if(a||E4Visit.moving)return a}
+  const bridge=Jiuqu.action();if(bridge)return bridge;
   let near=null,best=Infinity;
   for(const room of this.rooms){
    if(!room.root.visible)continue;
@@ -153,14 +154,14 @@ class RoomKit{
   obj.name=text;obj.position.set(x,y,z);obj.rotation.y=rot;this.root.add(obj);
   return obj
  }
- door(x,y,z,w,height,side,title,sub){
+ door(x,y,z,w,height,side,title,sub,bronze=false){
   const door={x,y,z,w,parts:[],open:0,side},metal=0x365058,light=0xc6cbbe;
   this.doors.push(door);
   const edge=w/2, span=w*1.68;
   this.box(x,y+height+.18,z,span+.12,.36,.31,metal);
   this.box(x,y+.036,z,span,.072,.52,0x665f52);
   this.lamp(x,y+height-.048,z+side*.12,w,.044,.045,0xbaffeb);
-  this.box(x,y+height+.655,z,span,.633,.28,0x154756);
+  this.box(x,y+height+.655,z,span,.633,.28,bronze?0x312c26:0x154756);
   this.label(title,x,y+height+.66,z+side*.154,span*.85,.56,side<0?PI:0,'#fff4d7',null,sub);
   this.label('出  口',x,y+height+.66,z-side*.154,2.4,.56,side<0?0:PI,'#ebfff3',null,'EXIT');
   for(const s of [-1,1]){
@@ -176,7 +177,7 @@ class RoomKit{
     const mat=new T.MeshStandardMaterial({color:col,roughness:alpha<1?.058:.36,metalness:alpha<1?.22:.62,transparent:alpha<1,opacity:alpha,depthWrite:alpha===1});
     const o=new T.Mesh(new T.BoxGeometry(W,H,D),mat);o.position.set(a,b,c);leaf.add(o)
    };
-   cuboid(0,height/2,0,edge,height,.025,0xadcdd3,.19);
+   cuboid(0,height/2,0,edge,height,.025,bronze?0x25393d:0xadcdd3,bronze?.50:.19);
    for(const j of [-1,1])cuboid(j*(edge/2-.034),height/2,0,.062,height,.076,metal);
    for(const Y of [.09,1.1,height-.07])cuboid(0,Y,0,edge,Y>1&&Y<1.5?.058:.127,.063,Y===1.1?0xc3ebdf:metal);
    cuboid(-s*(edge/2-.138),1.12,side*.086,.044,.66,.046,0xffd28d)

@@ -1,6 +1,6 @@
 'use strict';
 const PlayerStyle={
- names:['阿宁','小叶','阿杰','小麦','老沈','小林','沐岚','陆骁'],
+ names:['阿宁','小叶','阿杰','小麦','老沈','小林','沐岚','陆骁','宏宏','库库','老詹','菲菲'],
  colors:[0x28515f,0x265996,0xa04732,0x654365,0x147463,0x99334b,0xc4923d,0x607078],
  tints:['湖蓝','宝蓝','陶红','紫藤','松绿','枣红','暖黄','烟灰'],
  face:0,tint:0,outfit:0,echo:null,
@@ -16,7 +16,12 @@ const PlayerStyle={
    if(data&&Number.isInteger(data.outfit)&&data.outfit>0&&data.outfit<Atelier.names.length)this.outfit=data.outfit
   }catch{}
   const q=new URLSearchParams(location.search).get('player');
-  if(this.ids.includes(q))this.face=this.ids.indexOf(q);
+  if(this.ids.includes(q)){
+   this.face=this.ids.indexOf(q);
+   if(Object.hasOwn(GuestIdentity.tint,q)){
+    this.tint=GuestIdentity.tint[q];this.outfit=0
+   }
+  }
   const look=Atelier.ids.indexOf(new URLSearchParams(location.search).get('outfit'));
   if(look>=0)this.outfit=look;
   const tint=new URLSearchParams(location.search).get('tint');

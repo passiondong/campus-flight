@@ -68,7 +68,7 @@ const Kinesthetics=(()=>{
  function pedestrian(a,p,dt){
   if(!a.fit||a.simple||p.bike||p.seated||a.cycle)return;
   if(p.self||p.responding)return p;
-  if(!p.walker&&!p.companion&&!p.cross)return;
+  if(!p.walker&&!p.companion&&!p.cross&&!p.site)return;
   const k=clamp(a.legScale,.81,1.14);
   const state=a.rhythm??={self:false,groundProbe:false,px:p.x,pz:p.z,frameScale:k,
    gaitSpeed:p.pace||0,strength:p.pace?1:0,cycle:(p.step||0)%1};
@@ -114,7 +114,7 @@ const Kinesthetics=(()=>{
  // Sample the waist at the base of the palm, thumb and fingertips once per
  // outfit. For cropped tops include the uncovered midriff in the same fit.
  function seamAt(a,sign){
-  const key=a.fit+'/'+a.outfit+'/'+sign;
+  const key=(a.guest||a.fit)+'/'+a.outfit+'/'+sign;
   if(waists.has(key))return waists.get(key);
   const hip=Wardrobe.models.get(a.fit).joints.hips[1];
   const levels=[.036,.096,.147].map(y=>hip+y*a.legScale);
@@ -166,11 +166,16 @@ const Kinesthetics=(()=>{
   const {position,flare}=seamAt(a,side),center=position.clone();
   const f=new T.Euler(r.lean*.42,.72*r.pelvisYaw+.28*r.twist,r.pelvisRoll*.618,'YXZ');
   const fitted=FaceStudio.female(a.fit),cropped=a.outfit===2&&fitted;
-  const tilt=.373-.432*flare-(cropped?.18:0);
+  const fittedSuit=a.outfit===14||!fitted&&a.outfit===9;
+  const active=[11,12,13,15].includes(a.outfit);
+  const turnOut=fittedSuit?.121:active?.109:a.outfit===16?.047:0;
+  const tilt=.373-.432*flare-(cropped?.18:turnOut);
   const toward=new V(-side*tilt,-.862,.772).normalize().applyEuler(f);
   const normal=new V(side*.948,0,.318).applyEuler(f);
   const pivot=root.worldToLocal(Posture.pos(a,'hips'));
-  const pressure=(fitted?.033:.035)-.003*flare-(a.outfit>4?.0024:0);
+  const pressure=(fitted?.033:.035)-.003*flare-(a.outfit>4?.0024:0)
+   +(fittedSuit?(fitted?.008:.014):active?.007:a.outfit===10&&fitted?.006:a.outfit===16?.005:0)
+   +(a.outfit===12?.003:a.outfit===13?.001:a.outfit===15?.011:0);
   const outer=fitted&&(a.outfit===4||a.outfit===8);
   const turn=outer&&side>0?.012*ease((r.pelvisYaw-.046)/.128):0;
   const fixed=center.applyEuler(f).add(pivot).addScaledVector(normal,pressure-turn).addScaledVector(toward,-.089*a.armScale);
@@ -184,7 +189,7 @@ const Kinesthetics=(()=>{
  function character(a,p,r,t,move,dt){
   const calm=1-move,owner=a.owner||p;
   const quiet=!owner.inTalk&&!owner.companion&&!a.waving&&!p.flight&&Math.abs(a.turnVelocity||0)<.25;
-  const rest=quiet&&move<.018&&!owner.studio;
+  const rest=quiet&&move<.018&&!owner.studio&&!owner.site;
   a.standing=rest?(a.standing||0)+dt:0;
   const fade=calm*(1-ease(a.gestureWeight||0));
   const settle=rest?Math.max(0,(a.standing-5.7))%19:0;
@@ -218,7 +223,7 @@ const Kinesthetics=(()=>{
    const sign=b.k,isMain=sign===left;
    const peace=isMain?v:0,thumb=isMain?h:0;
    const hip=clamp((isMain?j:v+j+wait),0,1);
-   const coat=a.outfit===4||a.outfit===3||a.fit==='jay'&&a.outfit===1;
+   const coat=a.outfit===4||a.outfit===3||a.outfit===14||a.fit==='jay'&&a.outfit===1;
    const wide=coat?.051:a.fit==='kai'?.015:0;
    b.peace=peace;b.thumb=thumb;b.handAtHip=hip;
    const strike=(weight,x,y,z,rx,ry,rz,px,py,pz)=>{
@@ -253,7 +258,7 @@ const Kinesthetics=(()=>{
   const sprint=ease((speed-3.22)/4.34);
   const side=p.strafe||0,front=p.front??1,sideway=Math.abs(side);
   const walk=move*ease(speed/.91),still=1-walk;
-  const bulky=a.outfit===7?.042:a.outfit===6&&FaceStudio.female(a.fit)?.078:a.outfit===8?.025:0;
+  const bulky=a.outfit===7?.042:[6,9,10].includes(a.outfit)&&FaceStudio.female(a.fit)?.079:a.outfit===8?.025:a.outfit===14||a.outfit===9?.039:a.outfit===16||a.outfit===15?.047:a.outfit===10?.016:a.outfit>=11?.027:0;
   const elbow=.013*Math.sin(1.71*t+.81*k);
   const reach=space+.014*k*weight+bulky;
   const beat=b.phase*2*PI+phase+.028*k*lead+.281*jog;
@@ -285,7 +290,9 @@ const Kinesthetics=(()=>{
   b.clavicle=-k*walk*((.038+.072*jog)*drive+.031*jog*lag*front);
   b.sleeve=k*(.083*still+walk*(.056+.069*jog-.063*drive))+roll;
   b.roll=roll+.029*k*walk*lag;
-  b.squeeze=walk*(.086*jog+.027)*Math.sin(beat-.94)*front
+  b.squeeze=walk*(.086*jog+.027)*Math.sin(beat-.94)*front;
+  if(b.take)b.take.fill(0);
+  if(typeof Capture!=='undefined')Capture.locomotion(a,p,b,walk,jog,sprint,bulky)
  }
  // Roll through the toe before the leg leaves the ground. The shoe's
  // sampled support curve moves the ankle forward and up under that toe.
@@ -353,6 +360,7 @@ const Kinesthetics=(()=>{
    b.kneePole.x=lerp(.078*k+delta*.544,b.kneePole.x,move);
    swing(a,p,b,t,move,relax,lead,weight,space,breath,speed)
   }
+  if(typeof Capture!=='undefined')Capture.trunk(p,r,move,run);
   character(a,p,r,t,move,dt);
   return r
  }
