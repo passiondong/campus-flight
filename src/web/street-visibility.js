@@ -137,6 +137,85 @@ const StreetView=(()=>{
   }
   upload(a);upload(b);upload(c);upload(mid)
  }
+ // Seats, cutlery and patrons are concentrated into a few very large
+ // batches. Compact only the colour pass. Source groups remain available
+ // for the next lens and picking. Each centre is computed in world space
+ // from the actual instance matrix, including tilted beams and off-centre
+ // character geometry. The proxy itself stays in the room's local frame.
+ const rooms=new WeakMap(),temporary=[];
+ function interior(r,source){
+  if(!source.geometry.boundingSphere)source.geometry.computeBoundingSphere();
+  const base=source.geometry.boundingSphere;
+  const ball=new T.Sphere(),m=new T.Matrix4();
+  const seated=source.name==='餐厅 · 同学',extra=seated?.161:.043;
+  const bins=new Map();
+  const cloud=new Float32Array(source.count*4);
+  for(let i=0;i<source.count;i++){
+   source.getMatrixAt(i,m);ball.copy(base).applyMatrix4(m);
+   let j=i*4,v=ball.center,sz=ball.radius+extra;
+   const x=r.site.x+v.x*r.site.c-v.z*r.site.s,y=r.site.base+v.y,z=r.site.z+v.x*r.site.s+v.z*r.site.c;
+   cloud[j]=x;cloud[j+1]=y;cloud[j+2]=z;cloud[j+3]=sz;
+   const a=Math.floor(x/4),b=Math.floor(y/4),c=Math.floor(z/4);
+   const index=(a*1024+b)*4096+c;
+   let bin=bins.get(index);
+   if(!bin){
+    bin={x:a*4+2,y:b*4+2,z:c*4+2,r:0,list:[]};bins.set(index,bin)
+   }
+   bin.r=Math.max(bin.r,Math.hypot(x-bin.x,y-bin.y,z-bin.z)+sz);bin.list.push(i)
+  }
+  function layer(g){
+   const proxy=new T.InstancedMesh(g,source.material,source.count);
+   proxy.frustumCulled=false;proxy.visible=false;proxy.userData.transient=true;
+   if(source.userData.live)proxy.userData.live=true;
+   proxy.name='Visible '+source.name;
+   proxy.receiveShadow=source.receiveShadow;
+   proxy.instanceColor=new T.InstancedBufferAttribute(new Float32Array(source.count*3),3);
+   proxy.instanceMatrix.setUsage(T.DynamicDrawUsage);proxy.instanceColor.setUsage(T.DynamicDrawUsage);
+   r.root.add(proxy);
+   return proxy
+  }
+  const hi=layer(source.geometry);
+  const lo=seated?layer(ActorDetail.reduce(source.geometry,.042,ActorDetail.distant)):null;
+  return {hi,lo,cloud,blocks:Array.from(bins.values())}
+ }
+ function sliceRoom(r,at,view,box=null){
+  const items=r.root.children;
+  const level=view?9:[12,18,27][quality];
+  for(let k=items.length-1;k>=0;k--){
+   const src=items[k];
+   if(!src.visible||!src.isInstancedMesh||!src.instanceColor||src.userData.transient||src.count<78&&src.name!=='餐厅 · 同学')continue;
+   if(!src.name.startsWith('室内 · ')&&src.name!=='餐厅 · 同学')continue;
+   if(src.boundingSphere){
+    const p=src.boundingSphere.center;
+    if(!inFrustum(r.site.x+p.x*r.site.c-p.z*r.site.s,p.y+r.site.base,r.site.z+p.x*r.site.s+p.z*r.site.c,src.boundingSphere.radius+.281)){
+     hide(src);continue
+    }
+   }
+   hide(src);
+   if(!rooms.has(src))rooms.set(src,interior(r,src));
+   const {hi,lo,blocks,cloud}=rooms.get(src);
+   hi.count=0;if(lo)lo.count=0;
+   const matrix=src.instanceMatrix.array,color=src.instanceColor.array;
+   for(let o of blocks){
+    if(!inFrustum(o.x,o.y,o.z,o.r))continue;
+    for(let i of o.list){
+     const j=i*4,x=cloud[j],y=cloud[j+1],z=cloud[j+2],d=cloud[j+3];
+     if(!inFrustum(x,y,z,d))continue;
+     if(box){
+      const l=i*16+12,u=matrix[l],v=matrix[l+2],h=matrix[l+1];
+      if(u+d<box[0]||u-d>box[1]||v+d<box[2]||v-d>box[3]||h+d<box[4]||h-d>box[5])continue
+     }
+     const sq=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2;
+     const dst=lo&&sq>level*level?lo:hi;
+     const h=dst.count++,a=dst.instanceMatrix.array,b=dst.instanceColor.array;
+     for(let n=0;n<16;n++)a[16*h+n]=matrix[16*i+n];
+     for(let n=0;n<3;n++)b[3*h+n]=color[3*i+n]
+    }
+   }
+   upload(hi);temporary.push(hi);
+   if(lo){upload(lo);temporary.push(lo)}
+  }
+ }
  let shadowTarget,shadowCamera;
  function refreshShadows(){
   // Use the renderer's regular light and shadow lifecycle with a tiny, empty
@@ -150,10 +229,13 @@ const StreetView=(()=>{
   try{renderer.setRenderTarget(shadowTarget);renderer.render(scene,shadowCamera)}
   finally{renderer.setRenderTarget(active)}
  }
+ function draw(cam){
+  WarmView.queueVisible(cam);renderer.render(scene,cam)
+ }
  function render(cam,view=0){
   const at=cam.position;
   if(!view&&!window.ready){
-   renderer.render(scene,cam);return
+   draw(cam);return
   }
   // The cached directional map needs off-camera casters too. Bake it from the
   // original world once, then always draw the same street LOD on the colour pass.
@@ -169,7 +251,7 @@ const StreetView=(()=>{
     for(const o of world.children)if(o!==hall.root&&o!==Venues.library?.wayline)hide(o);
     for(const p of StreetLife.people)if(p.rig&&(!p.indoor||follow&&atLens(p,at)||!inFrustum(p.x,p.y+.921,p.z,1.911)))hide(p.rig.root);
     for(const o of hall.shutters){o.visible=true;o.material.color.set(lights==='night'?0x1e3140:lights==='gold'?0xffd8aa:0xe4f5ff)}
-    renderer.render(scene,cam)
+    draw(cam)
    }finally{
     for(const item of suppressed)item.visible=true;suppressed.length=0;
     for(const o of hall.shutters)o.visible=false
@@ -177,16 +259,30 @@ const StreetView=(()=>{
    return
   }
   try{
+   const room=Venues.current;
+   const box=!view&&room?.classrooms&&SeminarKit.sealed(room,at,frustum);
+   if(box){
+    for(const o of world.children)if(o!==room.root)hide(o);
+    for(const p of StreetLife.people){
+     if(!p.rig)continue;
+     const s=Venues.local(room.site,p);
+     if(s.x<box[0]-.45||s.x>box[1]+.45||s.z<box[2]-.45||s.z>box[3]+.45||s.y<box[4]-.73||s.y>box[5]||follow&&atLens(p,at)||!inFrustum(p.x,p.y+.921,p.z,1.922))hide(p.rig.root)
+    }
+    sliceRoom(room,at,view,box);draw(cam);return
+   }
    StreetIndex.draw(cam,view,hide,inFrustum);
    for(const r of Venues.rooms){
     if(!r.root.visible||r===Venues.current)continue;
     const q=Venues.local(r.site,at);
-    const x=r===Venues.library?23:44,z=r===Venues.library?52:r===Venues.pool?21:39;
-    const dist=Math.hypot(Math.max(0,Math.abs(q.x)-x),Math.max(0,Math.abs(q.z)-z));
-    const overhead=Math.abs(q.y-4.6);
+    // Long skywalks and linked wings share a surveyed origin. Their
+    // visibility follows the occupied volume, including the remote end.
+    const [cx,cy,cz,x,z]=r.viewBounds||[0,4.6,0,r===Venues.library?23:44,r===Venues.library?52:r===Venues.pool?21:39];
+    const dist=Math.hypot(Math.max(0,Math.abs(q.x-cx)-x),Math.max(0,Math.abs(q.z-cz)-z));
+    const overhead=Math.abs(q.y-cy);
     if(dist>(view?36:[47,65,102][quality])||overhead>38)hide(r.root);
     if(dist>(view?22:[32,51,79][quality]))for(const d of r.doors)for(const [,o] of d.parts)hide(o)
    }
+   for(const r of Venues.rooms)if(r.root.visible&&r.viewBounds)sliceRoom(r,at,view);
    for(const bank of banks){
     if(!bank.parent.visible)continue;
     hide(bank.parent);
@@ -206,11 +302,12 @@ const StreetView=(()=>{
     }
     hide(precipitation);
     hide(meadow?.flower);hide(meadow?.grass);hide(meadow?.tips);
-    for(const r of Venues.rooms)if((r.site.x-at.x)**2+(r.site.z-at.z)**2>104**2)hide(r.root)
+    for(const r of Venues.rooms)if(!r.viewBounds&&(r.site.x-at.x)**2+(r.site.z-at.z)**2>104**2)hide(r.root)
    }
-   renderer.render(scene,cam)
+   draw(cam)
   }finally{
    for(const item of suppressed)item.visible=true;suppressed.length=0;
+   for(const o of temporary)o.visible=false;temporary.length=0;
    StreetIndex.finish();
    for(const bank of banks)if(bank.cache[view])bank.cache[view].root.visible=false
   }

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a191c">
+<title>肯特岗漫游 · 新加坡国立大学 | 云游校园</title>
+<meta name="description" content="从 E4 到 COM1，看肯特岗的校园建筑，选一扇门走进去。云游校园网页版的新国大导览。">
+<link rel="icon" href="data:,">
+<style>/*STYLES*/</style>
+</head><body>
+<svg width="0" height="0" class="sprites" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.9"/><path d="m15 15 6 6"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6M7 10l-2 2a5 5 0 1 0 7 7l2-2M17 14l2-2a5 5 0 1 0-7-7l-2 2"/></symbol>
+<symbol id="steps" viewBox="0 0 24 24"><circle cx="14" cy="4" r="1.4"/><path d="m5 13 2-5 5-1 4 5 4 1M12 7l-2 7-2 5-4 2m6-7 5 2 2 5"/></symbol>
+<symbol id="maps" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
+<symbol id="jump" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+<symbol id="clear" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</defs></svg>
+<header class="mast">
+ <a class="home" href="index.html"><svg class="glyph back"><use href="#arrow"/></svg> 云游校园</a>
+ <span class="brand">NUS <i>/</i> KENT RIDGE</span>
+ <a class="proof" id="compare" href="walkthrough.html#nus-engsign">建模对照 <svg class="glyph"><use href="#jump"/></svg></a>
+</header>
+<main>
+ <div class="titlebar">
+  <div><p class="over">新加坡国立大学 <span></span> 校园导览</p><h1>肯特岗漫游</h1></div>
+  <div class="find"><label><svg class="glyph"><use href="#search"/></svg>
+   <input type="search" id="query" placeholder="搜 E40706、计算机、咖啡…" aria-label="搜索地点和活动" autocomplete="off" aria-controls="findings" enterkeyhint="go">
+   <kbd>/</kbd>
+   <button id="clearQ" type="button" aria-label="清空搜索" hidden><svg class="glyph"><use href="#clear"/></svg></button></label>
+   <div id="findings" hidden><p id="hits" role="status"></p><div id="options"></div></div>
+  </div>
+ </div>
+ <div class="layout">
+  <aside>
+   <div class="mapHead">
+    <span id="counts">片区</span>
+    <button class="mapToggle" aria-controls="drawing" aria-expanded="false" id="toggle"><svg class="glyph"><use href="#maps"/></svg><b id="fold">展开地图</b></button>
+   </div>
+   <div id="drawing" aria-label="肯特岗主要片区示意图">
+    <svg class="inset" viewBox="-883 -1010 1390 1880" aria-hidden="true" preserveAspectRatio="none">
+     <!--INSET-->
+    </svg>
+    <div class="north" aria-hidden="true">N<svg viewBox="0 0 18 25"><path fill="#d8f2db" d="M9 0 18 24 9 17 0 24Z"/><path fill="#65aa9d" d="M9 0 18 24 9 17Z"/></svg></div>
+    <div id="pins"></div>
+    <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
+   </div>
+   <nav id="regions" aria-label="切换片区"></nav>
+  </aside>
+  <article id="feature">
+   <div class="sectionHead">
+    <div><h2 id="area"></h2><span id="english" lang="en"></span></div>
+    <span class="index" id="position"></span>
+   </div>
+   <div class="reel">
+    <img alt="" id="photo" decoding="async" fetchpriority="high">
+    <div class="shadow"></div>
+    <div class="slides">
+     <button id="prev" type="button" aria-label="上一组"><svg class="glyph back"><use href="#arrow"/></svg></button>
+     <button id="next" type="button" aria-label="下一组"><svg class="glyph"><use href="#arrow"/></svg></button>
+    </div>
+    <a class="overlayProof" id="pair" href="walkthrough.html">同机位对照 <svg class="glyph"><use href="#jump"/></svg></a>
+    <div id="story" aria-live="polite"><h3 id="building"></h3><p id="detail"></p></div>
+   </div>
+   <nav id="groups" aria-label="切换建筑与主题"></nav>
+   <p id="destination" role="status" hidden></p>
+   <div class="welcome">
+    <a class="enter" href="CampusFlight.html?walk=engsign#nus" id="start"><svg class="glyph"><use href="#steps"/></svg><span>从这里出发</span><svg class="glyph stepArrow"><use href="#arrow"/></svg></a>
+    <button id="send" type="button"><svg class="glyph"><use href="#link"/></svg>分享此处</button>
+    <label class="pov"><input id="avatar" type="checkbox" checked><i></i>跟随角色</label>
+   </div>
+   <div id="hint" role="status" hidden></div>
+   <div id="shareBox" hidden><label>复制游戏链接<input readonly id="url" aria-label="游戏链接"></label></div>
+   <div class="spots"><h3 id="spotHead"></h3><span>出发 / 复制链接</span></div>
+   <div id="stops"></div>
+  </article>
+ </div>
+</main>
+<footer><p>游戏画面依据公开照片和地图资料制作，楼层、室内与路线有艺术调整。地图仅供游戏探索。</p><a href="sources.html">资料来源 ↗</a></footer>
+<noscript>请启用 JavaScript 使用导览。<a href="CampusFlight.html?walk=engsign#nus">从 E4 出发</a></noscript>
+<script>/*BEHAVIOUR*/</script></body></html>

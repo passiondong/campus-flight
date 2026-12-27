@@ -39,7 +39,6 @@ function roofDetails(b,idx,walls,tops,f){
   let depth=b.a/l;
   if(depth>3&&depth<l*1.15){pitched(s,l,depth,h,pickedRoof(b,pick([0xc86645,0xa9452c,0xb45134,0xbc5034])));return}
  }
- if(b.id===54583490){centralVerandas(b,idx,walls,tops,f);return}
 
  if(b.id===300020024){
   let l=new Site(b,idx,walls,tops,f,0);

@@ -1,7 +1,7 @@
 'use strict';
 let solid=true,walking=false,boost=.9,tiltBank=0,joystickLook=false,walkPhase=0;
 const solidHeight=(x,z,eye=Infinity)=>{
- let y=height(x,z);
+ let y=EngineSection.ground(x,z,eye);
  for(let p of localHits(x,z)){
   if(p.bot>eye+.36)continue;
   y=Math.max(y,p.deck?p.deck(x,z):p.top)
@@ -26,7 +26,7 @@ const solidHeight=(x,z,eye=Infinity)=>{
  return y
 };
 function walkMode(enable){
- if(!enable&&Venues.engineering?.lift?.moving)Venues.engineering.lift.abort();
+ if(!enable&&Venues.lift?.moving)Venues.lift.abort();
  if(QuickTravel.active){if(enable)QuickTravel.dock.choose('walk');else QuickTravel.leave();return}
  if(RotorFlight.active){if(enable)CampusAccess.act();else RotorFlight.dismiss();return}
  if(window.Hoops?.active)Hoops.exit(true);
@@ -95,7 +95,7 @@ function collide(position,delta){
  return block
 }
 function pilotStep(dt,u,v,h,turn){
- if(walking&&Venues.engineering?.lift?.moving){Venues.engineering.lift.step(dt);return}
+ if(walking&&Venues.lift?.moving){Venues.lift.step(dt);return}
  if(window.Hoops?.active){Hoops.step(dt);return}
  if(Riding.active){Riding.tick(dt,u,v,h);return}
  if(window.Aquatics?.active){Aquatics.step(dt,u,v);return}
@@ -120,7 +120,7 @@ function pilotStep(dt,u,v,h,turn){
  tiltBank=lerp(tiltBank,walking?0:clamp(-u*.024-turn*.014,-.05,.05),1-Math.exp(-dt*5))
 }
 function scrollMove(e){
- if(Venues.engineering?.lift?.moving){e.preventDefault();return}
+ if(Venues.lift?.moving){e.preventDefault();return}
  if(QuickTravel.active){e.preventDefault();return}
  if(window.Hoops?.active){e.preventDefault();return}
  if(Riding.active){e.preventDefault();return}

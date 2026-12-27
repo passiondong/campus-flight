@@ -47,8 +47,17 @@ function southSpine(s){
   }
  }
  // The shorter NW extension steps up next to block S1.
- s.block(-143.33,17.76,72.8,11.72,-4.5,25,5,white,roof,4);
- s.block(-173.36,4.02,11.98,18.47,-4.5,25,5,white,roof,4);
+ // The low link turns beside the glass auditorium, below the curving roof.
+ s.block(-143.33,17.76,72.8,11.72,-4.5,7.25,2,white,roof,2);
+ deckSlab(s,-143.33,17.76,72.8,11.72,3.16,.43,0xc8b8a1);
+ s.box(-143.33,9.51,17.76,72.8,.458,12.94,0xdeddda);
+ for(let x=-175;x<-106;x+=7){
+  for(let z of [12.62,22.93]){
+   s.post(x,6.245,z,.241,6.354,0xc7cccb)
+  }
+ }
+ s.block(-173.36,4.02,11.98,18.47,-4.5,13.83,3,white,roof,2);
+ s.box(-173.36,9.53,4.02,12.41,.601,19.24,white);
  s.block(-66.26,8.94,55.13,12.28,-5.42,25.92,6,white,roof,4);
  s.block(11.91,11.75,22.46,6.75,low,top-low,6,white,roof,4);
  s.block(33.64,5.97,21.81,19.5,low,top-low,6,white,roof,4);
@@ -58,7 +67,7 @@ function southSpine(s){
   for(let y of [4.1,12.28,20.68])s.mass(s.ring(x,z,5.01,14),y,.41,0,white,trim);
   s.post(x,21.18,z,2.16,.87,0xb8bab4)
  }
- solarRoof(s,-139,17.9,20.87,58.31,7.31,27,4);
+ solarRoof(s,-139,17.9,9.897,58.31,7.31,27,4);
  solarRoof(s,-66.37,9.4,20.87,52.4,7.96,25,4);
  // Three datum levels for the long open court, served by stairs.
  const bays=[[-158,-95,3.17,-2.3,22.43],[-86,-30,1.21,-8.75,20.45],[-21,29,-1.39,-7.58,23.4]];

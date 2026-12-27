@@ -26,14 +26,15 @@ function recordBox(x,y,z,w,h,d,rotation){
  const p=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([u,v])=>[x+(c*u*w-s*v*d)*.5,z+(s*u*w+c*v*d)*.5]);
  addShape(p,y-h/2,y+h/2)
 }
-function recordStairs(s,x,z,w,h,count,run,landing=0,bottom=0){
+function recordStairs(s,x,z,w,h,count,run,landing=0,bottom=0,suspended=false){
  if(!recording)return;
  const start=z-run*.5,end=start+count*run;
  let p=[[x-w/2,start-landing],[x-w/2,end],[x+w/2,end],[x+w/2,start-landing]].map(([u,v])=>s.pt(u,v));
  const [cx,cz]=s.pt(x,start),base=s.base;
  const deck=(u,v)=>base+lerp(h,bottom,clamp(Math.floor((-(u-cx)*s.s+(v-cz)*s.c)/run)/count,0,1));
  deck.flight={cx,cz,s:s.s,c:s.c,run,count,high:base+h,dh:(h-bottom)/count,width:w};
- addShape(p,base+Math.min(-1,bottom-.5),base+h,deck)
+ // A suspended flight has no ground-level stringer. Keep the space below it accessible.
+ addShape(p,base+(suspended?bottom-.464:Math.min(-1,bottom-.5)),base+h,deck)
 }
 function localHits(x,z){
  const out=[],entries=partsIndex?.get(partCell(x,z));

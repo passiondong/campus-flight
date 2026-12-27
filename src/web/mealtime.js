@@ -3,7 +3,7 @@
 // as the walking camera. The only saved data for this visit is the dish log.
 window.Mealtime={
  status:'none',clock:0,steps:0,eating:0,orderId:-1,
- get hall(){return Venues.canteen},
+ get hall(){return this.lunchRoom||Venues.canteen},
  get level(){return this.hall&&Venues.local(this.hall.site,camera.position).y>4.356?1:0},
  get seated(){return !!Venues.seat?.dining},
  get busy(){return this.status!=='none'},
@@ -114,6 +114,7 @@ window.Mealtime={
   this.steps++;
   if(this.steps>=3){
    this.status='empty';
+   if(this.lunchRoom){notice('吃好了　·　起身后请把托盘放到绿色回收台');return}
    const record=this.stamps|(1<<this.orderId);
    this.localStamps=record;
    try{localStorage.setItem('campus.mei.v1',String(record))}catch{}
@@ -123,6 +124,8 @@ window.Mealtime={
  stand(){
   if(!this.busy)return;
   this.eating=0;
+  if(this.lunchRoom&&SeaWalk.next(this.lunchRoom,'stand'))return;
+  if(this.lunchRoom){notice(this.status==='empty'?'请把餐具送到绿色回收台':'可以换个座位继续吃');return}
   this.guide(this.next(),true)
  },
  returnDish(j){
@@ -136,10 +139,12 @@ window.Mealtime={
  },
  reset(){
   if(typeof MealProps!=='undefined')MealProps.clear();
+  if(this.lunchRoom)SeaWalk.next(this.lunchRoom,'reset');
+  this.lunchRoom=null;this.special=null;
   this.steps=0;this.status='none';this.orderId=-1;this.eating=0;this.clock=0
  },
  frame(dt,p,inside){
-  if(this.busy&&(!walking||p.y<-.53||Math.abs(p.x)>39||p.z>26.8||p.z< -24)){
+  if(this.busy&&(!walking||(this.lunchRoom?!inside:p.y<-.53||Math.abs(p.x)>39||p.z>26.8||p.z< -24))){
    this.reset();notice('离开餐厅　·　餐具已自动归还')
   }
   if(!inside||!StreetLife.active)return;

@@ -218,7 +218,7 @@ window.StreetFX=(()=>{
    seen.add(m);
    if(m===groundMaterial)patchEarth(m);
    const key=m.userData.surface;
-   if(key&&key!=='curb')patchRoad(m,key)
+   if(key&&key!=='curb'&&key!=='granite')patchRoad(m,key)
   });
   refresh()
  }
@@ -228,5 +228,5 @@ window.StreetFX=(()=>{
   skyState.wind.value=.019*Math.sin(phase.value*.031);
   TyreTraces.frame(dt)
  }
- return {prepare,clear,frame,refresh,maps}
+ return {prepare,clear,frame,refresh,maps,skyView:skyState.map}
 })();

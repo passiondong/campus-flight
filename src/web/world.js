@@ -68,6 +68,7 @@ function paint(img){
  }
  sportsPaint(c);squares(c);arenaGround(c);campusGround(c);stadia(c,arr);
  for(let b of D.b)if(b.k!=='cover')poly(c,b.p,'#c6bfa6','#cec8b6',7);
+ if(D.k==='nus')ArtsForum.ground(c);
  for(let typ of ['river','walk','road']){
   let roads=D.roads.filter(a=>a[0]===typ);
   for(let [,w,p] of roads)road(c,p,w+(typ==='road'?3:1),typ==='river'?'#86ae99':typ==='road'?'#ccc7b5':'#a9a994');
@@ -80,6 +81,7 @@ function paint(img){
  }
  if(D.k==='xdu'){residentialPaths(c);labsPaving(c)}
  if(D.k==='seu'){lanCourt(c);researchGround(c);institutePaving(c);lessonGround(c)}
+ if(D.k==='ntu')WestHill.tiled(c);
  ambientGround(c);
  groundTex=texture(c);groundTex.anisotropy=8;
 }
@@ -87,11 +89,12 @@ function terrain(img){
  paint(img);
  let g=new T.PlaneGeometry(D.r*2,D.r*2,D.g-1,D.g-1);g.rotateX(-PI/2);
  for(let i=0;i<D.ht.length;i++)g.attributes.position.setY(i,D.ht[i]/10);
- g.computeVertexNormals();
+ g.computeVertexNormals();EngineSection.cut(g);
  let mat=new T.MeshLambertMaterial({map:groundTex});groundMaterial=mat;partition(mesh(g,mat,false),D.valley?432:D.r*.25);
  let outer=new T.PlaneGeometry(5800,5800,64,64);outer.rotateX(-PI/2);
  let pos=outer.attributes.position;
  for(let i=0;i<pos.count;i++){let x=pos.getX(i),z=pos.getZ(i);pos.setY(i,height(x,z)-5)}
+ EngineSection.cut(outer);
  const t=new T.Texture(img);t.needsUpdate=true;t.colorSpace=T.SRGBColorSpace;
  const skirt=mesh(outer,new T.MeshLambertMaterial({map:t,color:0xc6d9b0}),false,false);
  skirt.renderOrder=35
@@ -146,8 +149,8 @@ function buildings(forms){
   delete b.gateways;
   if(b.s===2&&b.l>1&&b.h/b.l>6.4){b.h=Math.round(b.l*4.1*10)/10;b.s=1}
   let pts=b.p[0],ys=pts.map(([x,z])=>height(x,z)),min=Math.min(...ys)-.6,max=Math.max(...ys);
-  b.y=lerp(Math.max(height(b.x,b.z),min),max,.55)+b.h;
-  if(b.parts){
+  b.y=(b.admDatum??b.cdeDatum??lerp(Math.max(height(b.x,b.z),min),max,.55))+b.h;
+  if(b.parts&&!(D.k==='ntu'&&WestHill.detailed(b))){
    let base=b.y-b.h;
    for(let part of b.parts){
     const top=base+part.h,lo=part.base>0?base+part.base:min;
@@ -219,7 +222,7 @@ function surroundings(){
 function makeWorld(img){
  resetContact();setupTiles();treeParts=[];seasonNodes=[];targets=[];directTargets=[];dial=null;seed=12345;tropic=['ntu','nus'].includes(D.k);
  world=new T.Group();scene.add(world);
- TownGreen.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
+ GardenLamps.reset();Nantah.prepare(D);AdmCourt.prepare(D);JiulongAxis.prepare(D);TownGreen.level(D);Riady.level(D);CreateCampus.level(D);KentGallery.level(D);ArtsForum.level(D);DeckHouse.prepare(D);ComputingOne.prepare(D);ComputingTwo.prepare(D);BusinessSchool.prepare(D);HonBuilding.prepare(D);BizTwo.prepare(D);ShawHouse.prepare(D);KentGuild.prepare(D);ArtsFour.prepare(D);DesignFour.level(D);DesignCourt.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
 }
 function destroyWorld(){
  clearShelter();CampusLight.dispose();

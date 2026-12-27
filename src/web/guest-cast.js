@@ -9,34 +9,34 @@ const GuestCast=(()=>{
    // temple, cheek, jaw angle, chin width / drop / prominence
    face:[-2.61,-1.89,1.81,3.36,4.317,2.41],
    // eye spacing, opening, width, rise to the outer corner, upper lid arc
-   eye:[-.12,1.036,.997,-3.17,.371],iris:[.063,.031,.019,-.00004],
+   eye:[-.12,1.036,.997,-3.17,.371],iris:[.044,.018,.01,.000271],
    // brow root height, overall arch, tail dip, length, thickness
    arch:[15.17,2.66,7.47,47.48,.996],
    // nose length, wing breadth, tip, bridge
    nose:[-4.982,-.66,1.719,2.281],
    // lip drop, breadth, fullness, natural upturn
-   lip:[-3.57,1.003,.873,.638],
+   lip:[-3.57,1.003,.873,.683],
    tone:[1.133,1.174,1.226],lipColor:[.48,.142,.145,.411],smile:.536
   },
   ku:{
    face:[-5.153,-3.71,-1.31,-1.971,-6.113,-.733],
-   eye:[-.397,.911,.892,-2.421,.378],iris:[.112,.078,.044,-.000217],
+   eye:[-.397,.911,.892,-2.421,.378],iris:[.052,.026,.011,.000247],
    arch:[13.34,3.51,5.49,43.67,.78],
    nose:[-10.143,-4.51,-1.733,-.68],
    lip:[-9.844,1.091,1.094,1.42],
-   tone:[.776,.707,.678],lipColor:[.479,.133,.101,.529],smile:.544
+   tone:[.776,.707,.678],lipColor:[.479,.133,.101,.529],smile:.674
   },
   zhan:{
    face:[-2.861,4.721,7.508,1.619,-13.016,.621],
-   eye:[-.06,.906,.882,-2.477,1.071],iris:[.054,.024,.015,.000163],
+   eye:[-.06,.906,.882,-2.477,1.071],iris:[.041,.018,.009,.000766],
    arch:[13.681,5.184,9.866,42.42,.799],
    nose:[-10.639,6.486,1.336,.574],
    lip:[-9.831,1.239,1.051,1.96],
-   tone:[.958,.941,.992],lipColor:[.321,.097,.075,.391],smile:.503
+   tone:[.958,.941,.992],lipColor:[.321,.097,.075,.391],smile:.684
   },
   fei:{
    face:[7.62,4.07,1.386,-2.621,3.713,1.624],
-   eye:[1.215,.941,.981,-1.172,.127],iris:[.039,.017,.015,.000126],
+   eye:[1.215,.941,.981,-1.172,.127],iris:[.032,.012,.011,.000322],
    arch:[18.843,4.651,5.616,51.91,.869],
    nose:[-3.783,1.62,1.986,1.85],
    lip:[-.469,1.068,.889,1.318],
@@ -46,14 +46,14 @@ const GuestCast=(()=>{
  const smooth=(a,b,v)=>{const u=Math.max(0,Math.min(1,(v-a)/(b-a)));return u*u*(3-2*u)};
  const bell=(v,c,w)=>Math.exp(-(((v-c)/w)**2));
  const rootPoint=new V(0,.045,.063);
- function mapPoint(g,origin,step,fn){
+ function mapPoint(g,origin,step,fn,finish=true){
   const p=g.attributes.position;
   for(let i=0;i<p.count;i++){
    const x=(p.getX(i)-origin.x)/step,y=(origin.y-p.getY(i))/step,z=(p.getZ(i)-origin.z)/step;
    const q=fn(x,y,z,i);
    if(q)p.setXYZ(i,origin.x+q[0]*step,origin.y-q[1]*step,origin.z+q[2]*step)
   }
-  FaceStudio.normals(g);
+  if(finish)FaceStudio.normals(g);
   return g
  }
  // The close camera subdivides a head by itself. A short return at the
@@ -85,14 +85,63 @@ const GuestCast=(()=>{
    for(const [a,b]of add){
     data.set(attr.array.subarray(a*width,a*width+width),b*width);
     if(tag==='position'){
-     data[b*width]-=.00071*normal.getX(a);
-     data[b*width+1]-=.00247;
-     data[b*width+2]-=.00071*normal.getZ(a)
+     data[b*width]-=.00636*normal.getX(a);
+     data[b*width+1]-=.01026;
+     data[b*width+2]-=.00816*normal.getZ(a)
     }
    }
    face.setAttribute(tag,new T.BufferAttribute(data,width,attr.normalized))
   }
   face.setIndex([...index,...faces])
+ }
+ // Smooth the high-curvature patches of the fitted surface in the bind
+ // pose. Reunite UV splits for the calculation, preserving the charts and
+ // skin weights. The actual lid rims, lip margins and neck stay untouched.
+ function polish(g,center,step,key){
+  const p=g.attributes.position,ix=g.index.array,groups=new Map(),nodes=[];
+  const athlete=key==='zhan'||key==='ku',woman=key==='fei';
+  let dirty=false;
+  for(let i=0;i<p.count;i++){
+   const x=(p.getX(i)-center.x)/step,y=(center.y-p.getY(i))/step,z=(p.getZ(i)-center.z)/step;
+   const id=(Math.round(x*20)+4000)*60000000+(Math.round(y*20)+3000)*9000+Math.round(z*20)+4400;
+   if(!groups.has(id)){
+    const ax=Math.abs(x),nose=smooth(30,16,ax)*smooth(8,23,y)*smooth(athlete?50:59,athlete?39:46,y)*smooth(9,23,z);
+    const lower=smooth(79,98,y)*smooth(132,116,y)*smooth(-31,11,z)*smooth(58,32,ax);
+    const cheek=bell(ax,46,16)*bell(y,41,19)*smooth(20,36,ax)*smooth(-26,-1,z);
+    const side=athlete?smooth(-45,-19,z)*bell(ax,47,22)*bell(y,106,21):0;
+    const fold=athlete?smooth(6,15,ax)*smooth(41,24,ax)*bell(y,44,11)*smooth(8,19,z):0;
+    const strength=nose*(athlete?.536:.341)+lower*(athlete?.34:.436)+cheek*(woman?.412:.21)+side*.417+fold*.293;
+    groups.set(id,{x,y,z,strength,near:strength>.013?new Set():null,ids:[]})
+   }
+   const v=groups.get(id);v.ids.push(i);nodes.push(v)
+  }
+  for(let j=0;j<ix.length;j+=3){
+   for(let k=0;k<3;k++){
+    const a=nodes[ix[j+k]],b=nodes[ix[j+(k+1)%3]];
+    if(a!==b){a.near?.add(b);b.near?.add(a)}
+   }
+  }
+  const active=Array.from(groups.values()).filter(q=>q.near?.size>2);
+  for(let n=0;n<2;n++){
+   for(const a of active){
+    let x=0,y=0,z=0,total=0;
+    for(const b of a.near){
+     const dr=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);
+     const w=1./Math.max(1.,dr);
+     total+=w;x+=w*(b.x-a.x);y+=w*(b.y-a.y);z+=w*(b.z-a.z)
+    }
+    const t=Math.min(a.strength/total,1.16/(Math.hypot(x,y,z)+1e-6));
+    a.dx=x*t;a.dy=y*t;a.dz=z*t
+   }
+   for(const a of active){
+    a.x+=a.dx;a.y+=a.dy;a.z+=a.dz;
+    if(n)for(const i of a.ids){
+     p.setXYZ(i,center.x+a.x*step,center.y-a.y*step,center.z+a.z*step);
+     dirty=true
+    }
+   }
+  }
+  if(dirty)FaceStudio.normals(g)
  }
  function sculpt(key,spec){
   const cfg=configs[key],fit=GuestIdentity.resolve(key),old=Expressions.params[fit];
@@ -164,7 +213,142 @@ const GuestCast=(()=>{
    }
    return [x+dx,y+dy,z+dz]
   }
-  mapPoint(face,center,step,deform);
+  // Final proportions are in the same neutral millimetre frame as the
+  // four registered charts. Bind the islands before changing that frame.
+  const photo=charts.has(key);
+  const [centreX,lift,eyeW,opening,lipY,lipW]=photo?
+   swept?[-.082,-.316,-.119,-.044,-1.647,.009]:
+   curl?[-.823,-1.163,-.122,-.041,-2.019,-.065]:
+   broad?[-.471,-1.132,-.026,.021,-.843,.065]:
+   [-.11,.131,-.001,.113,2.907,.048]:[0,0,0,0,0,0];
+  function personal(x,y,z){
+   const ax=Math.abs(x),sign=Math.sign(x);
+   const u=ax-eye-space,fr=smooth(-15,8,z);
+   const socket=fr*smooth(25,12,Math.abs(u))*smooth(20,9,Math.abs(y));
+   let dx=(centreX+u*eyeW)*socket;
+   let dy=(lift+opening*(y-.633))*socket,dz=0;
+   // Match the tear ducts and the slant of the visible outer canthus.
+   if(woman)dy+=socket*(.36-.065*u-.414*bell(u,6,5)*bell(y,-4,4));
+   if(broad)dy-=socket*(.38*bell(u,0,7)*bell(y,-2,4)+.026*u);
+   if(curl)dy-=socket*(.21*bell(u,0,7)*bell(y,-3,4)-.014*u);
+   if(swept)dy+=socket*(.193+.023*u);
+   const lidSpan=bell(u,.82,8.87)*socket;
+   const openMore=(woman?2.462:swept?1.947:broad?.936:1.236)*lidSpan;
+   dy+=openMore*(smooth(-2.38,3.71,y)-.412);
+   const templeArc=smooth(-94,-32,z)*smooth(28,62,ax)*smooth(85,73,ax);
+   const temple=smooth(-54,-12,z)*smooth(80,64,ax);
+   const cheek=bell(ax,43,19)*bell(y,26,25)*temple;
+   const edge=temple*smooth(41,61,ax);
+   const jaw=smooth(-42,13,z)*smooth(141,121,y)*smooth(80,111,y);
+   const lip=fr*smooth(47,26,ax)*smooth(24,12,Math.abs(y-seam-shift));
+   const wing=bell(ax,16,6.5)*bell(y,37,9.6)*fr;
+   const nose=bell(ax,0,13.8)*bell(y,35,11)*fr;
+   const ridge=bell(ax,3,8)*bell(y,19,17)*fr;
+   const ear=smooth(65,80,ax)*bell(y,16,41);
+   const brow=bell(ax,28,22)*bell(y,-19,9)*fr;
+   dx+=ax*lipW*lip;dy+=lipY*lip;
+   const pinna=smooth(-54,-73,z)*smooth(70,80,ax)*bell(y,17,36);
+   const crownSide=smooth(-9,-36,z)*smooth(-179,-103,z)*smooth(31,61,ax)*smooth(31,-32,y);
+   const beardSide=smooth(-53,-22,z)*smooth(21,5,z)*smooth(13,43,ax)*bell(y,112,21.73);
+   if(swept){
+    dy+=pinna*9.741;
+    dx+=edge*(1.83*bell(y,8,56)+1.39*bell(y,59,31))-ear*5.184;
+    dx+=templeArc*bell(y,-40,36)*2.45;
+    dy-=jaw*(7.03+1.52*smooth(2,32,ax));
+    dx+=jaw*2.65*smooth(7,21,ax)+1.46*edge*bell(y,53,32);
+    dz+=1.957*cheek+1.31*ridge-.421*nose-.736*jaw;
+    dy+=(y-seam-shift)*lip*.098+1.74*brow;
+    dy+=.48*wing-.81*nose;
+    dx+=templeArc*bell(y,18,51)*1.64;
+    dz-=.91*fr*bell(y,74,9)*bell(ax,6,11);
+    dy+=.422*brow*sign
+   }else if(curl){
+    dx+=3.73*bell(y,75,28)*edge-2.01*wing-2.39*ear;
+    dx+=templeArc*bell(y,-47,51)*8.1+2.37*jaw*smooth(7,25,ax);
+    // The crop rises almost vertically at the temple. Beneath the
+    // jaw, turn the beard in toward the chin instead of continuing
+    // the same outline from the ear.
+    dx+=crownSide*4.29*bell(y,-36,51)-beardSide*3.84;
+    dy+=smooth(-59,-102,y)*4.84;
+    dx+=2.37*smooth(-94,-22,z)*smooth(42,63,ax)*bell(y,-3,23);
+    dy-=1.126*beardSide;
+    // Leave the centre of the cut low. Let a band of short curls
+    // stand above the round skull at the left and right temples.
+    const crop=smooth(-47,-96,y)*smooth(-155,-98,z);
+    const wave=1.266*Math.sin(.233*x+.071*z)+.638*Math.sin(.138*z+.037*x);
+    dy-=crop*(5.147+4.249*smooth(17,48,ax)+wave);
+    dx+=crop*smooth(17,45,ax)*4.221;
+    dy-=jaw*5.17+1.41*wing+3.813*nose+1.29*brow;
+    dy-=pinna*.452;
+    // The helix projects out from the temple. Keep the upper ear round
+    // while letting the lobe tuck in directly above the jaw hinge.
+    const shell=smooth(-39,-63,z)*smooth(57,77,ax)*smooth(-26,-9,y)*smooth(69,39,y);
+    dx+=shell*(3.44-.64*bell(y,43,7));
+    dy+=shell*((y-11)*.121-2.348);
+    dz+=shell*1.241;
+    dz-=4.71*nose-2.01*cheek+1.41*ridge+.94*jaw;
+    dx+=1.17*edge*bell(y,-11,46);
+    dy+=.338*sign*brow
+   }else if(broad){
+    dx+=1.44*wing+1.82*edge*bell(y,24,32)-1.37*edge*bell(y,79,22);
+    dy+=(y-seam-shift)*lip*(-.178);
+    dy-=1.07*nose-1.21*wing+3.31*brow;
+    dy-=pinna*.83;
+    const helix=smooth(-41,-61,z)*smooth(59,74,ax)*smooth(-32,-8,y)*smooth(68,43,y);
+    dx+=1.738*helix;
+    dy+=helix*((y-13)*.108-2.616);
+    dz+=2.931*helix;
+    dz+=.84*nose-.723*ridge+2.061*cheek+.431*brow;
+    dx+=jaw*1.16*smooth(7,31,ax);
+    // The heavier beard widens under the angle of this jaw. Keep
+    // the bridge of the nose and the lip corners outside the taper.
+    dx+=2.43*beardSide-2.53*crownSide*bell(y,-59,41.);
+    dy+=2.68*beardSide+1.39*smooth(-53,-82,y)*smooth(-117,-66,z);
+    dy+=4.18*smooth(59,27,ax)*smooth(88,116,y)*smooth(137,121,y)*smooth(-54,-19,z);
+    dz-=3.73*nose+1.36*ridge;
+    dy-=jaw*1.52+.568*sign*brow
+   }else{
+    dx+=edge*bell(y,30,36)*4.32+6.74*jaw*smooth(4,22,ax);
+    dx+=1.94*bell(y,82.7,33)*bell(ax,43,24)*smooth(-61,-21,z);
+    dy+=1.33*jaw;
+    dx+=5.61*temple*smooth(21,45,ax)*bell(y,70,30);
+    dx+=templeArc*bell(y,-34,30)*4.18;
+    dy+=1.61*nose+1.13*wing+1.874*jaw+1.44*brow;
+    dz-=.71*nose-.684*ridge-1.14*cheek-.49*jaw;
+    dx+=.63*wing;
+    dy-=.364*brow*sign
+   }
+   // The second fit uses the same chart, with small form changes applied
+   // equally to the sclera, lashes, eyelids and the surrounding skin.
+   const chinPad=smooth(-62,-2,z)*smooth(136,120,y)*smooth(74,113,y);
+   const upper=fr*bell(y,-19,8.8);
+   const vermilion=lip*(y-seam-shift);
+   if(swept){
+    dx-=1.322*templeArc*bell(y,2,62)+1.231*wing;
+    dx-=3.31*upper*smooth(19,50,ax)*smooth(71,56,ax);
+    dy+=2.889*chinPad-.138*vermilion+.634*brow+.172*wing-.182*lip+.57*lip*smooth(7,21,ax);
+   }else if(curl){
+    dx+=1.092*templeArc*bell(y,13.9,69)-3.31*wing+.71*edge*bell(y,43,22)-2.573*upper*smooth(24,47,ax)*smooth(63,50,ax);
+    dy+=3.791*chinPad+1.621*beardSide-3.391*nose-2.277*wing-2.883*brow;
+    dy+=1.416*lip*smooth(8,24,ax)-.278*lip*bell(y,seam+7,7);
+    dz-=.374*nose;
+    dz+=.727*wing;
+    dy+=2.38*bell(y,70,18)*smooth(31,52,ax)*templeArc;
+   }else if(broad){
+    dx+=2.168*ear+1.016*beardSide+.756*templeArc*bell(y,19,57)+.615*wing;
+    dy+=1.147*lip*smooth(4,29,ax)-1.439*chinPad;
+    dy+=.011*u*socket-.452*brow-.316*wing+(y-14)*.074*ear
+   }else{
+    dx+=1.097*templeArc*bell(y,18,77)+1.704*edge*bell(y,61,35)-1.03*wing;
+    dx+=2.37*smooth(-47,9,z)*bell(y,78,26)*smooth(16,44,ax)*smooth(71,58,ax)-.647*wing;
+    dy+=3.417*brow+2.071*wing+1.954*nose+2.381*chinPad-.021*vermilion;
+    dy+=.594*lip*smooth(6,23,ax)
+   }
+   return [x+sign*dx,y+dy,z+dz]
+  }
+  mapPoint(face,center,step,deform,!photo);
+  binder(key,face,center,step);
+  if(photo){mapPoint(face,center,step,personal,false);polish(face,center,step,key)}
   // The neck strip can be in a different garment draw. Preserve the original
   // normals wherever the head has not moved near that shared boundary.
   const normal=face.attributes.normal,baseN=source.attributes.normal,p=face.attributes.position,baseP=source.attributes.position;
@@ -186,9 +370,17 @@ const GuestCast=(()=>{
    const type=Expressions.kind(o.material);
    if(type==='eyes'||type==='lash'){
     const g=geom[type]=mapPoint(o.geometry.clone(),rootPoint,.001,lid);
+    if(photo)mapPoint(g,rootPoint,.001,(x,y,z)=>{
+     // The lower lateral corner is the shallowest part of the socket.
+     // Set the eyeball behind the lid, particularly with a raised cheek.
+     const tail=smooth(37.1,43.9,Math.abs(x))*smooth(.632,5.12,y);
+     if(type==='eyes')z-=(curl?2.26:broad?1.36:.874)*tail;
+     return personal(x,y,z)
+    });
     const r=g.attributes.lashRoot;
     if(r)for(let i=0;i<r.count;i++){
-     const q=lid(r.getX(i)*1000,-r.getY(i)*1000,r.getZ(i)*1000);
+     let q=lid(r.getX(i)*1000,-r.getY(i)*1000,r.getZ(i)*1000);
+     if(photo)q=personal(...q);
      r.setXYZ(i,q[0]*.001,-q[1]*.001,q[2]*.001)
     }
    }else if(type==='brow'){
@@ -212,18 +404,20 @@ const GuestCast=(()=>{
       const front=fr*smooth(76,31,ax);
       const crest=top*bell(x,3,63);
       const grow=smooth(12,-46,y);
-      const ridge=1.89*Math.sin(x*.137-.048*z)*top*fr;
+      const ridge=2.53*Math.sin(x*.137-.048*z)*top*fr;
       const bend=smooth(-93,-55,y)*front*bell(x,13,41);
-      return [x*(1.+.028*grow-.031*top)+top*(3.42+1.4*fr),
-       y+4.681*crest+1.89*top+7.42*bend+2.21*fr*grow+ridge-2.354*top*smooth(-95,-27,z),z+4.23*c-.726*top]
+      return [x*(1.+.183*grow-.057*top)+top*(3.42+1.4*fr)+2.17*grow*fr,
+       y-.986*crest-.528*top+4.066*bend+2.21*fr*grow+ridge-2.354*top*smooth(-95,-27,z),z+4.23*c-.726*top]
      }
      const crown=top*9.73+1.84*c;
      const long=smooth(0,131,y);
      const volume=bell(y,-67,43)*smooth(-131,-39,z);
      const loose=Math.sign(x)*smooth(33,64,ax);
-     const widows=2.23*Math.cos(.104*x+.31)*bell(x,2,33);
-     return [x*(1.+.045*top+.052*fr)*(1-.068*long)+8.26*volume*loose,
-      y-crown+fr*c*(7.04+widows),z+1.73*fr*c-4.21*long+2.14*volume]
+     const widows=1.333*Math.cos(.083*x+.31)*bell(x,2,32);
+     const lift=fr*(3.3*bell(x,-1,26)-1.74*bell(ax,34,11)+3.1*bell(ax,55,7))*bell(y,-64,22);
+     const arc=top*(2.27*bell(ax,1,18)+1.84*bell(ax,34,16)-1.43*bell(ax,23,7));
+     return [x*(1.+.103*top+.067*fr)*(1-.068*long)+8.26*volume*loose,
+      y-crown-lift-arc+fr*c*(-.41+widows)-fr*bell(ax,44,21)*bell(y,-47,33)*6.31,z+1.73*fr*c-4.21*long+2.14*volume]
     })
    }
   }
@@ -255,8 +449,8 @@ const GuestCast=(()=>{
    }
   }
   geom.enamel=spec.teeth.geometry.clone();
-  geom.enamel.scale(1+.879*(span-1),1,1);
-  geom.enamel.translate(0,-.001*shift,0);
+  geom.enamel.scale((1+.879*(span-1))*(1+.76*lipW),1,1);
+  geom.enamel.translate(0,-.001*(shift+lipY),0);
   if(!swept){
    const p=geom.enamel.attributes.position,lower=geom.enamel.attributes.lowerTeeth;
    for(let i=0;i<p.count;i++){
@@ -270,7 +464,77 @@ const GuestCast=(()=>{
    }
    geom.enamel.computeVertexNormals();geom.enamel.computeBoundingSphere()
   }
-  return {geom,shape:[(eye+space)*.001,(seam+shift)*.001,old[2]],parts:[]}
+  if(photo)crowns(geom.enamel,key);
+  return {geom,shape:[(eye+space+centreX)*.001,(seam+shift+lipY)*.001,old[2]],parts:[]}
+ }
+ // Refit the two dental arches in local jaw space. A copy of each back
+ // crown rounds the corner behind the canine. It remains in the same draw.
+ function crowns(g,key){
+  const p=g.attributes.position,ix=g.index.array,jaw=g.attributes.lowerTeeth;
+  const parent=Array.from({length:p.count},(_,i)=>i);
+  const root=i=>{while(parent[i]!==i)i=parent[i];return i};
+  for(let i=0;i<ix.length;i+=3){
+   const a=root(ix[i]),b=root(ix[i+1]),c=root(ix[i+2]);
+   parent[a]=parent[b]=c
+  }
+  const islands=new Map(),rows=[[],[],[],[]];
+  for(let i=0;i<p.count;i++){
+   const k=root(i);
+   if(!islands.has(k))islands.set(k,{list:[],tri:[]});
+   islands.get(k).list.push(i)
+  }
+  for(let i=0;i<ix.length;i+=3)islands.get(root(ix[i])).tri.push(ix[i],ix[i+1],ix[i+2]);
+  for(const part of islands.values()){
+   const xs=part.list.map(i=>p.getX(i)*1000);
+   part.lo=Math.min(...xs);part.hi=Math.max(...xs);
+   part.x=(part.hi+part.lo)*.5;
+   rows[+(part.x>0)+2*+(jaw.getX(part.list[0])>.5)].push(part)
+  }
+  if(rows.some(r=>r.length!==3)){
+   g.setAttribute('crownAxis',new T.BufferAttribute(new Float32Array(p.count*3),3));
+   return
+  }
+  const width={hong:[8.13,6.55,5.36,4.43],ku:[7.79,6.51,5.43,4.67,3.72],
+   zhan:[8.52,7.02,6.35,5.29,4.91],fei:[7.71,6.06,5.13,4.27]}[key];
+  const verts=[],params=[],low=[],faces=[];
+  const radius={hong:1.26,ku:.96,zhan:.756,fei:.899}[key];
+  for(let row=0;row<4;row++){
+   const parts=rows[row].sort((a,b)=>Math.abs(a.x)-Math.abs(b.x));
+   const lower=+(row>1),sign=row%2?1:-1;
+   let cursor=0;
+   for(let j=0;j<width.length;j++){
+    const {list,tri,x,lo,hi}=parts[Math.min(j,2)],ids=new Map();
+    const ys=list.map(i=>p.getY(i)*1000);
+    const top=Math.max(...ys),base=Math.min(...ys);
+    const w=width[j]*(lower?.824:1),mid=cursor+w*.5;
+    const tint=Math.sin(sign*mid*.451+.594+lower*3.)-(j===4?6.37:j===3?1.4:0);
+    const contact=j===0?.112:j===1?.82:1.061;
+    for(const i of list){
+     const source=p.getX(i)*1000,depth=p.getZ(i)*1000;
+     const u=(source-x)*2/(hi-lo),y=p.getY(i)*1000;
+     const v=(y-base)/(top-base),near=lower?v:1.-v;
+     const edge=smooth(.572,1,Math.abs(u));
+     const inner=u*sign<0,flare=inner?contact:j===0?.442:.614;
+     const X=sign*mid+u*(w*.5+flare+.522*smooth(.69,.981,near));
+     const arc=radius*.0168*(source*source-X*X);
+     const scallop=smooth(.65,1.,near)*edge;
+     const turn=j===2?-.27:j===3?.24:j===4?.81:0;
+     const trim=lower?(key==='zhan'?-1.59:-.496):key==='zhan'?1.474:key==='ku'?.281:.117;
+     const Y=y+(lower?-1:1)*(.018*scallop+trim+.117*tint+turn);
+     const Z=depth+arc-edge*.142-(j===3?.53:j===4?1.31:0)+lower*.79*near;
+     ids.set(i,verts.length/3);
+     verts.push(X*.001,Y*.001,Z*.001);low.push(lower);
+     params.push(u,near,tint)
+    }
+    for(const i of tri)faces.push(ids.get(i));
+    cursor+=w
+   }
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+  g.setAttribute('lowerTeeth',new T.Float32BufferAttribute(low,1));
+  g.setAttribute('crownAxis',new T.Float32BufferAttribute(params,3));
+  g.deleteAttribute('normal');g.setIndex(faces);
+  g.computeVertexNormals();g.computeBoundingSphere()
  }
  // Short profiles are grown directly from the animated head. A shallow
  // side fade, rounded temple, front line and nape use the same 3D field.
@@ -279,7 +543,7 @@ const GuestCast=(()=>{
    float xx=fx*1000.,h=restPoint.y*1000.,zz=restPoint.z*1000.;
    float high=guestStyle.x;
    float side=smoothstep(38.,62.,xx);
-   float top=high>.5?66.:76.;
+   float top=high>.5?79.:80.;
    float temple=top-.00236*xx*xx+(high>.5?1.07:3.65)*sin(xx*.075);
    float recess=smoothstep(46.,63.,xx)*smoothstep(-26.,-4.,zz);
    float outline=mix(temple,28.-.26*(-zz-21.),smoothstep(5.,36.,-zz));
@@ -297,7 +561,7 @@ const GuestCast=(()=>{
    float buzz=smoothstep(-3.3-12.*grad,2.6+9.*grad,edge)*earGap;
    float shadow=clamp((.521+.49*taper)*(1.+.326*small.g+.127*large.b),.0,1.);
    if(high>.5)shadow=mix(shadow,.992,.723*taper);
-   else shadow=mix(shadow,.941,.523*taper)*(.774+.219*taper);
+   else shadow=mix(shadow,.749,.574*taper)*(.503+.231*taper);
    vec3 pigment=high>.5?vec3(.0067,.0054,.00491):vec3(.0092,.007,.0057);
    float curls=.83+.79*large.r+1.18*small.g+1.21*small.b;
    vec3 coat=pigment*clamp(curls,.171,2.9);
@@ -312,19 +576,22 @@ const GuestCast=(()=>{
    float cap=dimensions.y*1000.+(high>.5?25.2:14.1)-(high>.5?28.:38.)*away;
    cap-=(high>.5?28.:36.)*smoothstep(53.,81.,reach);
    cap+=4.2*(1.-smoothstep(-36.,-4.,zz));
-   float lobe=smoothstep(70.,83.,xx)*(1.-smoothstep(-39.,9.,zz));
+   float lobe=smoothstep(68.,79.,xx)*(1.-smoothstep(-62.,-43.,zz));
+   lobe*=1.-smoothstep(33.,64.,fall);
    if(high<.5)cap+=(1.-smoothstep(3.,26.,xx))*12.6;
-   float edgeN=fall-cap+.79*large.b+1.87*small.r;
+   float angleT=smoothstep(9.,33.,xx)*(1.-smoothstep(44.,69.,xx));
+   cap+=(high>.5?4.13:-1.116)*angleT;
+   float edgeN=fall-cap+1.122*large.b+2.949*small.r;
    float throat=smoothstep(-89.,-56.,zz)*(1.-smoothstep(124.,143.,fall+.273*xx+.267*max(0.,-zz)));
    throat*=1.-smoothstep(97.,132.,fall+.55*max(0.,-zz))*smoothstep(39.,72.,-zz);
    float lower=fall-dimensions.y*1000.;
    float room=smoothstep(13.-7.*away,22.-14.*away,lower);
    float chin=smoothstep(11.,24.,lower)*(1.-smoothstep(4.,15.,xx));
-   float mask=smoothstep(-3.8,4.7,edgeN)*max(max(room,chin),smoothstep(24.,41.,xx));
+   float mask=smoothstep(-9.91,8.686,edgeN)*max(max(room,chin),smoothstep(24.,41.,xx));
    float taperSide=smoothstep(52.,69.,xx)*(1.-smoothstep(71.,78.,xx));
    taperSide*=smoothstep(-63.,-42.,zz)*(1.-smoothstep(-21.,-7.,zz));
-   float sideRoot=smoothstep(-9.,24.,fall)*(1.-smoothstep(57.,91.,fall));
-   mask=max(mask,taperSide*sideRoot*(high>.5?.41:.91));
+   float sideRoot=smoothstep(-7.,27.,fall)*(1.-smoothstep(57.,91.,fall));
+   mask=max(mask,taperSide*sideRoot*(high>.5?.48:.879));
    mask*=throat*(1.-lobe)*upperHead;
    float lip=(1.-smoothstep(3.,13.,abs(lower)))*(1.-smoothstep(28.,36.,xx));
    float moustache=smoothstep(1.,6.,-lower)*(1.-smoothstep(13.,17.,-lower));
@@ -357,7 +624,7 @@ const GuestCast=(()=>{
  `;
  const rootPaint=`
   {
-   float hairBase=smoothstep(.073,.086,restPoint.y);
+   float hairBase=smoothstep(.082,.096,restPoint.y);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.009,.006,.006),hairBase);
   }
  `;
@@ -379,6 +646,183 @@ const GuestCast=(()=>{
    diffuseColor.rgb=mix(diffuseColor.rgb,undertone.rgb*(.927-.249*smoothstep(-.001,.004,fy)),warmth*guestStyle.w);
   }
  `;
+ // The guest charts are baked directly from the supplied views onto
+ // the neutral head. UVs stay fixed to the tissue as lids and lips move.
+ const charts=new Map();
+ function binder(key,face,center,step){
+  if(!charts.has(key))return;
+  const p=face.attributes.position,uv=face.attributes.study;
+  for(let i=0;i<p.count;i++){
+   const x=(p.getX(i)-center.x)/step,y=(center.y-p.getY(i))/step,z=(p.getZ(i)-center.z)/step;
+   const ax=Math.abs(x);
+   const around=x+Math.sign(x)*.475*Math.max(0,-z)*smooth(31,62,ax);
+   const guard=smooth(-63,-22,z)*smooth(140,119,y);
+   uv.setXYZ(i,.5+around/216,1-(y+95)*640/(712*240),guard)
+  }
+ }
+ async function plates(){
+  if(typeof GuestSkin==='undefined')return;
+  await Promise.all(Object.keys(configs).map(async key=>{
+   if(!GuestSkin[key]||charts.has(key))return;
+   const picture=new Image();
+   picture.src='data:image/webp;base64,'+GuestSkin[key];
+   await picture.decode();
+   const tex=new T.Texture(picture);
+   tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+   tex.name='Guest · '+key;tex.needsUpdate=true;
+   charts.set(key,tex)
+  }))
+ }
+ // A feathered, attached root beneath the swept temple strands. Its edge
+ // follows the depth of the cheek to the ear, outside the chart overlap.
+ const templeRoots=`
+    {
+     float w=abs(restPoint.x)*1000.,h=restPoint.y*1000.,d=-restPoint.z*1000.;
+     float swept=1.-guestStyle.y;
+     float rim=45.6-51.3*smoothstep(-3.,49.,d)+13.*smoothstep(48.,78.,d);
+     rim+=6.7*(1.-smoothstep(48.,75.,w))-4.57*swept;
+     float crown=smoothstep(44.,65.,w)*smoothstep(-9.,13.,d)*(1.-smoothstep(82.,127.,d));
+     float ear=smoothstep(66.,75.,d)*smoothstep(68.,79.,w)*(1.-smoothstep(-5.,16.,h));
+     vec2 pt=vec2(restPoint.y-.42*restPoint.z+.11*restPoint.x,restPoint.z);
+     float hairs=texture2D(grainMap,pt*vec2(.93,3.47)).g-.5;
+     float roots=smoothstep(-5.,6.,h-rim+4.31*hairs)*crown*(1.-ear);
+     vec3 colour=mix(vec3(.0087,.0061,.0097),vec3(.011,.007,.0058),swept);
+     diffuseColor.rgb=mix(diffuseColor.rgb,colour*(1.+.573*hairs),roots*.973);
+     cheekGuard=max(cheekGuard,roots*.829);
+    }
+ `;
+ const underEye=`
+    // A soft tear film follows the lid arc. Light catches the lower
+    // edge of a wet lid while the upper lashes shadow the sclera.
+    {
+     float u=(fx-dimensions.x)*75.;
+     float v=sqrt(max(.0,1.-u*u));
+     float band=restPoint.y+.00562*v+.00056-.00091*u;
+     float outer=(1.-smoothstep(.67,1.08,abs(u)))*smoothstep(-.002,.01,restPoint.z);
+     float contact=(1.-smoothstep(.00029,.00183,abs(band)))*outer;
+     float lower=(1.-smoothstep(.00067,.00637,abs(band+.0027)))*outer;
+     vec3 shine=vec3(.028,.023,.019)*contact+vec3(.022,.015,.011)*lower;
+     outgoingLight+=eyeGain*shine*(1.-expression.x)*pigmentW;
+    }
+ `;
+ const whiskers=`
+    // Direct highlights on stubble are much broader than on skin.
+    // The projection already contains relief under the alae and at the
+    // moustache. Suppress the second, narrow studio rim on those folds.
+    {
+     float u=fx*1000.,v=-restPoint.y*1000.;
+     float beardZone=1.-smoothstep(6.,17.,abs(v-(guestStyle.x>.5?51.:48.)));
+     float wingZone=smoothstep(5.,14.,u)*(1.-smoothstep(6.,19.,abs(v-36.)));
+     float belt=max(beardZone,wingZone)*(1.-smoothstep(28.,42.,u));
+     float tail=1.-smoothstep(.46,.85,dot(normal,viewUnit));
+     float warm=max(.0,outgoingLight.b-.56*outgoingLight.r);
+     float rim=clamp(.364*tail+4.11*warm,.0,.58);
+     float contact=belt*smoothstep(.006,.018,restPoint.z)*pigmentW;
+     outgoingLight=mix(outgoingLight,scatter,contact*(.359+rim));
+    }
+ `;
+ const shortFuzz=`
+    {
+     float top=restPoint.y*1000.,d=-restPoint.z*1000.;
+     float lateral=smoothstep(6.,56.,d);
+     float nearLine=mix(guestStyle.x>.5?79.:81.,33.,lateral);
+     nearLine-=smoothstep(35.,63.,fx*1000.)*4.2;
+     float close=smoothstep(nearLine-3.,nearLine+7.,top)*upperHead;
+     vec2 drift=restPoint.xy+restPoint.z*vec2(.271,.683);
+     vec3 noise=texture2D(grainMap,drift*3.69).rgb-.5;
+     float pile=clamp(.861-.512*noise.g-.538*noise.b+.282*grain.z,.31,1.278);
+     vec3 darkened=diffuseColor.rgb*mix(vec3(.683,.837,1.06),vec3(.893,.969,1.047),guestStyle.x);
+     diffuseColor.rgb=mix(diffuseColor.rgb,darkened*pile,close);
+     cheekGuard=max(cheekGuard,close*.757);
+    }
+    // The clipped sideburn is lighter than the shaded beard. Join the
+    // two with short, irregular strokes in the natural hollow by the ear.
+    {
+     float drop=-restPoint.y*1000.,x=fx*1000.,z=restPoint.z*1000.;
+     float lateral=smoothstep(51.,65.,x)*(1.-smoothstep(72.,78.,x));
+     float depth=z+mix(32.7,22.9,smoothstep(-25.,55.,drop));
+     float center=1.-smoothstep(1.,14.9,abs(depth));
+     float blend=center*lateral*smoothstep(-36.,-14.,drop)*(1.-smoothstep(58.,77.,drop));
+     float fuzzy=smoothstep(-7.,46.,drop);
+     vec2 striation=restPoint.yz+restPoint.x*vec2(.24,.92);
+     vec3 hairG=texture2D(grainMap,striation*vec2(1.21,2.59)).rgb;
+     vec3 pile=vec3(.0138,.0089,.0068)*(.52+.48*hairG.z);
+     float tuft=clamp(.463+.281*fuzzy+.811*(hairG.y-.5),0.,1.);
+     diffuseColor.rgb=mix(diffuseColor.rgb,pile,blend*tuft*(.858-.24*guestStyle.x));
+     cheekGuard=max(cheekGuard,blend*.764);
+     // Fine, irregular clumps on the outer beard instead of a cut edge.
+     float side=smoothstep(17.,61.,x)*(1.-smoothstep(66.,78.,x));
+     float cheek=side*smoothstep(-51.,-27.,z);
+     float dist=drop+22.*side-9.*smoothstep(44.,74.,x)+3.81*(hairG.r-.5);
+     float fade=cheek*smoothstep(38.,67.,dist)*(1.-smoothstep(66.,94.,dist));
+     float weight=clamp((hairG.x-.326)*.51,.0,.387);
+     diffuseColor.rgb=mix(diffuseColor.rgb,capTone*vec3(.834,.754,.696),fade*weight);
+     float forehead=upperHead*smoothstep(16.,62.,-z)*smoothstep(35.,68.,restPoint.y*1000.);
+     float buzz=smoothstep(54.,79.,restPoint.y*1000.)*smoothstep(8.,31.,-z);
+     vec3 edge=mix(vec3(.024,.0177,.0146),vec3(.0067,.0058,.0045),guestStyle.x);
+     
+     float nearness=clamp((.658+.263*hairG.x)*(forehead*.58+.047*buzz),.0,.639);
+     diffuseColor.rgb=mix(diffuseColor.rgb,edge,nearness);
+    }
+ `;
+ function projection(s,key){
+  const plate=charts.get(key);
+  if(!plate||!s.uniforms.studyMap)return;
+  s.uniforms.studyMap={value:plate};
+  const src=s.fragmentShader;
+  const first=src.indexOf('vec3 pigment=texture2D(studyMap');
+  const last=src.indexOf('float cheekGuard=0.;',first);
+  if(first<0||last<first)return;
+  s.fragmentShader=(src.slice(0,first)+`
+    vec4 guestInk=texture2D(studyMap,atlasCoord.xy);
+    float pigmentW=.0;
+    diffuseColor.rgb*=guestTone;
+   `+src.slice(last))
+   .replace('outgoingLight*=1.-vec3(.388,.453,.473)*fringeAO;', 'outgoingLight*=1.-vec3(.21,.248,.266)*fringeAO;')
+   .replace('float surfaceDetail=',`
+    pigmentW=clamp(guestInk.a*atlasCoord.z,0.,1.)*upperHead;
+    diffuseColor.rgb=mix(diffuseColor.rgb,guestInk.rgb,pigmentW);
+    ${key==='fei'||key==='hong'?templeRoots:shortFuzz}
+    float surfaceDetail=`)
+   .replace('(.66+.46*fresh)*','(.66+.46*fresh)*(1.-.79*pigmentW)*')
+   .replace('(.53+.23*expression.y)*seam','(.391+.341*expression.y)*seam')
+   .replace('float depthFold=reach*','float depthFold=(1.-.71*pigmentW)*reach*')
+   .replace('float eyeFloor=reach*','float eyeFloor=(1.-.75*pigmentW)*reach*')
+   .replace('(.182+.46*fresh+.33*expression.z+.247*manner.y)','(.182+.46*fresh+.33*expression.z+.247*manner.y)*(1.-.83*pigmentW)')
+   .replace('outgoingLight*=1.-.078*eyelid.x*closeFace;',`
+    outgoingLight*=1.-.042*eyelid.x*closeFace;
+    // Soft scatter, stronger at the nose. The measured colour already
+    // carries fine relief, so don't light that detail a second time.
+    vec3 scatter=diffuseColor.rgb*eyeGain*vec3(.967,.966,.984);
+    outgoingLight=mix(outgoingLight,scatter,pigmentW*(.283+.341*nose+.102*cheek));
+    ${key==='ku'||key==='zhan'?underEye+whiskers:''}
+    // Move the source's baked highlights back into the studio light.
+    // A broad sheen crosses the T-zone. The sides of the nose and the
+    // ridge of the lower lip pick up smaller highlights as the head turns.
+    {
+     float g=1.-smoothstep(.011,.083,fx);
+     float headShine=g*smoothstep(.009,.036,restPoint.y)*(1.-smoothstep(.041,.065,restPoint.y));
+     float skinFlare=smoothstep(.007,.116,restPoint.z+.042)*pigmentW*closeFace;
+     float lobe=pow(halfLambert,37.);
+     float fine=pow(halfLambert,105.);
+     float highlight=(.41*lobe+.59*fine)*(.253+.41*cheek+.725*nose+.816*headShine);
+     float paper=1.-smoothstep(.005,.017,abs(fy));
+     vec3 glimmer=vec3(1.,.925,.866)*highlight*(.638+.21*grain.g+.124*tone.x);
+     outgoingLight+=glimmer*skinFlare*eyeGain*${key==='zhan'?'.062':key==='ku'?'.035':key==='hong'?'.028':'.024'};
+     vec3 glisten=vec3(1.,.788,.765)*(.37*gloss+.14*glint);
+     outgoingLight+=glisten*paper*eyeGain*wet*closeFace*(.59+.41*grain.z)*.057;
+     // Do not lighten teeth or lash roots.
+     float band=paper*(1.-smoothstep(.016,.027,fx))*forwardSkin;
+     float cupid=wet*band*(1.-seam);
+     vec3 stain=mix(vec3(1.),${key==='fei'?'vec3(1.128,.916,.965)':key==='ku'?'vec3(1.134,.934,.973)':'vec3(1.04,.969,.978)'},cupid);
+     outgoingLight*=stain;
+    }
+   `)
+   .replace('vec3(.042,.006,.006)*eyeGain','vec3(.063,.014,.011)*eyeGain')
+   .replace('vec3(.058,.008,.004)*ear','vec3(.023,.007,.006)*ear')
+   .replace('float glint=pow(halfLambert,32.)','float glint=(1.-.43*pigmentW)*pow(halfLambert,32.)')
+   .replace('roughnessFactor=clamp(.646','roughnessFactor=clamp(.646+.049*pigmentW')
+ }
  function facePaint(s,key,cfg){
   const high=key==='ku',dark=key==='zhan',soft=key==='fei';
   const skin=high?[.392,.181,.108]:dark?[.217,.071,.039]:[.47,.289,.16];
@@ -394,34 +838,69 @@ const GuestCast=(()=>{
   // The neck is already cut against the summer body. A second
   // inward offset here would uncover little triangles at the collar seam.
   s.vertexShader=s.vertexShader.replace('float collar=smoothstep','float collar=0.*smoothstep');
+  s.vertexShader=s.vertexShader.replace('float smile=expression.z*',`float articulating=smoothstep(.02,.55,diction.z+abs(diction.x)+diction.y);
+    float smile=mix(expression.z,min(expression.z,.46-.31*diction.y+.16*diction.x),articulating)*`);
   if(high||dark||soft)s.vertexShader=s.vertexShader
+   .replace('float corners=mouth*smoothstep(.004,.025,ax);','float corners=mouth*smoothstep(.008,.029,ax)*(1.-smoothstep(.01,.023,abs(nearLip)));')
    .replace('transformed+=shift*frameOfFace.w;',`
-    float joy=smoothstep(.31,.818,expression.z)*smoothstep(.019,.381,jaw);
-    float middle=1.-smoothstep(.005,.028,ax);
+    float joy=smoothstep(.31,.818,expression.z)*smoothstep(.019,.381,jaw)*(1.-.92*articulating);
+    // Speaking and smiling use different lip shapes. Round the vowels
+    // without pulling the gum line sideways with the lips.
+    float speaking=max(smoothstep(.16,.847,jaw)*(1.-smoothstep(.17,.6,expression.z)),diction.y*.693*smoothstep(.023,.168,jaw));
+    float oval=mouth*(1.-smoothstep(.018,.029,abs(nearLip)))*speaking;
+    shift.x-=fp.x*oval*${high?'.194':dark?'.236':'.119'};
+    shift.y-=oval*anatomy.x*${high?'.0049':dark?'.0056':'.0019'};
+    shift.z+=oval*(.0038+.00218*anatomy.x);
+    float middle=1.-smoothstep(.004,.027,ax);
     float t=smoothstep(.006,.024,ax);
     float edge=1.-smoothstep(.004,.016,abs(nearLip));
-    shift.y+=mouth*edge*joy*(middle*upperLip*.00249-.00093*t+.00065*anatomy.x);
-    shift.y+=corners*smile*${soft?'-.00093':high?'.00089':'.00083'};
-    shift.x+=sign(fp.x)*joy*corners*${soft?'.00132':high?'.00197':'.00217'};
-    shift.y+=.00034*joy*cheek;
+    shift.y+=mouth*edge*joy*(middle*upperLip*.00249-.00081*t+.00041*anatomy.x);
+    shift.y+=corners*smile*${soft?'-.00059':high?'-.000677':'.00072'};
+    shift.y-=mouth*middle*joy*anatomy.x*${dark?'.00234':high?'.000186':'.00041'};
+    shift.y+=corners*joy*${soft?'.00107':high?'-.000871':'.00049'};
+    shift.x+=sign(fp.x)*joy*corners*${soft?'.00052':high?'.000869':'.000801'};
+    shift.y+=.001436*joy*cheek;
+    float cheekSide=smoothstep(.019,.034,ax)*(1.-smoothstep(.034,.052,ax));
+    float cornerShape=cheekSide*(1.-smoothstep(.007,.018,abs(nearLip)));
+    float delight=joy*cornerShape;
+    float grin=delight*(1.+.074*sign(fp.x));
+    shift.y+=grin*${dark?'.00171':high?'-.00031':'.00107'};
+    shift.x+=sign(fp.x)*delight*${dark?'.00091':high?'-.00034':'.00079'};
+    shift.z-=delight*${dark?'.00117':'.00067'};
+    float laughLine=joy*cheek*smoothstep(.012,.025,-fp.y)*smoothstep(.024,.041,ax);
+    shift.y+=laughLine*${dark?'.00208':'.00097'};
+    shift.z+=laughLine*${dark?'.00187':high?'.00112':'.00076'};
+    shift.x+=sign(fp.x)*laughLine*.00069;
+    shift.y+=brow*(1.-blink)*(expression.w-.24)*${browLift(key)};
    // A smile is directional. Keep the centre of the vermilion soft,
    // slightly lift the tail, and move the cheeks with the lower lid.
+       // Pull the red border in at the commissure. The smile is still wide
+    // in X, but upper and lower lip meet before the cheek turns away.
+    float edgeIn=smoothstep(${dark?'.019,.033':'.015,.028'},ax);
+    float cornerSeal=edgeIn*mouth*edge*joy;
+    shift.y+=cornerSeal*(anatomy.x-.32)*${dark?'.00462':high?'.00231':'.00251'};
+    shift.z+=cornerSeal*(anatomy.x-.31)*.002;
+    shift.x-=sign(fp.x)*cornerSeal*${dark?'.00137':high?'.00096':'.00027'};
    float tilt=smoothstep(.012,.028,ax)*mouth;
    float C=joy*(1.-.46*expression.x);
    shift.y+=${soft?'.00132*tilt*C-.00026':'.00063*tilt*C+.00041'}*middle*mouth*joy;
    shift.y+=.00053*cheek*C;
    shift.z-=.00066*tilt*C;
+   // Stabilise the alar base. Cheek lift and commissure motion should
+   // taper to zero before reaching the wings of the nose.
+   float alar=(1.-smoothstep(.016,.029,ax))*(1.-smoothstep(.011,.021,abs(nearLip-.026)));
+   shift*=1.-.934*alar;
    transformed+=shift*frameOfFace.w;`);
   s.fragmentShader='uniform vec3 guestTone,capTone;uniform vec4 guestStyle;\n'+s.fragmentShader
    .replace('outgoingLight*=1.-hollow*upperHead*vec3(.198,.23,.261);',high||dark?`
     outgoingLight*=1.-hollow*upperHead*vec3(.198,.23,.261);
     // Tone down the studio rim where the two lip surfaces turn inwards.
-    float curl=smoothstep(.018,.024,fx)*(1.-smoothstep(.029,.035,fx));
-    curl*=(1.-smoothstep(.0011,.006,abs(fy)))*forwardSkin;
+    float curl=smoothstep(.017,.023,fx)*(1.-smoothstep(.036,.045,fx));
+    curl*=(1.-smoothstep(.002,.008,abs(fy)))*forwardSkin;
     float rim=smoothstep(.69,.98,outgoingLight.b/max(.001,outgoingLight.r));
-    outgoingLight*=1.-curl*rim*vec3(.218,.423,.648);
+    outgoingLight=mix(outgoingLight,vec3(.126,.042,.027)*eyeGain,curl*rim*.78);
    `:'outgoingLight*=1.-hollow*upperHead*vec3(.198,.23,.261);')
-   .replace('float surfaceDetail=',detail+(high||dark?crop:rootPaint)+'\nfloat surfaceDetail=')
+   .replace('float surfaceDetail=',(charts.has(key)?'':detail)+(high||dark?crop:rootPaint)+'\nfloat surfaceDetail=')
    .replace('float surfaceDetail=(grain.x*.065+tone.x*.034)','float surfaceDetail=(1.-.461*guestStyle.y)*(grain.x*.065+tone.x*.034)');
  }
  const jersey=new Map();
@@ -712,7 +1191,8 @@ const GuestCast=(()=>{
     if(axis.dot(last)<0)axis.negate();
     if(j)axis.lerp(last,.284).normalize();
     last.copy(axis);
-    const span=width*(.533+.467*Math.sin(Math.PI*t)**.51)*(1.-.696*smooth(.66,1,t));
+    const taper=key==='fei'||key==='hong'?.341+.659*smooth(.008,.197,t):1;
+    const span=width*(.533+.467*Math.sin(Math.PI*t)**.51)*(1.-.696*smooth(.66,1,t))*taper;
     for(let k=0;k<2;k++){
      pt.copy(a).addScaledVector(axis,(2*k-1)*span);
      pos.push(pt.x*.001,.045+pt.y*.001,.063+pt.z*.001);
@@ -740,7 +1220,7 @@ const GuestCast=(()=>{
  }
  function grooming(a,m){
   const base=m.onBeforeCompile,brush=a.guest==='fei'||a.guest==='hong';
-  m.customProgramCacheKey=()=> 'guest-strands'+(brush?'-flow':'');
+  m.customProgramCacheKey=()=> 'guest-strands-'+a.guest;
   m.onBeforeCompile=s=>{
    base(s);
    Object.assign(s.uniforms,{hairWave:a.hairMotion,faceMotion:a.mood,faceShape:a.shape,hairKey:a.eyeExposure});
@@ -780,12 +1260,23 @@ const GuestCast=(()=>{
      #include <opaque_fragment>`);
    if(brush)s.fragmentShader=s.fragmentShader
     .replace('outgoingLight*=.692;','outgoingLight*=.93;')
-    .replace('vec3(.008,.0069,.006)','vec3(.011,.0099,.0091)')
+    .replace('vec3(.008,.0069,.006)',a.guest==='hong'?'vec3(.023,.015,.0091)':'vec3(.018,.0139,.0163)')
     .replace('diffuseColor.a*=shade*line;',`
      float linePhase=vMapUv.x*741.+vMapUv.y*1.467;
      float dye=.74+.166*cos(linePhase*1.379)+.113*cos(linePhase*3.679-.153*cos(linePhase*.773));
-     diffuseColor.a*=shade*sqrt(line)*.86;
+     diffuseColor.a*=shade*sqrt(line)*mix(.37,.92,smoothstep(.038,.171,vMapUv.y));
      diffuseColor.rgb*=dye*mix(.703,1.641,smoothstep(.0,.73,vMapUv.y));
+    `);
+    if(a.guest==='hong')s.fragmentShader=s.fragmentShader.replace('outgoingLight*=.93;',`
+      // A narrow amber sheen rolls across the highlighted bundles.
+      float wheat=smoothstep(.022,.461,vColor.r-.78*vColor.b);
+      float track=vMapUv.x*561.3+.736*sin(5.2*vMapUv.y);
+      float thin=clamp(fwidth(track),.0,1.);
+      float fibre=mix(.757+.213*cos(track)+.358*sin(track*1.93),.731,thin);
+      float ends=smoothstep(.061,.42,vMapUv.y);
+      float lightMix=.432+.568*ends;
+      vec3 gloss=vec3(.063,.037,.016)+spec*vec3(.119,.067,.036);
+      outgoingLight=outgoingLight*(.995-.047*wheat)+hairKey*gloss*wheat*lightMix*fibre;
     `);
   }
  }
@@ -807,7 +1298,7 @@ const GuestCast=(()=>{
    if(P.y < -143||P.y< -16&&P.z< -77||P.y>-15&&P.y<9&&P.z>-27||Math.abs(P.x)>80&&P.y<13)continue;
    const scalp=P.y>0||P.z<-94;
    const area=Q.subVectors(A,B).cross(R.subVectors(C,B)).length()*.5;
-   const num=Math.min(15,Math.floor(area*(scalp?(blue?.061:.008):.074)+seed()));
+   const num=Math.min(15,Math.floor(area*(scalp?(blue?.113:.058):.081)+seed()));
    for(let ii=0;ii<num;ii++){
     let u=seed(),v=seed();if(u+v>1){u=1-u;v=1-v}
     const l=1-u-v;
@@ -816,36 +1307,37 @@ const GuestCast=(()=>{
     const neck=fall+.273*ax+.267*Math.max(0,-z);
     let lip=false,density=1,tip=0;
     if(scalp){
-     const edge=(blue?68:76)-.00236*ax*ax+(blue?1.07:3.65)*Math.sin(ax*.075);
+     const edge=(blue?80.7:80)-.00236*ax*ax+(blue?1.07:3.65)*Math.sin(ax*.075);
      const line=lerp(edge,28-.26*(-z-21),smooth(5,36,-z));
      const guide=lerp(line,17,smooth(46,68,-z))-31*smooth(32,59,-z)*(1-smooth(54,78,-z))-74*smooth(96,169,-z);
      if(h<guide-2.36||ax>76&&h<19||h<(blue?29:42)||h<39&&z< -102)continue;
      density=smooth(-5,11,h-guide)*(.45+.55*smooth(19,66,h));
-     tip=(blue?2.41:1.36)*density;
+     tip=(blue?3.69:1.52)*density;
     }else{
-     if(z< -61||neck>136||ax>72||fall<12||z< -46&&fall>74)continue;
+     if(z< -61||neck>136||ax>(blue?72:75)||fall<12||z< -46&&fall>74)continue;
      const away=smooth(16,64,reach),d=fall-seam;
      const cap=seam+(blue?24.2:15+12.6*(1-smooth(3,26,ax)))-(blue?26:42)*away-32*smooth(53,81,reach);
      if(ax<29&&d<1){
       const mid=bell(ax,13,8);
       if(d> -10.9||d< -16.6||z<16||ax<3||seed()>.561+.419*mid)continue;
-      lip=true;density=blue?.52:.711;tip=.881
+      lip=true;density=blue?.52:.711;tip=.932
      }else{
-      if(d<13&&ax<27||z< -55&&fall>85||fall<cap-4.24||ax<22&&d<18&&ax>9)continue;
+      if(d<13&&ax<27||z< -55&&fall>85||fall<cap-.412||ax<22&&d<18&&ax>9)continue;
       density=smooth(-6.4,11,fall-cap)*smooth(139,116,neck);
-      tip=(blue?2.73:5.621)*density
+      tip=(blue?3.17:6.54+2.17*smooth(92,119,fall))*density
      }
     }
-    if(seed()>density+.18)continue;
+    if(seed()>density+(scalp?.129:.046))continue;
+    if(!scalp&&charts.has(key)&&z>-19&&ax<57&&fall<seam+32&&seed()<.72)continue;
     N.copy(basis[i]).multiplyScalar(l).addScaledVector(basis[j],u).addScaledVector(basis[k],v).normalize();
     if(!scalp&&N.z<-.46||!scalp&&N.y>.57)continue;
     U.crossVectors(up,N).normalize();
     if(U.lengthSq()<.01)U.set(1,0,0);
     W.crossVectors(N,U).normalize();
     const phase=seed()*6.283,twist=(seed()<.5?1:-1)*(2.64+3.93*seed());
-    const scale=.494+seed()*.612,move=tip*scale;
-    const shade=seed(),salt=!blue&&!scalp&&shade>.977;
-    color.set(salt?0x84756d:scalp?blue?0x392d2c:0x262125:blue?0x211711:0x100e0c);
+    const scale=.494+seed()*.612,move=tip*scale*(scalp?1:blue?.81:.618);
+    const shade=seed(),salt=!blue&&!scalp&&shade>.938;
+    color.set(salt?0x756961:scalp?blue?0x403433:0x393232:blue?0x271d16:0x171410);
     color.multiplyScalar(.533+seed()*1.329);
     const radius=scale*(scalp?(blue?1.303:.597):lip?.419:1.121),len=lip?1.92:scalp?1.19:3.75;
     const run=lip?Math.sign(P.x)*1.67:seed()-.5;
@@ -856,7 +1348,8 @@ const GuestCast=(()=>{
       .addScaledVector(W,-f*len+Math.cos(phase0)*radius*f)
     }
     const jaw=scalp?0:flex.getX(i)*l+flex.getX(j)*u+flex.getX(k)*v;
-    const width=(scalp?(blue?1.134:.809):lip?.31:1.337)*(.64+.61*seed());
+    const near=!scalp&&charts.has(key)?smooth(-26,1,z)*smooth(64,44,ax)*smooth(116,91,fall):0;
+    const width=(scalp?(blue?1.291:.831):lip?.253:.841)*(.64+.61*seed())*(1.-.68*near);
     lock(curve,width,color,seed()<.697?0:1,N,jaw)
    }
   }
@@ -960,7 +1453,7 @@ const GuestCast=(()=>{
  function sweepHair(key,entry,spec){
   const lady=key==='fei',r=random(lady?77131:57997);
   const {lock,bake}=comb(key),{cap,skin,crest,high}=hairline(entry,spec);
-  const shade=new T.Color(),dark=lady?0x211923:0x1a1618;
+  const shade=new T.Color(),dark=lady?0x211923:0x291b19;
   const shell=envelope(entry.geom.hair);
   function sweep(points,width,layer,ink,parts=14,flutter=.192,hug=false,loft=3.4){
    const spline=new T.CatmullRomCurve3(points,false,'centripetal');
@@ -972,18 +1465,33 @@ const GuestCast=(()=>{
     shell(pt,lift+end*(lady?-1.471:.461),rise*(.985-.047*end));
     if(lady&&pt.y>91){
      const top=high(pt.x);
-     if(top>81)pt.y=Math.min(pt.y,top+.72+.513*Math.sin(pt.x*.28)+.336*Math.cos(pt.z*.227))
+     if(top>81)pt.y=Math.min(pt.y,top+.48+.314*Math.sin(pt.x*.28)+.247*Math.cos(pt.z*.227))
     }
     if(pt.y>0&&pt.z> -29&&i<cut.length*.653){
      const z=Math.max(skin(pt.x,pt.y)+.387,cap(pt.x,pt.y)+.741);
      if(z>pt.z&&z-pt.z<18)pt.z+=smooth(.69,.291,i/parts)*(z-pt.z)
     }
    }
+   // Guide paths are resampled on the cap. Fair their tangents before
+   // building ribbon normals so light can travel continuously round a bend.
+   if(charts.has(key)&&cut.length>8){
+    const previous=new V(),point=new V(),middle=new V();
+    for(let pass=0;pass<2;pass++){
+     previous.copy(cut[0]);
+     for(let j=1;j<cut.length-1;j++){
+      point.copy(cut[j]);
+      middle.copy(previous).lerp(cut[j+1],.5);
+      const f=smooth(32,67,point.y)*smooth(-152,-78,point.z);
+      cut[j].lerp(middle,.586*f);
+      previous.copy(point)
+     }
+    }
+   }
    lock(cut,width,shade.set(ink).multiplyScalar(.708+.552*r()),layer,null,0,0,flutter)
   }
   // Lift at the root, an off-centre part, then a precise sweep over the
   // temple. Fine split tips trace the edge of the cut at grazing angles.
-  const count=lady?138:149;
+  const count=lady?151:164;
   for(let j=0;j<count;j++){
    const f=(j+r()*.912)/count,x=125*f-62.5;
    const A=crest(x),a=Math.abs(x)/63;
@@ -999,7 +1507,7 @@ const GuestCast=(()=>{
     const dst=x+(.914+Math.abs(p))*k*15.62;
     const lift=3.72+2.73*(1.-a)+.97*crestLift+1.83*p;
     const path=[
-     A.clone().add(new V(-5.67*k,-2.47-r()*4.72,-1.391)),
+     A.clone().add(new V(-2.79*k,-1.69-r()*3.13,-1.017)),
      new V(x+1.92*k,A.y+5.13,A.z+2.54+2.41*r()),
      new V(x+11.37*k,A.y+.348*h,A.z-3.12+p*6),
      new V(dst,A.y+.77*h+lift*.091,A.z-22.61+p*9.24),
@@ -1007,7 +1515,7 @@ const GuestCast=(()=>{
      new V(x*.89+k*12,high(dst)-4.38,-122.27),
      new V(x*.61+k*9,high(dst)-41.7,-167.7)
     ];
-    sweep(path,(1.62+2.37*r())*split,fly?2:1,shine?0x57434e:dark,16,.025,true,lift)
+    sweep(path,(1.34+2.07*r())*split,fly?2:1,shine?0x57434e:dark,16,.025,true,lift)
    }else{
     const w=3.17+3.72*r();
     const swoop=23.1*k+11.63*Math.sin(x*.056-.437)+p*6.67;
@@ -1022,7 +1530,7 @@ const GuestCast=(()=>{
      new V(apex-11.82*k,high(apex)+lift-15.-21.*r(),-77.47+p*31.),
      new V(apex*.78-13.,high(apex)-26.23-r()*27.,-134.)
     ];
-    sweep(path,w*(fly?.213:.562),fly?2:1,shine?0x744d39:j%7?0x261b1b:0x4f3727,16,.18,true,lift)
+    sweep(path,w*(fly?.213:.562),fly?2:1,shine?0x966237:j%7?0x322320:0x6b4327,16,.18,true,lift)
    }
   }
   for(const side of [-1,1]){
@@ -1045,6 +1553,27 @@ const GuestCast=(()=>{
     const lift=1.71+(lady?3.:6.)*r()+2.31*Math.sin(t*11.);
     sweep(path,2.986+1.913*r(),j%2?1:0,j%5?dark:lady?0x352634:0x412e26,14,.132,true,lift)
    }
+   // Feathered ends at the sideburn and a second layer combed back
+   // over the ear. These actually stand off the scalp in three dimensions.
+   if(charts.has(key))for(let j=0;j<48;j++){
+    const q=(j+.18+r()*.66)/48,f=(r()-.5)*4.24;
+    const left=side*(lady?75.3:74.8);
+    const fly=j%4===0,kind=fly?2:j%2;
+    const base=side*(lady?61.9:60.4);
+    const h=(lady?45.7:40.3)+q*13.83+f;
+    const end=(lady?2.3:-7.3)-13.61*q+f;
+    const x=left+side*(.73*Math.cos(j*.377)+f*.4);
+    const path=[
+     new V(base-side*(3.53+3.9*q),h+17.41,4.36-11.82*q),
+     new V(base+side*(1.88+2.63*q),h-3.32,-3.12-10.47*q),
+     new V(x-side*2.13,h*.631,-13.74-13.16*q),
+     new V(x+side*.76,h*.331,-22.03-21.12*q),
+     new V(x+side*(.27-1.13*q),end+11.1,-33.82-24.2*q),
+     new V(x-side*1.63,end-3.62,-47.11-15.34*q),
+     new V(x-side*4.87,end-7.93,-58.24-11.47*q)
+    ];
+    sweep(path,fly?.539:1.33+1.57*r(),kind,j%8?dark:lady?0x3b2c32:0x51372e,12,.076)
+   }
    for(let j=0;j<26;j++){
     const h=19.+r()*18.,x=side*((lady?68.:70.)+r()*4.731),t=r();
     sweep([new V(x*.83,h+32.,-19.6),new V(x,h+5.31,-31.+7.*t),new V(x+side*2.3,18.4,-37.+4.*t),
@@ -1065,6 +1594,238 @@ const GuestCast=(()=>{
     new V(lerp(x,end,.433),A.y-.97,Math.max(A.z+4.84,z+6.76)),
     new V(end,tip,z+.96)
    ],3.262-1.43*f,j%3?1:2,j%5?0x2b1d1a:0x63442e,17,.37)
+  }
+  // Break up the rigid silhouette of the cut. Trace each bundle on a
+  // different meridian of this cap, then separate its lifted tips. The
+  // warm streaks follow the forward sweep on the right of the part.
+  if(charts.has(key)){
+   function tuft(azimuth,elevation,lift){
+    const a=azimuth*PI/180,b=elevation*PI/180,h=Math.cos(b);
+    const point=new V(82*h*Math.sin(a),9+110*Math.sin(b),-89+107*h*Math.cos(a));
+    return shell(point,lift,1)
+   }
+   if(!lady){
+    // Offset along the crown rather than stacking all roots at one point.
+    // Several small groups share a bend but diverge before reaching the tip.
+    // Continue the hair into the occipital area behind the ears.
+    for(let side of [-1,1]){
+     for(let i=0;i<54;i++){
+      const k=(i%27)/26;
+      const pass=i>26;
+      const a=side*(32+115*k+2.82*r()),d=r()*7.48;
+      const h=3.41+2.978*Math.sin(18.37*k+.12)+2.37*r();
+      const path=[
+       tuft(a-27.4*side,68.7+3.2*r(),-2.64),
+       tuft(a-15.2*side,66.42+d,h),
+       tuft(a-3.88*side,52.47+d,h+.638),
+       tuft(a+4.6*side,39.42+d,h+.841),
+       tuft(a+9.87*side,26.36+d,h*.84),
+       tuft(a+14.84*side,14.78+d,h*.63),
+       tuft(a+18.36*side,9.63+d,.672)
+      ];
+      const tint=k>.36?(pass?0x72492f:0x4a3125):(side===1?0x624329:0x402918);
+      sweep(path,pass?.88+r()*.726:1.644+r()*1.942,pass?2:0,tint,14,.327)
+     }
+    }
+    for(let n=0;n<16;n++){
+     const side=n>5?1:-1;
+     const u=side>0?(n-6)/9:n/5;
+     const a=side*(13+65*u),hang=r()*14.341;
+     const h=4.149+3.929*Math.sin(n*.814);
+     const angle=53.746+16.4*u+hang*.42;
+     const end=19.437-16.14*u+6.18*r();
+     const rot=side*(16.319+14.97*u+4.3*r());
+     for(let j=0;j<8;j++){
+      const drift=(r()-.5)*7.489,t=r()*4.327;
+      const k=drift*.791;
+      const b=(a-rot*.344)+drift;
+      const e=a+side*4.08+6.1*(r()-.5);
+      const color=side>0&&n%4===3?0xc49362:side>0&&n%4===1?0x704828:side<0?0x37241a:0x885433;
+      let path=[
+       tuft(b*.31-9,angle+7.218,-4.58),
+       tuft(b*.516-3,angle+4.614,7.089+t+k),
+       tuft(b*.812,angle-3.1,h+7.46+t+k),
+       tuft(b+(a-b)*.465,angle-14.79+k,h+10.237+t),
+       tuft(e+drift,lerp(angle,end,.47),h+9.738+k),
+       tuft(e,lerp(angle,end,.726)+drift,h+5.213+t),
+       tuft(e-4.947*side,end+3.323+drift,h*.374+3.484+t),
+       tuft(e-6.12*side,end-1.22+k,1.41)
+      ];
+      if(j>5){
+       path[5].x+=side*4.27;
+       path[6].x+=side*6.77;path[6].y-=4.91;
+       path[7].x+=side*(8.93+t*2.53);path[7].y-=8.18;
+      }
+      sweep(path,j>5?.482+r()*.468:1.492+1.544*r(),j>5?2:j%2,color,14,.632)
+     }
+    }
+    // A broken quiff. Follow each parted lock up from the front edge
+    // first, then divide it into lighter wisps above the crown and brow.
+    // The last points curl away from the scalp instead of hugging a dome.
+    for(let bundle=0;bundle<24;bundle++){
+     const side=bundle<9?-1:1;
+     const t=side<0?bundle/8:(bundle-9)/14;
+     const f=side*(5+68*t),a=f*.69-8.7;
+     const crest=7.257+3.749*Math.sin(1.417*bundle)+3.817*r();
+     const flow=side*(6.+8.3*t+r()*6.);
+     const lift=2.59+5.2*r()+4.01*Math.sin(1.47*bundle);
+     const light=side>0&&(bundle===11||bundle===13||bundle===14||bundle===18||bundle===20||bundle===22);
+     for(let j=0;j<9;j++){
+      const w=r()-.5,v=r()-.5,b=r()-.5;
+      const shift=w*(5.8+5.6*t);
+      const p=a+shift,end=f+shift+v*4;
+      const high=lift+4.8*b;
+      const az=47+7.1*t+2.87*w;
+      const arc=crest+2.215*w;
+      const A=tuft(p-flow*.895,az+19.1,1.617);
+      const B=tuft(p-flow*.581,az+17.62,arc*.46);
+      const C=tuft(p-4.37,az+9.8,arc);
+      const D=tuft(p+flow*.28,az,arc*.97);
+      const E=tuft(lerp(p,end,.757),az-8.7,arc*.784);
+      const F=tuft(end,az-18.619+high,arc*.481);
+      const G=tuft(end+v*4,az-24.8+high+4.71*w,arc*.217);
+      const H=G.clone().sub(F).multiplyScalar(.711).add(G);
+      H.y+=v*7.6;H.x+=side*(j===8?10.:3.)*r();
+      H.z+=3.41*b;
+      const shade=j===8||j===6;
+      const hue=light?(shade?0xebbd7a:j===1?0x70401d:0xb97a42):
+       side>0?(j%2?0x90603b:0x422918):bundle%3===1?0x6e4023:0x38251b;
+      sweep([A,B,C,D,E,F,G,H],shade?.39+.41*r():1.27+1.05*r(),shade?2:j%2,hue,16,.389);
+     }
+    }
+    // Split the crown in small locks that follow the same tangent field
+    // over the top and toward the nape, with a softer shadow underneath.
+    for(let i=0;i<68;i++){
+     const side=i%2?1:-1;
+     const u=(i>>1)/33,az=side*(52.86+126.731*u);
+     const scale=2.261+1.39*Math.sin(u*34.376+side)+1.36*r();
+     const swing=4.21*Math.cos(26.645*u+side)+2.634*r();
+     for(let j=0;j<3;j++){
+      let a=az+1.63*(j-1)+1.244*r(),d=scale+j*.713;
+      let path=[
+       tuft(a-side*46.71,78.3,-1.91),
+       tuft(a-side*21.463,72.54,1.461+swing*.139),
+       tuft(a-side*13.728,63.921+swing,d),
+       tuft(a-side*6.973,53.148+swing,d*1.186),
+       tuft(a+side*2.481,41.761+swing,d*.996),
+       tuft(a+side*5.679,28.642+swing*.71,d*1.189),
+       tuft(a+side*9.127,16.696,d*.762),
+       tuft(a+side*10.36,5.342,-.511)
+      ];
+      const tint=j===2?(side>0&&u<.44?0x865631:0x5d4431):(u<.49?0x4e3524:0x362521);
+      sweep(path,j===2?.573+r()*.567:1.32+1.053*r(),j%3,tint,14,.31)
+     }
+    }
+    // The tips break the contour at the top of the part.
+    for(let j=0;j<37;j++){
+     let i=j%5,t=(r()-.5)*6.8;
+     let a=-18+i*11+t;
+     let lo=tuft(a-12,58.41,3.94);
+     let hi=tuft(a+15,71.66,7.7+1.414*i+t*.553);
+     let curl=hi.clone();curl.y+=2.64+t;curl.x+=11-6.1*i-t*2;curl.z+=3.62*t;
+     let end=curl.clone().add(new V(3.8-i*3,-2.3+2*r(),9.57+3*t));
+     sweep([lo,tuft(a,66.,6.967),hi,curl,end],.656+.911*r(),j%3,i>2?0x81522c:0x41291d,11,.42);
+    }
+    for(let n=0;n<121;n++){
+     const i=n%17,pass=Math.floor(n/17);
+     const side=i<6?-1:1;
+     const k=side<0?i/5:(i-6)/10;
+     const fan=side*(13.81+68*k),drift=side*(r()-.5)*8.1;
+     const fly=pass===5||pass>6;
+     const root=54.9+13.3*k+2.86*Math.cos(1.326*i);
+     const top=5.53+2.89*Math.sin(2.73*i+.1)+r()*2.43+(fly?1.74:0.);
+     const run=(r()-.49)*3.9;
+     const tail=side>0?(.92-k)**2*8.4:3.71;
+     const points=[
+      tuft(.14*fan-13.,root+8.+run,-4.9),
+      tuft(.21*fan-12.+drift,root+1.7+run,top*.69),
+      tuft(.46*fan-5.+drift,root-3.9+run,top),
+      tuft(.72*fan-1.+drift,root-11.9+run,top*.848),
+      tuft(.95*fan+drift,34.-1.7*k+tail+run,top*.931),
+      tuft(fan+2.*side+.92*drift,25.2-9.81*k+tail+run,top*.687),
+      tuft(fan+.73*drift+.7*side,19.1-15.3*k+tail+run,top*.193)
+     ];
+     // Shorter strands around the part stop at the brow-facing roots.
+     if(k<.104){
+      const e=crest((side>0?1.:.91)*side*(21.+55.*k+drift*.646));
+      if(e.y>32&&e.y<94&&e.z>-47)points[6].lerp(e.add(new V(side*1.94,-5.-r()*12.,.87)),.531)
+     }
+     const warm=side>0;
+     const light=warm&&k>.163&&(pass===3||pass===5||pass===6&&i%4===2||pass===2&&i%3===2);
+     const dye=light?(pass===3?0x915f36:0xb07c47):warm&&pass%2?0x77472a:side<0&&pass===3?0x62412e:0x412e22;
+     sweep(points,fly?.639+r()*.622:1.61+r()*1.426,pass===5?2:i%2,dye,16,.23)
+    }
+   }
+   if(lady){
+    // Sweep a thin outer layer over the part. Its fine lines follow
+    // the scalp right over the crown, including in a high camera view.
+    for(let j=0;j<84;j++){
+     const u=(j+r()*.817)/84,side=u<.481?-1:1;
+     const f=Math.abs(u-.481)*1.829,delta=(r()-.5)*2.71;
+     const x=3.14+54.*f*side;
+     const A=crest(x),ht=high(x);
+     if(A.y<17||A.y>101||A.z< -48||ht<60)continue;
+     const rise=1.149+.597*Math.cos(27.3*u)+.714*r();
+     const path=[
+      A.clone().add(new V(-side*.62,1.17,-1.69)),
+      A.clone().add(new V(side*(1.9+delta),10.72,2.35)),
+      tuft(side*(10.+48.*f),45.-9.*f+delta,rise),
+      tuft(side*(17.+53.*f),56.1-5.36*f+delta,1.53*rise),
+      tuft(side*(36.+48.*f),67.-10.*f+delta,1.41*rise),
+      tuft(side*(81.+21.*f),77.-17.4*f+delta,1.23*rise),
+      tuft(side*(139.-11.*f),63.-14.*f+delta,rise),
+      tuft(side*(161.-24.*f),47.1-15.*f+delta,-1.)
+     ];
+     sweep(path,j%4?1.37+1.041*r():.646,j%3,j%7?0x211920:0x3c2d38,16,.039)
+    }
+   }
+   // Fine arcs from the hairline into the temple make the transition
+   // from the photographed roots to the three-dimensional locks gradual.
+   for(const side of [-1,1])for(let j=0;j<53;j++){
+    const t=(j+r()*.79)/53;
+    const start=(lady?21.71:32.87)+(lady?42.1:31.4)*t;
+    const A=crest(side*start);
+    if(A.y<1||A.y>104||A.z< -63)continue;
+    const p=(r()-.5)*4.27,fly=j%3===0;
+    const arc=4.8+4.37*r(),bend=2.24+r()*3.14;
+    const x=A.x-side*(1.63+2.26*r()),y=A.y-arc;
+    const z=skin(x,y);
+    const path=[
+     new V(x,y,z>-48?z+.73:A.z-1.76),
+     new V(A.x-side*.7,A.y-2.26,A.z+1.42),
+     A.clone().add(new V(side*3.97,1.61+p,2.19)),
+     A.clone().add(new V(side*(8.4+bend),5.68+p,-2.26-bend)),
+     tuft(side*(49.+24.*t),33.-12.3*t+p,bend),
+     tuft(side*(64.+25.*t),31.-11.4*t+p,bend*.69),
+     tuft(side*(82.+24.*t),27.-7.6*t+p,.71)
+    ];
+    sweep(path,fly?.397+r()*.362:.87+r()*.963,j%3,fly?lady?0x40323e:0x44332a:dark,12,.047,true,1.4+r())
+   }
+   if(!lady){
+    // Secondary locks overlap the high temple, falling diagonally
+    // across the brushed-back layer. These are finer at the ends.
+    for(let j=0;j<72;j++){
+     const u=(j%9)/8,t=r()-.5,film=Math.floor(j/9);
+     const fly=film===5||film===7;
+     const route=41.3+45.1*u+4.86*t;
+     const up=6.45+1.236*Math.sin(8.731*u)+2.87*t-1.43*u;
+     const crown=42.6+9.2*u+3.7*t;
+     const lift=1.64*film/7;
+     const fall=23.9+2.13*Math.cos(u*8.7+.71)-10.61*u;
+     const path=[
+      tuft(-4.+.134*route,crown+9.6,1.7+lift),
+      tuft(.169*route,crown+4.,6.2+lift),
+      tuft(.457*route,crown,up+lift),
+      tuft(.754*route,crown-9.6,up*1.287+lift),
+      tuft(.917*route,fall+9.3,up*1.464+lift),
+      tuft(route+3.15,fall-.38+2.*t,up*1.36+lift),
+      tuft(route+3.64+5.37*t,fall-9.6+4.*t,up*.957),
+      tuft(route+1.37+7.7*t,fall-16.8+3.*t,1.34)
+     ];
+     const hue=film===4?0xad7745:fly?0xb57844:film%2?0x714832:0x422c23;
+     sweep(path,fly?.471+r()*.432:1.173+r()*1.66,fly?2:j%2,hue,17,.197)
+    }
+   }
   }
   entry.parts.push(bake())
  }
@@ -1555,7 +2316,8 @@ const GuestCast=(()=>{
  async function setup(w){
   // Hosts and their source arrays remain pristine. Guest resources are
   // constructed lazily, once for each identity actually used in this scene.
-  for(const id of Object.keys(configs))if(!w.models.get(GuestIdentity.resolve(id)))throw Error('Missing head base for '+id)
+  for(const id of Object.keys(configs))if(!w.models.get(GuestIdentity.resolve(id)))throw Error('Missing head base for '+id);
+  await plates()
  }
  function dress(a){
   const key=a.guest,cfg=configs[key];if(!cfg)return;
@@ -1567,7 +2329,8 @@ const GuestCast=(()=>{
   for(const o of a.portrait.children.slice()){
    if(!o.material||o.name==='Race / trim')continue;
    const type=o.material.userData.locks?'locks':Expressions.kind(o.material);
-   if(geom[type])o.geometry=geom[type];
+   if(type==='brow'&&charts.has(key))o.removeFromParent();
+   else if(geom[type])o.geometry=geom[type];
    else if(type==='hair'||type==='locks')o.removeFromParent()
   }
   if(key==='fei')evening(a,entry);
@@ -1588,6 +2351,40 @@ const GuestCast=(()=>{
    if(copy.name==='Ear drop')(a.earDrops??=[]).push(copy)
   }
  }
+ // A raised brow moves the skin above the socket more than the lid margin.
+ // Evaluate the same falloff at each eyelash root so a raised brow, squint
+ // or grin cannot open a strip of sclera above or below the lash line.
+ const browLift=key=>key==='zhan'?'.00379':key==='ku'?'.00238':key==='fei'?'.0013':'0.';
+ function followLids(s,type,key){
+  const extra=browLift(key);
+  const ramp=y=>'( .069+.931*smoothstep(.00038,.01147,'+y+'))';
+  if(type==='face'){
+   s.vertexShader=s.vertexShader
+    .replace('float lid=(1.-smoothstep(.004,.013,abs(fp.y)))','float lid=(1.-smoothstep(.00587,.014,abs(fp.y)))')
+    .replace('float brow=(1.-smoothstep(.008,.021,abs(fp.y-.013)))*eyeZone;',`
+     float brow=(1.-smoothstep(.008,.021,abs(fp.y-.013)))*eyeZone*${ramp('fp.y')};`)
+    .replace('lowerEye*.00107','lowerEye*.000747');
+  }else if(type==='lash'){
+   s.vertexShader=s.vertexShader
+    .replace('float follow=arc*(1.-smoothstep(.004,.013,abs(lashRoot.y)))*smoothstep(-.012,.009,lashRoot.z);',`
+     float socket=smoothstep(-.012,.009,lashRoot.z)*arc;
+     float follow=(1.-smoothstep(.00587,.014,abs(lashRoot.y)))*socket;
+     float lowerEye=(1.-smoothstep(.0,.0069,abs(lashRoot.y+.004)))*socket;
+     float brow=(1.-smoothstep(.008,.021,abs(lashRoot.y-.013)))*socket*${ramp('lashRoot.y')};
+     float up=expression.w+liftSide*.49,grin=expression.z*(1.+.44*liftSide);
+     float lift=.00245*up*(1.+.263*sign(lashRoot.x))+${extra}*(expression.w-.24);
+     transformed.y+=brow*(1.-blink)*lift;
+     float cheek=(1.-smoothstep(.009,.034,abs(lashRoot.y+.033)))*smoothstep(-.012,.009,lashRoot.z);
+     cheek*=1.-smoothstep(.014,.033,abs(abs(lashRoot.x)-.038));
+     float joy=smoothstep(.31,.818,expression.z)*smoothstep(.019,.381,expression.y);
+     transformed.y+=(.00332*grin+.00063*diction.z*(1.+.41*sideSign)+${key==='hong'?'0.':'.00177'}*joy)*cheek;
+     transformed.z+=(.00134*grin+.000434*expression.y)*cheek;
+    `)
+    .replace('lidTravel+expression.z*.00054','lidTravel+grin*.00054')
+    .replace('transformed.y+=.00107*expression.z*(1.-blink)*follow*(1.-smoothstep(.0,.0069,abs(lashRoot.y+.004)))-.000293*blink*arc;',
+     'transformed.y+=.000747*grin*(1.-blink)*lowerEye-.000293*blink*socket;');
+  }
+ }
  function surface(a,m){
   const key=a.guest,cfg=configs[key];if(!cfg)return;
   const type=Expressions.kind(m),data=m.userData;
@@ -1602,26 +2399,73 @@ const GuestCast=(()=>{
   if(!type&&!ball&&!suit&&!data.training&&!data.satin&&!boots&&!kicks&&!baseKit)return;
   const before=m.onBeforeCompile,original=m.customProgramCacheKey;
   m.customProgramCacheKey=()=>original.call(m)+'.guest.'+key;
-  if(type==='enamel')m.color.set(0xcdbfad);
+  if(type==='enamel')m.color.set(charts.has(key)?0xc5b9ad:0xcdbfad);
   if(type==='hair'){
    const fei=key==='fei';
-   m.color.set(fei?0x373443:0x6a5347);m.roughness=.801;m.alphaTest=.119;
+   m.color.set(fei?0x39343c:0x846045);m.roughness=.743;m.alphaTest=.119;
   }
   m.onBeforeCompile=s=>{
    before.call(m,s);
+   if(charts.has(key))followLids(s,type,key);
    if(type==='eyes'){
     s.uniforms.irisTone.value.set(...cfg.iris);
     s.fragmentShader=s.fragmentShader
-     .replace('(.3+.401*brightness)','(.228+.328*brightness)')
-     .replace('shine*.948+second*.618+bounce*.084','shine*.673+second*.379+bounce*.059')
-     .replace('float r=length(ep);',key==='fei'?'float r=length(ep)*.955;':'float r=length(ep)*1.059;');
+     .replace('(.3+.401*brightness)','(.248+.389*brightness)')
+     .replace('max(box.x,box.y)+.164*length(box)','length(box)*1.189')
+     .replace('shine*.948+second*.618+bounce*.084','shine*.673+second*.281+bounce*.051')
+     .replace('float r=length(ep);',`float r=length(ep)*${key==='fei'?'.982':key==='ku'?'1.128':key==='hong'?'1.117':'1.083'};`);
+    if(charts.has(key)){
+     s.uniforms.realGaze={value:charts.get(key)};
+     s.fragmentShader=s.fragmentShader.replace('dimensions.x-manner.z','dimensions.x-'+(key==='hong'?'.686*manner.z+.000422':key==='ku'?'.586*manner.z+.000291':key==='zhan'?'.549*manner.z+.00028':'.872*manner.z+.000057'));
+     s.fragmentShader='uniform sampler2D realGaze;\n'+s.fragmentShader.replace('outgoingLight=(bulb+coating*(1.-blink))*eyeGain;',`
+      vec2 gazeUV=vec2(.5+.25*eyeSide,36./712.)+ep*vec2(5000./576.,5000./712.);
+      vec4 corneaColor=texture2D(realGaze,gazeUV);
+      float area=clamp(corneaColor.a,0.,1.)*(1.-smoothstep(.008,.014,length(q)));
+      area*=1.-smoothstep(.0059,.00718,abs(ep.y));
+      vec3 globus=mix(sclera*1.016,corneaColor.rgb,area*.116);
+      vec3 pigment=mix(pupilColor,corneaColor.rgb*vec3(.861,.734,.626),.389*area);
+      pigment*=${key==='fei'?'.214':key==='hong'?'.521':key==='ku'?'1.061':'.627'};
+      pigment=mix(pigment,vec3(.0023,.0016,.00119),pupil*.913);
+      pigment*=1.-.398*smoothstep(.00531,.00689,r);
+      float rimLight=1.-smoothstep(.00008,.00115+aa,abs(ep.y+.0046));
+      pigment+=rimLight*ridge*haze*vec3(.029,.02,.014);
+      bulb=mix(globus,pigment,iris)*(1.-.687*shadow)*(1.-.311*limbus);
+      vec2 reflected=(cornea-vec2(-.00149,.00131))*vec2(851.,935.);
+      float glow=exp(-dot(reflected,reflected))*.079;
+      vec3 polish=coating*.559+vec3(.859,.948,1.)*glow;
+      outgoingLight=(bulb+polish*(1.-blink))*eyeGain;`)
+    }
    }
-   if(type==='enamel')s.fragmentShader=s.fragmentShader
-    .replace('float light=smoothstep(.102,.566,expression.y);','float light=smoothstep(.067,.392,expression.y);')
-    .replace('float key=.45+.74*crown;','float key=.578+.707*crown;');
+   if(type==='enamel'){
+    s.fragmentShader=s.fragmentShader
+     .replace('float light=smoothstep(.102,.566,expression.y);','float light=smoothstep(.067,.392,expression.y);')
+     .replace('float key=.45+.74*crown;','float key=.481+.654*crown;');
+    if(charts.has(key)){
+     s.vertexShader='attribute vec3 crownAxis;varying vec3 contour;\n'+s.vertexShader
+      .replace('lowerRow=lowerTeeth;', 'contour=crownAxis;lowerRow=lowerTeeth;')
+      .replace('float a=lowerTeeth*','float a=lowerTeeth*(1.-.746*smoothstep(.48,.86,expression.z))*');
+     s.fragmentShader='varying vec3 contour;\n'+s.fragmentShader
+      .replace('(1.-lowerRow*.602)','(1.-lowerRow*.397)')
+      .replace('#include <opaque_fragment>',`
+       float toothEdge=smoothstep(.53,1.,abs(contour.x));
+       float contact=smoothstep(.771,1.,abs(contour.x));
+       float thin=smoothstep(.8,1.,contour.y);
+       outgoingLight*=vec3(1.,.989,.981)*(.982+.054*contour.z-.176*toothEdge-.136*contact-.079*thin);
+       outgoingLight+=eyeGain*vec3(.0083,.0079,.0081)*thin*(1.-toothEdge);
+       #include <opaque_fragment>`)
+    }
+   }
    if(type==='lash')s.fragmentShader=s.fragmentShader
     .replace('vec3(.006,.004,.004)','vec3(.001,.0008,.0007)')
     .replace('#include <alphatest_fragment>','diffuseColor.rgb*=.694;\n#include <alphatest_fragment>');
+   if(type==='lash'&&charts.has(key)){
+    const opacity=key==='fei'?'.233':key==='hong'?'.636':'.796';
+    s.vertexShader='varying float waterLine;\n'+s.vertexShader
+     .replace('float tip=fp.y-lashRoot.y;','float tip=fp.y-lashRoot.y;waterLine=smoothstep(.0007,.0048,-lashRoot.y);');
+    s.fragmentShader='varying float waterLine;\n'+s.fragmentShader
+     .replace('diffuseColor.rgb*=.694;',`diffuseColor.a*=1.-${opacity}*waterLine;diffuseColor.rgb*=.727;`)
+     .replace('vec3(.001,.0008,.0007)','(vec3(.001,.0008,.0007)+vec3(.043,.026,.017)*waterLine)')
+   }
    if(type==='brow'){
     s.uniforms.density.value*=key==='fei'?.798:key==='ku'?.481:key==='zhan'?.61:1.041;
     s.fragmentShader=s.fragmentShader.replace('diffuseColor.a*=1.+fibers*.083*textureFade;',`
@@ -1632,8 +2476,43 @@ const GuestCast=(()=>{
       diffuseColor.a*=1.-.59*smoothstep(.843,.973,along);
      `)
    }
-   if(type==='hair'&&s.uniforms.sheenGain)s.uniforms.sheenGain.value*=.384;
-   if(type==='face')facePaint(s,key,cfg);
+   if(type==='hair'&&s.uniforms.sheenGain)s.uniforms.sheenGain.value*=key==='hong'?.827:.639;
+   if(type==='hair' && key==='hong' && charts.has(key)){
+    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+     float sideSweep=smoothstep(-.011,.044,restPoint.x)*smoothstep(.012,.067,restPoint.y);
+     float fallOff=smoothstep(-.139,-.032,restPoint.z);
+     float drift=restPoint.x+restPoint.y*.319+restPoint.z*.062;
+     float strands=cos(drift*878.+.766*sin(restPoint.y*74.));
+     float coarse=.807+.194*sin(drift*236.)+.207*strands*(1.-smoothstep(.7,3.31,fwidth(drift)*878.));
+     float band=sideSweep*fallOff*coarse;
+     // Carry the warm streaks from the raised forelock through the side
+     // layers. Bend the direction field around the crown toward the nape.
+     vec3 combPos=restPoint*1000.;
+     float sWidth=abs(combPos.x);
+     float occiput=smoothstep(62.,169.,-combPos.z);
+     float templeMix=smoothstep(14.,67.,sWidth)*smoothstep(1.,74.,-combPos.z);
+     float depth=mix(templeMix,.68+templeMix*.32,occiput);
+     float topBand=smoothstep(-26.,53.,combPos.y);
+     float t=combPos.y-.65*combPos.z+.11*combPos.x;
+     t-=.00253*pow(abs(combPos.z+64.),2.);
+     t+=5.4*sin(.036*combPos.z+.013*combPos.y)+2.1*cos(.043*combPos.x+.019*combPos.z);
+     float rearS=combPos.x+.19*combPos.z+.088*combPos.y;
+     float crownBack=smoothstep(94.,165.,-combPos.z);
+     float m=sin(.48*t+.22*cos(.41*t))*.241+.227*sin(.773*t+2.58)
+      +.197*cos(1.184*t-.78)+.187*cos(2.414*t+1.029);
+     float fiber=sin(4.361*t+.412*sin(1.07*t))*.141+.197*cos(2.648*t-.43);
+     float arc=cos(.686*rearS+.288*sin(combPos.y*.071))*.097;
+     float soft=1.-smoothstep(.26,1.59,fwidth(t));
+     float vertical=sin(.826*rearS+.061*combPos.y+.828*cos(.042*combPos.y))*.198;
+     vertical+=.166*cos(1.874*rearS+4.217*sin(.093*rearS))+.081*sin(2.994*rearS);
+     float rearTexture=mix((1.+m*.694+fiber*soft+arc)*(.812+.188*sin(.176*t+.287)),.862+vertical,crownBack);
+     float shineGain=(.329+.671*topBand)*depth;
+     outgoingLight*=mix(vec3(1.),vec3(1.09,.927,.721),shineGain);
+     outgoingLight+=eyeGain*shineGain*rearTexture*vec3(.034,.0157,.0068);
+     outgoingLight+=eyeGain*band*vec3(.039,.016,.0066);
+     #include <opaque_fragment>`)
+   }
+   if(type==='face'){facePaint(s,key,cfg);projection(s,key)}
    if(data.training&&s.uniforms.baseTone)s.uniforms.baseTone={value:s.uniforms.baseTone.value.clone().multiply(new T.Color(...cfg.tone))};
    if(baseKit){
     const hand=Wardrobe.materials.get(a.fit+'-hands').color;
@@ -1651,7 +2530,7 @@ const GuestCast=(()=>{
  // A real, lit upper row appears behind the lips on a full smile.
  // Speech remains free to open the jaw further at any point in the pose.
  function expression(a){
-  const key=a.guest,table=key==='ku'?[.549,.807,.651]:key==='zhan'?[.511,.827,.677]:key==='fei'?[.637,.91,.628]:null;
+  const key=a.guest,table=key==='ku'?[.515,.701,.699]:key==='zhan'?[.538,.739,.861]:key==='fei'?[.643,.89,.755]:null;
   if(!table||!a.mood||!a.teeth)return;
   if(a.earDrops)for(const o of a.earDrops){
    const v=a.hairMotion.value;
@@ -1659,7 +2538,8 @@ const GuestCast=(()=>{
    o.rotation.z=1.41*v.x+.017*Math.sin((a.elapsed||0)*2.34+Math.sign(o.position.x))
   }
   const m=a.mood.value,f=smooth(table[0],table[1],m.z)*(1.-.869*a.manner.value.y);
-  m.y=Math.max(m.y,table[2]*f);
+  // Existing speech tracks own the jaw, including full consonant closure.
+  if(!a.note?.track||a.talk>=a.note.time)m.y=Math.max(m.y,table[2]*f);
   if(!a.simple&&m.y>.031)a.teeth.visible=true
  }
  return {setup,dress,surface,expression}

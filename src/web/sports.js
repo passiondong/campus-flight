@@ -29,7 +29,7 @@ function courtPanels(){
  const all=[];
  const typical={basketball:[31.8,18.1],tennis:[36,18.1],volleyball:[24,15.3],badminton:[17,8.6],beachvolleyball:[24.2,14.8],netball:[32,16],table_tennis:[13.8,7.6]};
  for(let [kind,ps,s,r,n,A] of D.areas){
-  if(kind!=='pitch'||!typical[s]||r.length<4||A<50)continue;
+  if(n==='KRGH · Roof Courts'||kind!=='pitch'||!typical[s]||r.length<4||A<50)continue;
   let [[x,z],[a,b],[u,v]]=r,w=Math.hypot(x-a,z-b),d=Math.hypot(a-u,b-v),angle=Math.atan2(b-z,a-x);
   if(d>w){[w,d]=[d,w];angle+=PI/2}
   if(A<w*d*.72||w<8||d<4)continue;

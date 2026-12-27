@@ -125,7 +125,10 @@ const CampusAccess={
   const landing=Boarding.start(kind,spec.seat),local=air&&!enter?new V(4.496,0,2.349):new V(...landing);
   let step=model.localToWorld(local);
   if(!enter){
-   const ok=p=>validLanding(p.x,p.z)&&!RoadFleet.blocked(p.x,p.z);
+   // Start at the vehicle height on stacked roads. A roof above a
+   // parked car is not an exit. Avoid a drop over the low parapet.
+   const at=air?Infinity:car.bodyY+1.78;
+   const ok=p=>validLanding(p.x,p.z,at)&&(air||Math.abs(pedestrianY(p.x,p.z,true,at)-car.bodyY)<1.196)&&!RoadFleet.blocked(p.x,p.z);
    if(!ok(step)){
     let alt;
     for(let x of [1.895,2.469,3.14,3.92,-1.917,-2.41])for(let z of [landing[2],.366,-2.58]){
@@ -248,7 +251,7 @@ const CampusAccess={
     f.enter({parked:true,fromDoor:true});notice('已登机　·　E 起飞　F / Enter 离机')
    }else Journey.takeSeat(true)
   }else{
-   let floor=pedestrianY(p.x,p.z,true);
+   let floor=pedestrianY(p.x,p.z,true,air?Infinity:Journey.display.bodyY+1.78);
    if(air)floor=f.zone.ground(p.x,p.z);
    camera.position.set(p.x,(floor??p.y)+1.78,p.z);yaw=Math.atan2(seat.x-p.x,p.z-seat.z);pitch=-.144;
    walkMode(true);pitch=-.159;

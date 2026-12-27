@@ -94,7 +94,7 @@ function makeLibrary(s){
  }
  // A double-height space with sculptural ring pendants above the central stair.
  for(let i=0;i<4;i++){
-  const x=i%2?2.17:-2.05,z=-12+i*3.275,h=6.62+i*.36,r=1.33-.068*i;
+  const x=i%2?2.09:-1.994,z=-4.216+i*2.247,h=7.441+i*.289,r=1.182-.076*i;
   for(let a=0;a<32;a++){
    const point=j=>[x+r*Math.cos(tau*j/32),h,z+r*Math.sin(tau*j/32)];
    R.beam(point(a),point(a+1),.124,0xffefc9,'lamp');
@@ -199,29 +199,41 @@ function libraryFitout(R,low,high){
   readingSofa(R,x,high,13.3,zone)
  }
  libraryDesk(R,-1.97,high,23.66);
- addBoards(R,low,high)
+ addBoards(R,low,high);
+ illuminatedStacks(R)
 
 }
 
-function collectionTexture(R){
+function collectionTexture(R,region=''){
  const c=canvas(2048,512),pick=arr=>arr[Math.floor(R.rand()*arr.length)];
  const palette=['#6b3726','#306a84','#cfb57c','#17444b','#ded9bf','#f2e6cf','#e6d9b2','#94a29b','#526776','#b49b6a','#9c4248','#6c9b90','#304b71','#e5e6d7','#434047'];
- const words=['建筑与光','飞行札记','中外园林','金陵文选','江南记事','运筹入门','几何与空间','校园地理','文字设计','交通史话','星图','桥与城','算法','工程设计','校园植物'];
+ const words=region==='wbs'?['南洋文录','星洲旧事','海峡史稿','华语方言','汉学论集','山水画论','文字与音','园艺小记','新马歌谣','古典诗话','南洋书信','新城记','华文作家','陶瓷与海','词选','岛屿笔记']:
+  region==='sea'?['MALAYA','PORT CITIES','THE STRAITS','NUS  /  ARCHIVE','香料之路','ASEAN','TROPICAL CITIES','Borneo','纸上南洋','STRAITS TIMES','SELAT','SEA TRADE','HISTORY','KAMPONG','JOURNALS']:
+  region==='hss'?['OPERATIONS','ACCOUNTING','MARKETS','ASIA','ORGANISATION','MONEY','HSSML','CASE STUDIES','SUPPLY CHAINS','STRATEGY','DESIGN','INVESTMENT','BUSINESS LAW','RESEARCH','创业笔记','服务设计','MANAGEMENT']:
+  region==='nus'?['MATERIALS','DESIGN','OCEANS','URBAN STUDIES','TECHNOLOGY','TROPICAL ASIA','Campus Life','GEOMETRY','NATURE','THE CITY','MODERN ART','ALGORITHMS','BOTANY','海洋生物','ORBIT','THEATRE','WEATHER']:
+  ['建筑与光','飞行札记','中外园林','金陵文选','江南记事','运筹入门','几何与空间','校园地理','文字设计','交通史话','星图','桥与城','算法','工程设计','校园植物'];
  c.fillStyle='#2d2821';c.fillRect(0,0,2048,512);
  for(let x=4;x<2023;){
   const w=Math.ceil(37+R.rand()*72),h=Math.floor(348+R.rand()*152),y=512-h;
-  c.fillStyle=pick(palette);c.fillRect(x,y,w,h);
+  const cloth=pick(palette);
+  c.fillStyle=cloth;c.fillRect(x,y,w,h);
   c.fillStyle='#ffffff40';c.fillRect(x+3,y+2,4,h-6);c.fillRect(x+4,y+3,w-9,3);
   c.fillStyle='#19150f47';c.fillRect(x+w-8,y,6,h);
   const fill=pick(['#ece3be','#fff6df','#1f2628','#263b47','#d9a667']),f=Math.min(w*.69,42);
-  c.fillStyle=fill;c.textAlign='center';c.textBaseline='middle';c.font='600 '+f+'px SimSun,serif';
+  c.fillStyle=region?(parseInt(cloth.slice(1,3),16)<139?'#f4e3c0':'#263b47'):fill;c.textAlign='center';c.textBaseline='middle';c.font='600 '+f+'px SimSun,serif';
   c.fillRect(x+5,y+22,w-10,4);
   let a=y+47+f*.38;
-  for(const ch of pick(words)){c.fillText(ch,x+w/2,a);a+=f+5}
+  const title=pick(words);
+  if(/^[a-z]/i.test(title)){
+   const span=333-y;
+   c.save();c.translate(x+w*.5,y+39+span/2);c.rotate(PI*.5);
+   c.font='600 '+Math.min(f,31)+'px '+(w>69?'Georgia,serif':'Arial,sans-serif');
+   c.fillText(title,0,0,span);c.restore()
+  }else for(const ch of title){c.fillText(ch,x+w/2,a);a+=f+5}
   c.fillRect(x+5,478,w-11,4);c.fillRect(x+6,489,w-14,2);
   if(R.rand()>.16){
    c.fillStyle='#f2f1e8';c.fillRect(x+4,390,w-10,52);
-   c.fillStyle='#2c3a41';c.font='16px Arial';c.fillText('J'+Math.round(10+R.rand()*80),x+w/2,404,w-16);
+   c.fillStyle='#2c3a41';c.font='16px Arial';c.fillText((region==='wbs'?'PL':region==='sea'?'DS':region?'Q':'J')+Math.round(10+R.rand()*80),x+w/2,404,w-16);
    for(let i=8;i<w-12;i+=2){const v=R.rand()*4;c.fillRect(x+i,418,v,17);i+=v}
   }
   x+=w+1+R.rand()*2
@@ -268,7 +280,7 @@ function studyChair(R,x,y,z,dir){
  R.part('stone',x,y+.938,z+dir*.249,.451,.022,.046,metal);
  R.shade(x,y,z,.44,.4,.54,.285)
 }
-function studyTable(R,x,y,z,side){
+function studyTable(R,x,y,z,side,guest=null){
  const metal=0x44595e;
  R.wood(x,y+.752,z,5.328,.077,1.47,0xd9b781);
  R.hit(x,y,z,5.35,.806,1.49);
@@ -276,14 +288,30 @@ function studyTable(R,x,y,z,side){
  for(let a of [-1,1])for(let b of [-1,1]){
   R.box(x+2.445*a,y+.359,z+b*.562,.087,.71,.087,metal)
  }
- R.box(x,y+1.017,z,5.121,.47,.041,0x97b6bc);
- R.box(x,y+1.273,z,5.116,.056,.114,metal);
- R.lamp(x,y+1.237,z,5.033,.016,.088,0xffefd2);
+ // Keep the light below an adult's sight line when seated.
+ R.box(x,y+.859,z,5.121,.146,.041,0x97b6bc);
+ R.box(x,y+.951,z,5.116,.038,.095,metal);
+ R.lamp(x,y+.928,z,5.033,.012,.086,0xffefd2);
  for(let d of [-1,1])for(let j=-1;j<=1;j++){
   const u=x+j*1.658,v=z+d*(.997+R.rand()*.174);
   studyChair(R,u,y,v,d);
   R.hit(u,y,v,.49,.955,.475);
-  if(R.rand()>.36){
+  if(R.info?.kind==='rotunda'&&j!==0){
+   // Open folio, a cloth bookmark, pencil and pen sleeve.
+   R.box(u,y+.804,z+d*.462,.441,.024,.281,0x385666);
+   R.box(u,y+.819,z+d*.462,.432,.016,.276,0xfcf8ea);
+   R.box(u,y+.829,z+d*.462,.004,.004,.271,0xaf9e85);
+   R.box(u-.057,y+.829,z+d*.319,.015,.005,.097,0xb14d40);
+   for(const side of [-1,1]){
+    R.box(u+.104*side,y+.829,z+d*.367,.088,.002,.012,0x2e5b63);
+    for(let l=0;l<11;l++){
+     const line=.132+.032*Math.sin(l*3.14+l*.369+side*1.3);
+     R.box(u+.105*side,y+.8285,z+d*(.39+.0161*l),line,.002,.0041,0x7c7770)
+    }
+   }
+   R.box(u-.271,y+.802,z+d*.425,.012,.012,.172,0xb67531,.234);
+   R.box(u+.369,y+.814,z+d*.305,.212,.046,.081,0x8e4738,-.078)
+  }else if(R.rand()>.36){
    R.box(u+.12,y+.81,z+.382*d,.317,.036,.246,0xf1e7c9);
    R.box(u+.12,y+.831,z+.382*d,.325,.009,.249,R.rand()>.4?0xbda076:0x436c77);
    R.box(u-.14,y+.803,z+.392*d,.015,.014,.139,0x223947,.175);
@@ -291,10 +319,10 @@ function studyTable(R,x,y,z,side){
   }
   const a=R.site.angle+(d<0?PI:0);
   const point=R.v(u,y+1.247,v-d*.047);
-  const assigned=j===0&&((y<1&&d===1&&z===-12.54)||(y>1&&d===-1&&z===17.61)||(y>1&&d===1&&z===-3.2));
+  const assigned=j===0&&(guest&&d===1||(y<1&&d===1&&z===-12.54)||(y>1&&d===-1&&z===17.61)||(y>1&&d===1&&z===-3.2));
   if(assigned){
    const n=R.npc.length;
-   R.npcAt('study'+n,u,y,v-d*.047,d<0?PI:0,side>0?'hiker':'walker',['唐言','叶舒','肖清','小禾','夏天','江宁'][n%6],'读者','reading');
+   R.npcAt(guest?.id||'study'+n,u,y,v-d*.047,d<0?PI:0,side>0?'hiker':'walker',guest?.name||['唐言','叶舒','肖清','小禾','夏天','江宁'][n%6],'读者','reading');
    Object.assign(R.npc.at(-1),{seated:true,desk:'book',bookZ:Math.abs(v-z)-.537});
    R.wood(u,y+.813,z+d*.49,.453,.032,.288,0xf5e7cd);
    R.box(u,y+.835,z+d*.49,.012,.012,.288,0xb9aa90)
@@ -386,4 +414,43 @@ function addBoards(R,low,high){
  R.npcAt('reader2',-10.05,high,-26,PI*.45,'walker','方哲','读者','look_around');
  R.npcAt('reader3',6.02,high,35.97,-PI*.22,'cyclist','小言','读者');
  R.npcAt('reader4',-4.44,high,-26.582,.38,'hiker','姜棠','读者')
+}
+
+// A light oak book wall at the edge of the double-height hall, based on the
+// library's visitor photographs. The walkable interior remains a game layout.
+function illuminatedStacks(R){
+ const wall=5.625,z=-10.6,w=12.353,oak=0xd59d56,lamp=0xffdf9d;
+ R.hit(wall-.134,.19,z,.631,8.955,w+.041);
+ R.shade(wall-.141,.19,z,.73,w,.78,.56);
+ R.wood(wall,4.621,z,.179,8.847,w+.037,0x9a612d);
+ const n=13,d=w/n,h=.522;
+ for(let i=0;i<=n;i++){
+  const u=z-w/2+i*d;
+  R.wood(wall-.224,4.615,u,.531,8.803,.063,oak);
+  R.wood(wall-.493,4.62,u,.015,8.819,.076,0xe8b264);
+  if(i===n)continue;
+  for(let j=0;j<16;j++){
+   const y=.367+h*j,q=u+d/2;
+   const lit=j>=12||i===0||i===n-1||(i*13+j*7)%9===2;
+   R.wood(wall-.294,y+.262,q,.333,.489,d-.066,lit?0xe3b275:0x835531);
+   if(!lit||j===12){
+    const tint=[0xc58d51,0xbe8c52,0xb5a17b,0xb18446,0xdfca8f][(j+3*i)%5];
+    R.part('spines',wall-.417,y+.209,q,d-.089,.353+(i*j%4)*.009,.18,tint,i%2?PI/2:-PI/2)
+   }else{
+    R.lamp(wall-.461,y+.283,q,.024,.294,d-.13,0xe9bc77)
+   }
+  }
+ }
+ for(let j=0;j<=16;j++){
+  const y=.367+j*h;
+  R.wood(wall-.27,y,z,.587,.053,w+.091,oak);
+  R.lamp(wall-.558,y-.044,z,.022,.033,w-.021,lamp);
+  if(j%2===0)R.wood(wall-.561,y+.026,z,.042,.057,w+.112,0xe6b263)
+ }
+ R.wood(wall-.314,.262,z,.566,.196,w+.076,0x775434);
+ // The original opening and the flight remain clear under an illuminated ceiling grid.
+ for(let j=0;j<6;j++){
+  let u=-15.601+j*2.004;
+  for(let k of [-1,1])R.lamp(k*2.853,8.888,u,5.545,.029,1.861,0xf6eedf)
+ }
 }

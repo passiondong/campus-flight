@@ -13,7 +13,7 @@
 | 老詹 | 眉骨、面颊、短发与浓密胡须，金紫运动套装 | [近景](CampusFlight.html?walk=hive&player=zhan&avatar=on&studio=face#ntu) · [跑动](CampusFlight.html?walk=hive&player=zhan&avatar=on&studio=run#ntu) |
 | 菲菲 | 眼尾、脸颊、唇形、耳坠和长发，深色缎面礼裙 | [近景](CampusFlight.html?walk=music&player=fei&avatar=on&studio=face#seu) · [摆拍](CampusFlight.html?walk=music&player=fei&avatar=on&studio=pose#seu) |
 
-四位嘉宾以项目方提供的图像为造型参考，每人三张。程序在现有成人骨架上分别调整脸部轮廓、毛发、衣服和材质，保留眨眼、口型、手掌和坐姿动作。网页和源码中没有参考照片、照片贴脸或联网取图。模型是游戏美术处理，侧面、发量和衣料细部有推测。
+四位嘉宾以项目方提供的图像为造型参考，每人三张。程序在现有成人骨架上分别调整脸部轮廓、毛发、衣服和材质，保留眨眼、口型、手掌和坐姿动作。制作时把眼角、鼻翼、唇峰等标记与头部网格对齐，按皮肤表面的 UV 坐标展开纹理。脸随网格转动，嘴唇和眼睑保留活动空间。[转到四人近景对照](portraits.html#fei)，可以在相同机位看正面、斜侧和表情。游戏、源码和缩略图均有从这些照片得到的外观信息，原始照片未收录。少量视角无法确定完整头形，侧面、发量和衣料细部有推测。
 
 ## 十六套衣服，两组试穿
 

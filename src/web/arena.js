@@ -257,7 +257,7 @@ ArenaHall.prototype.structure=function(){
  const stone=0x7e8081,steel=0x818986,graphite=0x464a4c;
  const at=(r,y,t)=>[r*Math.cos(t),y,-1.3+.881*r*Math.sin(t)];
  const n=32,step=tau/n;
- const ribs=[[41.73,9.189],[45.66,9.854],[47.57,11.28],[50.898,21.107],[50.38,22.739],[49.41,24.006],[47.32,25.67],[41.884,27.079]];
+ const ribs=[[40.645,9.89],[41.353,11.18],[45.291,12.669],[49.418,21.611],[49.837,23.497],[48.84,24.632],[47.32,25.67],[41.884,27.079]];
  const strip=(p,q,r,k=graphite,key='stone')=>this.beam(p,q,r,k,key);
  for(let j=0;j<n;j++){
   const a=j*step,b=a+step,m=(a+b)/2;
@@ -376,7 +376,7 @@ ArenaHall.prototype.finishLights=function(){
 
 ArenaHall.prototype.trim=function(){
  // A continuous inner skin behind the window strips and the truss columns.
- const rows=[[42.19,8.841],[46.111,9.744],[48.18,11.113],[51.45,21.053],[51.03,22.74],[50.19,24.393],[48.041,26.04],[42.441,27.366],[40.331,27.45]];
+ const rows=[[41.742,9.61],[42.181,11.195],[46.171,12.577],[50.028,21.464],[50.349,23.692],[49.544,24.826],[48.041,26.04],[42.441,27.366],[40.331,27.45]];
  const xyz=[],colors=[],tris=[],base=new T.Color(0x737a7e);
  for(let j=0;j<32;j++){
   const first=xyz.length/3;

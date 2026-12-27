@@ -2,28 +2,13 @@
 function liWenzheng(s){
  // Keep the corner towers and the upper library, hollow out two public levels.
  for(let i of [-1,1])s.block(42.75*i,0,43.5,94,-1.6,11.05,2,0xdce0d8,0xbab9b1,2);
- s.block(0,0,129,94,9.45,18.55,4,0xdce0d8,0xbab9b1,2);
+ Wenzheng.upper(s);
  makeLibrary(s);Wenzheng.clad(s)
 }
-function heritage(s){
- const terr=0x507764;
- s.block(0,0,112,13,-2,13,3,0xf3e0c5,0x446456);
- s.block(0,0,27,22,-2,19,4,pearl,terr);
- for(let i=-52;i<=52;i+=4)s.box(i,5.2,6.8,.52,11,.68,pearl);
- function hip(x,w,d,y,h){
-  let a=[[-1,-1],[1,-1],[1,1],[-1,1]],ring=(u,v)=>a.map(([i,j])=>[x+i*u/2,j*v/2]);
-  s.belt(ring(w,d),ring(w-4,d-4),y,y+.36,0x3b6356);
-  s.belt(ring(w-4,d-4),ring(w-d*.8,.5),y+.36,y+h,terr);
-  s.box(x,y+h,0,w-d*.75,.57,1,0x68937e);
-  for(let a of [-1,1])for(let b of [-1,1])s.box(x+a*w*.49,y+.26,b*d*.49,.57,1.4,.57,0x904532)
- }
- hip(0,117,17,11,4.3);hip(0,33,26,17,5);
- for(let a of [-1,1]){s.block(a*49,0,13,16,10,4,1,pearl,terr);hip(a*49,18,20,14,4)}
- s.stairs(0,11,25,2,12);s.box(0,10,11.3,16,3,.65,0x733925);
- s.sign('南洋大学',0,10,11.7,12,2.7,'#ffe7a6')
-}
+function heritage(s){Nantah.house(s)}
 function museum(s){NaturalHistory.build(s)}
 function specialBuildings(b,site){
+ if(D.k==='seu'&&AxisSchools.defs[b.id])return AxisSchools.build(site(-.062));
  if(dormitorySEU(b,site))return true;
  if(teachingSEU[b.id]){classroomSEU(site(-.064));return true}
  if(b.id===1056927550){lanYuan(site(-.097));return true}
@@ -44,7 +29,8 @@ function specialBuildings(b,site){
   case 'seu-natatorium':natatorium(site(b.azimuth));return true;
   case 518497755:northFood(site(1.161));return true;
   case 1466470682:lakePavilion(site(.87));return true;
-  case 533743289:raisedLink(site(0));return true;
+  case 533743289:return true; // included with the neighbouring EMB
+  case 405664349:LifeSciences.emb(site(-.365));return true;
   case 49967705:northSpine(site(1.575));return true;
   case 49967706:southSpine(site(.792));return true;
   case 158043081:lectureWing(site(.478),142.17,'A');return true;
@@ -56,6 +42,13 @@ function specialBuildings(b,site){
   case 290847631:workshop(site(.487));return true;
   case 158043092:eastCourt(site(xduAxis),false);return true;
   case 158043098:eastCourt(site(xduAxis),true);return true;
+  case 506855835:WestHill.tct(site(.0052-PI/2));return true;
+  case 49967856:WestHill.hss(site(-.784));return true;
+  case 49968758:WestHill.registrar(site(-.784));return true;
+  case 49967851:WestHill.wkw(site(-.7791));return true;
+  case 49967874:WestHill.rtp(site(-.097));return true;
+  case -21406048:WestHill.spms(site(PI/2-.765));return true;
+  case 49968067:LifeSciences.sbs(site(0));return true;
   case 49968619:nanyangHall(site(-.783));return true;
   case 83889958:theArc(site(0));return true;
   case 49968559:grassFaculty(site(0));return true;
@@ -76,6 +69,7 @@ function specialBuildings(b,site){
   case 300020032:case 300020037:southPavilion(site(-.062),b.id===300020032?-1:1);return true;
   case 300162243:case 300162244:eastPavilion(site(1.524));return true;
   case 300030325:jizhongHall(site(-.055));return true;
+  case 1315047648:JiulongAxis.pavilion(site(-.04));return true;
   case 300030310:liWenzheng(site(-.064));return true;
   case 171399649:meiyuan(site(-.0354));return true;
   case 630686644:arena(site(-.064));return true;
@@ -85,15 +79,26 @@ function specialBuildings(b,site){
   case 480561924:theWave(site(1.839));return true;
   case 1488713409:academy(site(-.065));return true;
   case 1173229006:return true;
-  case 54583490:return kentLibrary(site(.327));
-  // This smaller footprint is wholly enclosed by the library above.
-  // Its uncut lower facade would pass through the reading room.
-  case 1202236080:{
-   const wing=site(.327),start=8.27;
-   wing.mass(outline(wing),start,b.h-start,3,0xd0cfc5,0xa8b6b7,2);
-   return true
-  }
+  case 54583490:return KentGallery.make(site(.327));
+  case 54583485:return ArtsForum.make(site(.327));
+  case 142078783:return ArtsTen.make(site(PI-.44755));
+  case 142079009:case 142079842:return true; // Lower FASS passages by LT10.
+  case 142078782:return ArtsLecture.make(site(-2.0337963267948966));
+  case 140087193:return DeckHouse.build(site(-.463));
+  case 142078389:return ArtsFour.build(site(-.44755));
+  case 142079010:return true; // LT 9 link built with the canteen.
+  case -15347235:case 142077688:return ArtsWings.build(site(.327),b.id);
+  case 140087835:return KentLink.theatre(site(.327));
+  case 144351224: // LT3 to the Chinese Library, part of KentLink.
+  case 140087374: // Wan Boo Sow Chinese Library, north wing.
+  case 1202236080:return true; // Infill within the south reading wing.
+  case 1162748913:TechnoEdge.connect(site(-.436));return true;
+  case 730959512:TechnoEdge.build(site(-.436));return true;
+  case 139978993:EngineeringEA.build(site(.345));return true;
   case 139970613:E4Block.main(site(E4Block.axis));return true;
+  case 628777635:case 139976284:case 139974570:case 140075155:
+  case 139971771:case 139974600:case 139978478:
+  case 139979278:case 139974601:
   case 139960333:case 54583929:case 139974638:case 139974766:case 140074798:
    return E4Block.neighbour(site(E4Block.axis),b.id);
   case 54583491:ishakHouse(site(-.437));return true;
@@ -104,10 +109,29 @@ function specialBuildings(b,site){
   case 140087580:case 140087584:universityHall(site(.32),b.id===140087580);return true;
   case -15522104:gaia(site(gaiaAxis));return true;
   case 1148733066:return true;
+  case 54619721:return ComputingOne.make(site(PI*.5-.682));
+  case 54619699:return ComputingTwo.build(site(-.44));
+  case 54619685:return HonBuilding.build(site(-.44));
+  case 54619697:return BizTwo.build(site);
+  case 142082467:return BizLecture.make(site,16);
+  case 142082470:return BizLecture.make(site,17);
+  case 142083506:return BizLecture.make(site,18);
+  case 142083509:return BizLecture.make(site,19);
+  case 142083842:case 142083508:return true; // Raised HSS / LT18 gallery
+  case 162903005:case 1151101081:case 1158481787:return true; // BIZ2 service and sheltered approach
+  case 140087160:return BusinessSchool.build(site(.366));
+  case 1136943223:return KentGuild.small(site(0));
+  case 54619694:return KentGuild.build(site(0));
+  case 1429049929:return RidgeHouse.build(site(.766));
+  case 858981035:return KentGuild.old(site(0));
+  case 142080252:return ShawHouse.build(site(-.44));
+  case 1150078058:return true; // Glass porte-cochere built with COM1.
   case -15780831:seaLab(site(-.431));return true;
   case 1060426986:e7(site(-.456));return true;
   case 141912739:md1(site(.351));return true;
   case 141912974:md6(site(-1.214));return true;
+  case -22059478:DesignCourt.first(site(.343));return true;
+  case 140079084:DesignCourt.third(site(1.1284));return true;
   case 628774809:sde4(site(.327));return true;
   case 732229040:case 732229041:case 732229048:case 732229053:case 732229054:{
    const j=westProfiles.findIndex(row=>row[0]===b.id);
@@ -121,8 +145,10 @@ function specialBuildings(b,site){
   case -7765114:utrWing(site(-.234),false);return true;
   case 124550688:TownGreen.auditorium(site(-.147));return true;
   case -15314907:CreatePlaza.cover(site(.625));return true;
-  case 125842215:createTower(site(.625));return true;
-  case 125774787:gardenTerraces(site(0),true);return true;
+  case 125842215:CreateCampus.tower(site(-.348));return true;
+  case 420847275:CreateCampus.east(site(-.448));return true;
+  case 125774787:Riady.build(site(Riady.az));return true;
+  case 438349842:return true; // canopy built with the atrium
   case 124549217:TownGreen.erc(site(0));return true;
  }
  return false

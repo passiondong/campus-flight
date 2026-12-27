@@ -45,7 +45,7 @@ window.StreetLife={
   };
   Crossings.setup(add);
   if(D.k==='nus')TownGreen.study(add);
-  for(let [n,pt] of Venues.rooms.flatMap(room=>room.npc).entries()){
+  for(let [n,pt] of Venues.rooms.flatMap(room=>D.k==='nus'?room.npc.map(p=>({...p,homeHall:room.title})):room.npc).entries()){
    const p=Object.assign({},pt,{indoor:true,step:n*1.508,accent:pt.style||[0x22455c,0x84332d,0x387463,0x774389,0xb27742][n%5]});
    this.extras.push(p)
   }
@@ -64,6 +64,7 @@ window.StreetLife={
    const [x,z]=r.pt(-2.6,-113.2);
    add('roadside','高岚','摄影社同学','hiker',x,z,.4,0x7e383a);
   }else{
+   if(D.k==='nus')Riady.readers(add);
    const [name,label,face,color]=FieldNotes.students[D.k];
    const slot=Journey.baseSlot(Motor.profiles.sedan);
    if(slot){

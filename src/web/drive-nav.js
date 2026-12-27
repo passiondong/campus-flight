@@ -21,6 +21,11 @@ Object.assign(Journey,{
   if(!openPanel('roadNav',this.driving?'行车导航':'步行目的地'))return;
   button(panel,'校园采风册 (Z)',()=>FieldNotes.album(),'row streetActive',FieldNotes.count+' / 3 · 和'+FieldNotes.students[D.k][0]+'一起采风');
   if(D.k==='nus'&&walking&&Venues.engineering)button(panel,'E4 · 七层办公室',()=>E4Visit.inspect(),'row streetActive','工程四号楼 · 电梯、楼梯、E4-07-06');
+  if(D.k==='nus'&&walking&&Venues.engineering){
+   button(panel,'E4 → 中文图书馆',()=>WalkIn.go('librarywalk'),'row','穿过 E5，走天桥，沿楼梯进入中文馆。');
+   button(panel,'中文图书馆 → E4',()=>WalkIn.go('e4return'),'row','从图书馆门口出发，过天桥到 E4 电梯。');
+  }
+  if(D.k==='nus'&&walking&&Venues.engineering)button(panel,'工程区导览 · 从 E2 到 E4',()=>WalkIn.go('cdetour'),'row','从连桥出发，沿地面箭头到 E4-07-06。');
   if(D.k==='seu'&&this.driving)button(panel,'九龙湖顺风车 (J)',()=>Lifts.menu(),'row streetActive','接送四位同学 · 查看乘车评价');
   if(D.k==='seu'&&walking){
    if(Venues.current===Venues.pool)button(panel,'游泳馆 · 楼层导览',()=>Aquatics.info(),'row streetActive','第五泳道、教练、看台和出口');
@@ -174,7 +179,7 @@ Object.assign(Journey,{
   const point=(px,pz)=>[(px-x)*s,(pz-z)*s];
   if(this.objective){
    const dest=this.objective;
-   const pts=this.driving&&this.route?[[p.x,p.z],...this.route.points.slice(Math.max(0,this.route.edges.findIndex(e=>e.t+e.l>(this.route.progress||0))+1))]:[[p.x,p.z],[dest.x,dest.z]];
+   const pts=!this.driving&&dest.course?.line2?dest.course.line2(p):this.driving&&this.route?[[p.x,p.z],...this.route.points.slice(Math.max(0,this.route.edges.findIndex(e=>e.t+e.l>(this.route.progress||0))+1))]:[[p.x,p.z],[dest.x,dest.z]];
    c.save();c.lineCap=c.lineJoin='round';
    if(!this.driving)c.setLineDash([4,5]);
    const line=pts.map(v=>point(...v));

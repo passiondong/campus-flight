@@ -17,63 +17,9 @@ const TownGreen=(()=>{
   return p
  }
  function auditorium(s){
-  // Pale spandrel glass, dark mullions and a warm timber lining seen at dusk.
-  const hull=rounded(12.54,13.89,2.84),edge=rounded(13.63,14.89,3.85);
-  const c=canvas(640,512),gradient=c.createLinearGradient(0,0,0,512);
-  gradient.addColorStop(0,'#312e30');gradient.addColorStop(.14,'#834534');
-  gradient.addColorStop(.43,'#a45635');gradient.addColorStop(.82,'#482e29');
-  gradient.addColorStop(.875,'#392f2d');gradient.addColorStop(.88,'#a8b4b4');gradient.addColorStop(1,'#bec5c1');
-  c.fillStyle=gradient;c.fillRect(0,0,640,512);
-  for(let j=0;j<16;j++){
-   const x=40*j;
-   const grad=c.createLinearGradient(x,0,x+40,0);
-   grad.addColorStop(0,'#331c1e5e');grad.addColorStop(.13,'#88452e2e');
-   grad.addColorStop(.65,'#ffa56335');grad.addColorStop(1,'#8b392908');
-   c.fillStyle=grad;c.fillRect(x,0,40,512);
-   c.fillStyle='#ffb6754d';c.fillRect(x,67,1.4,363)
-  }
-  // A few dim, recessed bays interrupt the reflected glass at each corner.
-  for(let j=0;j<35;j++){
-   c.fillStyle=j%5?'#331a1426':'#331a1442';c.fillRect(0,34+j*11.8,640,1.26)
-  }
-  for(let j of [0,1,6,7,8,9,14,15]){
-   c.fillStyle='#1d202246';c.fillRect(j*40,212,39,229);
-   c.fillStyle='#ede6ca38';c.fillRect(j*40+4,227,31,36)
-  }
-  const panel=new Batch(),mat=CampusLight.theatre(new T.MeshLambertMaterial({map:texture(c,true),vertexColors:true,side:T.DoubleSide}));
-  const lower=7.385,upper=19.666;
-  for(let i=0;i<hull.length;i++){
-   const [x,z]=hull[i],[u,v]=hull[(i+1)%hull.length],l=Math.hypot(u-x,v-z);
-   panel.quad(s.v(x,lower,z),s.v(u,lower,v),s.v(u,upper,v),s.v(x,upper,z),0xffffff,l/9,1)
-  }
-  const lantern=panel.build(mat,false,false);lantern.name='Ngee Ann Kongsi · glazed auditorium';
-  s.mass(rounded(12.43,13.77,2.71),lower-.034,upper-lower+.046,0,0x6f3832,slate);
-  const slab=rounded(12.878,14.209,3.205);
-  s.mass(slab,6.404,.98,0,0xc2c5bd,0x777f7c);
-  s.cap(slab,6.384,0xc1c3b5);
-  s.belt(slab,slab,6.326,6.602,0x97a5a3);
-  s.mass(edge,upper,.697,0,white,0xddded6);
-  s.cap(edge,upper-.014,0xe7e9de);
-  s.belt(hull,edge,upper-.147,upper+.011,0xeee7d0);
-  s.belt(edge,edge,upper+.655,upper+.787,0xd0cec9);
-  s.mass(rounded(12.8,14.01,3.08),upper+.726,.156,0,0xc9c9c4,0xadb6b1);
-  const safety=rounded(12.14,13.59,2.916);
-  s.belt(safety,safety,upper+.944,upper+1.044,iron);
-  for(const y of [lower+.03,8.87,13.21,18.12,upper-.104]){
-   const seam=rounded(12.61,13.955,2.896);
-   s.belt(seam,seam,y-.026,y+.026,0x303b3d)
-  }
-  for(let i=0;i<hull.length;i++){
-   const [x,z]=hull[i],[u,v]=hull[(i+1)%hull.length];
-   const d=Math.hypot(u-x,v-z),angle=Math.atan2(v-z,u-x),n=Math.max(1,Math.round(d/1.61));
-   for(let j=0;j<n;j++){
-    const a=x+(u-x)*j/n+.11*(v-z)/d,b=z+(v-z)*j/n-.11*(u-x)/d;
-    const wide=d>7&&j%4===0;
-    s.box(a,(lower+upper)/2,b,wide?.106:.073,upper-lower+.01,wide?.252:.183,iron,angle)
-   }
-  }
+  EducationCentre.auditorium(s);
   s.block(-.21,-5.76,17.118,12.429,-3.85,8.29,2,0xbecfcf,slate,2);
-  s.block(-.53,-4.72,20.63,12.1,4.37,2.01,1,0xacc4c2,slate,2);
+  s.block(-.53,-4.72,20.63,12.1,4.37,1.589,1,0xacc4c2,slate,2);
   for(let side of [-1,1]){
    s.box(side*9.119,2.593,9.211,1.14,7.6,1.44,0xeaeae4);
    s.box(side*9.119,6.161,9.211,1.346,.402,1.59,0xd6d8ca);
@@ -106,7 +52,7 @@ const TownGreen=(()=>{
   const n=map.g,d=map.r*2/(n-1);
   for(let j=0;j<n;j++){
    const z=j*d-map.r;
-   if(z< -875||z> -676)continue;
+   if(z< -949||z> -676)continue;
    for(let i=0;i<n;i++){
     const x=i*d-map.r;
     if(x< -350||x> -190)continue;
@@ -114,94 +60,38 @@ const TownGreen=(()=>{
     const b=clamp((z+875)/35,0,1)*clamp((-z-676)/44,0,1);
     const q=a*b;
     const grade=-9.92+.0047*(z+792)-.0035*(x+271);
-    map.ht[i+j*n]=Math.round(lerp(map.ht[i+j*n],grade*10,q*q*(3-2*q)))
+    let value=lerp(map.ht[i+j*n],grade*10,q*q*(3-2*q));
+    // Bench the ERC into the north slope. Both tree courts are open to
+    // daylight. The lower timber court seats face the grade of the lawn.
+    const u=(x+294.23)*.98124+(z+837.47)*.19278;
+    const v=(z+837.47)*.98124-(x+294.23)*.19278;
+    const fade=clamp(Math.min((u+39)/10,(46-u)/14,(v+92)/16,(22-v)/6),0,1);
+    const target=-100.92+45.85*clamp((-v-40)/19,0,1);
+    map.ht[i+j*n]=Math.round(lerp(value,Math.min(value,target),fade*fade*(3-2*fade)))
    }
   }
  }
  function erc(s){
-  const ps=outline(s),floor=height(-272,-828);
-  s.base=floor;
-  const local=p=>p.map(([x,z])=>[x-s.x,z-s.z]);
-  const back=ps.slice(0,15).concat(local([[-312.591,-845.96],[-294.143,-842.137],[-273.717,-845.021]]),ps.slice(23));
-  const scale=(loop,f)=>loop.map(([x,z])=>[x*f,z*f]);
-  const mint=0xf0f1ea,grey=0xafb3ae,coal=0x384849;
-  // North range with characteristic pale ribbon spandrels.
-  s.mass(scale(back,.973),-2.61,22.684,4,0xdce7db,0x7d9362,2);
-  for(const y of [4.5,8.615,13.077,17.134,20.01]){
-   const cap=scale(back,1.009);
-   s.belt(back,cap,y-.643,y-.63,0xbfc3be);
-   s.belt(cap,cap,y-.633,y+.056,0xf1eee7);
-   s.belt(cap,back,y+.054,y+.11,0xf1efe0)
-  }
-  s.cap(back,20.159,0x7b9659);
-  s.block(-3.74,-4.61,25.597,28.463,20.109,1.752,0,0xd8ded9,0xb2b6b2);
-  for(let i=-3;i<=3;i++)s.box(1.43+i*2.78,22.007,-4.741,1.932,.394,19.16,0x69905d);
+  const floor=s.base=height(-272,-828);
+  const mint=0xf0f1ea;
   const t=setAxis(s,-294.23-s.x,-837.47-s.z,.194);
   t.base=floor;
-  const inset=rounded(17.51,10.671,3.257),rim=rounded(21.223,12.378,5.807),
-   upper=rounded(20.667,11.865,5.304),roof=rounded(21.518,12.583,6.169);
+  const roof=EducationCentre.trim(rounded(21.518,12.583,6.169));
   const course=(p,y,h,c,top,below)=>{
    t.mass(p,y,h,0,c,top);
    t.cap(p,y-.018,below)
   };
-  t.mass(inset,-2.416,5.771,1,0xc9dad7,0x7a8583,2);
-  for(let i=-8;i<=8;i++){
-   const x=i*1.73;
-   t.box(x,1.245,10.731,.091,4.116,.166,0x747f7c)
-  }
-  for(let j of [-1,1]){
-   t.box(j*1.932,1.32,10.824,.157,2.937,.169,white);
-   t.box(j*.958,.233,10.813,1.822,.414,.114,grey)
-  }
-  t.box(0,2.628,10.812,3.941,.173,.203,white);
-  course(rounded(17.92,11.526,3.69),3.091,1.831,0xd7d5cc,0xe5dfcf,0xdbd9cf);
-  t.sign('EDUCATION RESOURCE CENTRE',-3.665,4.015,11.568,16.066,.879,'#242827');
-  t.belt(rounded(18.04,11.643,3.751),rounded(18.04,11.643,3.751),4.913,5.081,0xd9d7cd);
-  t.block(-1,-6,31.7,9.761,4.863,3.662,1,0x9eaca9,grey,2);
-  // A cut-through terrace with round columns and a visible internal stair.
-  for(let x of [-14.68,-7.36,.247,7.671,14.79]){
-   t.post(x,6.611,8.568,.237,3.756,porcelain);
-   t.post(x,6.612,-.654,.274,3.789,white)
-  }
-  for(let c of [0,1]){
-   const X=c?-11:5.31;
-   for(let j=0;j<21;j++){
-    const x=X+j*.284,y=5.037+j*.164;
-    t.box(x,y-.075,2.823, .318,.205,2.034,0xc48459);
-    for(let side of [-1,1])t.box(x,y-.206,2.842+side*.937,.308,.332,.12,0xaf4724)
-   }
-   for(let side of [-1,1])brace(t,[X,5.893,2.812+side],[X+5.66,9.113,2.812+side],.049,iron)
-  }
-  // Carry the handrail around the open gallery ends. Keep the space below
-  // the window ribbon shadowed, with a second, much thinner cantilever.
-  const rail=rounded(17.704,11.241,3.587);
-  for(let i=0;i<rail.length;i++){
-   const [x,z]=rail[i],[u,v]=rail[(i+1)%rail.length];
-   if(Math.max(z,v)<0)continue;
-   const len=Math.hypot(u-x,v-z),n=Math.ceil(len/1.68);
-   t.box((x+u)/2,5.962,(z+v)/2,len+.012,.063,.079,iron,Math.atan2(v-z,u-x));
-   for(let j=0;j<n;j++)t.box(lerp(x,u,j/n),5.455,lerp(z,v,j/n),.048,1.012,.061,sill)
-  }
-  course(rounded(22.328,13.674,6.65),7.981,.246,0xf2f0ea,0x989b96,0xaaa99e);
-  course(rim,8.251,1.36,mint,0xd7d3ca,0xe6e6db);
-  t.belt(rim,rim,8.18,8.267,0x797e76);
-  t.belt(scale(rim,.989),scale(rim,.989),9.603,9.791,0x474f4e);
-  t.mass(upper,9.621,3.364,1,0xc6dcdf,0x495659,2);
-  for(let i=0;i<upper.length;i++){
-   const [x,z]=upper[i],[u,v]=upper[(i+1)%upper.length];
-   const w=Math.hypot(x-u,z-v),n=Math.ceil(w/1.44);
-   for(let j=0;j<n;j++)t.box(1.003*lerp(x,u,j/n),11.296,1.006*lerp(z,v,j/n),.072,3.413,.137,coal,Math.atan2(v-z,u-x))
-  }
+  EducationCentre.erc(t,s);
   // Roof garden: an inset deck edged with living foliage and a planted tree.
   course(roof,12.94,1.098,mint,0xa9a694,0xd1d0c7);
-  const garden=rounded(20.357,11.548,5.361);
+  const garden=EducationCentre.trim(rounded(20.357,11.548,5.361));
   t.belt(garden,garden,14.047,14.413,0x718c4d);
   t.cap(garden,14.421,0x84a35d);
-  t.mass(rounded(16.877,8.397,4.545),14.274,2.401,1,0xb9caca,0xc7cdba,2);
+  t.mass(EducationCentre.trim(rounded(16.877,8.397,4.545)),14.274,2.401,1,0xb9caca,0xc7cdba,2);
   // The planting sits on the exposed rim. Keeping the trunk west of the
   // penthouse avoids sending it through the sloping canopy.
-  const [x,z]=t.pt(-19.27,1.447);
-  planted.push([x,z,41,1,t.base+14.421]);
+  const [x,z]=t.pt(-18.82,-.814);
+  planted.push([x,z,37,1,t.base+14.421]);
   for(let i=0;i<29;i++){
    const x=-15.4+i*1.1;
    t.box(x,14.798,11.533,.059,.971,.077,0xb0b4ac)
@@ -226,6 +116,8 @@ const TownGreen=(()=>{
  }
  function clear(x,z){
   if(D.k!=='nus')return false;
+  if(Riady.clear(x,z))return true;
+  if(x> -322&&x< -252&&z> -937&&z< -839)return true;
   if(x> -330&&x< -301&&z>164&&z<195)return true;
   if(x> -313&&x< -234&&z> -839&&z< -803)return true;
   if(x> -309&&x< -229&&z> -821&&z< -732&&Math.hypot(x+248,z+764)<51)return true;
@@ -491,7 +383,7 @@ const TownGreen=(()=>{
   }
   const state=k.garden.state;
   lawnEdge(k);
-  westBank(k);
+  westBank(k);EducationCentre.garden(k);
   const roof=k.site(-294.23,-837.47,.194),y=height(-272,-828)+14.407;
   for(let i=-6;i<=6;i++){
    const [x,z]=roof.pt(i*2.34,9.823);
@@ -515,5 +407,5 @@ const TownGreen=(()=>{
   sit(-6.38,10.759,0,-1);sit(-3.19,12.201,1,1);sit(3.19,10.759,2,-1);
   sit(6.38,12.201,3,1);sit(.27,7.211,4,1);sit(-2.92,5.769,5,-1)
  }
- return {trees,grounds,clear,auditorium,study,level,erc}
+ return {trees,rounded,grounds,clear,auditorium,study,level,erc}
 })();

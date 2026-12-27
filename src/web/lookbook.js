@@ -12,6 +12,20 @@ const Lookbook={
    <div class="cast-mark"><small>LOOK　/　<b>01</b></small><h2></h2><span></span></div>
    <div class="pose-nav"><button type="button">全身</button><button type="button">近景</button><button type="button">跑步</button><button type="button">步行</button><button type="button">挥手</button><button type="button" title="自动轮换拍照姿势，可暂停和旋转">摆拍</button></div>
    <div class="cast-time"><button type="button" aria-label="慢速播放">慢放</button><button type="button" aria-label="暂停动作">暂停</button></div>
+   <div class="cast-session" role="group" aria-label="近景表情">
+    <button type="button" data-facecue="rest">自然</button>
+    <button type="button" data-facecue="smile">微笑</button>
+    <button type="button" data-facecue="talk" title="按文字节奏演示口型，无配音">说话</button>
+   </div>
+   <div class="cast-loupe">
+    <button type="button" aria-label="放大人像" title="放大人像" aria-pressed="false">
+     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/><path d="M8 3v5H3m14 0h-5V3M3 12h5v5m4 0v-5h5"/></svg>
+     <span>大图</span>
+    </button>
+   </div>
+   <div class="cast-prev-next" role="group" aria-label="切换人物">
+    <button type="button" aria-label="上一位">‹</button><button type="button" aria-label="下一位">›</button>
+   </div>
    <div class="cast-drag">拖动旋转　·　滚轮缩放</div>
    <button type="button" class="cast-share" aria-expanded="false" aria-controls="outfitShare">分享造型</button>
    <div id="outfitShare" hidden>
@@ -56,6 +70,12 @@ const Lookbook={
   this.send.onclick=()=>this.share(this.flyout.hidden);this.copied.onclick=()=>this.copy();
   this.link.onclick=()=>this.link.select();
   get('#outfitShare div:first-child button').onclick=()=>{this.share(false);this.send.focus()};
+  this.cues=[...box.querySelectorAll('[data-facecue]')];
+  this.cues.forEach((b,i)=>b.onclick=()=>this.cue(i));
+  this.magnify=get('.cast-loupe button');
+  this.magnify.onclick=()=>this.enlarge(!this.enlarged);
+  this.steps=[...box.querySelectorAll('.cast-prev-next button')];
+  this.steps.forEach((b,i)=>b.onclick=()=>this.pick((this.id+(i?1:-1)+this.people.length)%this.people.length));
   this.poses=[...box.querySelectorAll('.pose-nav button')];
   this.poses.forEach((b,i)=>b.onclick=()=>this.setPose(i));
   this.times=[...box.querySelectorAll('.cast-time button')];
@@ -87,7 +107,8 @@ const Lookbook={
    const point=points.get(e.pointerId);if(!point)return;
    put(e);
    if(points.size===1){
-    this.angle+=(e.clientX-point.x)*5.79/el.clientWidth;
+    this.angle+=(e.clientX-point.x)*(this.pose===1?3.19:5.79)/el.clientWidth;
+    if(this.pose===1&&this.zoom<=1.004)this.tilt=clamp((this.tilt||0)+(e.clientY-point.y)*3.6/el.clientHeight,-1.32,1.61);
     if(this.zoom>1.004)this.pan=clamp(this.pan+(e.clientY-point.y)*1.42/el.clientHeight/this.zoom,-.58,.58)
    }else if(points.size===2&&this.pinch>5)this.zoom=clamp(this.initial*dist()/this.pinch,1,2.25)
   };
@@ -97,7 +118,8 @@ const Lookbook={
    this.zoom=clamp(this.zoom*Math.exp(-clamp(e.deltaY,-174,174)*.00212),1,2.25);
    if(this.zoom===1)this.pan=0
   };
-  el.ondblclick=()=>this.setPose(this.pose===1?0:1)
+  el.ondblclick=()=>{if(this.pose!==1)this.setPose(1);else this.reframe()};
+  el.setAttribute('title','拖动转动视角，双击人像回到初始角度')
  },
  shareLink(){
   // Share a reproducible public viewpoint. Never include private paths,
@@ -109,6 +131,14 @@ const Lookbook={
   const pick=walking?spots.sort((a,b)=>d(a)-d(b))[0][0]:fallback;
   const params={walk:pick,avatar:'on',player:PlayerStyle.ids[this.id],outfit:this.suits[this.outfit].dataset.outfit,
    tint:this.tint,studio:this.styles[this.pose]};
+  if(this.pose===1&&this.expression)params.expression=this.cues[this.expression].dataset.facecue;
+  if(this.pose===1&&this.enlarged)params.portrait='large';
+  if(this.pose===1){
+   const turn=Math.atan2(Math.sin(this.angle),Math.cos(this.angle));
+   const arc=v=>Math.round(v*1e4)/1e4;
+   if(Math.abs(turn-PortraitStudio.angle(this.id))>.00009||this.tilt||this.zoom>1.0001)
+    params.orbit=[turn,this.tilt||0,this.zoom,this.pan||0].map(arc).join(',')
+  }
   if(winter)params.season=snowOverride?'snow':'winter';
   if(shower)params.weather='rain';
   if(lights!=='day')params.light=lights;
@@ -153,7 +183,9 @@ const Lookbook={
  pick(i){
   const id=PlayerStyle.ids[i];
   if(!this.outfit&&Object.hasOwn(GuestIdentity.tint,id))this.tint=GuestIdentity.tint[id];
-  this.id=i;this.change()
+  this.id=i;
+  if(this.pose===1)this.reframe();
+  this.change()
  },
  range(group){
   this.group=group;
@@ -171,6 +203,12 @@ const Lookbook={
   this.gear.forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===this.dual)));
   const m=this.mark;m.querySelector('b').textContent=String(id+1).padStart(2,'0');m.querySelector('h2').textContent=name;
   m.querySelector('span').textContent=this.labels[id];
+  const sets=[
+   ['#e5f7ea','#699399'],['#fff1e4','#b19779'],['#eff2ec','#6c889e'],['#e6f8f6','#71999a'],
+   ['#fff7e6','#778c94'],['#fff0ef','#a98f87'],['#dff6ec','#5c9392'],['#fee6d9','#9e897d'],
+   ['#f2f6ed','#6b8390'],['#faead8','#928e79'],['#f9f4eb','#9a8068'],['#fff1e6','#a1878b']
+  ];
+  const [key,fall]=sets[id];this.box.style.setProperty('--cast-key',key);this.box.style.setProperty('--cast-fall',fall);
   const female=FaceStudio.female(GuestIdentity.resolve(who));
   this.suits[9].textContent=female?'学院百褶':'学院西服';
   this.suits[14].textContent=who==='fei'?'缎面礼裙':'礼服西装';
@@ -192,26 +230,63 @@ const Lookbook={
   this.times[1].textContent=this.hold?'继续':'暂停';
   this.times[1].setAttribute('aria-label',this.hold?'继续动作':'暂停动作')
  },
+ cue(i,play=true){
+  this.expression=i;
+  this.cues.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  if(this.person)this.person.speech=null;
+  if(play){this.hold=false;this.updateTime();this.share(false)}
+ },
+ reframe(){
+  this.zoom=1;this.pan=this.tilt=0;this.pointers.clear();
+  this.angle=this.pose===1?PortraitStudio.angle(this.id):[.294,.174,1.022,.794,.18,.139][this.pose];
+  this.center=null
+ },
+ enlarge(on){
+  this.enlarged=!!on&&this.pose===1;
+  this.box.classList.toggle('cast-big',this.enlarged);
+  this.magnify.setAttribute('aria-pressed',String(this.enlarged));
+  const label=this.enlarged?'返回换装':'放大人像';
+  this.magnify.setAttribute('aria-label',label);this.magnify.title=label;
+  this.magnify.querySelector('span').textContent=this.enlarged?'返回换装':'大图';
+  this.box.setAttribute('aria-labelledby',this.enlarged?'portraitTitle':'castTitle');
+  this.mark.querySelector('h2').id='portraitTitle';
+  this.mark.setAttribute('aria-live','polite');
+  this.center=null;this.share(false);
+  if(this.enlarged)this.magnify.focus({preventScroll:true})
+ },
  setPose(i){
-  this.pose=i;this.angle=[.294,.174,1.022,.794,.18,.139][i];
-  this.zoom=1;this.pan=0;this.pointers.clear();this.share(false);
+  this.pose=i;this.reframe();this.share(false);
+  if(i!==1&&this.enlarged)this.enlarge(false);
   this.nextWave=0;this.galleryTime=i===5?.462:0;
   this.box.classList.toggle('detail',i===1);
   this.hold=false;this.updateTime();
   this.poses.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  },
- show(start=0){
+ show(start=0,query=null){
   if(this.open)return;
   if(document.pointerLockElement)document.exitPointerLock();
   if(!this.box)this.setup();
   this.id=PlayerStyle.face;this.tint=PlayerStyle.tint;this.outfit=PlayerStyle.outfit;this.dual=RocketPilot.dual;
   this.range(this.outfit&&this.outfit<9?'core':'new');
   this.box.showModal();this.box.querySelector('.cast-scroll').scrollTop=0;
-  this.center=null;this.slow=false;this.setPose(start);this.change();this.people[this.id].focus({preventScroll:true});
+  this.center=null;this.slow=false;
+  this.cue(Math.max(0,this.cues.findIndex(b=>b.dataset.facecue===query?.get('expression'))),false);
+  this.setPose(start);
+  if(this.pose===1&&query?.has('orbit')){
+   const raw=query.get('orbit').split(',');
+   if((raw.length===1||raw.length===4)&&raw.every(s=>s.length<16&&/^-?\d+(?:\.\d+)?$/.test(s))){
+    const [turn,pitch=0,mag=1,pan=0]=raw.map(Number);
+    this.angle=clamp(turn,-PI,PI);this.tilt=clamp(pitch,-1.32,1.61);
+    this.zoom=clamp(mag,1,2.25);this.pan=this.zoom>1?clamp(pan,-.58,.58):0
+   }
+  }
+  this.change();
+  this.enlarge(query?.get('portrait')==='large');
+  if(!this.enlarged)this.people[this.id].focus({preventScroll:true});
   this.last=0;this.startTime=performance.now();this.draw(this.startTime)
  },
  hide(){
-  cancelAnimationFrame(this.frame);this.box.close();PortraitStudio.release(this);
+  cancelAnimationFrame(this.frame);this.enlarge(false);this.box.close();PortraitStudio.release(this);
   this.r?.renderLists.dispose();
   Journey.clearInput()
  },
@@ -220,12 +295,16 @@ const Lookbook={
   e.stopImmediatePropagation();
   if(!this.flyout.hidden&&e.key==='Escape'){e.preventDefault();this.share(false);this.send.focus();return}
   if(e.target===this.link)return;
+  if(this.enlarged&&e.key==='Escape'){e.preventDefault();if(!e.repeat)this.enlarge(false);return}
+  if(this.cues.includes(e.target)||this.steps.includes(e.target)||e.target===this.magnify){
+   if(e.key==='Enter'||e.key===' ')return
+  }
   if(e.key==='Escape'||e.code==='F2'){e.preventDefault();if(!e.repeat)this.hide()}
   else if(e.key.startsWith('Arrow')){
    e.preventDefault();
-   const n=this.people.length,columns=getComputedStyle(this.people[0].parentNode).gridTemplateColumns.split(' ').length;
+   const n=this.people.length,columns=this.enlarged?1:getComputedStyle(this.people[0].parentNode).gridTemplateColumns.split(' ').length;
    this.pick((this.id+n+({ArrowRight:1,ArrowLeft:-1,ArrowUp:-columns,ArrowDown:columns}[e.key]||0))%n);
-   this.people[this.id].focus({preventScroll:true})
+   if(!this.enlarged)this.people[this.id].focus({preventScroll:true})
   }else if(e.key==='Enter'&&e.target!==this.send&&!this.flyout.contains(e.target)&&!this.gear.includes(e.target)&&!e.target.classList.contains('cast-close')&&!this.poses.includes(e.target)&&!this.times.includes(e.target)&&!this.suits.includes(e.target)&&!this.ranges.includes(e.target)&&!this.colors.includes(e.target)){e.preventDefault();if(!e.repeat)this.ok.click()}
  },
  draw(now){
@@ -239,7 +318,7 @@ const Lookbook={
   if(this.w!==w||this.h!==h){
    this.w=w;this.h=h;
    const nav=this.poses[0].parentElement;
-   this.reserve=clamp((h-nav.offsetTop+4)/h,.066,.36);
+   this.reserve=clamp((h-(this.enlarged?this.cues[0].parentElement:nav).offsetTop+4)/h,.066,.36);
    r.setPixelRatio(Math.min(2.13,Math.max(devicePixelRatio,1.48)));this.center=null;r.setSize(w,h,false);
    c.aspect=w/h;c.updateProjectionMatrix()
   }

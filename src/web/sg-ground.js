@@ -24,7 +24,7 @@ const SingaporeDetail={
   const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
   partition(pavers.build(mat,false,false),90,108);
   // Slatted backs for the existing benches, clear of the lift and steps.
-  for(const x of [-28,7.113,19.6,29.216]){
+  for(const x of [-28,19.6,29.216]){
    for(const dx of [-1.19,1.19])s.box(x+dx,1.24,13.793,.063,.859,.073,0x515b57);
    for(let j=0;j<3;j++)s.box(x,1.239+.154*j,13.84,3.21,.118,.059,0x966b48)
   }

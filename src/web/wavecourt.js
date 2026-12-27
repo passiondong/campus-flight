@@ -59,6 +59,7 @@ function waveFloor(s){
 }
 function theWave(s){
  gymTimberRoof(s);waveFloor(s);
+ waveStreetFace(s);
  const timber=0xcc904f,strip=0xaa7041,grey=0x5d6970,rail=0xb6bcc1,wood=0xd6a463;
  for(let side of [-1,1]){
   const back=side===1;
@@ -95,12 +96,11 @@ function theWave(s){
    for(let x=-33;x<=33;x+=3){
     const h=waveProfile(x)-1.35;
     let cut=x>=-20&&x<=-14?4.66:0;
-    f.box(x,(h+cut)*.5,1.16,.26,h+1.26-cut,1.81,timber);
-    for(let j=1;j<13;j++)if(5.36+j*.93<h&&x<33)f.box(x+1.48,5.36+j*.93,1.68,3.15,.106,.46,0xdeac72)
+    f.box(x,(h+cut)*.5,1.16,.213,h+1.26-cut,1.81,0xc58958);
+    for(let j=1;j<13;j++)if(5.36+j*.93<h&&x<33)f.box(x+1.48,5.36+j*.93,1.68,3.15,.082,.537,0xc79563)
    }
    lobby(f,-17,.58,.061,6,3,rail,0x375358,3.26);
-   f.box(-17,3.61,1.13,7.3,.87,.17,0x355359);
-   f.sign('THE WAVE',-17,3.64,1.24,6.28,1.09);
+   // The entry sign is fixed to the outer gallery.
    deckSlab(f,-17,2.21,8.53,4.5,.061,1.5,0xd4cfc3);
    f.stairs(-17,4.56,7.16,.061,6,.41,1.8)
   }else{
@@ -116,4 +116,78 @@ function theWave(s){
    for(let j of [-1,1])f.stairs(j*28,1.18,3.6,1.32,11,.39,1.3)
   }
  }
+}
+
+// The street-facing wall has two recessed tiers under a taller louvred screen.
+// Timber all the way down to the roadway would obscure this rhythm in profile.
+function waveStreetFace(s){
+ const oak=new Batch(),edge=Nantah.facade(s),screen=0x8c9298,pale=0xd6a771;
+ const beds=courtNursery(s),f=setAxis(s,0,-18.87,PI),box=Nantah.facade(f);
+ for(let j=0;j<22;j++){
+  let x=-31.5+j*3,y=waveProfile(x)-1.336;
+  for(let k=0;k<2;k++){
+   if(k===0&&x>-21&&x<-13)continue;
+   let lo=k===0?.127:4.936,hi=k===0?4.306:7.884,h=hi-lo,w=2.945,z=.857;
+   box(x,(hi+lo)/2,z,w,h,.118,0x342e29);
+   box(x,lo+.552,z+.071,w,1.07,.071,k===0?0x5b3927:0x443021);
+   for(let t of [-1,0,1]){
+    box(x+t*.969,lo+h*.558,z+.125,.075,h*.838,.09,0x6b5245);
+    box(x+t*.976+.214,lo+h*.568,z+.094,.377,h*.767,.04,(j+t+2)%5?0x564538:0x5d5d56)
+   }
+   box(x,hi-.146,z+.164,2.97,.087,.331,0x664939);
+   if(k===1&&j%4===1){
+    box(x,lo+.235,z+.411,2.57,.512,.63,0x724b36);
+    for(let t of [-1,0,1])beds.shrub(-x+t*.817,lo+.572,-20.29,.689,.293,.344,t>0?0x799c4f:0x457136,t)
+   }
+  }
+  if(j%2===0){
+   let a=x-1.5;
+   box(a,4.017,2.061,.275,8.912,.329,0xcc9258);
+   ModelSurface.blades(oak,f,a,4.28,2.11,.283,8.27,.275,1,0xe4a365)
+  }
+  let b=x-1.5,q=waveProfile(b)-1.356;
+  ModelSurface.blades(oak,f,b,(q+8.075)*.5,2.052,.231,q-8.061,.099,1,pale);
+  // Subtle horizontal grain at the tall upper timber screen.
+  let at=(u,h)=>f.v(u,h,.205);
+  oak.quad(at(x-1.463,8.29),at(x+1.463,8.29),at(x+1.463,waveProfile(x+1.463)-1.18),at(x-1.463,waveProfile(x-1.463)-1.18),j%3?0xa36b48:0x9a6744,1.47,(y-8)/2.39)
+ }
+ for(let h of [4.57,8.089]){
+  box(0,h,1.96,67.55,.391,.646,0xbf9058);
+  box(0,h+.197,2.14,67.76,.071,.513,0xd5b791);
+  box(0,h-.273,2.181,67.64,.109,.373,0x68462f)
+ }
+ box(-17,3.67,1.287,7.388,.828,.193,0x29383d);
+ f.sign('THE  WAVE',-17,3.691,1.414,6.178,1.046);
+ // Ribbed metal end cores. The V posts meet the pale, folded gable.
+ for(let side of [-1,1]){
+  let x=36.02*side;
+  s.box(x,4.466,-17.025,6.223,10.26,5.91,screen);
+  edge(x,9.832,-17.024,6.32,.528,5.992,0x737c82);
+  for(let i=0;i<69;i++){
+   let y=-.616+i*.154;
+   edge(x,y,-20.013,6.25,.056,.055,i%12?0x71797e:0x49535b);
+   edge(side*39.174,y,-17.017,.069,.059,5.93,i%12?0x6b7378:0x424c52)
+  }
+  for(let x of [32.928,39.169])edge(side*x,4.71,-20.083,.105,10.6,.147,0xabb3b4);
+  brace(s,[side*39.283,-.51,-20.25],[side*32.41,waveProfile(32.41)-1.25,-20.25],.209,0xd2d4d4,8);
+  edge(x,1.761,-20.045,.756,.55,.113,0x264472);
+  edge(x,1.119,-20.046,.071,1.413,.061,0x4f5b61);
+  // Outer gallery deck, vertical timber lining and edge planting.
+  edge(side*37,4.36,-.171,4.436,.448,37.36,0x9f9584);
+  for(let i=0;i<15;i++){
+   const z=-13.22+i*2.194;
+   edge(side*38.893,5.036,z,.053,1.27,.071,0x525c62);
+   if(i%3!==1)beds.shrub(side*38.157,4.98,z,.462,.391,1.157,i%4?0x46803e:0x728f42,0)
+  }
+  for(let h of [4.667,5.615])edge(side*38.93,h,2.07,.135,.087,31.56,0x798186);
+  for(let h of [1.671,7.83]){
+   let a=h===1.671?14.417:9.7;
+   for(let i=-a;i<a;i+=2.31){
+    if(Math.abs(i)<2.91&&h<2)continue;
+    edge(side*35.882,h,i,.124,1.74,2.29,0x4d392c)
+   }
+  }
+ }
+ ModelSurface.cover(oak,ModelSurface.timber(),'The Wave · laminated sun screens');
+ beds.bind()
 }

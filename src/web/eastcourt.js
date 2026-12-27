@@ -114,6 +114,23 @@ function eastCourt(s,office){
  s.block(x-2.81,center,l*2-5.5,full*.39,-1.89,top-11.41,4,0xefd2a6,sand,8);
  // One-deep projecting mullions and alternating copper spandrels on the entry face.
  const bays=18,w=full/bays;
+ const skin=new Batch(),bar=(u,y,z,dx,dy,dz,t)=>s.f.box(...s.v(u,y,z),dx,dy,dz,t,-s.angle);
+ // Bronze reveals, stone-lined piers and the blue, reflective curtain
+ // are recessed at different depths on the two frames facing the gate.
+ for(let i=0;i<bays;i++){
+  let z=z1+side*w*i,v=z+side*w,bottom=i<5||i>=13?.371:top-13.72;
+  const bx=x+l+.183;
+  for(let j=0;j<7;j++){
+   const a=top-(top-.36)*(j+1)/7;
+   if(a<bottom-.193)continue;
+   const y=Math.max(a+.115,bottom+.046),upper=top-(top-.36)*j/7-.164;
+   skin.quad(s.v(bx,y,z+.078*side),s.v(bx,y,v-.084*side),s.v(bx,upper,v-.084*side),s.v(bx,upper,z+.078*side),[0x8eb5c1,0x98bfcc,0x85a8b8][(i*3+j+i%2)%3]);
+   bar(bx+.102,upper-.991,(z+v)/2,.172,.111,w-.105,0x3b525c);
+   if(j>=3)bar(bx+.163,(upper+y)/2,z+side*w*.687,.213,upper-y-.082,.555,0xb69278)
+  }
+  bar(bx+.171,(top+bottom)/2,z+side*w*.753,.165,top-bottom,.045,0x533f37)
+ }
+ glassPanelMesh(skin,office?'行政楼 · 铜色竖梃':'G 楼 · 铜色竖梃',.343);
  for(let i=0;i<=bays;i++){
   let z=z1+side*w*i,edge=i<=5||i>=13,y=edge?.18:top-14;
   s.box(x+l+.11,(top+y)*.5,z,.29,top-y,.21,0x3c4f57);

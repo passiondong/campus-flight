@@ -351,3 +351,91 @@
  .closet .cast-edit .cast-scroll .cast-tiles{gap:3px}
  .closet .cast-edit .cast-scroll .cast-tiles .cast-card{padding:1px;border-radius:8px;font-size:11px}
 }
+/* The expression strip stays inside the portrait, clear of the selector.
+   The same WebGL stage expands when the wardrobe is put away. */
+.cast-session,.cast-loupe,.cast-prev-next{display:none}
+.closet.detail .cast-studio{background:radial-gradient(ellipse 113% 79% at 36% 40%,var(--cast-key),var(--cast-fall) 126%)}
+.closet.detail .cast-mark{top:15px;left:16px}
+.closet.detail .cast-mark small{color:#183943;opacity:.68}
+.closet.detail .cast-mark h2{color:#0e333d}
+.closet.detail .cast-drag{display:none}
+.closet.detail .cast-session,.closet.detail .cast-loupe,.closet.cast-big .cast-prev-next{display:flex;position:absolute;gap:3px;align-items:center}
+.closet.detail .cast-session{bottom:68px;right:12px;color:#15434a;padding:3px;gap:1px;background:#fcfffbdf;border-radius:13px;box-shadow:0 2px 15px #10343c26}
+.closet .cast-session button,.closet .cast-loupe button,.closet .cast-prev-next button{touch-action:manipulation;min-height:32px;font:650 12px/1.3 system-ui,"Microsoft YaHei",sans-serif;border-radius:10px;color:inherit}
+.closet .cast-session button{width:53px;background-color:transparent}
+.closet .cast-session button[aria-pressed=true]{background:#165259;color:#e4fffa}
+.closet.detail .cast-loupe{top:82px;left:14px}
+.closet .cast-loupe button{border:1px solid #ffffff8f;color:#10333e;background:#f5fffbcc;padding:7px 10px;gap:5px}
+.closet .cast-loupe svg{height:15px;width:15px}
+.closet .cast-loupe button[aria-pressed=true] path:first-child,.closet .cast-loupe button[aria-pressed=false] path:last-child{display:none}
+.closet .cast-loupe button:hover,.closet .cast-session button[aria-pressed=false]:hover{background:#cef9e9}
+.closet.detail .cast-share{bottom:70px}
+@media(max-width:720px),(max-height:515px){
+ .closet.detail .cast-session{bottom:54px;right:9px}
+ .closet.detail .cast-loupe{top:60px;left:10px}
+ .closet .cast-session button{width:clamp(32px,6vw,51px);min-height:30px;font-size:12px}
+ .closet.detail .cast-share{bottom:56px;left:10px}
+ .closet .cast-loupe button{padding-inline:6px}
+ .closet.detail .cast-mark{left:12px;top:11px}
+}
+@media(max-width:570px) and (min-height:516px){
+ .closet.detail .cast-session{right:50%;transform:translateX(50%);bottom:55px}
+ .closet.detail .cast-loupe{top:47px;left:11px}
+ .closet .cast-session button{width:clamp(37px,13.5vw,58px);min-height:33px}
+ .closet.detail .cast-share{bottom:58px;font-size:12px;padding-inline:7px}
+ .closet.detail .cast-mark{left:14px;top:12px}
+}
+@media(max-width:365px) and (min-height:516px){
+ .closet.detail .cast-share{font-size:11px;padding-inline:4px;left:8px}
+ .closet.detail .cast-session button{width:38px}
+}
+@media(orientation:landscape) and (max-width:588px){
+ .closet.detail .cast-loupe{top:50px}
+ .closet.detail .cast-share{left:6px;bottom:52px;padding-inline:6px}
+ .closet.detail .cast-session{right:6px;bottom:49px}
+ .closet .cast-session button{width:35px}
+}
+.closet.detail.cast-big{height:min(1120px,calc(100dvh - 28px));width:min(920px,calc(100vw - 30px));border-radius:23px}
+.closet.cast-big .cast-edit,.closet.cast-big .pose-nav{display:none}
+.closet.cast-big .closet-inner{grid-template-columns:1fr;grid-template-rows:1fr}
+.closet.cast-big .cast-studio{border-radius:0}
+.closet.cast-big .cast-session{right:50%;bottom:24px;transform:translateX(50%);padding:4px;background:#122f38e8;color:#f4fffe;border-radius:17px}
+.closet.cast-big .cast-session button{font-size:14px;width:clamp(57px,10vw,87px);min-height:40px;border-radius:14px}
+.closet.cast-big .cast-session button[aria-pressed=true]{background:#9ff6da;color:#0c3740}
+.closet.cast-big .cast-session button[aria-pressed=false]:hover{color:#093732}
+.closet.cast-big .cast-loupe{left:auto;right:21px;top:19px}
+.closet.cast-big .cast-loupe button{color:#e7fffb;background:#0c303fe1;gap:8px;min-height:42px;padding:10px 14px;border-radius:13px;border:0}
+.closet.cast-big .cast-time{top:73px;right:21px;bottom:auto}
+.closet.cast-big .cast-mark{top:19px;left:24px}
+.closet.cast-big .cast-mark small{display:block;color:#133442;opacity:.9}
+.closet.cast-big .cast-mark h2{font-size:26px}
+.closet.cast-big .cast-mark span{display:block;margin-top:5px}
+.closet.cast-big .cast-prev-next{left:16px;right:16px;top:48%;justify-content:space-between;pointer-events:none}
+.closet.cast-big .cast-prev-next button{background:#13343dbd;pointer-events:auto;width:43px;height:52px;font:300 30px/1 Arial;color:white;border-radius:17px}
+.closet.cast-big .cast-share{bottom:31px;left:22px}
+.closet.cast-big .cast-drag{display:block;right:20px;bottom:35px}
+@media(max-width:738px),(max-height:470px){
+ .closet.detail.cast-big{height:calc(100dvh - 14px);width:min(890px,calc(100vw - 14px));border-radius:19px}
+ .closet.cast-big .cast-session{bottom:14px}
+ .closet.cast-big .cast-loupe{top:13px;right:12px}
+ .closet.cast-big .cast-loupe button{padding:8px 12px;font-size:12px;min-height:38px}
+ .closet.cast-big .cast-mark{top:14px;left:15px}
+ .closet.cast-big .cast-mark h2{font-size:22px}
+ .closet.cast-big .cast-time{top:60px;right:12px}
+ .closet.cast-big .cast-share{bottom:20px;left:10px}
+ .closet.cast-big .cast-prev-next{left:7px;right:7px}
+ .closet.cast-big .cast-prev-next button{width:36px;height:44px;border-radius:14px;background:#0c303f94}
+ .closet.cast-big .cast-drag{display:none}
+}
+@media(max-width:440px){
+ .closet.cast-big .cast-mark span{display:none}
+ .closet.cast-big .cast-share{bottom:auto;top:82px;left:13px;padding-inline:10px}
+ .closet.cast-big .cast-time{top:auto;bottom:79px}
+ .closet.cast-big .cast-session button{width:72px;min-height:42px}
+}
+@media(max-height:386px){
+ .closet.cast-big .cast-session{bottom:8px}
+ .closet.cast-big .cast-session button{height:33px;min-height:33px;font-size:12px}
+ .closet.cast-big .cast-time{top:auto;bottom:17px}
+ .closet.cast-big .cast-share{bottom:12px}
+}

@@ -22,6 +22,8 @@ function openPanel(id,title,right=false){
  document.body.classList.remove('clean');key.clear();
  if(mapOpen)toggleMap();
  if(which===id){closePanel();return false}
+ // A landing tip can otherwise cover the first rows on phones.
+ $('toast').hidden=true;clearTimeout(timer);
  panel.scrollTop=0;which=id;panel.classList.toggle('end',right);panel.innerHTML='<header>'+title+'<button>'+icon('close')+'</button></header>';panel.querySelector('button').onclick=closePanel;panel.hidden=false;
  hideInfo();return true
 }
@@ -158,7 +160,7 @@ el.onwheel=scrollMove;
 pilotSetup();playbackSetup();
 window.addEventListener('keydown',e=>{
  if(e.isComposing||e.keyCode===229)return;
- if(Venues.engineering?.lift?.moving&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(e.code==='Escape')Venues.engineering.lift.abort();e.preventDefault();return}
+ if(Venues.lift?.moving&&!e.metaKey&&!e.ctrlKey&&!e.altKey){if(e.code==='Escape')Venues.lift.abort();e.preventDefault();return}
  if(CampusAccess.active){CampusAccess.key(e);return}
  if(!e.isComposing&&!['INPUT','TEXTAREA'].includes(e.target.tagName)&&window.ready&&CourtDay.key(e)){e.preventDefault();return}
  if(CampusLens.active){CampusLens.key(e);return}
@@ -242,7 +244,7 @@ async function launchFlight(){
  requestAnimationFrame(now=>{
   frame(now);Arrival.done();if(direct)WarmView.launch();
   const pose=Lookbook.styles.indexOf(query.get('studio'));
-  if(pose>=0&&walking&&Wardrobe.ready&&!PlayerStyle.active)Lookbook.show(pose);
+  if(pose>=0&&walking&&Wardrobe.ready&&!PlayerStyle.active)Lookbook.show(pose,query);
   if(query.get('play')==='free'&&!CourtDay.watching)window.CampusAction?.toggle()
  })
 }

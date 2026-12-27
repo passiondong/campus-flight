@@ -56,7 +56,7 @@ Object.assign(StreetLife,{
   closePanel();openPanel('talk',p.name);
   this.hold=p;p.wait=p.inTalk=true;
   p.speech=SpeechCue.line(line);
-  const note=document.createElement('div');note.className='chatRole';note.textContent=p.job+(p.indoor?'　/　'+(D.k==='nus'?'Central Library':p.id?.startsWith('arena-')?'九龙湖体育馆':p.id?.startsWith('pool-')?'九龙湖游泳馆':p.meal?'梅园食堂':'李文正图书馆'):'　/　'+school.sub);
+  const note=document.createElement('div');note.className='chatRole';note.textContent=p.job+(p.indoor?'　/　'+(D.k==='nus'?KentTalk.place(p):p.id?.startsWith('arena-')?'九龙湖体育馆':p.id?.startsWith('pool-')?'九龙湖游泳馆':p.meal?'梅园食堂':'李文正图书馆'):'　/　'+school.sub);
   panel.append(note);
   const message=document.createElement('p');message.className='chatLine';message.textContent=line;panel.append(message);
   const choices=document.createElement('div');choices.className='chatReplies';panel.append(choices);
@@ -116,6 +116,34 @@ Object.assign(StreetLife,{
     ['看看推荐书目',()=>LibraryGame.browse('馆员推荐')],['找个自习位',()=>LibraryGame.go('table')],['楼层指引',()=>LibraryGame.info()],bye
    ]);return
   }
+  if(p.seated&&/^hive[0-9]$/.test(p.id)&&D.k==='ntu'){
+   const [line,key]=[
+    ["我刚才想画下这间教室，才发现根本找不到直角。你上去过吗？从高处看，走廊也全是弧线。","hivesky"],
+    ["我们把圆桌挪了挪，坐一圈刚好能看见彼此。我想趁休息去楼下吹吹风。","hiveread"],
+    ["这里有两扇门，出门沿着栏杆往左走就是电梯。进来的时候我还以为自己在一楼。","hivelift"],
+    ["我在做建筑速写。你要是想看另一种曲面，去艺术学院那边看看，草坡一直连到屋顶。","adm"],
+    ["我在等同学。我们说好坐电梯上 B4，在弧形教室里碰头。","hiveclass"],
+    ["你看地上的石条，顺着不同方向拐弯。去上面一层靠着栏杆看会更清楚。","hivelounge"],
+    ["第一次来我也绕了两圈。这里临街这层叫 B5，往上坐五层电梯才是 L1。","hivelift"],
+    ["刚把作业发出去，准备去云南园散步。石桥那头就能看见建校纪念碑。","gardenpath"],
+    ["我们要做一个关于旧南大图书馆的展示。现在那栋楼是华裔馆，正门上方有块黑底金字的匾。","heritage"],
+    ["楼上有一圈天井，阳光好的时候，一直能照到下面的桌上。","hivesky"]
+   ][Number(p.id.at(-1))];
+   const visit=k=>['去 '+WalkIn.points.ntu[k][0],()=>WalkIn.go(k)];
+   say(line,[visit(key),visit(key==='hiveclass'?'hivecourt':'hiveclass'),photo,bye]);return
+  }
+  if(p.seated&&/^riady[0-5]$/.test(p.id)&&D.k==='nus'){
+   const [line,key]=[
+    ['我在算一件事。太阳从圆顶斜照下来的时候，要过几分钟，影子才会越过这张桌子？','oculus'],
+    ['刚从楼上下来。站在泳池边看过去，刚好能看到草坪对面那几层白色的露台。','riadypool'],
+    ['来这边坐吧，楼上跑步机旁边能看见这儿。刚才我还隔着玻璃跟室友打了个招呼。','riadygym'],
+    ['小组作业就差一张封面了。我们想从草坪那边拍，把整个圆顶都装进去。','riady'],
+    ['沿着弧形走廊绕半圈，可以从上面看清楚天窗投在地上的格子。','riadygallery'],
+    ['吃过饭再去看书吧。我喜欢教育资源中心靠草坪的几张桌子，风特别好。','terrace']
+   ][Number(p.id.at(-1))];
+   const visit=tag=>['去 '+WalkIn.points.nus[tag][0],()=>WalkIn.go(tag)];
+   say(line,[visit(key),visit(key==='riadypool'?'green':'riadypool'),photo,bye]);return
+  }
   if(p.seated&&/^ut[0-5]$/.test(p.id)&&D.k==='nus'){
    const pick=[
     ['我在剪一个校园短片。等到天快黑的时候，对面玻璃上的晚霞特别好看。','green'],
@@ -129,10 +157,7 @@ Object.assign(StreetLife,{
    say(pick[0],[spot(pick[1]),spot(pick[1]==='green'?'plaza':'green'),photo,bye]);
    return
   }
-  if(p.indoor&&D.k==='nus'){
-   const line=['窗边的座位光线最好。我在抄一本关于新加坡植物的书。','进门沿中间的过道往里走，就能看到一排书架。','读书会刚结束。要是想歇一会儿，门口的沙发还空着。'];
-   say(line[Number(p.id.at(-1))%3]||line[1],[['这里怎么入座？',()=>say('走到空椅子旁边，面向它按 X 就好。再按一次或往前走就能起身。',[bye])],photo,bye]);return
-  }
+  if(p.indoor&&D.k==='nus'){KentTalk.speak(p,say,photo,bye);return}
   if(p.indoor){
    const words=['我在找一本介绍校园建筑的书。要一起去书架看看吗？','沿着走廊往南走就是二楼大厅，靠墙的桌子比较安静。','我刚从自助机还完书。旁边有张书单，里面的摄影集不错。','我想去北门的窗边看看风景。你是来借书的吗？'];
    say(words[Number(p.id.at(-1))%4||0],[['一起看看书单',()=>LibraryGame.browse('同学推荐')],['带我去借还机',()=>LibraryGame.nearestKiosk()],['找个座位',()=>LibraryGame.go('table')],bye]);return

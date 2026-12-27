@@ -41,10 +41,10 @@ class E4Lift{
   // the boarding animation instead of an invisible multi-floor wall.
   for(let side of [-1,1]){
    const x=-12+side*2.274;
-   r.box(x,15.526,7.87,.221,31.738,6.011,ivory);
-   r.hit(x,.1,7.87,.224,31.26,6.13)
+   r.box(x,15.526-3*r.H,7.87,.221,31.738,6.011,ivory);
+   r.hit(x,.1-3*r.H,7.87,.224,31.26,6.13)
   }
-  r.wall(-14.44,-9.52,4.99,0,31.496,.228,frame);
+  r.wall(-14.44,-9.52,4.99,-3*r.H,31.496,.228,frame);
   const cab=this.cab=new T.Group();cab.name='E4 · lift A';cab.visible=false;cab.userData.live=true;r.root.add(cab);
   cab.position.set(-12,r.level(1),9.038);
   const box=(x,y,z,w,h,d,c)=>{
@@ -86,16 +86,16 @@ class E4Lift{
   m.fillStyle='#112936';m.fillRect(0,0,512,288);m.textBaseline='middle';m.textAlign='center';
   m.fillStyle='#f2b650';m.font='600 24px Arial';m.fillText('ENGINEERING   4      /      LIFT   A',256,39);
   m.fillStyle='#f4f6eb';m.font='700 156px Arial';m.fillText('0'+n,256,146);
-  m.font='600 25px Arial';m.fillStyle='#9ddace';m.fillText(n===7?'OFFICE     E4-07-06     →':n===1?'COURTYARD    /    WAY OUT':'LEVEL   0'+n,256,250);this.map.needsUpdate=true
+  m.font='600 25px Arial';m.fillStyle='#9ddace';m.fillText(n===7?'OFFICE     E4-07-06     →':n===4?'COURTYARD    /    WAY OUT':'LEVEL   0'+n,256,250);this.map.needsUpdate=true
  }
  menu(){
   const p=Venues.local(this.r.site,camera.position),n=this.r.floor(p);
   if(this.moving||!walking||!openPanel('engineeringLift','E4 电梯 · 当前 '+n+' 层',true))return;
   const prompt=document.createElement('p');prompt.className='streetTag';prompt.textContent='选择楼层，角色会自己走进电梯。';panel.append(prompt);
-  for(let j of [7,1,2,3,4,5,6,8]){
+  for(let j of [7,4,1,2,3,5,6,8]){
    if(j===n)continue;
-   const cap=j===7?'7 层 · E4-07-06':j===1?'1 层 · 返回庭院':j+' 层';
-   const b=button(panel,cap,()=>this.board(j),j===7||j===1?'row streetActive':'row',j===7?'到站后沿走廊直行，左边是办公室':j===1?'Engineering 4 底层入口':'开放式走廊 · 楼梯间');
+   const cap=j===7?'7 层 · E4-07-06':j===4?'4 层 · 草坪与自习区':j+' 层';
+   const b=button(panel,cap,()=>this.board(j),j===7||j===4?'row streetActive':'row',j===7?'到站后沿走廊直行，左边是办公室':j===4?'面包店、社团墙、E-Cubes':j<4?'下层内廊 · 楼梯间':'开放式走廊 · 楼梯间');
    b.dataset.e4Floor=j
   }
  }
@@ -105,9 +105,10 @@ class E4Lift{
  board(to){
   const p=Venues.local(this.r.site,camera.position),from=this.r.floor(p);
   if(!walking||this.moving||Venues.seat||!this.near(p)||to===from||to<1||to>8)return;
+  const onward=to===7&&Journey.objective?.course?.cde;
   closePanel();manual();Journey.clearInput();Journey.abortRoute(true);
   const walkIn=clamp(Math.hypot(p.x+12,p.z-9)/2.25,1.31,3.82);
-  this.moving={from,to,p,elapsed:0,dir:yaw,pitch,walkIn,ride:1.451+.339*Math.abs(to-from)};
+  this.moving={from,to,onward,p,elapsed:0,dir:yaw,pitch,walkIn,ride:1.451+.339*Math.abs(to-from)};
   this.cab.visible=true;this.cab.position.y=this.r.level(from);this.screenAt(from);
   this.front.visible=this.frontLabel.visible=false;
   this.step(0);notice('进入电梯　·　前往 '+to+' 层')
@@ -136,7 +137,8 @@ class E4Lift{
   pitch=lerp(m.pitch,-.034,ease(0,.625))-.06*ease(end-.91,end);
   if(t>=end){
    this.stop();Journey.clearInput();Avatar.range=0;
-   notice(to===7?'到达 7 层　·　沿箭头直走，左侧是 E4-07-06':to===1?'到达 1 层　·　前方是庭院':'到达 '+to+' 层　·　X 再次选层')
+   if(m.onward)EngineeringWalk.start('office');
+   notice(to===7?'到达 7 层　·　沿箭头直走，左侧是 E4-07-06':to===4?'到达 4 层　·　前方是庭院，右转前往自习区':'到达 '+to+' 层　·　X 再次选层')
   }
  }
  update(){
@@ -168,11 +170,14 @@ const E4Visit={
   tag.textContent=near?'你在 E4 · 第 '+n+' 层':'Engineering Drive 3 · E4';
   panel.append(tag);
   if(r.lift.near(p))button(panel,'电梯 · 选择楼层',()=>r.lift.menu(),'row streetActive');
-  button(panel,'从 E4 庭院出发',()=>WalkIn.go('e4'),'row streetActive','正对门厅进楼。按 X 或点电梯，选 7 层。也可以走左侧楼梯。');
+  button(panel,'从 E4 庭院出发',()=>WalkIn.go('e4'),'row streetActive','庭院与四层相连。正对门厅进楼，按 X 或点电梯选 7 层，也可以走左侧楼梯。');
   button(panel,'从七层走廊出发',()=>WalkIn.go('e40706'),'row','沿地砖箭头向前，靠近 E4-07-06 门牌即可开门。');
   button(panel,'进入 E4-07-06',()=>WalkIn.go('office'),'row','坐下办公或到窗边看一看。按 X 或点屏幕上的互动键。');
+  button(panel,'从 E2 步行到办公室',()=>WalkIn.go('cdetour'),'row','从连桥出发，沿青色箭头经过 E3 和面包店，再到 E4 坐电梯。');
+  button(panel,'四层 · E-Cubes',()=>WalkIn.go('ecubes'),'row','从长窗旁的移门进去。对准教室后侧的开关，按 X 收放隔墙。');
+  button(panel,'E5 下客点',()=>WalkIn.go('e5drop'),'row','沿黄色顶棚下的坡道走回 E4。');
   const desc=document.createElement('p');desc.className='e4desc';
-  desc.textContent='立面与廊道参考 AR43 公开照片。楼梯、电梯、房间位置和办公室陈设为游戏设计。';panel.append(desc)
+  desc.textContent='立面参考 AR43，四层公共区参考 NUS 学院导览。楼梯、电梯、房间位置和办公室陈设为游戏设计。';panel.append(desc)
  },
  get hint(){
   const r=this.house;
@@ -198,6 +203,7 @@ const E4Visit={
   const r=this.house;if(!r)return null;
   const pts={
    e4:[-12,46,-12,17.041,7.68],
+   e4shade:[-12.558,14.56,-6.72,18.81,1.39],
    e40706:[-10.374,15.957,4.05,14.307,1.655],
    office:[3.162,12.41,3.676,6.868,1.337]
   };
@@ -218,12 +224,13 @@ const E4Visit={
    el.addEventListener('click',()=>{if(!this.moving)this.inspect()});
    document.body.append(el)
   }
-  let n=r.floor(p),caption='直行进楼 · 7 层办公室';
+  let n=r.floor(p),caption='4 层庭院 · 直行乘梯至 7 层';
   const riding=!!this.moving;
   if(riding){caption='电梯  '+String(r.lift.last).padStart(2,'0')+'  →  '+this.moving.to+' 层'}
   else if(inside){
    if(r.office.contains?.(p))caption=Venues.seat?'E4-07-06 · 已入座':'E4-07-06 · 办公室';
    else if(p.x<-17&&p.z<13.85)caption='楼梯 · '+n+' 层';
+   else if(n===4&&p.x>-6.852&&p.x<15.771&&p.z<13.71)caption='E-Cube '+(1+Math.floor((p.x+6.865)/7.545))+' · 研讨室';
    else if(n===7){
     const dx=3.165-p.x;
     if(Math.abs(dx)<1.56)caption='E4-07-06 · 靠近开门';

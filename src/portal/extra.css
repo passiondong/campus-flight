@@ -264,5 +264,15 @@ header .trailer{white-space:nowrap;flex-shrink:0}
 @media(max-width:355px){header{gap:4px}.brand strong{font-size:16px}header .brand{gap:4px}.trailer{padding-inline:8px}}
 @media(max-width:770px){header nav a#landmarkNav{display:block}}
 @media(max-width:636px){header nav #jumpE4{display:none}header nav #jumpCast{display:block}header nav a[href^="manual.html"]{display:none}}
+@media(max-width:449px){
+ header nav{gap:clamp(9px,3.2vw,15px);margin-right:1px}
+ header nav a{align-items:center;min-height:44px}
+ header nav #jumpCast,header nav a#landmarkNav,header nav a[href="kent.html"]{display:inline-flex}
+ header .trailer{width:44px;height:44px;justify-content:center;gap:0;padding:0 0 0 2px;font-size:0}
+ header .trailer svg{width:19px;height:19px}
+}
 @media(max-width:380px){header nav #jumpCast{display:none}}
 @media(min-width:771px) and (max-width:839px){header nav a[href^="manual.html"]{display:none}}
+.heading .toPortrait{display:inline-block;color:var(--mint);font-weight:600}
+.heading .toPortrait:hover{text-decoration:underline;text-underline-offset:3px}
+.extras .nus-directory{background:var(--mint);border-color:var(--mint);color:#09221d;font-weight:680}.extras .nus-directory:hover{background:#d8ffef;color:#0a3024}.extras .nus-feature{color:var(--mint)}

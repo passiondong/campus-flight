@@ -3,15 +3,16 @@
 // the planar mirror with the lakes, at the height of the nearest visible plane.
 function buildAquaticSurface(r,params){
  const centre=r.v(12.3,.353,0);
+ const span=r.widthMetres||25;
  const uniforms={
-  seconds:phase,fogColour:{value:scene.fog.color},dusk:night,
+  bank:{value:span*.5},laneShift:{value:r.laneShift||0},seconds:phase,fogColour:{value:scene.fog.color},dusk:night,
   mirror:params.mirror,mirrorPV:params.projectReflection,mirrorMix:params.uMix,
   planeY:params.uWaterHeight,basin:{value:centre},wind:{value:new T.Vector2(r.site.c,r.site.s)},
   swimmers:{value:Array.from({length:6},()=>new T.Vector4(0,-100,0,0))}
  };
  r.waterUniforms=uniforms;
  const common=[
-  'uniform float seconds,dusk;',
+  'uniform float seconds,dusk,bank,laneShift;',
   'uniform vec4 swimmers[6];',
   'uniform vec3 fogColour,basin;',
   'uniform vec2 wind;',
@@ -36,7 +37,7 @@ function buildAquaticSurface(r,params){
   ' gl_Position=projectionMatrix*viewMatrix*wp;',
   '}'
  ].join('\n');
- const poolGeometry=new T.BoxGeometry(50.04,2.1,25.04);
+ const poolGeometry=new T.BoxGeometry(50.04,2.1,span+.04);
  // Omit the top. The end walls and bottom use one material to continue the lane marks.
  const indices=Array.from(poolGeometry.index.array);indices.splice(12,6);
  poolGeometry.setIndex(indices);poolGeometry.clearGroups();
@@ -51,21 +52,22 @@ function buildAquaticSurface(r,params){
    float footY=1.05-vLocal.y;
    vec2 panel=uv;
    if(abs(vLocal.x)>25.)panel.x=footY;
-   if(abs(vLocal.z)>12.5)panel.y=footY;
+   if(abs(vLocal.z)>bank)panel.y=footY;
    vec2 block=panel*vec2(4.,8.);
    vec2 aa=fwidth(block)+.0001;
    vec2 line=abs(fract(block+.5)-.5);
    vec2 seam=(1.-smoothstep(aa*.21,.019+aa*.97,line))*(1.-smoothstep(.28,.77,aa));
    float grout=max(seam.x,seam.y);
-   float centreLine=abs(mod(uv.y,2.5)-1.25);
+   float centreLine=abs(mod(uv.y+laneShift,2.5)-1.25);
    float x=abs(uv.x);
    float b=clamp(fwidth(centreLine),.016,.105);
    float stripe=1.-smoothstep(.133-b,.133+b,centreLine);
    float mark=max(stripe*(1.-smoothstep(22.89,23.12,x)),(1.-smoothstep(.121,.17,abs(x-23.)))*(1.-smoothstep(.48,.564,centreLine)));
    if(abs(vLocal.x)>25.)mark=max(stripe,(1.-smoothstep(.085,.166,abs(footY-.72)))*(1.-smoothstep(.49,.54,centreLine)));
-   float edge=1.-.29*smoothstep(11.7,12.5,abs(p.y))-.22*smoothstep(24.2,25.,abs(p.x));
+   float edge=1.-.29*smoothstep(bank-.8,bank,abs(p.y))-.22*smoothstep(24.2,25.,abs(p.x));
    float dust=noiseField(floor(block));
-   vec3 base=mix(vec3(.346,.657,.732)*(.962+dust*.061),vec3(.012,.072,.148),mark);
+   vec3 glaze=bank<10.?vec3(.025,.479,.709):vec3(.346,.657,.732);
+   vec3 base=mix(glaze*(.962+dust*.061),vec3(.012,.072,.148),mark);
    float a=sin(dot(panel,vec2(6.3,8.9))+ripple.x*3.+t*.34);
    float glow=pow(max(0.,.85-abs(a*.74+ripple.y)),3.);
    float light=.791+.08*cos(uv.x*.51)+.12*smoothstep(17.,25.,uv.x);
@@ -122,7 +124,7 @@ function buildAquaticSurface(r,params){
     sky=mix(tint,texture2D(mirror,clamp(st,.001,.999)).rgb,edge*mirrorMix);
    }
    float bright=pow(clamp(dot(dir,normalize(vec3(.09,.678,.729))),0.,1.),170.);
-   vec3 surface=mix( vec3(.088,.347,.431),sky*(vec3(.92,.97,1.)-dusk*.059),fresnel);
+   vec3 surface=mix(bank<10.?vec3(.016,.302,.483):vec3(.088,.347,.431),sky*(vec3(.92,.97,1.)-dusk*.059),fresnel);
    float bubbles=0.;
    if(wake>.04){
     float q=noiseField(floor((p+n*.024+t*vec2(.31,.04))*49.));
@@ -136,7 +138,7 @@ function buildAquaticSurface(r,params){
    #include <colorspace_fragment>
   }
  `});
- const surface=new T.Mesh(new T.PlaneGeometry(50,25).rotateX(-PI/2),surfaceMat);
+ const surface=new T.Mesh(new T.PlaneGeometry(50,span).rotateX(-PI/2),surfaceMat);
  surface.position.set(12.3,.353,0);surface.renderOrder=4;
  surface.name='Pool · ripple surface';r.root.add(surface);r.water=surface
 }

@@ -62,28 +62,6 @@ function boxAxis(b){
  const p=b.p[0],sides=p.map(([x,z],i)=>{let [a,c]=p[(i+1)%p.length];return [Math.hypot(a-x,c-z),Math.atan2(c-z,a-x)]}).sort((a,b)=>b[0]-a[0]);
  return [sides[0][0],sides[0][1],sides[2]?.[0]]
 }
-function cyber(s){
- const tan=0xd6ab7a,steel=0x516d7b;
- s.block(0,0,140,146,-3,11,2,0xf6e6ce,0xb3a999,2);
- for(let a of [-1,1]){
-  s.block(a*52,-2,29,132,8,40,10,0xf6d8ae,0xd8c4a5,2);
-  s.block(a*49,-9,19,100,48,3.5,0,stone,0xaaa998);
-  s.block(a*49,15,16,33,51.5,1.5,0,iron,steel);
-  for(let i=-62;i<=62;i+=5)s.box(a*67.1,28,i,1.6,41,1,tan);
-  for(let i=-65;i<=65;i+=6)s.box(a*37,28,i,1.5,40,1,0xe8c28b);
-  for(let f=0;f<=10;f++)s.box(a*52,8+f*4,-2,30.6,.34,133,0xccaa83);
-  for(let d of [-1,1])for(let i=0;i<6;i++)s.box(a*(39.5+5*i),28,d*66-2,1,41,1.7,tan)
- }
- s.block(0,-53,75,27,8,34,8,0xf6e4c3,0xd6c2a6,2);
- s.block(0,50,75,19,19,13,3,0xedd2aa,0xd8c3aa,2);
- s.box(0,19,50,76,.65,20,pearl);
- for(let i=-36;i<=36;i+=4)s.box(i,25.5,60,.62,13,1.4,tan);
- s.box(0,8.23,0,54,.42,57,0x72975e);
- s.mass(s.ring(0,0,17),8.45,1,0,stone,0x609aa4);
- s.box(0,8.4,70,47,.78,18,pearl);
- for(let u of [-21,-14,14,21])s.box(u,3,77,.95,10,.95,stone);
- s.sign('网络安全大楼',0,6.1,73.3,31,4,'#ffdfa0')
-}
 function xduLibrary(s){
  const pale=0xf2f0e7,gh=0xdde9eb,slab=0xafb7b5,glassColor=0x628595;
  // Long reading room with an upper glass wall and four projections towards the walk.
@@ -103,22 +81,9 @@ function xduLibrary(s){
   }
   for(let j=-3;j<=3;j++)s.box(x+j*2.44,6.31,39.21,.14,13.62,.34,iron)
  }
- // Curved glazed entrance on the east side of the campus library.
- s.mass(s.ring(56.9,15.35,19.8,52),-1.44,25.07,5,0xe6f5ff,0x89afc0,2);
- for(let i=0;i<6;i++)s.band(56.9,15.35,20.18,20.18,4.64*i,4.64*i+.49,pale,52);
- s.band(56.9,15.35,20.21,20.21,23.52,25.72,pale,52);
- s.band(56.9,15.35,20.21,15.12,25.72,25.72,pale,52);
- for(let j=0;j<26;j++){
-  const a=j*PI/13,c=Math.cos(a),q=Math.sin(a);
-  s.box(56.9+19.94*c,12.8,15.35+19.94*q,.61,25.5,.66,pale,a);
-  s.box(56.9+16.82*c,24.6,15.35+16.82*q,6.3,.27,.21,pale,a)
- }
- s.block(79.72,-11.12,21.57,49.57,-2.8,27.21,4,0xf2e5d0,0xc1b7a9,4);
- for(let j=0;j<=5;j++){
-  let y=4.78*j+.3;
-  s.box(90.61,y,-10.97,1.37,1.89,49.65,0xdfd7c7);
-  s.box(80.13,y,13.92,22.3,1.87,1.32,0xe1d8c8)
- }
+ XidianLibrary.rotunda(s);
+ s.block(79.72,-11.12,21.57,49.57,-2.8,27.21,6,0x98aec4,0xc1b7a9,2);
+ XidianLibrary.letterWall(s);
  for(let i=0;i<8;i++)s.box(-81+i*18.45,23.66,-7.91,.13,.61,49,0xbcbab7);
  for(let j of [-22,-10,2])s.box(-14,23.66,j,147,.35,.42,0x979da3);
  for(let x of [-60,-31,-2,27])for(let z of [-27,7]){
@@ -137,9 +102,6 @@ function xduLibrary(s){
  }
  const bottom=s.stairs(83,17.83,14.73,4.38,23,.48,0);
  landingRail(s,83,17.83,14.48,4.38,bottom,23,.48);
- s.box(56.9,4.51,35.4,19,.71,4.22,0x993332);
- s.sign('西 安 电 子 科 技 大 学 图 书 馆',56.9,4.54,37.53,16.9,1.06);
- for(let j of [-1,1])s.post(56.9+j*8.72,2.17,36.41,.29,4.73,pale)
 }
 function landmark(b,i,walls,tops,f){
  const site=a=>new Site(b,i,walls,tops,f,a);
@@ -147,7 +109,7 @@ function landmark(b,i,walls,tops,f){
  if(D.k==='xdu'){
   if(b.id===159349111){steelAtrium(site(xduAxis));return true}
   if(b.id===158043082){axisPassage(site(xduAxis));return true}
-  if(b.id===1434525996){cyber(site(.481));return true}
+  if(b.id===1434525996){Changan.building(site(.481));return true}
   if(b.id===158043090){studentHouse(site(.507-PI/2));return true}
   if(b.id===158043094){xduLibrary(site(.47));return true}
   if(b.id===1434552854){

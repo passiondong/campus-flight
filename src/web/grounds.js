@@ -67,7 +67,7 @@ function ambientGround(c){
  fade.addColorStop(.75,'#0b211534');fade.addColorStop(1,'#182f2000');
  ctx.fillStyle=fade;ctx.fillRect(0,0,96,96);
  for(let [x,z,s] of D.trees){
-  if(classWalk(x,z)||onPlayingArea(x,z)||lakeApron(x,z)||eastClear(x,z)||workshopApron(x,z))continue;
+  if(WestHill.clear(x,z)||LifeSciences.clear(x,z)||EngineeringEA.clear(x,z)||TechnoEdge.clear(x,z)||E7Lab.clear(x,z)||hallAxisClear(x,z)||sportsWalkClear(x,z)||cultureClear(x,z)||XidianLibrary.open(x,z)||Changan.onPlaza(x,z)||courtsClear(x,z)||Nantah.clear(x,z)||JiulongAxis.open(x,z)||crescentView(x,z)||classWalk(x,z)||onPlayingArea(x,z)||lakeApron(x,z)||eastClear(x,z)||workshopApron(x,z))continue;
   let a=s*.061;
   c.drawImage(ctx.canvas,x-a,z-a,a*2,a*2)
  }

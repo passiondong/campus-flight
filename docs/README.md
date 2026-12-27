@@ -8,6 +8,18 @@
 
 想先看看季节变化，在出发页点**夏冬对照**。选择「路上」「空中」或「昼夜」，左右拖动分界线，点图片下方的链接就能出发。新加坡的两所大学显示**晴雨对照**。
 
+## 肯特岗漫游
+
+在 [NUS 片区地图](kent.html) 按 **/** 输入楼号、活动或房间，例如 E40706、COM1 或「咖啡」。搜索结果可以直接进游戏。也可以选地图上的数字，依次选片区、主题和起点。主按钮旁的「分享此处」复制当前起点。要单独分享教室或座位，点位置右边的链接图标。关闭「跟随角色」再分享，朋友打开时看到的就是第一人称画面。
+
+- **工程学院**　从 [工程学院草坪](CampusFlight.html?walk=engsign&avatar=1#nus) 进 E4，到门厅乘电梯。另一条 [工程学院导览](CampusFlight.html?walk=cdetour&avatar=1#nus) 从 E2 经 E3 六层、面包店和社团墙，接到 E4 四层。
+- **计算机学院**　从 [COM1 楼梯](CampusFlight.html?walk=cblook&avatar=1#nus) 下到临窗学习区，进 B-12 或 B-09 找座位。上楼沿连桥去 [COM2](CampusFlight.html?walk=ccschool&avatar=1#nus)，可以到 Cool Spot 点餐。在 [COM3 屋顶](CampusFlight.html?walk=searoof&avatar=1#nus) 能看到山谷和两座采光天井。
+- **图书馆与文社学院**　从 [Forum](CampusFlight.html?walk=clfoyer&avatar=1#nus) 进中央图书馆，走过木构书桥。在 [The Deck](CampusFlight.html?walk=deck&avatar=1#nus) 点餐，沿有盖步道去 LT9 和附近教室。
+- **商学院与校友会所**　去 [BIZ1](CampusFlight.html?walk=mrb&avatar=1#nus) 看中庭展墙，到 [韩瑞生纪念图书馆](CampusFlight.html?walk=hssml&avatar=1#nus) 读书。或从 [校友会所](CampusFlight.html?walk=kgpool&avatar=1#nus) 的露天泳池出发，去健身房和山坡上的球场。
+- **大学城**　在 [教育资源中心](CampusFlight.html?walk=erccafe&avatar=1#nus) 里看咖啡厅与电台，经过草坪，绕 [Town Plaza](CampusFlight.html?walk=tpwater&avatar=1#nus) 水庭去研究楼。
+
+游戏中再打开搜索，留空搜索框即可按片区选择。门牌、活动、店内陈设和楼层安排为游戏设计，不能用于实地找路。要和旧版画面对比，打开[同机位对照](walkthrough.html#nus-engsign)。想对照人物的正面、侧转和服装，打开[角色近景](portraits.html#fei)。
+
 ## 移动和角色
 
 电脑按 **1 至 5**，或在底栏点选漫步、驾驶、直升机、矢量飞行和自由飞行。**更多** 里有当前模式的操作。按 **C** 换视角，靠近载具按 **F** 或 **Enter** 上下。手机横屏可用左侧控制移动，右边滑动看四周。按 **F2** 或点「角色」可以选择沐岚、陆骁等十二名角色。角色选择保存在当前浏览器中。
@@ -43,7 +55,7 @@
 
 ## 走进 NUS Engineering 4
 
-1. 从 [E4 庭院](CampusFlight.html?walk=e4&avatar=1#nus) 直行进楼。靠近电梯后按 **X**，手机点「电梯 · 选层」。选择 **7 层 · E4-07-06**，人物会自动进电梯、转身和出梯。也可以沿楼梯往上走。
+1. 从 [E4 庭院](CampusFlight.html?walk=e4&avatar=1#nus) 直行进楼，进入四层门厅。靠近电梯后按 **X**，手机点「电梯 · 选层」。选择 **7 层 · E4-07-06**，人物会自动进电梯、转身和出梯。也可以沿楼梯往上走。
 2. 在 [七层走廊](CampusFlight.html?walk=e40706&avatar=1#nus) 沿箭头走向 **E4-07-06**。看到门牌后向左转，走近会开门。在这段路上可点「E4」导览直接选起点。
 3. 进入 [E4-07-06 办公室](CampusFlight.html?walk=office&avatar=1#nus)，靠近键盘按 **X** 坐下打字。靠近台灯、卷帘或座椅时，按屏幕上的互动提示操作。**C** 换视角。回到电梯可选 1 层回庭院。
 

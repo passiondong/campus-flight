@@ -3,14 +3,34 @@
 // Office number as requested. Other labels are in-game wayfinding.
 class E4Letters{
  constructor(root){this.root=root;this.c=canvas(2048,2048);this.mesh=new Batch();this.x=2;this.y=2;this.row=0;this.tiles=new Map()}
+ slot(w,h,key){
+  if(this.compact){
+   // Fill the shortest available skyline. A tall floor map followed
+   // by a row of shallow signs no longer wastes a strip of the atlas.
+   const row=this.profile??=new Uint16Array(2051);
+   let low=2048,left=2;
+   for(let x=2;x+w<2046;x++){
+    let top=2;
+    for(let i=x;i<x+w+5;i++){
+     if(row[i]>=low){x=i;top=2048;break}
+     if(row[i]>top)top=row[i]
+    }
+    if(top<low){low=top;left=x;if(top===2)break}
+   }
+   if(low+h>=2046)throw Error(this.root.name+' signage full: '+key);
+   row.fill(low+h+5,left,left+w+5);
+   return [left,low]
+  }
+  if(this.x+w>=2046){this.y+=this.row+5;this.x=2;this.row=0}
+  if(this.y+h>=2046)throw Error(this.root.name+' signage full: '+key);
+  const a=[this.x,this.y];this.x+=w+5;this.row=Math.max(h,this.row);return a
+ }
  sign(txt,x,y,z,w,h,a=0,bg='#163955',fg='#f8f9f3',sub='',em=1){
   const k=[txt,w,h,bg,fg,sub].join('/');
   let tile=this.tiles.get(k);
   if(!tile){
-   const g=this.c,W=Math.min(900,Math.max(64,Math.round(w/h*(sub?153:98)))),H=Math.max(48,Math.min(154,Math.round(W*h/w)));
-   if(this.x+W>=2046){this.y+=this.row+5;this.x=2;this.row=0}
-   if(this.y+H>2045)throw Error('E4 signage full: '+txt);
-   const l=this.x,r=this.y;
+   const g=this.c,W=Math.min(900,Math.max(64,Math.round(w/h*(sub?153:98)*(this.density||1)))),H=Math.max(48,Math.min(154,Math.round(W*h/w)));
+   const [l,r]=this.slot(W,H,txt);
    g.fillStyle=bg;g.fillRect(l-2,r-2,W+4,H+4);
    g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';
    g.font='700 '+Math.round(H*(sub?.411:.635)*em)+'px "Segoe UI", "Microsoft YaHei",sans-serif';
@@ -20,7 +40,7 @@ class E4Letters{
     g.fillText(sub,l+W*.5,r+H*.754,W*.88)
    }
    tile=[l/2048,(l+W)/2048,1-(r+H)/2048,1-r/2048];
-   this.tiles.set(k,tile);this.x+=W+5;this.row=Math.max(H,this.row)
+   this.tiles.set(k,tile)
   }
   const [u,v,p,q]=tile;
   const pt=(i,j)=>[x+Math.cos(a)*i*w*.5,y+j*h*.5,z-Math.sin(a)*i*w*.5];
@@ -28,10 +48,25 @@ class E4Letters{
   this.mesh.tri(pt(-1,-1),pt(1,1),pt(-1,1),0xffffff,[u,p,v,q,u,q])
  }
  finish(){
+  this.profile=null;
+  // Most wayfinding boards use just the first two rows. Store only
+  // occupied texels, retaining the same pixel centres and padding.
+  if(!this.mesh.uv.length){this.c=this.mesh=this.tiles=null;return}
+  let u=0,v=0;
+  const q=this.mesh.uv;
+  for(let i=0;i<q.length;i+=2){u=Math.max(u,q[i]);v=Math.max(v,1-q[i+1])}
+  const size=t=>Math.min(2048,Math.ceil((2048*t+5)/16)*16);
+  const w=size(u),h=size(v);
+  if(w*h<2048*1916){
+   const crop=canvas(w,h);
+   crop.drawImage(this.c.canvas,0,0,w,h,0,0,w,h);
+   this.c.canvas.width=1;this.c.canvas.height=1;this.c=crop;
+   for(let i=0;i<q.length;i+=2){q[i]*=2048/w;q[i+1]=1-(1-q[i+1])*2048/h}
+  }
   const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(this.mesh.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.mesh.uv,2));
-  const mat=new T.MeshBasicMaterial({map:texture(this.c)});
-  const o=new T.Mesh(g,mat);o.name='E4 · gallery signs';this.root.add(o);this.mesh=this.c=this.tiles=null
+  g.setAttribute('position',new T.Float32BufferAttribute(this.mesh.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(q,2));
+  const mat=new T.MeshBasicMaterial({map:texture(this.c),alphaTest:this.cutLetters?.36:0});
+  const o=new T.Mesh(g,mat);o.name=this.root.name+' · gallery signs';this.root.add(o);this.mesh=this.c=this.tiles=null
  }
 }
 class EngineeringHouse extends RoomKit{
@@ -46,9 +81,9 @@ class EngineeringHouse extends RoomKit{
   this.print.finish();this.finish();
  }
  contains(p){
-  return p.y>=-.94&&p.y<E4Block.top+.12&&p.x>-30.76&&p.x<38.5&&p.z>4.42&&p.z<18.98
+  return p.y>=this.level(1)-.52&&p.y<E4Block.top+.12&&p.x>-30.76&&p.x<38.5&&p.z>4.42&&p.z<18.98
  }
- floor(p){return clamp(1+Math.round((p.y-1.78-E4Block.datum)/this.H),1,8)}
+ floor(p){return clamp(4+Math.round((p.y-1.78-E4Block.datum)/this.H),1,8)}
  slab(x1,x2,z1,z2,y,d=.21,colour=0xc8b7a2,kind='floor'){
   const x=(x1+x2)*.5,z=(z1+z2)*.5,w=x2-x1,l=z2-z1;
   this.part(kind,x,y-.5*d+.011,z,w,d,l,colour);this.hit(x,y-d,z,w,d,l,true)
@@ -59,13 +94,13 @@ class EngineeringHouse extends RoomKit{
  }
  gallery(n){
   const floor=this.level(n),H=this.H,ivory=this.ivory,steel=0x859194,trim=0x4a585e,red=0x9c3431,navy='#163955',cream='#f5f3e7';
-  const ground=n===1;
+  const ground=n===4;
   // Distinct support layer per storey. A floor below a player can
   // support them without trapping or lifting people on lower floors.
   this.slab(-30.28,38.17,13.16,18.658,floor,.26,ground?0xcbc3ad:0x975f4a,ground?'floor':'brick');
   this.slab(-17.12,-6.8,10.67,13.17,floor,.212,ground?0xcbc3ad:0x975f4a,ground?'floor':'brick');
   this.slab(-23.71,-17.119,12.27,13.171,floor,.229,0x975f4a,'brick');
-  if(ground)this.slab(-23.71,-17.152,5.02,12.28,floor,.228,0xaba391);
+  if(n===1)this.slab(-23.71,-17.152,5.02,12.28,floor,.228,0xaba391);
   this.box(-12.028,floor+3.542,12.012,9.82,.162,2.789,ivory);
   this.lamp(-12.013,floor+3.429,12.154,2.156,.041,.178);
   for(let side of [-1,1]){
@@ -78,7 +113,7 @@ class EngineeringHouse extends RoomKit{
    const x=-30.05+k*7.543;
    if(k<9){
     const u=x+3.772;
-    this.box(u,floor+3.454,15.39,7.513,.176,4.249,0xdedfd8);
+    if(!ground||k>5)this.box(u,floor+3.454,15.39,7.513,.176,4.249,0xdedfd8);
     this.box(u,floor+3.328,15.194,2.533,.092,.371,0xa8a8a1);
     this.lamp(u,floor+3.265,15.194,2.381,.056,.287,0xfff5de);
     this.box(u,floor+3.351,16.524,.081,.179,1.76,steel)
@@ -92,13 +127,17 @@ class EngineeringHouse extends RoomKit{
    }
   }
   // Ventilated gallery. The mesh of the folded screen is outside this rail.
-  if(n===2){
+  if(n===5){
    // Break the guard at the top of the outdoor flight. The remainder
    // follows the deep window sill of the enclosed part of this gallery.
    this.hit(6.681,floor,17.163,62.973,3.51,.455);
    this.box(-25.681,floor+.528,18.419,2.131,1.072,.105,steel);
    this.hit(-25.681,floor,18.419,2.131,1.072,.126)
-  }else if(n>2){
+  }else if(n<4){
+   this.wall(-30.18,38.17,18.361,floor,3.71,.4,0xdeebeb);
+   this.box(3.64,floor+.831,18.08,68.537,.125,.213,0x778c91);
+   this.box(3.64,floor+.114,18.094,68.537,.219,.172,trim)
+  }else if(n>5){
    for(let [dy,d] of [[.129,.177],[.951,.043],[1.102,.065]])this.box(3.911,floor+dy,18.347,68.153,d,.103,dy<.3?trim:0x9ea7a6);
    for(let j=0;j<50;j++)this.box(-30.111+j*1.388,floor+.567,18.351,.072,1.132,.068,trim);
    // Thin vertical balusters are rendered together using one procedural
@@ -106,8 +145,8 @@ class EngineeringHouse extends RoomKit{
    this.part('grille',3.877,floor+.522,18.351,68.143,.799,.026,steel);
    this.hit(3.877,floor,18.394,68.33,1.206,.399)
   }
-  this.box(-30.17,floor+1.846,15.81,.324,3.691,5.452,ivory);
-  this.hit(-30.17,floor,15.81,.33,3.647,5.59);
+  if(!ground)this.box(-30.17,floor+1.846,15.81,.324,3.691,5.452,ivory);
+  if(!ground)this.hit(-30.17,floor,15.81,.33,3.647,5.59);
   this.box(38.021,floor+1.823,15.94,.363,3.658,5.39,ivory);
   this.hit(38.021,floor,15.94,.37,3.658,5.42);
   // Parallel service runs and brackets at the open edge.
@@ -123,14 +162,14 @@ class EngineeringHouse extends RoomKit{
    this.box(x,floor+3.008,17.283,.121,.022,.922,0xaab3b1)
   }
   // Wall panels, trim and occasional transoms visible through the fins.
-  const bands=[[-30,-23.697],[-6.912,n===7?.08:7.248],[7.248,38.06]];
+  const bands=ground?[[-30,-23.697],[15.779,38.06]]:[[-30,-23.697],[-6.912,n===7?.08:7.248],[7.248,38.06]];
   for(const [u,v] of bands){
    const w=v-u,x=(u+v)*.5;
    this.wall(u,v,13.431,floor,3.56,.307,ivory);
    this.box(x,floor+.081,13.623,w,.165,.111,0x724438);
    this.shade(x,floor,13.55,w,.14,.367,.136);
-   if(n>2&&u>=7){
-    const bays=4,L=w/bays;
+   if(n>4&&(u>=7||n!==7&&u> -9)){
+    const bays=u>=7?4:2,L=w/bays;
     for(let i=0;i<bays;i++){
      const mid=u+L*(i+.5);
      this.box(mid,floor+1.826,13.621,L-.58,1.997,.078,trim);
@@ -153,7 +192,7 @@ class EngineeringHouse extends RoomKit{
   this.print.sign(n===7?'E4-07-06    ←':'CORRIDOR     /     E4',-12,floor+2.873,13.919,3.82,.54,PI,navy,cream);
   this.print.sign('0'+n,-15.878,floor+1.685,10.971,.837,1.09,0,n===7?'#da7b36':navy,cream);
   this.print.sign('E4',-15.878,floor+2.41,10.971,.837,.336,0,navy,'#ffbe57');
-  this.print.sign(n===7?'E4-07-06  →':n===1?'7F  ↑':'LIFT',-9.48,floor+1.644,11.24,.923,.414,0,navy,'#fff5d3');
+  this.print.sign(n===7?'E4-07-06  →':n===4?'7F  ↑':'LIFT',-9.48,floor+1.644,11.24,.923,.414,0,navy,'#fff5d3');
   for(let j=0;j<3;j++){
    let x=-15.32+j*.227;
    this.box(x,floor+.02,13.306,.133,.031,2.701,0xe2be56)
@@ -166,9 +205,9 @@ class EngineeringHouse extends RoomKit{
     for(let side of [-1,1])this.box(x,floor+.022,15.233+.122*side,.449,.022,.056,0xf0bd55,-side*.621)
    }
   }
-  if(n===1){
-   this.print.sign('7    /    E4-07-06',-3.266,floor+1.434,13.717,2.625,.671,0,navy,'#fff7e8','←   LIFT     /     办公室  7F');
-   for(let x of [-28,7.113,19.6,29.216]){
+  if(n===4){
+   this.print.sign('7    /    E4-07-06',-8.289,floor+1.598,11.22,1.376,.468,0,navy,'#fff7e8','←  LIFT     /     办公室  7F');
+   for(let x of [-28,19.6,29.216]){
     this.box(x,floor+.207,14.351,3.049,.393,.417,steel);
     for(let j=0;j<4;j++)this.wood(x,floor+.443,14.081+.165*j,3.316,.081,.144,0x9d734a);
     this.hit(x,floor,14.364,3.414,.573,.721);
@@ -178,9 +217,9 @@ class EngineeringHouse extends RoomKit{
  }
 
  // Public stair seen to the left of the name in the AR43 courtyard
- // photograph. The connection to level 2 is an in-game interpretation.
+ // photograph. The connection to level 5 is an in-game interpretation.
  courtStair(){
-  const floor=this.level(1),high=this.level(2),A=-26.81,B=-18.17,z=19.931;
+  const floor=this.level(4),high=this.level(5),A=-26.81,B=-18.17,z=19.931;
   const metal=0x596464,stone=0xc8c2b7,run=(B-A)/24;
   this.slab(-29.84,A,18.646,21.177,high,.251,stone);
   this.slab(B,-16.81,18.646,21.177,floor,.25,stone);
@@ -238,10 +277,10 @@ class EngineeringHouse extends RoomKit{
     for(let v of [.49,.929])this.beam([px,top+v,u],[px,top-H*.5+v,u+side*d*n],.068,rail)
    }
   };
-  this.wall(-23.707,-17.09,5.297,0,31.24,.388,white);
+  this.wall(-23.707,-17.09,5.297,this.level(1)-.61,31.24,.388,white);
   for(let x of [-23.531,-17.264]){
-   this.box(x,15.789,9.33,.248,31.13,7.983,white);
-   this.hit(x,.197,9.33,.25,31.129,7.978)
+   this.box(x,15.789-3*H,9.33,.248,31.13,7.983,white);
+   this.hit(x,.197-3*H,9.33,.25,31.129,7.978)
   }
   for(let n=1;n<=8;n++){
    const y=this.level(n);
@@ -294,7 +333,7 @@ class EngineeringHouse extends RoomKit{
  surface(k){
   const m=super.surface(k);
   if(k==='softSeat'||k==='lacquer'||k==='foliage'||k==='grille'||k==='brick'||k==='floor'||k==='wood'||k==='stone'||k==='metal'||k==='round'||k==='rug'){
-   m.customProgramCacheKey=()=> 'E4site3_'+k;
+   m.customProgramCacheKey=()=> 'E4site4_'+k;
    const bake=m.onBeforeCompile;
    m.onBeforeCompile=code=>{bake(code);code.uniforms.e4TaskLight=this.office.light;
     code.fragmentShader='uniform vec2 e4TaskLight;\n'+code.fragmentShader};
@@ -308,26 +347,26 @@ class EngineeringHouse extends RoomKit{
   if(k==='rug')return 'vec3 fleck=texture2D(roomSurface,roomPos.xz*3.721).rgb;diffuseColor.rgb*=.66+fleck.r*1.4+.11*abs(sin(roomPos.x*348.6));';
   if(k!=='brick')return super.grain(k);
   return [
-   'vec2 tile=roomPos.xz/vec2(.213,.313);',
+   'vec2 tile=roomPos.xz/vec2(.301,.17);',
    'vec2 d=abs(fract(tile+.5)-.5);vec2 aa=fwidth(tile)+.0001;',
    'vec2 grout=1.-smoothstep(.001+aa*.061,.0089+.76*aa,d);',
    'float light=fract(sin(dot(floor(tile),vec2(53.117,77.22)))*42311.78);',
    'float sand=texture2D(roomSurface,roomPos.xz*.713).r;',
    'diffuseColor.rgb*=.71+light*.175+sand*.64;',
-   'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.451,.395,.337),.65*max(grout.x,grout.y));'
+   'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.321,.289,.247),.512*max(grout.x,grout.y));'
   ].join('\n')
  }
  illuminate(k){
   return [
    'float level=mod(roomPos.y-.60,3.84);',
-   'float office=(1.-smoothstep(3.52,3.91,abs(roomPos.x-3.68)))*(1.-smoothstep(4.03,4.48,abs(roomPos.z-9.08)))*step(23.56,roomPos.y)*step(roomPos.y,27.456);',
+   'float office=(1.-smoothstep(3.52,3.91,abs(roomPos.x-3.68)))*(1.-smoothstep(4.03,4.48,abs(roomPos.z-9.08)))*step(12.04,roomPos.y)*step(roomPos.y,15.936);',
    'float lift=1.-smoothstep(1.56,2.66,abs(roomPos.x+12.));',
    'float openSide=smoothstep(12.,18.31,roomPos.z);',
    'float nearWall=(1.-smoothstep(.0,.561,abs(roomPos.z-13.59)))*(1.-lift*.85);',
    'vec2 p=vec2(.5+roomPos.x/51.2,.5-roomPos.z/102.4);',
    'float occlusion=mix(texture2D(shadeLow,p).r,texture2D(shadeHigh,p).r,step(3.6,roomPos.y));',
    'occlusion=mix(occlusion,1.,smoothstep(.0,.66,level));',
-   'float lit=(.504+.048*cos(roomPos.x*.83))*(1.-.17*nearWall);',
+   'float lit=(.485+.037*cos(roomPos.x*.83))*(1.-.17*nearWall);',
    'float gap=1.-smoothstep(.0,2.73,length((roomPos.xz-vec2(3.57,5.24))*vec2(.42,.9)));',
    'vec3 fill=vec3(1.,.949,.864)*mix(lit,.49,office);',
    'fill+=openSide*mix(vec3(.129,.159,.185),vec3(.096,.041,.017),insideNight);',
@@ -335,7 +374,7 @@ class EngineeringHouse extends RoomKit{
    'fill=mix(fill,fill*vec3(1.11,.977,.868),max(insideGold,insideNight));',
    `
    if(office>.001){
-    vec3 local=roomPos-vec3(.217,23.65,4.954);
+    vec3 local=roomPos-vec3(.217,12.13,4.954);
     vec3 edges=min(local,vec3(6.851,3.34,8.357)-local);
     // Contact in wall corners, daylight filtered through the outer screen
     // and reflected amber from the task light. No additional shadow pass.
@@ -367,6 +406,23 @@ class EngineeringHouse extends RoomKit{
     fill=mix(fill,layer,office);
    }`,
    'outgoingLight=(diffuseColor.rgb*fill+outgoingLight*(.39+.24*openSide))*occlusion;',
+   // Retain indirect colour underneath the overhangs. The sun only
+   // reaches the floor near the perforated edge. Use the actual pitch.
+   `if(office<.01&&roomPos.z>10.45){
+     float east=smoothstep(11.38,18.66,roomPos.z);
+     float high=step(8.09,roomPos.y);
+     float shaft=(1.-smoothstep(.15,2.84,abs(roomPos.x+12.)))*smoothstep(1.1,3.,level);
+     float ribbon=abs(fract((roomPos.x+37.514+.59*(18.5-roomPos.z)-.379*level)/2.525)-.5);
+     float mask=smoothstep(.206,.35,ribbon)*smoothstep(15.47,18.32,roomPos.z);
+     float side=pow(east,2.5);
+     float roof=1.-smoothstep(2.48,3.69,level);
+     float shade=mix(.34,.152,high)+side*.165+.064*shaft+.104*roof;
+     float spill=.27*mask*(.35+.65*roof);
+     float pier=abs(mod(roomPos.x+30.05+3.7715,7.543)-3.7715);
+     float foot=1.-smoothstep(.02,.568,length(max(abs(vec2(pier,roomPos.z-16.624))-.239,0.)));
+     shade*=1.-foot*.29*(1.-smoothstep(.029,.462,level));
+     outgoingLight*=mix(vec3(.974,.965,.96)*shade+vec3(1.,.952,.821)*spill,vec3(.775,.713,.667),insideNight);
+    }`,
    k==='floor'||k==='brick'?'outgoingLight+=vec3(.059,.057,.056)*pow(max(0.,cos(roomPos.x*.83)*cos(roomPos.z*1.43)),6.)*occlusion;':''
   ].join('\n')
  }

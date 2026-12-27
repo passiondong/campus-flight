@@ -7,6 +7,8 @@ const SlopeGarden=(()=>{
  function rand(){rng=(Math.imul(rng,1664525)+1013904223)>>>0;return rng/4294967296}
  function align(D){
   if(D.k!=='nus')return;
+  // EA now has its own double layer canopy, including the stair.
+  const ea=D.roads[6071];if(ea?.[0]==='walk'&&ea[3]===2&&ea[2][0][0]===-525.5)ea[3]=0;
   for(const r of D.roads){
    if(r[0]!=='walk'||r[3]!==2)continue;
    // The last walks by the arch are exposed in the post-refit views.

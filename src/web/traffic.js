@@ -1,7 +1,9 @@
 'use strict';
 const paints=[0xe8eceb,0xe1e3df,0x526778,0x95999c,0x293640,0x2b4a66,0xf8f2e8,0x94989c,0xddd2bf,0xb54233,0x426868];
 const shuttleLivery={xdu:0x326c9e,seu:0x186650,ntu:0x943137,nus:0xe77c46};
-function laneLevel(x,z){
+function laneLevel(x,z,hint){
+ const high=SeaDrive.level(x,z,hint);
+ if(high!==null)return high-.057;
  let h=height(x,z),grid=surfaceCells.get(cellAt(x,z));
  if(!grid)return h;
  for(let e of grid.paths){
@@ -13,7 +15,8 @@ function laneLevel(x,z){
 }
 function vehiclePose(m,x,z,dx,dz,y,size=1){
  // Align axles and wheel contact patches with the terrain even on Kent Ridge.
- const pitch=Math.atan2(laneLevel(x+dx,z+dz)-laneLevel(x-dx,z-dz),2);
+ const a=Math.atan2(dx,-dz);
+ const pitch=Math.atan2(laneLevel(x+dx,z+dz,a)-laneLevel(x-dx,z-dz,a),2);
  const roll=Math.atan2(height(x+dz,z-dx)-height(x-dz,z+dx),2);
  m.position.set(x,y,z);m.rotation.set(roll,-Math.atan2(dz,dx),pitch,'YZX');
  m.scale.setScalar(size);m.updateMatrix();return m.matrix
@@ -126,7 +129,7 @@ function drive(dt){
    const [a,b]=point(d-look),[u,v]=point(d+look),[X,Z]=point(d);
    const L=Math.max(.01,Math.hypot(u-a,v-b)),dx=(u-a)/L,dz=(v-b)/L;
    const x=lerp(X,(u+a)/2,.62)-dz*(t.bias||0),z=lerp(Z,(b+v)/2,.62)+dx*(t.bias||0);
-   const y=(laneLevel(a,b)+laneLevel(u,v))*.5+.066;
+   const dir=Math.atan2(dx,-dz),y=(laneLevel(a,b,dir)+laneLevel(u,v,dir))*.5+.066;
    const h=Math.atan2(dx,-dz),matrix=vehiclePose(carTransform,x,z,dx,dz,y);
    t.lock=t.h===undefined?0:clamp(Motor.turn(t.h,h)*2.65/Math.max(.01,dt*t.v),-.55,.55);
    t.x=x;t.y=y;t.z=z;t.dx=dx;t.dz=dz;t.h=h;t.matrix.copy(matrix);

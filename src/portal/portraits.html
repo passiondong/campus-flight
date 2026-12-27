@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101f20">
+<title>四人肖像 · 云游校园</title>
+<meta name="description" content="拖动分界线看同一个机位下的两代人物模型，或在三维试衣间里旋转、微笑与试装。">
+<style>
+:root{color-scheme:dark;--paper:#10201f;--light:#f7f6ec;--mint:#c4f8ce;--ink:#0e2924;--brass:#d1bb8c;--dim:#afbfba;--line:#354846;font:16px/1.55 system-ui,"Microsoft YaHei UI",sans-serif;background:var(--paper);color:var(--light)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at left 24%,#244640,transparent 58%),linear-gradient(140deg,#112422,#0c1519);min-height:100vh}
+.shell{width:min(91vw,1136px);margin:auto}
+h1,p,figure{margin:0}a{text-decoration:none;color:inherit}a:hover{color:var(--mint)}
+a,button,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}
+:is(button,a,input):focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+header,nav,.logo,footer,.tag,.ticks,.actions,.chip,.marks,.modes{display:flex;align-items:center}
+header,footer,.ticks{justify-content:space-between}
+header{min-height:72px;border-bottom:1px solid var(--line);gap:16px}
+.logo{gap:10px;color:var(--light);font-weight:680;letter-spacing:.03em}
+.logo svg{width:27px;height:26px;fill:var(--mint)}
+.logo span{color:var(--dim);font-size:.86rem;font-weight:400;margin-left:5px}
+nav{gap:24px;color:#c0d4d0;font-size:.91rem}
+main{display:grid;grid-template-columns:minmax(312px,1.02fr) minmax(325px,1fr);align-items:center;gap:2vw clamp(40px,6vw,108px);padding:clamp(26px,5vh,72px) clamp(0px,2vw,28px)}
+.left{grid-row:1/4;align-self:center;justify-self:center;width:min(100%,max(384px,58vh))}
+.plate{position:relative;overflow:hidden;aspect-ratio:88/107;isolation:isolate;background:radial-gradient(#4c5d55,#334743);box-shadow:0 30px 60px -25px #020a0c7a;border-radius:18px;--split:0%}
+.plate img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+#prior{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.plate:after{position:absolute;content:"";inset:0;height:100%;pointer-events:none;box-shadow:inset 0 0 0 1px #fffae933;border-radius:inherit}
+#pin{width:2px;position:absolute;top:0;bottom:0;left:var(--split);background:#f7f9ef;pointer-events:none;transform:translateX(-1px);box-shadow:0 0 5px #09191f69}
+#pin b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#f9fff4;position:absolute;top:74%;transform:translate(-48%,-50%);box-shadow:0 1px 8px #0b231b2e}
+#pin svg{stroke:#1d3c31;stroke-width:1.8;fill:none;width:25px}
+.marks{justify-content:space-between;position:absolute;inset:15px 15px auto;pointer-events:none}
+.marks span{background:#0f1a19b8;color:white;font-size:13px;border:1px solid #ffffff34;border-radius:6px;padding:5px 10px;letter-spacing:.12em}
+#drag{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.001;cursor:ew-resize;touch-action:pan-y;appearance:none;background:transparent}
+#drag::-webkit-slider-thumb{appearance:none;width:1px;height:100%;background:transparent}
+#drag::-moz-range-thumb{width:1px;height:100%;border:0;background:none}
+.plate:has(:focus-visible){outline:3px solid var(--mint);outline-offset:4px}
+.modes{justify-content:center;margin-top:15px}
+.stage-control{display:grid;grid-template-columns:repeat(3,minmax(75px,1fr));gap:4px;background:#07141183;border:1px solid var(--line);border-radius:30px;padding:4px;width:min(89%,320px)}
+.stage-control button{font-size:.87rem;line-height:37px;border-radius:28px;color:#c9d6d1}
+.stage-control button:hover,.views button:hover{background:#34504b}
+.stage-control button[aria-pressed=true]{background:#e3eee2;color:var(--ink);font-weight:600}
+.bio{align-self:end}
+.tag{font-size:.76rem;letter-spacing:.22em;color:var(--brass);font-weight:500;gap:13px}
+.tag:before{content:"";width:39px;height:1px;background:currentColor}
+h1{font-size:clamp(2rem,3.5vw,3.6rem);letter-spacing:.04em;margin:3px 0 8px;line-height:1.3;font-weight:620}
+#blurb{line-height:1.8;color:#c5d3cc;max-width:26em;min-height:3.65em}
+.chooser{align-self:center}
+.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(7px,1vw,16px)}
+.cast button{display:grid;justify-items:center;gap:7px;color:#bcd1c8;font-size:.91rem}
+.cast img{width:100%;max-width:95px;display:block;aspect-ratio:1;object-fit:cover;object-position:50% 27%;border-radius:15px;box-shadow:inset 0 0 0 1px #e4efe166;filter:brightness(.76)}
+.cast button:hover img{filter:brightness(1)}
+.cast [aria-pressed=true]{color:var(--mint);font-weight:650}
+.cast [aria-pressed=true] img{filter:none;outline:2px solid var(--mint);outline-offset:4px}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:26px 0 0}
+.views button{border-radius:10px;border:1px solid #465954;font-size:.94rem;line-height:44px;color:#bbcec6}
+.views button[aria-pressed=true]{border-color:#9bbaa9;background:#263e38;color:#f3fcf6}
+.bottom{align-self:start}.actions{gap:16px}
+#live{flex:1;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--mint);color:var(--ink);border-radius:12px;padding:15px 21px;font-weight:650}
+#live:hover{background:#dfffe1}
+#live svg{fill:none;stroke:currentColor;stroke-width:1.8;width:21px}
+#copy{border:1px solid #4c615a;border-radius:12px;font-size:.9rem;min-height:55px;min-width:6.5rem}
+#copy:hover{border-color:#97cdb3}
+#feedback:empty,#copy[hidden]{display:none}
+#feedback input{display:block;width:100%;padding:8px;margin-top:8px}
+.note{margin-top:14px;font-size:.84rem;line-height:1.8;color:var(--dim)}
+footer{min-height:65px;border-top:1px solid var(--line);font-size:.84rem;color:var(--dim);gap:12px;flex-wrap:wrap}
+footer a{color:#eef5ea}
+@media(max-width:935px){
+ .shell{width:93vw}main{gap:24px 29px;padding:28px 0;grid-template-columns:minmax(293px,1fr) minmax(310px,1fr)}
+ .views{margin-top:17px}.tag{font-size:11px}#blurb{font-size:14px}.actions{gap:8px}#live{padding:13px}#copy{min-height:48px}
+}
+@media(max-width:707px) and (orientation:portrait),(max-width:621px){
+ .shell{width:min(92%,495px)}header{min-height:57px}.logo span{display:none}nav{font-size:13px;gap:16px}.logo{font-size:15px;gap:6px}.logo svg{width:22px}
+ main{grid-template-columns:minmax(0,1fr);gap:0;padding:16px 0 20px}
+ .left{grid-row:2;width:min(100%,max(241px,48svh))}.chooser{grid-row:3;margin:19px auto 0;width:min(100%,400px)}
+ .bio{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;margin-bottom:12px}.bio p{display:none}h1{font-size:23px;margin:0}
+ .stage-control{width:100%}.modes{margin-top:11px}.stage-control button{line-height:35px}
+ .cast{gap:14px}.cast img{max-width:72px;border-radius:13px}.cast button{gap:6px;font-size:13px}.cast [aria-pressed=true] img{outline-offset:2px}
+ .views{margin:12px auto 14px}.views button{line-height:40px;font-size:14px}
+ .bottom{margin:auto;width:min(100%,400px)}.note{font-size:13px;margin-top:10px}
+ footer{padding:16px 0;font-size:12px}.marks{inset:10px 10px auto}.marks span{font-size:12px}
+ #pin b{height:36px;width:36px}
+}
+@media(max-width:750px) and (min-width:622px) and (orientation:landscape){
+ main{grid-template-columns:minmax(252px,1fr) minmax(276px,1.1fr);gap:14px 19px}.actions{font-size:14px}#copy{min-width:80px}.left{width:100%}
+}
+@media(max-height:535px) and (min-width:657px) and (orientation:landscape){
+ header{min-height:43px}.logo span{display:none}main{grid-template-columns:minmax(200px,.85fr) 1fr;gap:11px 26px;padding:13px 0}
+ .left{width:min(100%,max(208px,61vh))}.bio{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}
+ .bio p,.note{display:none}.bio h1{font-size:22px;margin:0}.cast img{max-width:68px}.views{margin-top:9px}.views button,.stage-control button{line-height:32px}
+ .modes{margin-top:7px}#copy{min-height:42px}#live{padding:10px 12px}
+}
+@media(max-width:350px){.tag:before{display:none}.tag{letter-spacing:.13em}nav{gap:8px}#copy{min-width:78px}.actions{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <a class="logo" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 27L20 5 32 27 19 22zM14 27l5-2 4 2-5 4z"/></svg>云游校园 <span>人物近景</span></a>
+ <nav><a href="walkthrough.html">四校实景</a><a href="index.html#wardrobe">试衣间 ↗</a></nav>
+</header>
+<main>
+ <div class="bio">
+   <div class="tag" id="number">01 / 04</div>
+   <h1 aria-live="polite" id="title">菲菲</h1>
+   <p id="blurb"></p>
+ </div>
+ <figure class="left">
+  <div class="plate" id="stage">
+   <img id="updated" width="704" height="856" alt="新版三维肖像" fetchpriority="high">
+   <img id="prior" width="704" height="856" alt="旧版三维肖像">
+   <div class="marks" aria-hidden="true"><span id="markA">旧版</span><span id="markB">新版</span></div>
+   <div id="pin" hidden><b><svg viewBox="0 0 24 24"><path d="m9 6-6 6 6 6m6-12 6 6-6 6"/></svg></b></div>
+   <input type="range" id="drag" min="0" max="100" step="1" value="0" aria-label="左右拖动查看旧版和新版的差别" title="拖动对照，或按左右方向键">
+  </div>
+  <figcaption class="modes"><div class="stage-control" role="group" aria-label="对照方式">
+   <button data-x="100">旧版</button><button data-x="50">拖动对照</button><button data-x="0">新版</button>
+  </div></figcaption>
+ </figure>
+ <div class="chooser">
+  <div class="cast" id="cast" role="group" aria-label="选择角色"></div>
+  <div class="views" role="group" aria-label="选择拍摄角度"><button>定妆照</button><button>正面</button><button>侧转</button></div>
+ </div>
+ <div class="bottom">
+  <div class="actions">
+   <a id="live" href="CampusFlight.html?studio=face&amp;player=fei&amp;portrait=large#ntu">打开三维近景<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h18m-8-8 8 8-8 8"/></svg></a>
+   <button id="copy">复制链接</button>
+  </div>
+  <div role="status" id="feedback"></div>
+  <p class="note">画面来自同一机位和光线下的两代游戏模型。进入三维近景后，拖动可以转头，双击回正。还能切换微笑、说话和慢放。</p>
+ </div>
+</main>
+<footer>
+ <span>面部纹理取自照片，眼睑、嘴唇与头发随三维模型运动。</span>
+ <a id="talk" href="expressions.html#fei">看十二人的表情与口型 ↗</a>
+</footer>
+<noscript>请打开 JavaScript 查看可拖动的人物对照。</noscript>
+</div>
+<script>
+'use strict';
+const cast=[
+ ['fei','菲菲','看一下眉尾的弧线、内眼角和唇峰。切到侧转，能看到鼻尖到下巴的轮廓。',-.95],
+ ['hong','宏宏','刘海换成了层叠的发束。试试拖过眼睛和鼻翼，再切换到侧面看鬓角。',-.93],
+ ['ku','库库','发际线、短卷发和脸颊的胡须都重新做过。正面收起笑容，可以看清唇形。',.95],
+ ['zhan','老詹','抬眉时，额纹和眼下的褶皱更明显。切到侧面看颧骨、鬓角和络腮胡。',-.87]
+];
+const $=id=>document.getElementById(id),stage=$('stage'),range=$('drag');
+const shots=[...document.querySelectorAll('.views button')];
+const modes=[...document.querySelectorAll('[data-x]')];
+const btns=cast.map(([id,label],k)=>{
+ const b=document.createElement('button'),img=document.createElement('img');
+ img.alt='';img.src='gallery/portraits/'+id+'-0-after.webp';
+ b.append(img,label);b.onclick=()=>select(k,view);$('cast').append(b);return b
+});
+let who=0,view=0,timer=0,serial=0;
+function compare(a){
+ const x=Math.round(Math.max(0,Math.min(a,100)));
+ range.value=x;stage.style.setProperty('--split',x+'%');
+ $('pin').hidden=x===0||x===100;
+ $('markA').style.visibility=x>=19?'visible':'hidden';$('markB').style.visibility=x<=81?'visible':'hidden';
+ range.setAttribute('aria-valuetext',x===0?'新版':x===100?'旧版':'左侧旧版 '+x+'%，右侧新版 '+(100-x)+'%');
+ modes.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.x)===(x===100||x===0?x:50)))
+}
+range.oninput=()=>compare(+range.value);
+modes.forEach(b=>b.onclick=()=>compare(+b.dataset.x));
+shots.forEach((b,i)=>b.onclick=()=>select(who,i));
+function select(k,n){
+ who=k;view=n;
+ const [id,label,note,angle]=cast[k];
+ $('title').textContent=label;$('blurb').textContent=note;
+ $('number').textContent='0'+(k+1)+' / 04　人物近景';
+ document.title=label+' · '+shots[n].textContent+'｜云游校园';
+ for(let i=0;i<btns.length;i++)btns[i].setAttribute('aria-pressed',i===k);
+ for(let i=0;i<shots.length;i++)shots[i].setAttribute('aria-pressed',i===n);
+ const base='gallery/portraits/'+id+'-'+n+'-';
+ const alt=label+' · '+shots[n].textContent;
+ $('updated').alt=alt+'，新版';$('prior').alt=alt+'，旧版';
+ $('updated').src=base+'after.webp';$('prior').src=base+'before.webp';
+ const smile=(k>1)!==(n===1);
+ $('live').href='CampusFlight.html?walk=heritage&avatar=1&studio=face&portrait=large&player='+id+(n?'&orbit='+(n===1?0:angle):'')+(smile?'&expression=smile':'')+'#ntu';
+ $('talk').href='expressions.html#'+id;
+ const hash='#'+id+(n?'/'+n:'');
+ if(location.hash!==hash){try{history.replaceState(null,'',hash)}catch(_){}}
+ clearTimeout(timer);serial++;$('copy').textContent='复制链接';$('feedback').replaceChildren()
+}
+function load(){
+ const [,id,pose]=/^#(fei|hong|ku|zhan)(?:\/([012]))?$/.exec(location.hash)||[];
+ select(Math.max(0,cast.findIndex(([s])=>s===id)),Number(pose)||0)
+}
+$('copy').onclick=async()=>{
+ const ticket=++serial;
+ const url=new URL('portraits.html',location.protocol==='file:'?'https://passiondong.github.io/campus-flight/':location.href);
+ url.hash=cast[who][0]+(view?'/'+view:'');clearTimeout(timer);
+ try{
+  await navigator.clipboard.writeText(url.href);if(serial!==ticket)return;
+  $('copy').textContent='已复制';timer=setTimeout(()=>$('copy').textContent='复制链接',2000)
+ }catch(_){
+  if(serial!==ticket)return;
+  const box=document.createElement('input');box.readOnly=true;box.value=url.href;box.setAttribute('aria-label','复制此人物链接');
+  $('feedback').replaceChildren(box);box.focus();box.select()
+ }
+};
+addEventListener('hashchange',load);load();compare(0);
+</script></body></html>

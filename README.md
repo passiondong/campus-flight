@@ -10,9 +10,27 @@
 
 [玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [实机短片，约 57 秒](docs/CampusFlight.mp4)
 
+## 肯特岗的一天
+
+[打开 NUS 漫游地图](https://passiondong.github.io/campus-flight/kent.html) · [看 31 组 NUS 前后对照](https://passiondong.github.io/campus-flight/walkthrough.html#nus-engsign) · [对照四位角色的脸部](https://passiondong.github.io/campus-flight/portraits.html#fei)
+
+从 [Engineering 4 前的雨树](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=engsign&avatar=1#nus) 出发，穿过庭院，乘电梯上七楼。顺着走廊找到 E4-07-06，进门坐在窗边，按 **C** 从座位上看出去。想看午后校园，也可以从下方任选一站。
+
+| 去哪里 | 到了做什么 |
+| --- | --- |
+| [COM1 窗边自习区](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=cblook&avatar=1#nus) | 沿楼梯下到长桌，找个座位，或去隔壁的编程机房。 |
+| [COM3 与 The Terrace](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=searoof&avatar=1#nus) | 从屋顶沿螺旋楼梯下到食堂，顺着木格栅找到点餐台。 |
+| [中央图书馆](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=clfoyer&avatar=1#nus) | 从 Forum 进馆，走过木构书桥，再去阅览区。 |
+| [商学院](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=mrb&avatar=1#nus) | 走过白色斜柱和展墙，从二楼前往韩瑞生纪念图书馆。 |
+| [大学城](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=erccafe&avatar=1#nus) | 在教育资源中心喝杯咖啡，去广播室和楼上自习室看看。 |
+
+![COM1 通往地下自习区的楼梯](docs/gallery/kent/cblook.webp)
+
+地图有 8 个片区、32 个主题和 401 个可选位置。按 **/** 可以搜楼名、教室或活动，复制链接能邀请朋友从同一位置出发。公开实景图用于校准外观和空间关系。游戏内的高差、门牌、办公室与通行安排有估算，不能当作现实导航。
+
 ## 从照片到校园
 
-[拖动对比四校 20 处场景](https://passiondong.github.io/campus-flight/district.html)　·　[对照公开资料](docs/SOURCES.md)
+[拖动对比四校 67 组场景](https://passiondong.github.io/campus-flight/walkthrough.html#nus-e4court)　·　[第一辑 20 处场景](https://passiondong.github.io/campus-flight/district.html)　·　[对照公开资料](docs/SOURCES.md)
 
 - [东大九曲桥](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=riverbend&avatar=on#seu)　走到栏杆边，按 **X** 在桥上坐一会儿。**C** 切换到座位上的视角。
 - [西电钟塔](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=tower#xdu)　从看台往上走，过玻璃雨棚，再绕到教学楼连廊。
@@ -33,7 +51,7 @@
 
 [从 E4 庭院进楼](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=e4&avatar=1#nus) · [七层走廊](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=e40706&avatar=1#nus) · [直达办公室](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=office&avatar=1#nus)
 
-进楼后靠近电梯按 **X**，选 **7 层**。出电梯沿箭头直行，左转进入 E4-07-06。可以坐下办公、开台灯或放下卷帘。外立面参考公开照片，室内布局为游戏创作。
+从庭院走进四层门厅，靠近电梯按 **X**，选 **7 层**。出电梯沿箭头直行，左转进入 E4-07-06。可以坐下办公、开台灯或放下卷帘。外立面参考公开照片，室内布局为游戏创作。
 
 ![E4 庭院](docs/gallery/e4Entry.webp)
 
@@ -47,7 +65,7 @@
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 27.5 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
+**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 29 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
 
 ## 换一种出发方式
 

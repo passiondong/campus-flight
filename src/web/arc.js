@@ -14,14 +14,16 @@ function smoothEdge(ps,ends,res=2.4){
  }
  return out
 }
-function annulus(s,outer,inner,lo,hi,edge,roof=edge,under=edge){
+function annulus(s,outer,inner,lo,hi,edge,roof=edge,under=edge,deck=false){
  let rings=[outer,inner].map(ps=>ps.map(p=>new T.Vector2(...p)));
  let tri=T.ShapeUtils.triangulateShape(rings[0],rings.slice(1)),p=outer.concat(inner);
  const vp=(i,y)=>s.v(p[i][0],y,p[i][1]);
  for(let [i,j,k] of tri){
   s.tops.tri(vp(i,hi),vp(k,hi),vp(j,hi),roof,undefined,s.i);
   s.tops.tri(vp(i,lo),vp(j,lo),vp(k,lo),under,undefined,s.i);
-  recordPrism(s,[p[i],p[j],p[k]],lo,hi)
+  const bound=[p[i],p[j],p[k]];
+  if(deck)addShape(bound.map(t=>s.pt(...t)),lo+s.base,hi+s.base,()=>s.base+hi);
+  else recordPrism(s,bound,lo,hi)
  }
  s.belt(outer,outer,lo,hi,edge);s.belt(inner,inner,lo,hi,edge)
 }
@@ -56,7 +58,7 @@ function theArc(s){
  const outlineCurve=smoothEdge(outline(s),[0,10,13,26],1.74),voidX=-3.75,voidZ=-4.7;
  const inner=s.ring(voidX,voidZ,7.14,56);
  const eave=0x7c7161,satin=0xdddcd6,base=0xa59e94,terrace=0xcdcbc2;
- const roof=shrink(outlineCurve,1.026);
+ const roof=shrink(outlineCurve,1.071);
  const upper=shrink(outlineCurve,.945);
  const skirt=shrink(outlineCurve,.926);
  const basement=shrink(outlineCurve,.85);
@@ -71,17 +73,7 @@ function theArc(s){
  // Continuous double-storey screen, with repeating glass panels behind the metal fins.
  facadeLoop(s,upper,6.38,19.28,2,0xe6f1ef,2,3.2);
  facadeLoop(s,shrink(inner,1.83,voidX,voidZ),6.5,19.28,2,0xb1d4d5,2,2.9);
- for(let i=0;i<upper.length;i++){
-  let [a,c]=outlineCurve[i],[x,z]=upper[i];
-  let [u,v]=outlineCurve[(i+1)%upper.length];
-  const angle=Math.atan2(v-c,u-a);
-  s.box(a*.99,12.88,c*.99,.084,12.88,.2,0x838c8b,angle);
-  for(let j=1;j<=2;j++)s.box(lerp(a,u,j/3)*.99,12.88,lerp(c,v,j/3)*.99,.09,12.65,.055,0xe3e6df,angle);
-  if(!(i%6))s.post(x,12.8,z,.13,13.5,satin);
-  if(i%2===0)s.box(a*.978,19.82,c*.978,.18,.13,.72,0x98968f,angle);
-  if(!(i%3))s.post(...[x*.975,5.65,z*.975,.18,.16,0xffe6be])
- }
- for(let y of [6.45,12.7,18.9])s.belt(skirt,outlineCurve,y,y+.08,satin);
+ arcLouvres(s,upper,outlineCurve,skirt,roof);
  // Model the occupied ring as an annulus. The inner void remains navigable from above.
  const clear=s.ring(voidX,voidZ,12.84,56);
  const all=upper.concat(clear);
@@ -94,7 +86,7 @@ function theArc(s){
   for(let [x,z] of s.ring(voidX,voidZ,10.2,12))s.post(x,y+3.26,z,.26,6.4,pearl)
  }
  for(let [x,z] of s.ring(voidX,voidZ,7.18,32))s.post(x,13,z,.066,13.1,iron);
- s.belt(roof,roof,19.79,20.12,0xb0b4b3);
+ s.belt(roof,roof,19.79,19.962,0xb0a194);
  s.belt(inner,inner,19.79,20.3,iron);
  s.belt(upper,upper,19.8,20.22,0xd3d7d6);
  for(let l=0;l<4;l++){
@@ -115,17 +107,84 @@ function theArc(s){
   s.band(x,z,.32,1.35,h+4.3,h+5.9,i%2?0x446c37:0x649442,8);
   s.band(x,z,1.35,.28,h+5.9,h+7.3+(i%3)*.26,i%2?0x6d9847:0x89ad65,8)
  }
- // Vertical planting on the low wing, at the downhill side.
+ // The living wall has a curved, uneven planting line at its top and base.
+ const bed=[],box=Nantah.facade(s);
+ let save=seed;seed=7261;
  for(let i=-11;i<=11;i++){
-  for(let j=0;j<5;j++){
-   s.box(27.19,4.14-j*1.77,i*2,1.68,1.63,1.95,[0x48724b,0x89a766,0x597944,0x52844e][Math.abs(i*7+j*3)%4]);
-   s.box(28.02,3.34-j*1.77,i*2,.27,.13,2,0x807862)
+  const z=i*2,g=ground(27,z),h=5.2+.29*Math.sin(i*.72);
+  box(27.24,(g+h)*.5,z,.697,h-g+.19,2.09,0x30412a);
+  for(let j=0;j<6;j++){
+   const y=g+(j+.5)*(h-g)/6;
+   let [x,t,v]=s.v(27.73+rand()*.163,y,z+(rand()-.5)*.34);
+   bed.push([x,t,v,.744,.27+(h-g)/8,1.353,pick([0x3c6a3a,0x669246,0x58964d,0x4b692d,0x799943]),0])
   }
  }
- let west=outlineCurve.filter(([x,z])=>z< -19&&x> -30&&x< -5);
+ for(let [u,v]of [[1,-28],[8,-29],[18,-34],[-20,-27],[-34,-30]]){
+  let h=ground(u,v)+.68;
+  for(let j=0;j<12;j++){
+   let a=j*tau/12,[x,y,z]=s.v(u+1.74*Math.cos(a),h,v+1.22*Math.sin(a));
+   bed.push([x,y,z,.846,.261+rand()*.324,.873,pick([0x76a145,0x5b9045,0x779340]),a])
+  }
+ }
+ Understory.row(bed);seed=save;
+  let west=outlineCurve.filter(([x,z])=>z< -19&&x> -30&&x< -5);
  for(let [x,z] of west.filter((p,i)=>i%4===0))s.post(x,1,z,.17,9.5,iron);
  for(let [x,z] of [[1,-28],[8,-29],[18,-34],[-20,-27],[-34,-30]]){
   const g=ground(x,z);
   s.mass(s.ring(x,z,2.3,18,.7),g-.58,1.2,0,0xd3d2c7,0x7da05e)
  }
+}
+
+// Finely perforated aluminium screen in front of the double-height curtain wall.
+// Mipmaps collapse the perforations to their physical open area at a distance.
+function arcLouvres(s,glass,edge,skirt,roof){
+ const panels=new Batch(),rail=Nantah.facade(s),col=0xaf9d89;
+ const ctx=canvas(256,512);
+ ctx.fillStyle='#f2eae6';ctx.fillRect(0,0,256,512);
+ ctx.globalCompositeOperation='destination-out';
+ for(let j=0;j<64;j++){
+  for(let i=0;i<16;i++){
+   let x=i*16+(j%2?8:0),y=j*8+1;
+   ctx.fillRect(x,y,13.98,4.68);
+   if(x>242)ctx.fillRect(x-256,y,13.98,4.68)
+  }
+ }
+ ctx.globalCompositeOperation='source-over';
+ const map=new T.MeshLambertMaterial({map:texture(ctx,true),vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false});
+ map.emissive.setHex(0x261b13);
+ map.name='The Arc · ventilated sun screen';
+ const bronze=0xa6917c,shade=0x756556,edgeTint=0x96816d;
+ for(let j=0;j<edge.length;j++){
+  let n=(j+1)%edge.length;
+  let [a,b]=edge[j],[c,d]=edge[n],len=Math.hypot(c-a,d-b),ang=Math.atan2(d-b,c-a);
+  const v=(t,y,r=.995)=>s.v(lerp(a,c,t)*r,y,lerp(b,d,t)*r);
+  let [x,z]=glass[j];
+  rail(a*.995,12.87,b*.995,.066,12.932,.131,bronze,ang);
+  if(j%6===0)s.post(x,12.8,z,.13,13.5,0xe3dfd7);
+  if(j%3===0)rail(x*.978,5.725,z*.978,.47,.078,.122,0xfff1cc,ang);
+  for(let i=0;i<2;i++){
+   let lo=6.49+i*6.35,hi=lo+6.27;
+   let k=j%5===1?0xcab7a2:j%5===0?0xb5a490:0xc3b3a2;
+   panels.quad(v(0,lo),v(1,lo),v(1,hi),v(0,hi),k,len/.87,(hi-lo)/1.891);
+   s.tops.quad(v(0,lo,.987),v(1,lo,.987),v(1,lo+1.14,.987),v(0,lo+1.14,.987),shade,1,1,s.i);
+   s.tops.quad(v(0,hi-1.02,.987),v(1,hi-1.02,.987),v(1,hi,.987),v(0,hi,.987),edgeTint,1,1,s.i);
+   s.tops.quad(v(0,hi,1.001),v(1,hi,1.001),v(1,hi+.082,1.001),v(0,hi+.082,1.001),bronze,1,1,s.i);
+   for(let y of [lo+1.12,hi-.976]){
+    rail((a+c)*.499,y,(b+d)*.499,len+.03,.048,.085,col,ang)
+   }
+  }
+  let w=(t,y)=>[lerp(a,c,t)*1.085,y,lerp(b,d,t)*1.085];
+  // Sloped apron, a thin dark band and deep champagne soffit.
+  s.tops.quad(v(0,5.81,1.002),v(1,5.81,1.002),s.v(...w(1,5.365)),s.v(...w(0,5.365)),0xbdab99,1,1,s.i);
+  s.tops.quad(s.v(...w(0,5.365)),s.v(...w(1,5.365)),s.v(...w(1,5.201)),s.v(...w(0,5.201)),0x817365,1,1,s.i);
+  s.tops.quad(v(0,5.7,.96),v(1,5.7,.96),s.v(...w(1,5.201)),s.v(...w(0,5.201)),0xbeae97,1,1,s.i);
+  for(let h of [5.609,19.026]){
+   let y=h>10?19.16:5.75;
+   s.tops.quad(v(0,y-.021,.946),v(1,y-.021,.946),v(1,y-.021,1.07),v(0,y-.021,1.07),j%3?0xbaab95:0xc0b099,1,1,s.i);
+   brace(s,[a*.946,y-.035,b*.946],[a*1.07,y-.035,b*1.07],.032,shade,4)
+  }
+ }
+ for(let y of [6.45,12.7,18.9])s.belt(skirt,edge,y,y+.08,0xb7a89c);
+ const o=panels.build(map,false,false);o.userData.translucent=true;
+ s.belt(shrink(roof,1.0007),shrink(roof,1.0007),19.16,19.363,0x625142)
 }

@@ -136,7 +136,12 @@ def run():
                 }""")
                 tab.locator('#e4guide').click()
                 tab.locator('button').filter(has_text='从 E4 庭院出发').first.click()
-                tab.wait_for_function("walking&&Venues.engineering.floor(Venues.local(Venues.engineering.site,camera.position))===1")
+                # The hill-facing E4 courtyard enters at level 4. Check the
+                # outside landing too, so another 4th-floor stop cannot pass.
+                tab.wait_for_function("""()=>{
+                    const r=Venues.engineering, p=Venues.local(r.site,camera.position)
+                    return walking && r.floor(p)===4 && !r.contains(p) && Math.hypot(p.x+12,p.z-46)<0.8
+                }""")
                 tab.evaluate("async()=>await load('seu')")
                 state=tab.evaluate("[window.ready,D.k,!!Venues.engineering,!!E4Visit.moving,renderer.getContext().getError()]")
                 assert state==[True,'seu',False,False,0],(state,bad[:3])
@@ -150,7 +155,7 @@ def run():
                 tab.locator("#watch").click()
                 tab.wait_for_function("document.querySelector('video').currentTime>0.25")
                 clip=tab.evaluate("()=>{let v=document.querySelector('video');return [v.videoWidth,v.videoHeight,v.duration]}")
-                assert clip[:2]==[1920,1080] and clip[2]>50,clip
+                assert clip[:2]==[1280,720] and abs(clip[2]-1706/30)<.08,clip
                 print("Video",clip)
                 tab.goto(origin+'expressions.html')
                 for index in range(12):
@@ -182,7 +187,7 @@ def run():
                             dest=urllib.parse.parse_qs(urllib.parse.urlsplit(href).query)['walk']
                             assert dest==[['hive'],['hivecourt'],['gaia'],['gaiaeast'],['garden']][i]
                 print('Four schools, 20 scene pairs and their links OK')
-                for name in ("","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html"):
+                for name in ("","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html","kent.html","portraits.html","walkthrough.html"):
                     tab.goto(origin+name)
                     urls=tab.evaluate("""()=>Array.from(document.querySelectorAll('a[href],img[src],video[src]'),x=>x.href||x.src)""")
                     for url in urls:

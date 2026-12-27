@@ -26,6 +26,7 @@ function atmosphere(){
  sky.material.needsUpdate=true
 }
 function adjustLight(){
+ GardenLamps.show();
  let dark=lights==='night';
  const u=sky.material.uniforms;
  u.nightness.value=+dark;u.storm.value=+winter;

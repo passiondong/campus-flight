@@ -149,6 +149,20 @@ class GardenKit{
      if(close||j===0)ribbon(u,.51,v,length,.44+r()*.19,angle,.026,4+i%4,-tint*.73,-tint)
     }
    }
+  }else if(kind==='climber'){
+   // Clusters grow around the support. Use the alpha-cut branch part of
+   // the atlas on every side so there is no cuboid core on the skyline.
+   for(let j=0;j<(close?11:6);j++){
+    const a=j*2.4+yaw(j),u=Math.cos(a),v=Math.sin(a);
+    let width=.69+.31*r(),x=u*.112,z=v*.108;
+    const down=j%3===1;
+    ribbon(x,down?1.051:-.063,z,width,down?-1.04:.987+.13*r(),a+.94,(r()-.5)*.27,1+j%3,.594+r()*.227,1.28)
+   }
+   function yaw(j){return Math.sin(j*2.83)*.655}
+   if(close)for(let j=0;j<12;j++){
+    const a=j*2.4,x=Math.cos(a),z=Math.sin(a),y=r();
+    ribbon(.293*x,y,.274*z,.366+r()*.316,(j%3?.326:-.371),a+1.256,.23+r()*.16,1+j%3,.691,1.341)
+   }
   }else if(kind==='sedge'){
    for(let l=0;l<(close?6:3);l++){
     const a=l*2.4;
@@ -228,9 +242,9 @@ class GardenKit{
   const atlas=this.texture(),m=this.material(atlas,false),f=this.material(atlas,true);
   for(const [kind,rows] of Object.entries(this.lines)){
    const mat=kind==='bloom'?f:m,near=this.shape(kind,false),detail=this.shape(kind,true);
-   const reach=kind==='palm'?375:kind==='sedge'?123:kind==='bloom'?198:289;
+   const reach=kind==='climber'?526:kind==='palm'?375:kind==='sedge'?123:kind==='bloom'?198:289;
    tileRows(rows,near,mat,{span:98,max:reach,lowDetail:true,cast:false,type:'garden',
-    detail:{geo:detail,mat,distance:kind==='palm'?48:kind==='sedge'?21:31}})
+    detail:{geo:detail,mat,distance:kind==='climber'?65:kind==='palm'?48:kind==='sedge'?21:31}})
   }
  }
 }

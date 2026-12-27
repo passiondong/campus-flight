@@ -2,11 +2,11 @@
 // Jiulonghu administration block. The OSM service road passes through
 // the narrow central stem. Leave room under the glazed connecting wing.
 function administration(s){
- const buff=0xdfd3b8,white=0xf1ebdf,base=0xada9a0,glass=0x526a74,metal=0x59585a,roof=0x695e5c;
+ const buff=0xe9e8e0,white=0xf1ebdf,base=0xada9a0,glass=0x526a74,metal=0x59585a,roof=0x395672;
  function wing(x,z,w,d,lo,hi,n,stone=buff){
   const ps=rectangle(x,z,w,d);
   if(lo<1)s.mass(ps,-2.26,lo+2.26,0,base,0xa39a82);
-  s.mass(ps,lo,hi-lo,n,0xd8d3c0,roof,0);
+  s.mass(ps,lo,hi-lo,n,0xe3e5df,roof,0);
   if(lo>1)s.cap(ps,lo-.012,0xa19d92);
   for(let side of [-1,1]){
    for(let k=0;k<n;k++){
@@ -29,7 +29,7 @@ function administration(s){
   const outer=rectangle(x,z,w+.83,d+.83),inner=rectangle(x,z,Math.max(w-6,1.2),Math.max(d-6,1.2));
   s.belt(outer,inner,hi,hi+.78,roof);
   s.belt(outer,outer,hi-.34,hi,0x867565);
-  s.cap(inner,hi+.78,0x807573);
+  s.cap(inner,hi+.78,0x405d76);
   recordPrism(s,ps,hi,hi+.76);
   for(let m=0;m<4;m++){
    const [a,b]=outer[m],[u,v]=outer[(m+1)%4],end=inner[m];

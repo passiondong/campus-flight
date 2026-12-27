@@ -11,6 +11,11 @@ function lawnMask(){
  for(const b of D.b)poly(m,b.p,'#000','#000',2.12);
  for(const [,w,p] of D.roads)road(m,p,w+1.14,'#000');
  m.fillStyle='#000';
+ if(D.k==='ntu'){
+  m.save();m.translate(111.68,519.26);m.rotate(-.683);
+  m.fillRect(-57,22.35,116.6,7.77);m.fillRect(-18,9,36,39);m.fillRect(-58,46.1,118,9.5);
+  m.fillRect(-54,61,108,12.4);m.restore()
+ }
  if(D.k==='nus'){
   m.save();m.translate(-210.1,-388.9);m.rotate(.315);m.fillRect(-39.4,22.4,27.684,22.138);m.restore();
   m.save();m.translate(-376.5,-65.7);m.rotate(.345);

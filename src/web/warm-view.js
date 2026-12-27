@@ -3,9 +3,53 @@
 // lights. The browser can link programs in parallel while the first aerial
 // view is interactive. No extra network requests and no second world.
 const WarmView={
+ // Queue shader links in groups before the first draw reads the status of
+ // any one program. Use the real camera, output target and scene lights.
+ // Renderer diagnostics remain enabled. Lazy materials keep their normal path.
+ seenScreen:false,seenTarget:false,
+ queueVisible(cam){
+  const key=renderer.getRenderTarget()?'seenTarget':'seenScreen';
+  if(this[key])return;
+  this[key]=true;
+  if(contextLost||!renderer.extensions.has('KHR_parallel_shader_compile'))return;
+  const items=[],seen=new Set(),frustum=new T.Frustum(),pv=new T.Matrix4();
+  scene.updateMatrixWorld();cam.updateMatrixWorld();
+  frustum.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  scene.traverseVisible(o=>{
+   if(!(o.isMesh||o.isLine||o.isPoints)||!o.layers.test(cam.layers))return;
+   const m=o.material;
+   if(!m||Array.isArray(m)||!m.visible||seen.has(m)||!o.geometry?.attributes?.position)return;
+   if(o.frustumCulled&&!frustum.intersectsObject(o))return;
+   seen.add(m);items.push(o)
+  });
+  if(!items.length)return;
+  const list=new T.Group();list.children=items;
+  try{renderer.compile(list,cam,scene);renderer.getContext().flush()}
+  finally{list.children=[]}
+ },
+ // While the vehicle and wardrobe assets are decoding, submit the three
+ // expensive, shared wall/roof/terrain programs for the active colour spaces.
+ surfaces(){
+  if(contextLost||!renderer.extensions.has('KHR_parallel_shader_compile'))return;
+  const seen=new Set(),g=new T.Group(),normal=renderer.getRenderTarget();
+  world.traverse(o=>{
+   const m=o.material;
+   if(!o.isMesh||!m||seen.has(m)||!o.geometry?.attributes?.position)return;
+   if(m!==roofMat&&m!==groundMaterial&&!wallMaterials.includes(m))return;
+   seen.add(m);g.children.push(o)
+  });
+  if(!g.children.length)return;
+  try{
+   if(quality<2)renderer.compile(g,camera,scene);
+   if(quality>0&&reflectionTarget){
+    renderer.setRenderTarget(reflectionTarget);renderer.compile(g,camera,scene)
+   }
+   renderer.getContext().flush()
+  }finally{renderer.setRenderTarget(normal);g.children=[]}
+ },
  ticket:0,car:null,
  clear(){
-  this.ticket++;
+  this.ticket++;this.seenScreen=this.seenTarget=false;
   // The last indoor frame can still be linking when a map is replaced.
   // Retire those program queries before disposing the outgoing materials.
   // Only unfinished links wait. This never runs on the per-frame path.

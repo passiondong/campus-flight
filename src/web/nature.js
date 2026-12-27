@@ -54,13 +54,14 @@ function woodland(){
  const decid=[],ever=[],trunks=[],twigs=[],palms=[],rows={};
  const custom=D.k==='seu'||D.k==='nus';foliage=null;
  function add(x,z,size,form=0,deck){
-  if(TownGreen.clear(x,z)||sdeOutside(x,z)||SlopeGarden.clear(x,z)||E4Block.clear(x,z))return;
-    if(D.k==='ntu'&&deck==null&&inSpineCourt(x,z))return;
+  if(deck==null&&XidianLibrary.open(x,z)||Changan.onPlaza(x,z)||JiulongAxis.open(x,z)||Nantah.clear(x,z)||TownGreen.clear(x,z)||sdeOutside(x,z)||DesignCourt.opening(x,z)||SlopeGarden.clear(x,z)||deck==null&&(KentGallery.open(x,z)||ArtsForum.clear(x,z)||DeckHouse.clear(x,z)||ComputingOne.clear(x,z)||BizLecture.beside(x,z)||BusinessSchool.clear(x,z)||HonBuilding.clear(x,z)||BizTwo.clear(x,z)||ShawHouse.clear(x,z)||KentGuild.clear(x,z)||ArtsFour.clear(x,z)||SeaTerrace.clear(x,z)||WestHill.clear(x,z)||LifeSciences.clear(x,z)||EngineeringEA.clear(x,z)||E4Block.clear(x,z)||TechnoEdge.clear(x,z)||E7Lab.clear(x,z)||hallAxisClear(x,z)||sportsWalkClear(x,z)||cultureClear(x,z)))return;
+    if(D.k==='ntu'&&deck==null&&(AdmCourt.clear(x,z)||inSpineCourt(x,z)||auditoriumPlaza(x,z)||waveForecourt(x,z)))return;
   if(classWalk(x,z)||onPlayingArea(x,z)||lakeApron(x,z)||crescentView(x,z)||workshopApron(x,z)||courtsClear(x,z))return;
   if(form!==3&&eastClear(x,z)||CourtPark.plumClear(x,z,3.6))return;
-  if(D.k==='xdu'&&Math.abs(x-136)<110&&z<-149&&z>-283){
+  if(D.k==='xdu'&&Math.abs(x-136)<110&&z<-41&&z>-283){
    let u=(x-136.2)*.887+(z+169.8)*.463,v=(z+169.8)*.887-(x-136.2)*.463;
-   if(form!==4&&Math.abs(u)<52&&v>-49&&v<0)return
+   if(form!==4&&Math.abs(u)<52&&v>-49&&v<0)return;
+   if(Math.abs(u)<16.25&&v>=0&&v<76)return
   }
   if(D.k==='ntu'&&pavilionClear(x,z,3.3))return;
   if(D.k==='seu'&&x>479&&x<543&&Math.abs(z+100.5+.04*(x-507))<8.73)return;
@@ -70,6 +71,12 @@ function woodland(){
    if(Math.hypot(Math.max(0,Math.abs(t)-(l-d)/2),r)<d/2+4.5)return
   }
   if(D.k==='seu'&&Math.abs(x+99)<49&&Math.abs(z-659)<23)return;
+  if(D.k==='seu'&&z>393&&z<624&&Math.abs(x+105)<89){
+   let u=Math.abs(.9980786*(x+99.1)-.06196*(z-659.9)),v=.06196*(x+99.1)+.9980786*(z-659.9);
+   if(u>28&&u<80&&v< -73&&v> -219){
+    size=Math.min(size,(u>58?52:39)+Math.abs(.093*v%7.41));form=1
+   }
+  }
   // Crown dimensions are also shared with the local vehicle reflection.
   let s=size/100,y=deck??height(x,z),h=s*(tropic?11:9.2),w=s*(3.45+rand()*1.4);
   let color=pick(tropic?[0x2e7147,0x377043,0x49844a,0x659744,0x458142,0x54893c]:[0x729a42,0x93af4e,0x528844,0x468149,0x91af46,0x639f57]);
@@ -94,7 +101,7 @@ function woodland(){
  for(let t of D.trees)add(...t);
  planted=planted.filter(manualPlantingClear());
  for(let plant of planted)add(...plant);
- if(D.k==='nus')NaturalHistory.trees(rows);
+ if(D.k==='nus'){NaturalHistory.trees(rows);EducationCentre.trees(rows);CreateCampus.outdoorTrees(add,rows);TechnoEdge.trees(add);E7Lab.trees(add)}
  if(custom)Planting.bind(rows);
  const broad=decid.length?Grove.broad():null,pine=ever.length?Grove.conifer():null;
  function group(rows,geo,leaf){

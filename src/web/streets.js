@@ -19,6 +19,7 @@ function segments(points){
 function mark(f,x,z,angle,t){
  const y=height(x,z);
  if(t==='street'){
+  if(courtsClear(x,z)||DesignCourt.opening(x,z)||D.k==='ntu'&&WestHill.clear(x,z))return;
   f.post(x,y+3.17,z,.115,7.3,0x536468);
   f.post(x,y+.12,z,.185,1.17,0x445456);
   f.box(x,y+6.8,z,.8,.21,.66,0xffefbf,angle);
@@ -50,6 +51,7 @@ function bridges(f){
   }
  }
  for(let [index,[mode,w,pts,flag,name,category]] of D.roads.entries()){
+  if(NanyangCascade.has(pts))continue;
   const viaduct=D.valley?.decks[index];
   if(!['walk','road','fence','wall','hedge'].includes(mode))continue;
   const path=segments(pts),{length,at}=path;
@@ -57,6 +59,7 @@ function bridges(f){
   if(Jiuqu.matches(name)){Jiuqu.build(f,foot,pts,path);continue}
   const road=mode==='road',walk=mode==='walk',fence=!road&&!walk;
   if(road&&length>3)paths.push(path);
+  if(SeaDrive.has(pts)||BusinessSchool.cover(pts)||HonBuilding.cover(pts)||BizTwo.cover(pts)||ComputingTwo.cover(pts)||ShawHouse.cover(pts)||ArtsFour.cover(pts))continue;
   if(flag===1||walk&&flag===2||fence){
    let count=Math.ceil(length/6.5),span=length/count;
    const over=flag===2,rail=flag===1,lake=road&&rail&&northLakeBridge(pts);
@@ -65,6 +68,10 @@ function bridges(f){
    if(lake)archSpan(f,foot,path,raised,w);
    for(let i=0;i<count;i++){
     let d=i*span,n=d+span,p=at(d),q=at(n),y=raised(d,p[0],p[1]),v=raised(n,q[0],q[1]);
+    if(walk&&(over||rail)&&KentLink.onDeck((p[0]+q[0])*.5,(p[1]+q[1])*.5))continue;
+    // The library’s mapped internal divider and old overhead stair landing
+    // are replaced by the passable foyer and the six rebuilt levels.
+    if(D.k==='nus'&&(mode==='wall'||over)&&KentGallery.indoors((p[0]+q[0])*.5,(p[1]+q[1])*.5))continue;
     if(over&&D.k==='nus'&&p[0]>-262&&p[0]<-98&&p[1]>-728&&p[1]<-575&&CreatePlaza.inRoof(p[0],p[1]))continue;
     if(fence){
      if(mode==='fence'){
@@ -92,7 +99,7 @@ function bridges(f){
    for(let i=0;i<n;i++){
     let [x,z,a]=at((i+.48)*length/n,(w*.5+(D.k==='seu'&&name==='南工路'?1.961:1.16))*(i%2?1:-1));
     let key=Math.floor(x/17)+':'+Math.floor(z/17);
-    if((Math.max(Math.abs(x),Math.abs(z))>1200&&!(D.valley&&x>-570&&x<1020&&z<2090&&z>1000&&category!=='motorway_link'))||lightGrid.has(key)||motorRoad(x,z,pts,.53))continue;
+    if(ComputingOne.clear(x,z)||BizLecture.beside(x,z)||BusinessSchool.clear(x,z)||HonBuilding.clear(x,z)||BizTwo.clear(x,z)||ShawHouse.clear(x,z)||KentGuild.clear(x,z)||ArtsFour.clear(x,z)||D.k==='nus'&&Math.abs(x+383.9)<12.7&&Math.abs(z+713.4)<9.88||JlhSouth.onApron(x,z)||(Math.max(Math.abs(x),Math.abs(z))>1200&&!(D.valley&&x>-570&&x<1020&&z<2090&&z>1000&&category!=='motorway_link'))||lightGrid.has(key)||motorRoad(x,z,pts,.53))continue;
     lightGrid.add(key);mark(f,x,z,a,'street');queueStreetSign(x,z,a,name)
    }
   }
@@ -105,6 +112,9 @@ function bridges(f){
    if(d<best){best=d;angle=-Math.atan2(p.s,p.c);ox=dx;oz=dz}
   }
   if(t==='bus'){
+   if(D.k==='nus'&&(j===80||j===85))continue;
+   // AS8 includes a continuous glass shelter on the mapped CLB stop.
+   if(D.k==='nus'&&Math.abs(x+366.7)<.14&&Math.abs(z-190.7)<.14)continue;
    if(D.k==='nus'&&Math.abs(x+54.4)<.2&&Math.abs(z-340.6)<.2){x+=2.45;z-=1.12}
    const canopy=D.b[D.busShelters?.[j]];
    if(canopy){

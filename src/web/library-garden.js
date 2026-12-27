@@ -59,11 +59,7 @@ function libraryGarden(k){
    k.bench(s,u*sign,80.05,0,0x955b39);
    k.lamp(s,(u-2.3)*sign,80.01)
   }
-  for(let v of [97.45,110.98,123.43,135.93])for(let u of [36,65]){
-   const x=sign*u;
-   k.lamp(s,x,v);
-   g.bed(s,x,v+3.61,5.7,2.38,.56,'sedge',0x849842)
-  }
+  for(let v of [96.2,120.82,141.97])for(let u of [31,72])k.lamp(s,sign*u,v);
  }
  k.ink(s,0,92,48,5,'#c2bda9');
  Wenzheng.garden(k)

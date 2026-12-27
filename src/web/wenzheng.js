@@ -2,7 +2,7 @@
 // Axes are the existing mapped building's. The architectural details are a
 // visual study of the two elevations of Li Wenzheng Library, not survey data.
 const Wenzheng=(()=>{
- const stone=0xecebe6,white=0xf4f4ee,sun=0xf6f7f5,pale=0xe1e0d6,sill=0xb8b6ad,
+ const stone=0xe2dfd7,white=0xefeee7,sun=0xf5f5f1,pale=0xd2d0c8,sill=0xb8b6ad,
   soffit=0x9a968b,shade=0x65635c,black=0x33383b,lead=0x5b6568,glass=0x587482;
  const pitch=7.72,pier=j=>7.54+j*pitch,signs=[-1,1];
  // Keep trim out of the walker's contact grid. Structural piers and slabs,
@@ -68,25 +68,40 @@ const Wenzheng=(()=>{
    // Two full height square piers separated by an open shadow joint.
    for(let u of signs){
     const X=x+u*.866;
-    s.box(X,12.71,48.44*a,1.424,28.11,3.285,stone);
+    s.box(X,12.71,48.44*a,1.347,28.11,3.285,stone);
+    b(X+u*.579,16.44,50.108*a,.076,20.08,.056,0xece9df);
     b(X,26.334,48.47*a,1.533,.296,3.448,white);
     b(X,26.588,48.46*a,1.616,.215,3.65,sun);
     b(X,5.949,48.457*a,1.544,.17,3.454,pale);
     b(X,6.113,48.467*a,1.613,.201,3.452,white)
    }
-   b(x,12.927,48.63*a,.366,27.15,.269,0x77796f);
+   b(x,12.927,48.63*a,.41,27.15,.269,0x363a37);
    if(j===6)continue;
    const X=x+q*pitch*.5;
    // Shorter secondary blades float in the glazing with one square light.
-   s.box(X,16.181,48.101*a,2.084,16.689,2.479,pale);
+   s.box(X,16.609,48.074*a,1.871,15.674,2.266,pale);
+   for(let k of signs){
+    let m=X+1.613*k;
+    // Inset charcoal window reveals give the pale hanging blades depth.
+    b(m,15.892,47.332*a,1.399,19.501,.119,0x354248);
+    for(let y of [6.231,9.097,13.561,17.887,22.311]){
+     const hi=y<8?2.728:y>22?3.281:4.237;
+     b(m,y+hi*.5,47.416*a,1.283,hi-.163,.134,j%3===1?0x445059:0x3c4a50);
+     b(m,y+hi*.5,47.489*a,.042,hi-.161,.048,0x2d3538);
+     b(m,y+.789,47.511*a,1.305,.064,.046,0x293434);
+    }
+    b(X+.925*k,16.612,49.194*a,.062,15.657,.111,0xb3b1a8)
+   }
    b(X,23.01,49.393*a,1.34,1.45,.164,0x888984);
-   b(X,23.01,49.501*a,1.172,1.263,.079,0x73929c);
+   b(X,23.01,49.501*a,1.172,1.263,.079,0x455965);
+   b(X,23.01,49.542*a,.052,1.269,.053,0x7c878a);
    b(X,23.666,49.547*a,1.292,.061,.114,white);
    b(X,22.353,49.553*a,1.299,.09,.143,stone);
-   b(X,7.805,48.12*a,2.096,.164,2.54,0x88857d);
+   b(X,8.724,48.12*a,1.934,.164,2.291,0x847e71);
    if(j>0){
     s.box(X,2.56,48.05*a,4.628,6.709,2.31,0xd2ccbe);
-    b(X,3.296,49.232*a,2.612,2.906,.129,0x586973);
+    b(X,3.296,49.232*a,2.978,2.947,.129,0x35474f);
+    b(X,4.092,49.296*a,2.969,.11,.092,0x78898e);
     b(X,3.291,49.32*a,.094,3.09,.117,0x969e99);
     b(X,1.786,49.307*a,2.879,.121,.326,sill)
    }
@@ -227,21 +242,89 @@ const Wenzheng=(()=>{
    b(x,low+.539,68.976,.079,1.092,.082,clip)
   }
  }
+ // The official 4F and 5F visitor charts agree with the oblique aerials:
+ // two open courts separate the outer reading rooms from a narrower centre spine.
+ function upper(s){
+  const w=129,d=94,gap=22.16;
+  for(let t of signs){
+   s.block(0,t*34.58,w,24.84,9.45,18.55,4,0xdce0d8,0xd0c4b0,2);
+   s.block(t*57.44,0,14.12,44.32,9.45,18.55,4,0xe4e1d8,0xd3c8b7,2)
+  }
+  s.block(0,0,26.89,gap*2,9.45,18.55,4,0xccdbdb,0xbdb7aa,2);
+  for(let t of signs)s.block(31.913*t,0,36.976,gap*2,9.446,1.216,0,0xcccec4,0xbeb6a6)
+ }
  function roof(s,b){
-  for(let i of signs)for(let j of signs){
-   const x=i*34,z=j*20;
-   s.box(x,28.53,z,31,1.264,30,0x818a86);
-   for(let r=0;r<8;r++){
-    const u=z-12+r*3.4;
-    b(x,29.22,u,29.91,.139,2.924,0x405863);
-    b(x,29.384,u-1.39,30,.366,.238,white);
-    for(let v=-3;v<=3;v++)b(x+v*4.91,29.337,u,.094,.093,2.989,0xbec5bf)
+  const seal=0xc1b4a4,trim=0xe3dcd0,col=0x676e70,sill=0xd9d6c9;
+  function parapet(x,z,w,d){
+   b(x,28.386,z,w,.802,d,seal);b(x,28.81,z,w+.107,.123,d+.107,trim)
+  }
+  const plants=[];
+  for(let t of signs){
+   // The vertical reveals read as two deep wells from the library lawn.
+   for(let k of [-1,1]){
+    parapet(t*31.88,k*22.32,37.53,.294);
+    for(let n=0;n<5;n++){
+     let y=10.764+n*4.245;
+     b(t*31.91,y,k*21.863,36.954,.474,.667,trim);
+     if(n===4)continue;
+     for(let j=0;j<13;j++){
+      const x=t*(13.653+j*3.035);
+      b(x,y+2.142,k*21.941,.333,3.981,.416,0xc1bbb1);
+      b(x+.262,y+2.142,k*21.832,.103,3.981,.123,col)
+     }
+    }
+    for(let j=0;j<8;j++){
+     const x=t*(15.829+4.534*j);
+     b(x,28.045,k*34.606,.052,.056,23.476,0xa69d90)
+    }
+    for(let j=0;j<8;j++)b(0,28.045,k*(23.315+j*2.952),128.423,.038,.047,0xb8a997);
+    b(t*54.9,28.23,k*30.1,7.13,.502,8.071,0xa5a199);
+    for(let j=0;j<5;j++)b(t*54.9,28.636,k*(27+j*1.514),6.851,.351,.887,j%2?sill:0xc4c6bf)
+   }
+   for(let x of [13.32,50.49]){
+    parapet(t*x,0,.296,44.96);
+    for(let j=-7;j<=7;j++){
+     let z=2.913*j;
+     b(t*(x+(x<14?.29:-.29)),19.21,z,.591,17.39,.281,0xc9c9bf);
+     if(j%3===1)b(t*(x+(x<14?.585:-.585)),20.7,z,.072,4.21,.23,col)
+    }
+    for(let k=0;k<5;k++)b(t*(x+(x<14?.39:-.39)),10.86+k*4.21,0,.856,.518,44.411,sill)
+   }
+   // Tall curved reading-room bay within each courtyard.
+   let arc=[];
+   for(let j=-9;j<=9;j++){let z=j*1.443;arc.push([t*(50.39-3.713*Math.sqrt(Math.max(0,1-(z/13.12)**2))),z])}
+   arc.push([t*50.421,13.04],[t*50.421,-13.04]);
+   s.mass(arc,10.67,13.543,3,0xc5ced2,0xf3f2ee,2);
+   for(let j=0;j<19;j++)b(arc[j][0],17.381,arc[j][1],.164,13.381,.146,0xab9781);
+   for(let j=0;j<5;j++){
+    const x=t*(19.63+j*5.41);
+    for(let z of [-14.11,14.11]){
+     b(x,10.92,z,4.21,.48,2.551,trim);
+     let [u,y,v]=s.v(x,11.339,z);
+     plants.push([u,y,v,2.069,.554,1.236,j%2?0x638142:0x456634,-s.angle])
+    }
+    b(x,10.692,0,.089,.047,42.45,0x958778)
+   }
+   parapet(t*63.968,0,.366,75.05);
+   b(0,28.108,t*44.354,111.43,.244,1.309,seal);
+   for(let u of [22.8,30.1,38.2,45.1]){
+    b(u*t,28.352,37.582,4.942,.692,1.732,0x9a9d94);
+    for(let j=-1;j<2;j++)b((u+j*1.47)*t,28.77,37.582,1.03,.328,1.176,0xb0b0a8)
    }
   }
-  s.box(0,28.553,0,22,2,76,0x63808a);
-  for(let i=-36;i<=36;i+=4)b(0,29.67,i,22.27,.35,.469,white);
-  for(let i=-5;i<=5;i++)b(2.129*i,29.609,0,.138,.117,76.26,pale);
-  for(let a of signs)b(0,29.725,a*38,22.262,.434,.47,pale)
+  for(let j=-3;j<=3;j++)for(let i=-5;i<=5;i++){
+   b(j*3.124,28.096,i*3.655,3.067,.179,3.585,(i+j)%3?0xc5b9a6:0xcfc4b0)
+  }
+  for(let j of [-1,1]){
+   b(j*12.056,28.224,0,1.711,.382,41.662,0x607d84);
+   for(let n=-10;n<=10;n++)b(j*12.058,28.464,2.011*n,1.839,.128,.101,stone)
+  }
+  // Skylight over the central reading stair. Keep the lower rooms playable.
+  b(0,28.391,-6.21,7.083,.66,10.631,0xadb0a5);
+  b(0,28.812,-6.21,6.5,.319,10.12,0x718c92);
+  for(let j=-2;j<=2;j++)b(j*1.52,28.98,-6.21,.162,.171,10.221,sill);
+  for(let j=-4;j<=4;j++)b(0,28.98,-6.21+1.199*j,6.51,.174,.135,trim);
+  Understory.row(plants,{max:247})
  }
  function stair(s,b){
   s.box(0,1.878,51.925,45,5.644,9.85,pale);
@@ -310,5 +393,5 @@ const Wenzheng=(()=>{
    }
   }
  }
- return {clad,garden}
+ return {clad,garden,upper}
 })();

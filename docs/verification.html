@@ -12,7 +12,57 @@ main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 </style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>四校模型验证记录</h1>
-<h2>2026 年 12 月 · 四校实景与人物更新</h2>
+<h2>2026 年 12 月 · 肯特岗漫游与四校近景</h2>
+<p>本节记录的是打包后的 WebGL 游戏。下方静态 GLB 的数字来自此前单独导出的版本。新室内、互动与面部更新请在游戏中查看。</p>
+<table>
+<thead>
+<tr>
+<th>校园</th>
+<th style="text-align: right;">检查起点</th>
+<th style="text-align: right;">步行测试路径</th>
+<th style="text-align: right;">路面采样</th>
+<th style="text-align: right;">约合行程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NUS</td>
+<td style="text-align: right;">401</td>
+<td style="text-align: right;">852</td>
+<td style="text-align: right;">460,778</td>
+<td style="text-align: right;">40,743 米</td>
+</tr>
+<tr>
+<td>NTU</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">66,403</td>
+<td style="text-align: right;">5,875 米</td>
+</tr>
+<tr>
+<td>东大</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">30,289</td>
+<td style="text-align: right;">2,692 米</td>
+</tr>
+<tr>
+<td>西电</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">16,552</td>
+<td style="text-align: right;">1,468 米</td>
+</tr>
+</tbody>
+</table>
+<p>按脚本沿指定路径检查落地、碰撞和台阶高差。往返、不同楼层和重复路段均计入。曾发现 COM2 至 LT18 连廊受阻、AS4 入口落差过大的问题，修正后重跑，表内路线均通过。未覆盖任意方向的行走和载具通行。</p>
+<ul>
+<li><a href="kent.html">肯特岗漫游</a> 的导航和游戏共用 8 个片区、32 个主题。触屏模拟测试从片区进入 COM1，再搜索 E40706 直达室内。手机体验由浏览器模拟，未测量实体手机的帧率。</li>
+<li><a href="walkthrough.html#nus-engsign">四校前后对照</a> 收录 67 组游戏画面，其中新国大 31 组、南大 20 组、东大 10 组和西电 6 组。照片仅用作建筑设计参考。对照能显示两版之间的差异，不能用来证明实测精度。</li>
+<li><a href="portraits.html#fei">人物近景</a> 有 4 人、3 个视角。面部和头发改动后抽查角色切换、表情、试衣和运动场景。对齐参考图使用了眼角、鼻翼和嘴角等标记，结果会受原图分辨率和拍摄角度影响。</li>
+<li>游戏拆分为 19 个资源文件，合计约 21.65 MB。包含四所学校的离线游戏约 29 MB。<a href="CampusFlight.mp4">演示短片</a> 共 21 个游戏镜头、1,706 帧，1280 × 720，30 帧/秒，约 56.87 秒，无声。单位 MB 按一百万字节计。</li>
+</ul>
+<h2>前一版 · 四校实景与人物更新</h2>
 <p>本版有 1,144 条建筑记录、87 处地标、27 条航线。四份静态 GLB 使用 Khronos glTF Validator 检查，每份均为 0 错误、0 警告。随后使用 Three.js 独立读取 GLB，对比数据库与场景编号。三条附属轮廓并入了相邻建筑，各校编号的差集均为空。网页游戏与静态模型分别交付。</p>
 <table>
 <thead>

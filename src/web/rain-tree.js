@@ -1,0 +1,120 @@
+'use strict';
+// Open, umbrella-shaped Samanea crowns. Tapering primary boughs and small
+// clusters of leaflets show daylight through the scaffold from below.
+const RainTree=(()=>{
+ function bark(){
+  const c=canvas(256,512);
+  let seed=865773;const r=()=>(seed=seed*48271%2147483647)/2147483647;
+  c.fillStyle='#8a7660';c.fillRect(0,0,256,512);c.lineCap='round';
+  for(let j=0;j<2637;j++){
+   let x=r()*261,y=r()*550-30;
+   c.beginPath();c.moveTo(x,y);
+   for(let i=0;i<4;i++)c.lineTo(x+=r()*5.071-2.441,y+=r()*7.86);
+   c.strokeStyle=['#281c12a8','#523f339e','#a38f6a71','#c1aa847c','#ad9c6e66'][j%5];
+   c.lineWidth=r()*2.149+.41;c.stroke()
+  }
+  for(let j=0;j<142;j++){
+   let x=r()*256,y=r()*512,t=2+r()*7.88;
+   c.fillStyle=j%2?'#c7c9ad6c':'#767f4a63';
+   for(let i=0;i<10;i++)c.fillRect(x+t*r(),y+2*t*r(),t*r()*.8,t*.7*r())
+  }
+  const im=c.getImageData(0,0,256,512);
+  for(let i=0;i<im.data.length;i+=4){
+   let v=(r()-.5)*51;
+   for(let j=0;j<3;j++)im.data[i+j]+=v
+  }
+  c.putImageData(im,0,0);return texture(c,true)
+ }
+ function stand(s,rows,shade=()=>{}){
+  const wood=new Batch(),live=[],twigs=new Batch();
+  let seed=248744;
+  const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  const toWorld=p=>s.v(p.x,p.y,p.z);
+  function joint(points,radii,n,tone){
+   // Parallel transport the profile to keep successive sections aligned.
+   const line=points.map(p=>new V(...p)),m=line.length;
+   let last,up=new V(.68,.083,.48).normalize(),distance=0;
+   const phase=r()*tau;
+   for(let i=0;i<m;i++){
+    const p=line[i],t=line[Math.min(i+1,m-1)].clone().sub(line[Math.max(i-1,0)]).normalize();
+    let side=new V().crossVectors(t,up).normalize();up.crossVectors(side,t).normalize();
+    let now=Array.from({length:n},(_,j)=>{
+     const a=j*tau/n,rad=radii[i]*(1+.093*Math.sin(phase+3*a+i*.323));
+     return toWorld(p.clone().addScaledVector(side,Math.sin(a)*rad).addScaledVector(up,Math.cos(a)*rad))
+    });
+    if(i>0){
+     const z=distance;distance+=line[i-1].distanceTo(p)*.619;
+     for(let j=0;j<n;j++){
+      let k=(j+1)%n,u=j/n,v=(j+1)/n;
+      wood.tri(last[j],last[k],now[k],tone,[u,z,v,z,v,distance]);
+      wood.tri(last[j],now[k],now[j],tone,[u,z,v,distance,u,distance])
+     }
+    }
+    last=now
+   }
+  }
+  function tree(x,z,H,R,f,y,a,lowCrown=false){
+   const k=H/12,kk=Math.sqrt(k),t=(lowCrown?.342:.29)*kk;
+   const axis=(u,h,v)=>[x+f*u,y+h,z+v];
+   const root=axis(.084,-.23,.081),low=axis(-.148*k,H*(lowCrown?.079:.116),.021),fork=axis(-.178*k,H*(lowCrown?.167:.246),-.167);
+   const spine=axis(.36*k,H*(lowCrown?.276:.389),-.179*k);
+   joint([root,axis(.021,.162,0),axis(-.057,.43*k,0),low,fork,spine],[t*1.79,t*1.54,t*1.16,t,t*.978,t*.696],9,0xe4e1d8);
+   for(let i=0;i<6;i++){
+    let o=i*2.399,dx=Math.cos(o)*k,dz=Math.sin(o)*k;
+    joint([axis(dx*1.294,-.092,dz*1.094),axis(dx*.446,.191*k,dz*.455),axis(dx*.047,.834*k,dz*.128)],[.062,.166,.151],5,0xded7d5)
+   }
+   for(let i=0;i<9;i++){
+    const turn=a+2.398*i+.134*r(),out=(i>5?.61:.961)*(.776+.278*r()),start=i<3?fork:spine;
+    const p=(dist,h,rot=0)=>axis(Math.cos(turn+rot)*R*dist*out,k*h,.781*Math.sin(turn+rot)*R*dist*out);
+    const u=.674*r()-.337;
+    const A=p(.269,(i<3?3.709:5.94)*(lowCrown?.749:1),u),L=p(.562,(i<3?4.783+r():6.887+.364*r())*(lowCrown?.881:1),u*.567);
+    const M=p(.695,7.135+r()*.781,-.081);
+    const arm=0xddd4cb,r1=(i<4?.181:.144)*kk;
+    if(lowCrown){
+     // Older lower limbs have kinks between forks. Avoid drawing
+     // the whole bearing span as a single conical segment.
+     const between=(a,b,f)=>[lerp(a[0],b[0],f)+r()*.36-.18,lerp(a[1],b[1],f)+r()*.49-.224,lerp(a[2],b[2],f)+r()*.43-.216];
+     const m=between(start,A,.398),n=between(A,L,.607);
+     joint([start,m,A,n,L,M],[r1,r1*.896,r1*.744,r1*.677,r1*.533,r1*.359],8,arm);
+     for(let z=0;z<4;z++){
+      const d=z%2?-1:1,attach=z<2?A:n,high=z<2?4.184:5.069;
+      let mid=p(.421+.074*z,high,.398*d),tip=p(.61+.068*z,high+.618,.531*d);
+      joint([attach,mid,tip],[.067,.04,.019],5,0xcabdb1);
+      for(let l=0;l<5;l++){
+       const a=.79*l+1.278*z+i,b=.53+r()*.514;
+       const bottom=l===0?mid:tip;
+       const v=[bottom[0]+Math.cos(a)*b,bottom[1]+r()*.591+.162,bottom[2]+b*Math.sin(a)];
+       brace(s,bottom,v,.013,0x5e4733,4,twigs);
+       if(l%2===1)live.push([...s.v(...v),.461,.227,.616,l===1?0x537930:0x60863b,a])
+      }
+     }
+    }else joint([start,A,L,M],[r1,r1*.729,r1*.562,r1*.344],7,arm);
+    for(let j=0;j<4;j++){
+     const high=.74+r()*.347+(i>4?.41:0),q=(j-1.477)*.257;
+     const d=[.77,1.139,.996,.685][j]*(.967+.17*r()),h=9.547+high-1.366*d*d+(i>5?1.463:0);
+     const U=p(d*.814,h-1.162,q*.631),W=p(d,h,q-.116);
+     const thick=j%2?.067:.05;
+     joint([j%2?L:M,U,W],[thick*kk,.048*kk,.017],4,0xccc6bc);
+     const radius=R*.145*(.891+.43*r());
+     for(let l=0;l<3;l++){
+      const tip=p(d+(l-1)*.076,h+.178+.331*r(),q-.122+(l-1)*.157);
+      brace(s,U,tip,.018*kk,0x554730,4,twigs);
+      const pos=s.v(...tip),shape=r()*tau;
+      live.push([...pos,radius*(.968+.096*r()),(.386+.392*r())*kk,radius*.877,[0x6a8939,0x718c34,0x739540,0x537331,0x768e38,0x60863a][Math.floor(6*r())],shape])
+     }
+    }
+   }
+   const [u,v]=s.pt(x,z);
+   visibleTrees.push([u,v,8.9*H,s.base+y,0,R,'rain',H,H*.631]);
+   shade(x,z,R*.793,R*.678,0x3a4737)
+  }
+  for(let row of rows)tree(...row);
+  const mat=new T.MeshLambertMaterial({vertexColors:true}),detail=canopyMesh(24,155);
+  const mesh=clusterGeometry([[-.168,-.062,.074,.813,.676,.862,.746],[.148,.18,-.151,.876,.796,.867,1.051]]);
+  treeParts.push({material:mat},{material:detail.mat});
+  tileRows(live,mesh,mat,{detail,span:109,max:796,type:'elm',lowDetail:true});
+  wood.build(new T.MeshLambertMaterial({vertexColors:true,map:bark(),side:T.DoubleSide}),false,true);
+  twigs.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false,false)
+ }
+ return {stand}
+})();

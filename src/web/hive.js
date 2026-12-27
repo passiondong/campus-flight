@@ -4,30 +4,57 @@
 // Life' ground / level 4 / level 8 plans. Roof offsets and planting estimated.
 const hiveAngle=-46*rad;
 function hiveSkin(){
- // Four precast panels per repeat. The recessed bands stop independently at
- // each panel's edge. Keep the texture and grain deterministic across visits.
- const c=canvas(512,256),rows=[0,23,52,68,92,116,129,144,159,175,196,218,240,256];
- for(let i=1;i<rows.length;i++){
-  const a=rows[i-1],b=rows[i],g=c.createLinearGradient(0,a,0,b);
-  for(let [t,col] of [[0,'#a79a86'],[.18,'#f5e7d4'],[.52,'#e3d4c2'],[.94,'#c0ac94'],[1,'#998370']])g.addColorStop(t,col);
-  c.fillStyle=g;c.fillRect(0,a,512,b-a);
-  if(i%3!==1){
-   const x=(i*191)%512;
-   for(const dx of [x-512,x]){
-    c.fillStyle='#70574583';c.fillRect(dx,a+1,176+(i*19)%174,.43*(b-a));
-    c.fillStyle='#f8ead8aa';c.fillRect(dx,a+1+.43*(b-a),176+(i*19)%174,1)
-   }
+ // Four precast panels per repeat. Rounded ribs, keyed vertical seams and irregular
+ // strip ends follow the off-form concrete seen in Heatherwick Studio's details.
+ const w=1024,h=512,c=canvas(w,h),img=c.createImageData(w,h);
+ let seed=76,random=()=>((seed=seed*16807%2147483647)/2147483647);
+ const rows=[0,26,59,80,116,135,153,190,224,254,267,304,336,375,393,432,471,488,512];
+ let off=rows.map((v,i)=>({a:random()*4,b:.327+random()*1.54,d:.58+random()*.38,k:i%3!==1,l:random()}));
+ const base=[.981,1.036,1.008,.951];
+ for(let y=0,j=0;y<h;y++){
+  if(y>=rows[j+1])j++;
+  let t=(y-rows[j])/(rows[j+1]-rows[j]),k=off[j];
+  const organic=1.134*Math.sin(y*.611)+1.62*Math.sin(y*.149);
+  const top=Math.exp(-t*(j%3===1?8.8:15));
+  const tooth=.884+.134*Math.sin(PI*(t*.911-.217))-.336*top+.145*Math.exp(-(1-t)*8.8);
+  for(let x=0;x<w;x++){
+   let z=x*4/w,p=Math.floor(z),v=(z-k.a+4)%4;
+   let lip=.47+.138*Math.sin((z+k.l)*1.571+j*4);
+   let q=k.k?clamp((k.b-v)*143,0,1)*clamp(v*121,0,1):0;
+   const groove=q*k.d*(t<lip?-.361:.133)*Math.exp(-Math.abs(t-lip)*4.4);
+   let g=(.168+.83*tooth+groove)*base[p];
+   let seam=Math.min(z-p,1.-z+p)*256;
+   if(seam<1.47)g*=.252;
+   else if(seam<2.61)g*=.81;
+   else if(seam<4.19)g*=1.107;
+   const line=2.598*Math.sin(.085*x+.021*y)+1.81*Math.cos(.067*y-.216*x);
+   const grain=(random()-.506)*48+organic+line+(random()<.028?-48:0);
+   const u=(x+y*w)*4;
+   const clay=top*11-(groove<0?groove*25:0);
+   g*=.977+.023*Math.cos(z*tau);
+   img.data[u]=242*g+grain;img.data[u+1]=230*g+grain-clay;img.data[u+2]=213*g+grain-clay*.822;img.data[u+3]=255
   }
  }
- for(let j=0;j<23500;j++){
-  const v=(j*83891)%131071;
-  c.fillStyle=j%2?'#6d41241c':'#fff6d839';c.fillRect(v%512,Math.floor(v/512),1,1)
+ c.putImageData(img,0,0);return texture(c,true)
+}
+// Keep a round silhouette and soft continuous lighting across panel joints.
+// The original UV seam and the narrow shadow reveals between floors stay separate.
+function fairPanels(m){
+ const g=m.geometry,{position:p,normal:n}=g.attributes,averages=new Map();
+ for(let i=0;i<p.count;i++){
+  let key=[p.getX(i),p.getY(i),p.getZ(i)].map(q=>Math.round(q*950)).join();
+  if(!averages.has(key))averages.set(key,[]);
+  averages.get(key).push(i)
  }
- for(let u=0;u<512;u+=128){
-  c.fillStyle='#46372ce6';c.fillRect(u,0,1.45,256);
-  c.fillStyle='#fff3d89c';c.fillRect(u+1.5,0,.85,256)
+ const N=new V();
+ for(let list of averages.values()){
+  if(list.length<2)continue;
+  N.set(0,0,0);
+  for(let i of list)N.add(new V(n.getX(i),n.getY(i),n.getZ(i)));
+  N.normalize();
+  for(let i of list)n.setXYZ(i,N.x,N.y,N.z)
  }
- return texture(c,true)
+ n.needsUpdate=true
 }
 function hive(s){
  s.z+=3;
@@ -52,31 +79,48 @@ function hive(s){
   [409,209,302,58,56,8],
   [517,241,517,46,90,8]
  ];
+ const study=HiveCourt.lobby(s),detail=new HiveDetail(s,study);
  const panel=new Batch(),rails=new Batch(),green=new Batch(),heights=[0,4.95,9.52,14.09,18.66,23.23,27.8,32.37,36.94];
  const metal=0x493934,sill=0xe3d8c7,edge=0xc7baaa,soil=0x625442,shade=0x958979;
  const at=(pt,y)=>s.v(pt[0],y,pt[1]);
  const between=(p,q,t)=>[lerp(p[0],q[0],t),lerp(p[1],q[1],t)];
  const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
- const level=([x,z])=>height(...s.pt(x,z))-s.base;
+ const level=([x,z])=>HiveCourt.level(s,x,z);
  // Arc-length UVs keep vertical joints about two metres apart, even on the
  // broad lift stack. Return the back of each room as a glazed atrium front.
  function skin(lo,hi,y1,y2,start=0,n=lo.length){
-  let u=0;
+  const mid=lo.reduce((m,p)=>[m[0]+p[0]/lo.length,m[1]+p[1]/lo.length],[0,0]);
+  const round=start!==0,ts=round?[0,.048,.133,.48,.808,.951,1]:[0,1];
+  const point=(i,t)=>{
+   let a=between(lo[i],hi[i],t),h=lerp(y1,y2,t);
+   let rim=round?.207*(Math.pow(Math.sin(PI*t),.477)-.566):0;
+   const v=distance(a,mid)||1;
+   return at([a[0]+rim*(a[0]-mid[0])/v,a[1]+rim*(a[1]-mid[1])/v],h)
+  };
+  let u=.25*(Math.round(y1*3.16)%4);
   for(let i=start;i<start+n;i++){
-   const a=i%lo.length,b=(i+1)%lo.length;
-   const v=u+distance(lo[a],lo[b])/8;
-   const l=at(lo[a],y1),q=at(lo[b],y1),r=at(hi[b],y2),t=at(hi[a],y2);
-   panel.tri(l,q,r,0xffffff,[u,0,v,0,v,1],s.i);
-   panel.tri(l,r,t,0xffffff,[u,0,v,1,u,1],s.i);u=v
+   const a=i%lo.length,b=(i+1)%lo.length,v=u+distance(lo[a],lo[b])/8.67;
+   for(let j=1;j<ts.length;j++){
+    let t=ts[j-1],q=ts[j],A=point(a,t),B=point(b,t),C=point(b,q),E=point(a,q);
+    panel.tri(A,B,C,0xffffff,[u,t,v,t,v,q],s.i);
+    panel.tri(A,C,E,0xffffff,[u,t,v,q,u,q],s.i)
+   }
+   u=v
   }
  }
  function balcony(loop,y,phase,plants,atrium=false){
   // A solid timber cap remains at distance. The much finer iron pickets
   // share a single cutout sheet and follow each curved slab edge.
-  s.belt(loop,loop,y+.97,y+1.12,metal);
+  const opened=phase===1&&!atrium&&!plants;
+  if(!opened)s.belt(loop,loop,y+.97,y+1.12,metal);
   for(let j=0;j<loop.length;j++){
    const p=loop[j],q=loop[(j+1)%loop.length],len=distance(p,q);
+   if(opened){
+    if(HiveCourt.inDoor(p)||HiveCourt.inDoor(q))continue;
+    s.tops.quad(at(p,y+.97),at(q,y+.97),at(q,y+1.12),at(p,y+1.12),metal,1,1,s.i)
+   }
    rails.quad(at(p,y),at(q,y),at(q,y+.97),at(p,y+.97),0xffffff,Math.max(1,Math.round(len/.15))/8,1,s.i);
+   if(atrium)HiveCourt.guard(s,p,q,y);
    if(plants&&(j+phase*3)%9<4){
     const k=j+phase,pt=between(p,q,.5);
     s.f.bar(s.pt(...p),s.pt(...q),s.base+y+.965,.244,.207,0x564231);
@@ -102,6 +146,51 @@ function hive(s){
    green.tri(A,C,D,tint,[U-.244,V-.244,U+.244,V+.244,U-.244,V+.244],s.i)
   }
  }
+ function vine(p,lo,hi,r,k,rare=0){
+  const n=Math.max(4,Math.ceil((hi-lo)/(.241+rare*.221)));
+  const [x,z]=p;
+  if(hi-lo>1.67)brace(s,[x,lo,z],[x,hi,z],.013,0x4a4831,4);
+  for(let j=0;j<=n;j++){
+   let a=k*1.271+j*2.523,m=.5+.37*Math.sin(j*1.77+k*2.89);
+   const u=x+r*(.67+m*.413)*Math.cos(a),v=z+r*.54*Math.sin(a);
+   if(m>.155||j===0||j===n)
+    leaves([u,v],lerp(lo,hi,j/n),r*(.626+.55*m),k+j)
+  }
+ }
+ // Fine vertical stems hang in the skylight, separate from the tiered
+ // planter shelves. No collision proxies are needed for leaves.
+ function curtains(){
+  for(const [i,[p,low]]of [[[6.51,-4.61],14.316],[[6.29,-4.356],22.346],[[6.827,-4.565],24.721],[[4.189,-3.824],27.116],[[3.805,-3.533],28.141],[[-8.644,.713],21.227],[[-8.421,.246],18.401]].entries()){
+   vine(p,low,36.599,.205+(i%3)*.037,i+496,1)
+  }
+ }
+ function orchard(P,Q,f,y,j){
+  const mid=between(P,Q,.5),len=distance(P,Q),r=Math.hypot(...mid);
+  const amount=Math.min(4.517,len*.414),ribbon=[];
+  const key=(x,b)=>[mid[0]+(Q[0]-P[0])*x+mid[0]/r*b,mid[1]+(Q[1]-P[1])*x+mid[1]/r*b];
+  for(let i=0;i<=8;i++)ribbon.push(key(-.214+.0535*i,amount*(.873+.131*Math.sin(PI*i/8))));
+  const rear=key(.241,-.08),end=key(-.241,-.08),plan=[...ribbon,rear,end];
+  s.cap(plan,y+.163,0x554836);
+  s.belt(plan,plan,y-.388,y+.168,0x6c655b);
+  s.belt(plan,plan,y-.414,y-.366,0x41362c);
+  recordPrism(s,plan,y-.376,y+.148);
+  for(let i=0;i<8;i++){
+   const A=ribbon[i],B=ribbon[i+1];
+   s.f.bar(s.pt(...A),s.pt(...B),s.base+y+.993,.246,.17,0x54412f);
+   rails.quad(at(A,y+.161),at(B,y+.161),at(B,y+.946),at(A,y+.946),0xf8f6f2,Math.max(1,Math.round(distance(A,B)/.111))/8,1,s.i);
+   if(i%2===0)s.post(A[0],y+.569,A[1],.036,.923,0x5d5041);
+   const b=between(A,B,.5),seed=j*7+f*53+i;
+   leaves(b,y+1.245,.484+(seed%5)*.039,seed);
+   if(seed%4<2){
+    let m=key(-.187+i*.0535,amount+.146);
+    vine(m,y-.52*(seed%3)-.274,y+1.164,.265,seed)
+   }
+  }
+  // Warm pendant behind the leaves, recessed from the water drip edge.
+  const [x,z]=key(.014,amount*.814);
+  study.round(x,y-.464,z,.224,.144,0x3b3c34);
+  study.lamp(x,y-.536,z,.293,.071,.298,0xffde86)
+ }
  function column(p,q,lo,hi,r){
   brace(s,[p[0],lo,p[1]],[q[0],hi,q[1]],r,0xc8c1b4,8);
   // Vertical contact slices follow the rake closely at player height.
@@ -122,18 +211,20 @@ function hive(s){
    return Array.from({length:steps},(_,i)=>{
     const a=tau*i/steps,t=Math.cos(a),l=length*(Math.sign(t)*Math.abs(t)**.86*k+shift);
     const b=Math.sin(a)*(core ? .96 : 1+.14*t)*radius*k;
-    return pos(l,b)
+    const o=pos(l,b);
+    if(idx===15)o[1]=Math.min(o[1],-12.19+Math.max(0,Math.abs(o[0]-.404)-2.226)*.764);
+    return o
    })
   }
   if(core){
    // Warm, faceted solid stair walls below the bronze screens. The artist's
    // original drawings on the cores are deliberately not reproduced.
    const base=contour(size(1));
-   s.mass(base,-5,9.935,0,0xb58169,shade);
-   for(let i=0;i<steps;i+=2){
-    const [a,b]=base[i],lo=level(base[i])-.18;
-    s.post(a,(lo+4.91)/2,b,.089,4.91-lo,0x985f4d)
-   }
+   const bottom=Math.min(...base.map(level))-.16;
+   recordPrism(s,base,-5,4.94);
+   detail.wall(base,bottom,4.95,idx);
+   detail.stair(base,mid,bottom,4.943,idx,0);
+   s.cap(base,4.94,shade);s.belt(base,base,4.873,4.96,metal)
   }else{
    const open=idx>=1&&idx<=10;
    if(open){
@@ -145,6 +236,10 @@ function hive(s){
     skin(base,base,Math.min(...base.map(level))-.18,y);
     recordPrism(s,base,-5,y+1.06);
     s.cap(base,y,soil);balcony(base,y,idx,true);
+    if(idx!==8){
+     let ring=base.map(([x,z])=>[x+(x-mid[0])*.03,z+(z-mid[1])*.03]);
+     for(let h of [.134,.363])s.belt(ring,ring,y-h-.046,y-h,0x695844)
+    }
     const centre=between(base[0],base[12],.5);
     for(const i of [0,9,18,27]){
      const p=between(centre,base[i],.76),q=between(mid,base[i],.945);
@@ -152,21 +247,35 @@ function hive(s){
     }
     for(let j=0;j<steps;j+=2){
      leaves(between(centre,base[j],.83),y+.25,.73,j+idx);
+     leaves(between(centre,base[j],.957),y+1.251,.661+.094*Math.cos(j*3.315),j+idx+551);
+     if(j%3===0)leaves(between(centre,base[j],.862),y+.921,.686,j+idx+861);
      if(j<7||j>29){
       const p=between(centre,base[j],1.11);
       leaves(p,level(p)+.21,.55,j+idx+3)
      }
     }
-    // Short linear luminaires and paired services on the exposed soffit.
-    for(const side of [-1,1]){
-     const [a,b]=pos(0,side*radius*.34);
-     s.box(a,4.63,b,length*1.04,.18,.095,0x635d55,angle);
-     const [i,j]=pos(-length*.18,side*radius*.34);
-     s.box(i,4.525,j,1.48,.088,.128,0xfff0d0,angle)
+    // Exposed conduits, cross-brackets and alternating linear lights.
+    const truss=(u,v,h,w,t,d,color,turn=0,lit=false)=>{
+     const [x,z]=pos(u,v);
+     study.part(lit?'lamp':'stone',x,h,z,w,t,d,color,-angle-turn)
+    };
+    for(let side of [-1,1]){
+     truss(0,side*radius*.349,4.541,length*1.062,.168,.157,0x645d55);
+     truss(0,side*radius*.264,4.617,length*1.106,.073,.055,0x504737);
+     for(let j=0;j<5;j++){
+      truss((j-2)*1.325,side*radius*.309,4.507,.071,.25,.51,0x625e51)
+     }
+     for(let j=0;j<4;j++){
+      const u=(j-1.5)*1.816,v=side*(.727+.331*Math.cos(1.24*j+idx)),turn=(j%2===0?.173:-.177)*side;
+      truss(u,v,4.456,.043,.541,.043,0x645f4e);
+      truss(u,v,4.166,1.415,.123,.118,0x514a3d,turn);
+      truss(u,v,4.091,1.388,.061,.123,0xffedc9,turn,true)
+     }
     }
    }else{
     const p=contour(size(1)*.91),h=Math.min(...p.map(level))-.18;
-    facadeLoop(s,p,h,4.73,1,0x9d9d95,2,2.2);
+    detail.studio(p,p,0,p.length,h-.11,5.264,idx);
+    s.belt(p,p,h,h+.074,0x594838)
     recordPrism(s,p,h,4.73)
    }
   }
@@ -174,30 +283,32 @@ function hive(s){
    const y=heights[j],h=heights[j+1],k=size(j),t=size(j+1);
    const start=contour(k),finish=contour(t);
    if(core){
-    facadeLoop(s,start,y-.015,h-.16,1,0x85674e,5,1.6);
+    if(j===1)detail.wall(start,y-.015,h-.16,idx+j+1);
+    else facadeLoop(s,start,y-.015,h-.16,1,0x574537,5,1.6);
+    detail.stair(start,mid,y,h,idx,j);
     const screen=contour(k+.012);
-    for(let i=0;i<steps;i++){
+    if(j>1)for(let i=6;i<steps-6;i++){
      const p=screen[i],q=screen[(i+1)%steps],u=Math.ceil(distance(p,q)/.085)/8;
      rails.quad(at(p,y),at(q,y),at(q,h-.16),at(p,h-.16),0xffffff,u,1,s.i)
     }
     s.belt(start,finish,h-.16,h,metal);
-    for(let i=0;i<steps;i+=2){
-     let [a,b]=start[i];s.post(a,y+2.26,b,.058,4.56,0xc19469)
+    for(let i=6;i<=steps-6;i+=2){
+     let [a,b]=start[i];s.post(a,y+2.26,b,.058,4.56,0xba9568)
     }
    }else{
-    const inner=contour(k*.91),outward=contour(t*.91);
+    const inner=contour(k*.928),outward=contour(t*.928);
     if(j===1)s.cap(inner,y-.22,shade);
-    s.belt(inner,start,y-.22,y+.34,edge);
-    skin(start,finish,y+.34,h-.64,24,24);
-    s.belt(finish,outward,h-.64,h-.54,shade);
-    facadeLoop(s,outward,h-.54,h-.22,1,0x5c5651,2,2);
+    if(idx===14&&j===1){
+     s.belt(inner,start,y-.22,y+.008,edge);
+     HiveCourt.tutorial(s,study,start,finish,mid,angle+PI*.5,y,h)
+    }else s.belt(inner,start,y-.22,y+.065,0xa59888);
+    skin(start,finish,y+.065,h-.673,24,24);
+    s.belt(finish,outward,h-.673,h-.618,0x695946);
+    detail.band(outward,h-.618,h-.202,idx+j*3);
     // Visible, curved glazing facing the open internal circulation.
-    for(let i=12;i<24;i++){
-     const a=start[i],b=start[i+1],q=finish[i+1],p=finish[i];
-     s.walls[2].quad(at(a,y+.34),at(b,y+.34),at(q,h-.64),at(p,h-.64),0xaba89d,.125,.25,s.i)
-    }
+    if(idx!==15&&!(idx===14&&j===1))detail.studio(start,finish,12,12,y-.067,h-.093,idx+3*j);
    }
-   recordPrism(s,finish,y-.22,h)
+   if(idx!==14||j!==1)recordPrism(s,finish,y-.22,h)
   }
   const cap=contour(1.005);
   s.belt(cap,cap,end-.29,end+.36,sill);
@@ -233,7 +344,7 @@ function hive(s){
   }
  }
  const m=CampusLight.panel(new T.MeshLambertMaterial({map:hiveSkin(),side:T.DoubleSide}));
- m.name='Striated precast concrete';panel.build(m,true);
+ m.name='Striated precast concrete';fairPanels(panel.build(m,true));
  // Scalloped landings leave a tall, continuous atrium inside the ring of rooms.
  const corners=[[301,279],[351,254],[429,291],[646,260],[699,257],[752,292],[721,354],[714,421],[718,488],[660,528],[571,476],[474,451],[383,387],[322,343]].map(p=>fit(...p));
  const insideRim=[];
@@ -251,7 +362,8 @@ function hive(s){
  const spokes=stackSpecs.map(([ax,az,bx,bz])=>fit(lerp(ax,bx,.3),lerp(az,bz,.3)));
  for(let j=0;j<spokes.length;j++){
   const p=spokes[j],q=spokes[(j+1)%spokes.length];
-  outer.push(p);
+  if(j===15)outer.push([-1.349,p[1]],[-1.349,-8.878],[2.157,-8.878],[2.157,p[1]]);
+  else outer.push(p);
   if(stackSpecs[j][6]==='core'||stackSpecs[(j+1)%spokes.length][6]==='core')continue;
   const middle=between(p,q,.5),r=Math.hypot(...middle),loop=[];
   for(let i=0;i<=6;i++){
@@ -267,14 +379,25 @@ function hive(s){
  }
  for(let f=1;f<=7;f++){
   const y=heights[f];
-  annulus(s,outer,insideRim,y-.41,y,0xd4c9b5,0xc6beb2,0xbaa99c);
+  annulus(s,outer,insideRim,y-.41,y,0xb7aa97,0xac9e8e,0x8e8475,true);
   s.belt(insideRim,shrink(insideRim,.996),y,y+.089,sill);
   balcony(insideRim,y,f,true,true);balcony(outer,y,f,false);
   for(const loop of landings){
-   for(let i=1;i<6;i++)leaves(loop[i],y+1.19,.47,i+f);
-   if(f<7)for(const i of [1,5])s.post(loop[i][0],y+2.11,loop[i][1],.055,4.4,metal)
+   for(let i=1;i<6;i++)if(f!==1||!HiveCourt.inDoor(loop[i]))leaves(loop[i],y+1.19,.47,i+f);
+   if(f<7)for(const i of [1,5])if(f!==1||!HiveCourt.inDoor(loop[i]))s.post(loop[i][0],y+2.11,loop[i][1],.055,4.4,metal)
   }
  }
+ curtains();
+ for(const j of [1,4,5,8,9,12,13]){
+  for(let f=1;f<=7;f++){
+   if(j===13&&f===1)continue;
+   orchard(spokes[j],spokes[j+1],f,heights[f],j)
+  }
+ }
+ hubEntrance(s,study,leaves);
+ detail.services(insideRim,heights);
+ detail.finish();
+ HiveCourt.build(s,corners,insideRim,outer,stackSpecs,fit,study);
  const leafMat=new T.MeshLambertMaterial({map:(foliageAtlas??=leafSheet()),vertexColors:true,side:T.DoubleSide,alphaTest:.36});
  leafMat.name='Hive hanging gardens';
  partition(green.build(leafMat,false,false),100,290);

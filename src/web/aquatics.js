@@ -3,6 +3,7 @@
 // wall to wall. The hip anchor stays inset so extended limbs touch the ends.
 window.Aquatics={
  active:false,racers:[],player:null,lens:null,marker:-1,lastSplit:null,record:null,
+ get basin(){return Venues.lapPool||Venues.pool},
  get best(){
   if(this.record===null){
    try{const t=+localStorage.getItem('campusFlight.pool50');this.record=Number.isFinite(t)&&t>15&&t<36000?t:0}
@@ -31,14 +32,14 @@ window.Aquatics={
    return
   }
   if(!this.racers.length){
-   for(const [lane,name,col,v,at] of [
+   for(const [lane,name,col,v,at] of r.rivals||[
     [2,'jay',0x279fa7,1.34,.25],[4,'shen',0xe67c24,1.42,.961],
     [7,'ye',0xf2b626,1.64,.535],[9,'maya',0xf16458,1.52,1.31]
    ]){
     if(!Wardrobe.models.has(name))continue;
     const rig=new PoolAthlete(r,name,col);
     rig.a.current.time=(lane*.478)%rig.a.current.getClip().duration;
-    this.racers.push({z:(lane-5.5)*2.5,rig,v,phase:at*(48/v+1.34)})
+    this.racers.push({z:(lane-(r.middleLane||5.5))*2.5,rig,v,phase:at*(48/v+1.34)})
    }
   }
   this.visible=true;
@@ -60,7 +61,7 @@ window.Aquatics={
   this.player.a.root.visible=this.third;
   u.set(this.x-12.3,this.z,this.dir,.26+.79*clamp(this.pace/1.68,0,1));
   if(this.elapsed-this.marker>=.16||this.marker<0){
-   this.marker=this.elapsed;paintLaneBoard(r,this.time(this.elapsed))
+   this.marker=this.elapsed;if(r.board)paintLaneBoard(r,this.time(this.elapsed))
   }
   this.camera(r);this.meters()
  },
@@ -79,15 +80,18 @@ window.Aquatics={
    r.action(x,.42,sign*13.46,2.38,'去第五道练习',()=>this.start(x>12?-1:1))
  },
  start(dir=1){
-  const r=Venues.pool;
+  const r=this.basin;
   if(!r||this.active||!walking||!Wardrobe.ready||!StreetLife.active)return;
   if(document.pointerLockElement)document.exitPointerLock();
   manual();closePanel();hideInfo();Venues.stand();Journey.clearInput();
   if(mapOpen)toggleMap();
   Journey.abortRoute(true);
   this.active=true;this.elapsed=0;this.dist=0;this.energy=1;this.fast=false;this.dir=dir;
-  this.marker=-1;this.pace=0;this.z=-1.25;this.side=0;this.facing=dir*PI*.5;
-  this.player??=new PoolAthlete(r,Avatar.face,0x4bccdc,true);
+  this.marker=-1;this.pace=0;this.z=r.trainingZ??-1.25;this.side=0;this.facing=dir*PI*.5;
+  if(this.player&&this.playerFace!==Avatar.face){
+   this.player.a.root.removeFromParent();this.player.dispose();this.player=null
+  }
+  this.playerFace=Avatar.face;this.player??=new PoolAthlete(r,Avatar.face,0x4bccdc,true);
   this.player.a.root.visible=true;this.player.floating=1;
   this.third=true;this.timeAtHalf=null;this.sprint=false;this.held=false;
   this.lens=camera.clone();
@@ -95,10 +99,10 @@ window.Aquatics={
   this.createHUD();
   document.body.classList.add('swimming');this.step(0,0,0);
   this.camera(r);prev.copy(camera.position);this.meters();Journey.updateInteraction();
-  notice('第五道　·　按住 W 出发，Shift 冲刺，C 换视角')
+  notice(matchMedia('(pointer:coarse)').matches?'第五道　·　按住划水出发，轻点视角切换':'第五道　·　按住 W 出发，Shift 冲刺，C 换视角')
  },
  step(dt,u,v){
-  const r=Venues.pool;
+  const r=this.basin;
   const swim=clamp(this.held?1:v,0,1);
   const sprint=this.fast||stick.turbo||key.has('ShiftLeft')||key.has('ShiftRight')||key.has('Space');
   // Allow a brief explosive effort, with fatigue and recovery unlinked from FPS.
@@ -116,7 +120,8 @@ window.Aquatics={
   if(this.dist<25&&this.dist+move>=25)this.timeAtHalf=this.elapsed-(this.dist+move-25)/Math.max(rate,.01);
   this.dist+=move;
   this.side=Motor.blend(this.side,clamp(u,-1,1)*.66,6,dt);
-  this.z=clamp(this.z+this.dir*this.side*dt,-1.813,-.687);
+  const centre=r.trainingZ??-1.25;
+  this.z=clamp(this.z+this.dir*this.side*dt,centre-.563,centre+.563);
   this.x=12.3+this.dir*(clamp(this.dist,0,50)*.96-24);
   this.facing=this.dir*PI*.5-this.side*.274;
   if(this.dist>=50){
@@ -144,7 +149,7 @@ window.Aquatics={
   c.updateProjectionMatrix();c.updateMatrixWorld()
  },
  toggle(){
-  this.third=!this.third;this.camera(Venues.pool);this.player.a.root.visible=this.third;
+  this.third=!this.third;this.camera(this.basin);this.player.a.root.visible=this.third;
   this.meters()
  },
  cancel(){
@@ -154,14 +159,14 @@ window.Aquatics={
  },
  finish(done=false,silent=false){
   if(!this.active)return;
-  const r=Venues.pool;
+  const r=this.basin;
   this.cancel();if(!r)return;
   const east=this.x>12.3;
-  camera.position.copy(r.v(east?39.325:-14.835,2.2,-1.25));
+  camera.position.copy(r.v(east?39.325:-14.835,2.2,r.trainingZ??-1.25));
   yaw=r.site.angle+(east?-1:1)*PI*.5;pitch=-.054;
   Avatar.teleport=true;prev.copy(camera.position);
   r.waterUniforms.swimmers.value[5].w=0;
-  paintLaneBoard(r,done?this.time(this.elapsed):null);
+  if(r.board)paintLaneBoard(r,done?this.time(this.elapsed):null);
   Journey.updateInteraction();
   if(silent)return;
   if(!done){notice('已回到池边　·　X 可再试一次');return}

@@ -107,6 +107,8 @@ function openStreet(entry){
  const {x,z,k,name,kind}=entry;
  if(k!==D.k)return;
  const bus=kind==='bus';
+ if(k==='nus'&&bus&&name==='BIZ2'&&WalkIn.points.nus.bbwait)return WalkIn.go('bbwait');
+ if(k==='nus'&&bus&&name==='Opp Hon Sui Sen Memorial Library'&&WalkIn.points.nus.bbopp)return WalkIn.go('bbopp');
  const candidates=streetPlates.filter(t=>t.isStop===bus&&t.name===name&&Math.hypot(x-t.x,z-t.z)<(bus?12:360));
  let near=null,best=Infinity;
  for(let s of candidates){

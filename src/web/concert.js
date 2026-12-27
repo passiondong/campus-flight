@@ -36,8 +36,8 @@ function concertPiano(s,y){
  s.box(-.95,y+.36,0,.12,.62,.26,black)
 }
 function concertHall(s){
- const ox=17.26,wood=0xb97d48,oak=0xe6b87c,walnut=0x714633,rug=0x644242,black=0x232630,gold=0xf5c974;
- const face=0x2b4e76,upholstery=0x336491,seatRows=[],lights=[];
+ const ox=17.26,wood=0xb97d48,oak=0xe6b87c,walnut=0x714633,rug=0x504846,black=0x232630,gold=0xf5c974;
+ const seatRows=[],lights=[],ivory=0xefe1ce;
  function box(x,y,z,w,h,d,col,angle=0){s.box(x+ox,y,z,w,h,d,col,angle)}
  function piece(items,x,y,z,w,h,d,col,turn=0){
   const [u,v]=s.pt(x+ox,z);
@@ -45,10 +45,7 @@ function concertHall(s){
  }
  function line(x,y,z,w,h,d,col=0xffd28a,a=0){piece(lights,x,y,z,w,h,d,col,a)}
  function place(x,y,z,angle,c){
-  const co=Math.cos(angle),sn=Math.sin(angle);
-  piece(seatRows,x,y+.405,z,.523,.177,.51,c?upholstery:face,angle);
-  piece(seatRows,x-sn*.21,y+.637,z+co*.21,.531,.75,.148,c?face:0x244468,angle);
-  piece(seatRows,x+co*.266,y+.343,z+sn*.266,.061,.693,.39,0x594537,angle)
+  piece(seatRows,x,y,z,1,1,1,c?0xf8f6eb:0xdce3e7,angle)
  }
  deckSlab(s,ox,-11.85,36.01,63.07,1.52,8.77,rug);
  // Shell, two entrances and a fly tower.
@@ -66,7 +63,18 @@ function concertHall(s){
  // Stage, shell and proscenium opening, in metres.
  const stage=2.65;
  deckSlab(s,ox,-30.2,14,13.4,stage,1.13,oak);
- box(0,2.1,-22.34,17.56,1.1,2.33,wood);
+ deckSlab(s,ox,-22.34,17.56,2.345,stage,1.127,wood);
+ // Two short stair flights allow a continuous walk from the aisles to
+ // the apron. The lower landing is the room floor, above the hillside.
+ for(let d of [-1,1]){
+  const t=setAxis(s,ox+d*8.761,-22.331,-d*PI/2);t.base=s.base;
+  recordStairs(t,0,.15,1.632,stage,7,.313,.427,1.52);
+  for(let i=0;i<7;i++){
+   const q=lerp(stage,1.52,i/7),v=.15+.313*i;
+   t.f.box(...t.v(0,(q+1.52)*.5,v),1.643,q-1.52,.319,oak,-t.angle);
+   t.f.box(...t.v(0,q-.041,v+.152),1.649,.082,.042,0x6d5038,-t.angle)
+  }
+ }
  for(let k=-16;k<=16;k++)box(k*.415,stage+.015,-30.2,.018,.017,13.39,wood);
  for(let side of [-1,1]){
   const x=side*12.65;
@@ -113,8 +121,9 @@ function concertHall(s){
     if(!upper&&j===12)wide+=1.17;
     box(x,upper?y-.23:(y+1.32)/2,zz+(j===12?.58:0),dx*1.063,upper?.43:y-1.34,wide,upper?walnut:rug,a);
     if(!j&&upper){
-     box(x,y+.26,zz-.64,dx*1.07,1.54,.24,wood,a);
-     for(let dy of [-.31,.94])line(x,y+dy,zz-.77,dx*1.06,.083,.06,0xffd887,a)
+     box(x,y+.26,zz-.64,dx*1.07,1.54,.24,ivory,a);
+     for(let dy of [-.361,.94])line(x,y+dy,zz-.782,dx*1.069,.112,.06,0xffdfad,a);
+     piece(lights,x,y+1.059,zz-.685,dx*1.068,.048,.11,0x7e6857,a)
     }
    }
    const r=[[-12.48,-2.48],[-8,-1.3],[-3,-.64],[3,-.64],[8,-1.3],[12.48,-2.48]];
@@ -125,13 +134,26 @@ function concertHall(s){
   for(let side of [-1,1]){
    const x=15.14*side;
    box(x,base-.47,-1.51,3.89,.89,28.4,walnut);
-   box(side*13.29,base+.16,-2.71,.22,1.67,25.44,wood);
-   for(let dy of [-.43,.88])line(side*13.14,base+dy,-2.69,.086,.09,25.41);
+   box(side*13.29,base+.16,-2.71,.22,1.67,25.44,ivory);
+   for(let dy of [-.535,.882])line(side*13.14,base+dy,-2.69,.086,.118,25.41,0xffdfac);
+   for(let z of [-14.32,-8.221,-2.142,3.956,10.051,16.146]){
+    let h=level===1?5.863:4.615;
+    s.f.post(...s.v(ox+15.849*side,base-h*.5-.753,z),.211,h,ivory)
+   }
+   // A short coved return at each end of the two upper circles.
+   for(let i=0;i<8;i++){
+    const a=(i+.5)*PI/16,q=level===1?2.917:3.368,x=(13.282-q+Math.cos(a)*q)*side,z=5.277-q+Math.sin(a)*q;
+    const b=Math.atan2(Math.cos(a),-side*Math.sin(a)),L=q*.246;
+    piece(lights,x,base-.437,z,L,.156,.154,0xffe3bc,b);
+    piece(lights,x,base+.839,z,L,.064,.079,0xffdbac,b);
+    s.f.box(...s.v(ox+x,base+.162,z),L,1.397,.157,ivory,-s.angle-b)
+   }
    for(let j=0;j<(level===1?14:16);j++)for(let d=0;d<2;d++)place((14+d*.99)*side,base,-12.91+j*1.19,-side*1.291,j%2!==0);
-   box(side*15.06,base+.09,-15.44,3.73,1.58,.17,wood);
+   box(side*15.06,base+.09,-15.44,3.73,1.58,.17,ivory);
    box(side*14.09,base+1.39,15.82,5.73,2.76,4.51,walnut)
   }
-  box(0,base+1.29,17.15,29.7,2.64,3.38,walnut)
+  box(0,base+1.29,17.15,29.7,2.64,3.38,0x423c39);
+  line(0,base+2.562,15.409,25.99,.081,.112,0xffe3bc)
  }
  for(let x of [-10.52,0,10.52]){
   const w=x===0?8.6:5.66;
@@ -152,11 +174,77 @@ function concertHall(s){
  for(let j=0;j<11;j++){
   const z=-21+j*3.66,y=18.09+Math.cos(j*.69)*.85;
   box(0,y+.79,z,34.29,1.52,3.28,0xcb9b69);
-  line(0,y+.13,z-1.69,32.86,.14,.1);
-  for(let j=-6;j<=6;j++)line(j*2.56,y-.04,z,.35,.08,.33,0xffefc9)
+  piece(lights,0,y+.162,z-1.772,32.861,.118,.265,0x302b28);
+  if(j%2)for(let i=-3;i<=3;i++){
+   piece(lights,i*3.587,y-.116,z+1.202,2.449,.063,.743,0x201d1a);
+   line(i*3.587,y-.174,z+1.202,.175,.089,.163,0xfff7e5)
+  }
+  for(let j=-4;j<=4;j++)for(let i of [-1,0,1])line(j*3.57+i*.178,y-.04,z,.084,.081,.084,0xffefc9)
  }
- const seats=tileRows(seatRows,new T.BoxGeometry(),new T.MeshLambertMaterial(),{max:218,cast:false});
+ const chair=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ chair.onBeforeCompile=sh=>{
+  sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>',
+    'outgoingLight+=vec3(.355,.368,.42)*diffuseColor.rgb;\n#include <opaque_fragment>')
+ };
+ const seats=tileRows(seatRows,auditoriumChair(false),chair,{max:100,span:67,cast:false,detail:{geo:auditoriumChair(true),mat:chair,distance:28}});
  seats.name='Ho Bee Auditorium • seating';
  const strips=tileRows(lights,new T.BoxGeometry(),new T.MeshBasicMaterial(),{max:348,cast:false});
  strips.name='Auditorium • amber lighting'
+}
+
+// A single chair geometry and an inexpensive distant silhouette stand in
+// for every row. The wraparound back tilts toward the rear and the two
+// foot brackets leave daylight under the seat.
+function auditoriumChair(detail){
+ const pos=[],colors=[];
+ const p=new V(),c=new T.Color();
+ function vertex(v,tint,g=1){
+  pos.push(...v);c.set(tint);colors.push(c.r*g,c.g*g,c.b*g)
+ }
+ function quad(a,b,c,d,tint,f=1,g=1){
+  vertex(a,tint,f);vertex(b,tint,g);vertex(c,tint,g);
+  vertex(a,tint,f);vertex(c,tint,g);vertex(d,tint,f)
+ }
+ function cushion(rows,tint,radius){
+  function contour(y,w,z,d){
+   if(!detail)return [[-w,y,z-d],[w,y,z-d],[w,y,z+d],[-w,y,z+d]];
+   const r=Math.min(w*.32,d*.77,radius);
+   return [[-w,y,z-d+r],[-w+r,y,z-d],[w-r,y,z-d],[w,y,z-d+r],[w,y,z+d-r],[w-r,y,z+d],[-w+r,y,z+d],[-w,y,z+d-r]]
+  }
+  let loops=rows.map(q=>contour(...q));
+  for(let i=1;i<loops.length;i++){
+   const a=loops[i-1],b=loops[i];
+   for(let j=0;j<a.length;j++){
+    let n=(j+1)%a.length,hi=rows[i][4],lo=rows[i-1][4];
+    quad(a[j],b[j],b[n],a[n],tint,lo,hi)
+   }
+  }
+  const a=loops.at(-1),b=loops[0];
+  for(let j=1;j<a.length-1;j++){
+   for(let k of [0,j+1,j])vertex(a[k],tint,1.12);
+   if(detail)for(let k of [0,j,j+1])vertex(b[k],tint,.54)
+  }
+ }
+ const seat=0x4d6990,shell=0x395373;
+ cushion(detail?[[.337,.23,-.039,.216,.483],[.383,.256,-.043,.241,.793],[.445,.258,-.036,.238,1.12],[.483,.237,-.023,.207,1.136]]:[[.326,.255,0,.239,.42],[.487,.257,-.02,.216,1.139]],seat,.059);
+ cushion(detail?[[.251,.244,.135,.051,.458],[.512,.266,.171,.075,.765],[.899,.266,.24,.073,1],[.979,.242,.263,.057,1.126],[1.01,.186,.269,.038,1.23]]:[[.236,.261,.14,.058,.518],[.997,.248,.251,.068,1.22]],shell,.051);
+ function block(x,y,z,w,h,d,tint){
+  const a=(i,j,k)=>[x+i*w*.5,y+j*h*.5,z+k*d*.5];
+  for(let n of [-1,1]){
+   quad(a(-1,n,-1),a(1,n,-1),a(1,n,1),a(-1,n,1),tint);
+   quad(a(-1,-1,n),a(-1,1,n),a(1,1,n),a(1,-1,n),tint);
+   quad(a(n,-1,-1),a(n,-1,1),a(n,1,1),a(n,1,-1),tint)
+  }
+ }
+ block(.273,.627,.011,.054,.059,.412,0xb28d63);
+ block(.269,.309,.026,.044,.593,.227,0x292d32);
+ if(detail){
+  block(-.216,.164,.063,.041,.333,.116,0x3c4244);
+  block(.263,.024,.033,.073,.048,.429,0x282e33);
+  block(0,.904,.161,.079,.034,.017,0xcdbc9a)
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.computeVertexNormals();return g
 }

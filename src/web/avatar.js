@@ -44,7 +44,9 @@ window.Avatar={
   if(Riding.active){Riding.switchView();return}
   if(window.Aquatics?.active){Aquatics.toggle();return}
   this.pref=this.mode=!this.mode;this.range=0;
-  if(Venues.seat?.bridge)Jiuqu.viewSeat();
+  if(Venues.seat?.booth)this.boothView();
+  else if(Venues.seat?.lecture)this.lectureView();
+  else if(Venues.seat?.bridge)Jiuqu.viewSeat();
   else if(Venues.seat?.office)Venues.seat.office.seatView()
   else if(Mealtime.seated){
    const seat=Venues.seat;
@@ -52,6 +54,19 @@ window.Avatar={
   }else if(Mealtime.carrying){pitch=this.mode?-.147:-.428}
   this.display();
   notice(this.mode?'第三人称　·　Shift 冲刺　Ctrl 慢走　C 换视角':'第一人称　·　C 切换跟随视角')
+ },
+ lectureView(){
+  // Look down the rake of the benches toward the centre of the slide.
+  // On the window side the view over the inside shoulder clears the pier.
+  const seat=Venues.seat,t=seat.lecture;
+  yaw=this.mode&&t.side?seat.facing+1.949*t.dSign:t.a;pitch=this.mode?-.158:t.h;this.range=0
+ },
+ boothView(){
+  const seat=Venues.seat;
+  // A tall pod wraps behind the seated avatar. Start at its open side
+  // and aim at the desk on a return to the walker's own view.
+  yaw=seat.facing+(this.mode?seat.booth*1.804:0);
+  pitch=this.mode?-.198:seat.terminal?-.214:-.655;this.range=0
  },
  display(){
   const b=$('walkLens');
@@ -72,6 +87,12 @@ window.Avatar={
   if(window.Hoops?.active&&Hoops.lens)return Hoops.lens;
   if(window.Aquatics?.active&&Aquatics.lens)return Aquatics.lens;
   if(this.active&&this.ready)return this.lens;
+  if(walking&&Venues.seat?.lecture&&!window.CampusLens?.active){
+   const t=Venues.seat.lecture,lens=this.classLens??=camera.clone();
+   lens.copy(camera,false);
+   lens.fov=clamp(360/PI*Math.atan(t.wide/lens.aspect),camera.fov,105);
+   lens.updateProjectionMatrix();lens.updateMatrixWorld(true);return lens
+  }
   if(walking&&Venues.current&&Venues.current===Venues.engineering&&!window.CampusLens?.active){
    const lens=this.roomLens??=camera.clone();
    lens.copy(camera,false);lens.position.y+=this.eyeLift||0;lens.near=.058;lens.updateProjectionMatrix();lens.updateMatrixWorld(true);return lens
@@ -125,6 +146,7 @@ window.Avatar={
   this.seat=!!seat;
   pawn.x=pos.x;pawn.y=pos.y-(seat?1.247:1.78);pawn.z=pos.z;pawn.sofa=seat?.sofa;
   pawn.desk=seat&&!seat.dining&&!seat.sofa?seat.desk||'book':null;
+  pawn.deskTop=seat?.deskTop;pawn.bookZ=seat?.bookZ;
   pawn.indoor=!!Venues.current;pawn.seated=!!seat;
   if(seat)pawn.h=seat.facing;
   else if(!this.mode&&Mealtime.busy)actor.heading=pawn.h=yaw;
@@ -133,11 +155,11 @@ window.Avatar={
   pawn.frameScale=clamp(actor.legScale,.81,1.14);
   Kinesthetics.advance(pawn,seat?0:delta,dt,Motor.turn(actor.heading,pawn.h),reset);
   actor.frame(dt,pawn);
-  const swivel=seat?.dining?0:clamp(Motor.turn(actor.heading,yaw),-.77,.77);
+  const swivel=seat?.dining||seat?.terminal?0:clamp(Motor.turn(actor.heading,yaw),-.77,.77);
   actor.offset('neck',clamp(-pitch*.46,-.34,.43),-swivel*.69,0);
   if(Mealtime.busy)MealProps.pose(actor);
   if(!this.mode&&Mealtime.busy){MealProps.eyes(this);return}
-  if(Venues.engineering?.lift?.moving){actor.root.visible=false;this.ready=false;return}
+  if(Venues.lift?.moving){actor.root.visible=false;this.ready=false;return}
   this.follow(dt,reset)
  },
  clearAt(x,y,z){
@@ -164,21 +186,25 @@ window.Avatar={
  follow(dt,reset=false){
   const lens=this.lens,pos=camera.position,inside=!!Venues.current;
   const low=this.seat,chat=which==='talk';
-  const dining=!!Venues.seat?.dining;
-  const distance=Venues.seat?.bridge?2.57:dining?1.689:chat?2.38:inside?low?2.36:3.02:3.81;
+  const dining=!!Venues.seat?.dining,booth=!!Venues.seat?.booth;
+  const narrow=clamp((.984-camera.aspect)*1.994,0,1);
+  const lecture=Venues.seat?.lecture;
+  const distance=lecture?1.876+.185*narrow:Venues.seat?.bridge?2.57:booth?1.717+.278*narrow:dining?1.695+.257*narrow:chat?2.38:inside?low?2.36:3.02:3.81;
   // A phone's narrower frame should include the working hands and the
   // screen. Keep the optical centre between the seat and its keyboard
   // as the camera orbits, instead of shifting both out of the left edge.
   const office=low&&Venues.seat?.office;
   const desk=office&&Venues.seat.desk==='laptop';
   const framing=desk?-.382*Math.sin(yaw-Venues.seat.facing):office?.066:.32;
-  const lean=dining?-.126:chat?.74:low?framing:inside?.365:.482;
+  // Frame the actual direction of the table on either side of the
+  // aisle. The target lies between the eyes, the spoon and the tray.
+  const lean=lecture?-(lecture.side?.286:.251)*lecture.dSign:booth?-.313*Math.sin(yaw-Venues.seat.facing):dining?-.344*Math.sin(yaw-Venues.seat.facing):chat?.74:low?framing:inside?.365:.482;
   const grade=this.p.flight;
   const down=grade?Math.max(0,-grade.s*Math.sin(yaw)-grade.c*Math.cos(yaw))*this.p.lookDown:0;
   const tilt=clamp(pitch-(low?.205:chat?.035:.134)-.208*down,-1.31,.79);
   const c=Math.cos(yaw),s=Math.sin(yaw),f=Math.cos(tilt);
   const dx=-s*f+c*lean/distance,dz=c*f+s*lean/distance,dy=-Math.sin(tilt);
-  const target=(grade?this.p.y+1.78:pos.y)-(dining?.263:low?.097:chat?.184:.495);
+  const target=(grade?this.p.y+1.78:pos.y)-(lecture?.032:dining?.187:low?.097:chat?.184:.495);
   let free=distance;
   const test=(d,offset)=>this.clearAt(pos.x+dx*d+c*offset,target+dy*d,pos.z+dz*d+s*offset);
   for(let d=low?.531:.28;d<=distance+.13;d+=.118){
@@ -193,7 +219,7 @@ window.Avatar={
   const far=this.range;
   lens.position.set(pos.x+dx*far,target+dy*far,pos.z+dz*far);
   lens.rotation.set(tilt,-yaw,0,'YXZ');lens.aspect=camera.aspect;
-  lens.fov=dining?48:clamp(camera.fov+6+3*Footwork.smooth((this.p.pace-3.42)/2.38),55,82);
+  lens.fov=lecture?56+29*narrow:booth?49+22*narrow:dining?48+19*narrow:clamp(camera.fov+6+3*Footwork.smooth((this.p.pace-3.42)/2.38),55,82);
   lens.near=.086;lens.far=camera.far;lens.updateProjectionMatrix();lens.updateMatrixWorld(true)
  }
 };

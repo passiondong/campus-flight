@@ -23,7 +23,7 @@ function waterBodies(){
  const clip=clipSide;
  const emit=(p,col,fixed)=>{
   if(p.length<3)return;
-  const v=([u,z])=>[u,fixed??height(u,z)+.052,z];
+  const v=([u,z])=>{const h=fixed??height(u,z)+.052;return [u,D.k==='ntu'?NanyangCascade.level(u,z,h):h,z]};
   for(let j=1;j<p.length-1;j++){
    let a=p[0],b=p[j],c=p[j+1];
    if(Math.abs(cross2(a,b,c))<.0009)continue;
@@ -32,16 +32,20 @@ function waterBodies(){
   }
  };
  for(let [mode,ps,sp,rect,name,area] of D.areas){
-  if((mode!=='water'&&mode!=='pool')||area<30||D.k==='nus'&&name==='SRC Swimming Pool')continue;
-  let pool=mode==='pool',fixed=null;
-  if(D.k==='ntu'&&name==='ADM reflecting pool'){const b=D.b.find(t=>t.id===49968559);fixed=b.y-b.h-.44}
+  const market=D.k==='nus'&&(name==='Town Plaza · water court'||name==='Town Plaza · runnel');
+  if((mode!=='water'&&mode!=='pool')||area<30&&!market||D.k==='nus'&&name==='SRC Swimming Pool')continue;
+  const court=name==='Tan Chin Tuan fountain';
+  const black=name==='Chinese Heritage Centre Plaza';
+  let pool=mode==='pool',fixed=market?CreateCampus.pond:black?5.389:court?27.94:NanyangLake.level(ps);
+  if(D.k==='ntu'&&(name==='ADM reflecting pool'||name==='ADM east runnel')){const b=D.b.find(t=>t.id===49968559);fixed=b.y-b.h-.44}
+  if(Venues.lapPool&&name==='KRGH · Pool')continue;
   if(pool&&D.k==='nus'&&['Main Pool','Training Pool','USC Indoor Pool'].includes(name)){const b=D.b.find(b=>b.id===730956214);fixed=b.y-b.h-2.71}
   if(Venues.pool&&name==='Jiulonghu indoor lanes')continue;
-  if(pool&&D.k==='nus'&&name==='UTown Pool')fixed=D.b.find(b=>b.id===125774787).y+.425;
+  if(pool&&D.k==='nus'&&name==='UTown Pool'){fixed=Riady.pool;reflectSites.push([-344.8,-793.5,fixed,.976])}
   const points=ps.map(r=>r.map(([x,z])=>new T.Vector2(x,z)));
   const ix=T.ShapeUtils.triangulateShape(points[0],points.slice(1));
   let raw=points.flat().map(t=>[t.x,t.y]);
-  const tint=pool?aqua:utility;
+  const tint=market?new T.Color(0x34575d):name==='ADM reflecting pool'||name==='ADM east runnel'?new T.Color(0x334137):black?new T.Color(0x353434):court?new T.Color(0x79a7a6):pool?aqua:utility;
   if(area>210&&!pool){
    // A small pond has one mirror plane even if its banks follow a sloping DEM.
    // Changing probe near a shore must not move a specular reflection vertically.
@@ -76,6 +80,7 @@ function waterBodies(){
  }
  waterParams={
   weatherCover:shelterMap,campusRadius:{value:D.r},seconds:phase,snowfall:snowAmount,rainfall:rainAmount,evening:night,
+  admJets:{value:AdmCourt.jets},
   uDome:{value:null},uDusk:{value:0},uSky:sky.material.uniforms.zen,uHorizon:sky.material.uniforms.horizon,uSun:sky.material.uniforms.lightDir,
   uFade:{value:scene.fog.density},mirror:{value:reflectionTarget.texture},uWaterHeight:{value:0},uMix:{value:0},projectReflection:{value:new T.Matrix4()}
  };
@@ -91,6 +96,7 @@ function waterBodies(){
     gl_Position=projectionMatrix*viewMatrix*wp;
    }`,
   fragmentShader:weatherCommon+`
+   uniform vec2 admJets[18];
    uniform vec3 uSky,uHorizon,uSun;
    uniform float uDusk;uniform sampler2D uDome;
    uniform float uWaterHeight,uFade,uMix;
@@ -109,6 +115,10 @@ function waterBodies(){
     jitter*=1.-smoothstep(120.,670.,dist)*.84;
     vec3 n=normalize(vec3(jitter.x,1.,jitter.y));
     vec3 d=reflect(-eye,n);
+    float admPool=(1.-step(.079,albedo.g))*step(.046,albedo.g);
+    float granite=1.-step(.046,albedo.g);
+    jitter*=1.-.67*granite;
+    d=reflect(-eye,normalize(vec3(jitter.x,1.,jitter.y)));
     float fresnel=.08+.84*pow(1.-clamp(eye.y,0.,1.),2.3);
     float blue=step(.43,albedo.b),shade=1.-evening*.7;
     vec3 water=mix(albedo*vec3(.74,.76,.82),albedo*vec3(1.19,1.14,1.25),a*.55+b*.3);
@@ -125,8 +135,68 @@ function waterBodies(){
      vec3 reflected=texture2D(mirror,clamp(adjusted,.001,.999)).rgb;
      env=mix(env,reflected,m*mask);
     }
-    float glint=pow(max(0.,dot(d,normalize(uSun))),370.);
-    vec3 col=mix(water*shade,env,clamp(fresnel+.141*m+.18*rainfall+.067,0.,.886));
+    vec2 court=mat2(.775683,.631123,-.631123,.775683)*(uv-vec2(111.68,519.26));
+    vec2 tiles=(court-vec2(.0,37.17))/vec2(1.028,.942),lines=abs(fract(tiles)-.5);
+    vec2 width=clamp(fwidth(tiles),vec2(.001),vec2(.68));
+    vec2 gaps=(1.-smoothstep(vec2(.002),.007+.53*width,lines))*.021/(.021+width*.53);
+    float joint=max(gaps.x,gaps.y);
+    float glint=pow(max(.0,dot(d,normalize(uSun))),370.);
+    float clarity=clamp(fresnel+.141*m+.18*rainfall+.067,0.,.886);
+    vec3 col=mix(water*shade,env,clarity);
+    if(albedo.g>.092&&albedo.g<.098&&albedo.r<.043){
+     vec2 p=mat2(.940056,.341017,-.341017,.940056)*(uv-vec2(-212.5,-644.4));
+     float k=clamp(floor((p.x-46.398)/4.819+.5),0.,5.);
+     vec2 nozzle=p.y<0.?vec2(36.738+k*4.819,-23.661-k*.479):vec2(46.398+k*4.819,8.737+k*.306);
+     float r=length(p-nozzle);
+     float wave=(1.-smoothstep(.049,1.379,r))*(1.-smoothstep(31.,88.,dist));
+     float ring=.5+.5*sin(47.9*r-seconds*11.341+3.541*fineWave);
+     float wash=.5+.266*cos(p.y*8.+a)+.173*sin(p.x*6.+b);
+     vec3 slate=vec3(.029,.071,.075)*(.78+.52*wash);
+     col=mix(slate*shade,env*vec3(.834,.929,1.),.318+.521*fresnel);
+     col+=vec3(.129,.179,.157)*wave*(.387+ring*ring)*shade+wave*evening*vec3(.081,.233,.349);
+    }
+    if(granite>.5){
+     // A wet black stone plaza. Use the same oval and stations as the
+     // spray emitters. Solve the nearest station without an emitter loop.
+     vec2 relative=abs(court-vec2(0.,37.17));
+     vec2 nearest=vec2(clamp(floor(relative.x/.74)*.74+.37,.37,4.81),3.06);
+     if(relative.x>4.81){
+      float theta=atan(relative.x-4.81,max(.001,relative.y));
+      float u=min(4.,floor(theta*2.864789+.5))*.349066;
+      nearest=vec2(4.81,0.)+vec2(sin(u),cos(u))*3.06;
+     }
+     float radius=distance(relative,nearest);
+     float wet=(1.-smoothstep(.06,.829,radius))*(1.-smoothstep(23.,69.,dist));
+     float waves=.5+.5*cos(56.36*radius-12.48*seconds+4.*fineWave);
+     float pulse=wet*waves*waves;
+     float speckle=fract(dot(floor(tiles),vec2(.7191,.3037)));
+     float dye=.053+.021*speckle+.033*b+.019*a;
+     vec3 slab=vec3(dye,dye*.965,dye*.901)+vec3(.186,.154,.128)*joint*(1.-smoothstep(34.,76.,dist));
+     float cover=(.114+.193*clarity-.129*wet+.151*rainfall)*(1.-.104*evening);
+     col=mix(slab*shade,env,cover);
+     col+=vec3( .137,.158,.204)*(pulse+.473*wet)*shade;
+     float flash=1.-smoothstep(.87,1.,abs(sin(.85*seconds+3.41*nearest.x)));
+     vec3 glow=mix(vec3(.174,.356,1.29),vec3(1.121,.023,.364),.25+.71*flash);
+     col+=glow*evening*evening*wet*(.41*pulse+.67*exp(-9.*radius));
+    }
+    if(admPool>.5){
+     vec2 point=uv-vec2(100.2,-99.6);
+     float closest=36.;
+     for(int i=0;i<18;i++){
+      vec2 offset=point-admJets[i];
+      closest=min(closest,dot(offset,offset));
+     }
+     float r=sqrt(closest);
+     float wave=(1.-smoothstep(.08,1.463,r))*(1.-smoothstep(42.,107.,dist));
+     float ring=.5+.5*cos(r*39.64-seconds*9.61+fineWave*4.+a*1.274);
+     float crest=ring*ring*wave;
+     float film=.098+.188*m+.604*pow(1.-clamp(eye.y,0.,1.),2.32)+.071*rainfall;
+     vec3 dye=mix(vec3(.038,.067,.023),vec3(.109,.146,.061),b*.54+a*.36);
+     float wash=.831+.173*noise2(point*2.479)+.116*fineWave;
+     vec3 tone=env*vec3(.894,.982,.874);
+     col=mix(dye*shade*wash,tone,clamp(film-crest*.28,.053,.917));
+     col+=vec3(.136,.159,.152)*shade*(.213*wave+crest+.712*exp(-5.7*r));
+    }
     col+=vec3(1.38,1.27,.92)*glint*(1.-rainfall*.9)*(1.-snowfall*.8)*shade;
     col+=vec3(.04,.054,.046)*smoothstep(.8,.98,b)*shade;
     col+=vec3(.34,.46,.54)*wetRings(worldPos)*shade*exposed(worldPos);
@@ -138,12 +208,13 @@ function waterBodies(){
    }`
  });
  waterMesh=sheet.build(mat,false,false);waterMesh.name='Mapped water surfaces';waterMesh.renderOrder=1
- if(Venues.pool)buildAquaticSurface(Venues.pool,waterParams)
+ const pool=Venues.lapPool||Venues.pool;
+ if(pool)buildAquaticSurface(pool,waterParams)
 }
 function reflectWater(time,force=false){
  if(!waterMesh)return;
  const lens=Avatar.camera,p=lens.position,uniform=waterParams;
- const r=Venues.pool,local=r&&Venues.local(r.site,p);
+ const r=Venues.lapPool||Venues.pool,local=r&&Venues.local(r.site,p);
  const pool=!!(r&&r.root.visible&&Math.abs(local.x-12.3)<46&&Math.abs(local.z)<29&&local.y>.418&&local.y<12.48);
  uniform.uFade.value=scene.fog.density;
  if(Venues.current&&Venues.current===Venues.arena||!pool&&(quality===0||p.y>216||!reflectSites.length)||mapOpen){uniform.uMix.value=0;return}

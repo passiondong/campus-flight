@@ -154,10 +154,11 @@ class CourtKit{
 }
 function dressCampus(forms){
  stoneAprons.length=0;
- if(!['seu','nus'].includes(D.k))return;
+ if(!['seu','nus','xdu'].includes(D.k))return;
  const old=seed,k=new CourtKit(forms);
- if(D.k==='seu'){libraryGarden(k);crescent(k);jiaoPlaza(k)}
- if(D.k==='nus'){TownGreen.grounds(k);sdeGarden(k)}
+ if(D.k==='xdu'){invengoCourt(k);Changan.garden(k);XidianLibrary.ground(k)}
+ if(D.k==='seu'){JiulongAxis.gardens(k);libraryGarden(k);crescent(k);jiaoPlaza(k);arenaForecourt(k);swimPorch(k)}
+ if(D.k==='nus'){TownGreen.grounds(k);Riady.grounds(k);sdeGarden(k);DesignCourt.greenery(k)}
  k.build();
  groundTex.needsUpdate=true;
  seed=old

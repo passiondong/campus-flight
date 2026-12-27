@@ -230,6 +230,11 @@ input::placeholder{color:#b1c4c2}
 @media(max-height:520px){#info .caption{display:none}#info{padding:8px 12px}}
 @media(max-width:520px){#info{width:calc(100vw - var(--pad)*2);max-width:calc(100vw - var(--pad)*2)}.coord{font-size:11px}}
 
+
+#results .kentSelector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 3px 15px}
+#results .kentArea,#results .kentBack{font-size:13px;min-height:42px;line-height:1.35;white-space:normal;text-align:left;justify-content:flex-start;border:1px solid #c7ffed29;border-radius:10px;background:#8cfad313;padding:7px 10px;color:#e5fff6;font-weight:550}
+#results .kentBack{grid-column:1/-1;color:var(--mint)}
+#results .kentArea:hover,#results .kentBack:hover,#results .kentSelector .pick{background:#66edc339;border-color:#8affd784}
 </style><style>#film{display:flex;align-items:center;gap:7px;position:absolute;left:50%;transform:translateX(-50%);bottom:101px;padding:8px;width:min(383px,calc(100vw - var(--pad)*2));touch-action:none}
 #film button{font-size:13px;min-height:35px;padding:0 9px}
 #film button svg{width:17px;height:17px}
@@ -1056,6 +1061,94 @@ body:is(.swimming,.shooting,.usingLens) #promenade{display:none}
  .closet .cast-edit .cast-scroll .cast-tiles{gap:3px}
  .closet .cast-edit .cast-scroll .cast-tiles .cast-card{padding:1px;border-radius:8px;font-size:11px}
 }
+/* The expression strip stays inside the portrait, clear of the selector.
+   The same WebGL stage expands when the wardrobe is put away. */
+.cast-session,.cast-loupe,.cast-prev-next{display:none}
+.closet.detail .cast-studio{background:radial-gradient(ellipse 113% 79% at 36% 40%,var(--cast-key),var(--cast-fall) 126%)}
+.closet.detail .cast-mark{top:15px;left:16px}
+.closet.detail .cast-mark small{color:#183943;opacity:.68}
+.closet.detail .cast-mark h2{color:#0e333d}
+.closet.detail .cast-drag{display:none}
+.closet.detail .cast-session,.closet.detail .cast-loupe,.closet.cast-big .cast-prev-next{display:flex;position:absolute;gap:3px;align-items:center}
+.closet.detail .cast-session{bottom:68px;right:12px;color:#15434a;padding:3px;gap:1px;background:#fcfffbdf;border-radius:13px;box-shadow:0 2px 15px #10343c26}
+.closet .cast-session button,.closet .cast-loupe button,.closet .cast-prev-next button{touch-action:manipulation;min-height:32px;font:650 12px/1.3 system-ui,"Microsoft YaHei",sans-serif;border-radius:10px;color:inherit}
+.closet .cast-session button{width:53px;background-color:transparent}
+.closet .cast-session button[aria-pressed=true]{background:#165259;color:#e4fffa}
+.closet.detail .cast-loupe{top:82px;left:14px}
+.closet .cast-loupe button{border:1px solid #ffffff8f;color:#10333e;background:#f5fffbcc;padding:7px 10px;gap:5px}
+.closet .cast-loupe svg{height:15px;width:15px}
+.closet .cast-loupe button[aria-pressed=true] path:first-child,.closet .cast-loupe button[aria-pressed=false] path:last-child{display:none}
+.closet .cast-loupe button:hover,.closet .cast-session button[aria-pressed=false]:hover{background:#cef9e9}
+.closet.detail .cast-share{bottom:70px}
+@media(max-width:720px),(max-height:515px){
+ .closet.detail .cast-session{bottom:54px;right:9px}
+ .closet.detail .cast-loupe{top:60px;left:10px}
+ .closet .cast-session button{width:clamp(32px,6vw,51px);min-height:30px;font-size:12px}
+ .closet.detail .cast-share{bottom:56px;left:10px}
+ .closet .cast-loupe button{padding-inline:6px}
+ .closet.detail .cast-mark{left:12px;top:11px}
+}
+@media(max-width:570px) and (min-height:516px){
+ .closet.detail .cast-session{right:50%;transform:translateX(50%);bottom:55px}
+ .closet.detail .cast-loupe{top:47px;left:11px}
+ .closet .cast-session button{width:clamp(37px,13.5vw,58px);min-height:33px}
+ .closet.detail .cast-share{bottom:58px;font-size:12px;padding-inline:7px}
+ .closet.detail .cast-mark{left:14px;top:12px}
+}
+@media(max-width:365px) and (min-height:516px){
+ .closet.detail .cast-share{font-size:11px;padding-inline:4px;left:8px}
+ .closet.detail .cast-session button{width:38px}
+}
+@media(orientation:landscape) and (max-width:588px){
+ .closet.detail .cast-loupe{top:50px}
+ .closet.detail .cast-share{left:6px;bottom:52px;padding-inline:6px}
+ .closet.detail .cast-session{right:6px;bottom:49px}
+ .closet .cast-session button{width:35px}
+}
+.closet.detail.cast-big{height:min(1120px,calc(100dvh - 28px));width:min(920px,calc(100vw - 30px));border-radius:23px}
+.closet.cast-big .cast-edit,.closet.cast-big .pose-nav{display:none}
+.closet.cast-big .closet-inner{grid-template-columns:1fr;grid-template-rows:1fr}
+.closet.cast-big .cast-studio{border-radius:0}
+.closet.cast-big .cast-session{right:50%;bottom:24px;transform:translateX(50%);padding:4px;background:#122f38e8;color:#f4fffe;border-radius:17px}
+.closet.cast-big .cast-session button{font-size:14px;width:clamp(57px,10vw,87px);min-height:40px;border-radius:14px}
+.closet.cast-big .cast-session button[aria-pressed=true]{background:#9ff6da;color:#0c3740}
+.closet.cast-big .cast-session button[aria-pressed=false]:hover{color:#093732}
+.closet.cast-big .cast-loupe{left:auto;right:21px;top:19px}
+.closet.cast-big .cast-loupe button{color:#e7fffb;background:#0c303fe1;gap:8px;min-height:42px;padding:10px 14px;border-radius:13px;border:0}
+.closet.cast-big .cast-time{top:73px;right:21px;bottom:auto}
+.closet.cast-big .cast-mark{top:19px;left:24px}
+.closet.cast-big .cast-mark small{display:block;color:#133442;opacity:.9}
+.closet.cast-big .cast-mark h2{font-size:26px}
+.closet.cast-big .cast-mark span{display:block;margin-top:5px}
+.closet.cast-big .cast-prev-next{left:16px;right:16px;top:48%;justify-content:space-between;pointer-events:none}
+.closet.cast-big .cast-prev-next button{background:#13343dbd;pointer-events:auto;width:43px;height:52px;font:300 30px/1 Arial;color:white;border-radius:17px}
+.closet.cast-big .cast-share{bottom:31px;left:22px}
+.closet.cast-big .cast-drag{display:block;right:20px;bottom:35px}
+@media(max-width:738px),(max-height:470px){
+ .closet.detail.cast-big{height:calc(100dvh - 14px);width:min(890px,calc(100vw - 14px));border-radius:19px}
+ .closet.cast-big .cast-session{bottom:14px}
+ .closet.cast-big .cast-loupe{top:13px;right:12px}
+ .closet.cast-big .cast-loupe button{padding:8px 12px;font-size:12px;min-height:38px}
+ .closet.cast-big .cast-mark{top:14px;left:15px}
+ .closet.cast-big .cast-mark h2{font-size:22px}
+ .closet.cast-big .cast-time{top:60px;right:12px}
+ .closet.cast-big .cast-share{bottom:20px;left:10px}
+ .closet.cast-big .cast-prev-next{left:7px;right:7px}
+ .closet.cast-big .cast-prev-next button{width:36px;height:44px;border-radius:14px;background:#0c303f94}
+ .closet.cast-big .cast-drag{display:none}
+}
+@media(max-width:440px){
+ .closet.cast-big .cast-mark span{display:none}
+ .closet.cast-big .cast-share{bottom:auto;top:82px;left:13px;padding-inline:10px}
+ .closet.cast-big .cast-time{top:auto;bottom:79px}
+ .closet.cast-big .cast-session button{width:72px;min-height:42px}
+}
+@media(max-height:386px){
+ .closet.cast-big .cast-session{bottom:8px}
+ .closet.cast-big .cast-session button{height:33px;min-height:33px;font-size:12px}
+ .closet.cast-big .cast-time{top:auto;bottom:17px}
+ .closet.cast-big .cast-share{bottom:12px}
+}
 </style><style>/* Flight deck and touch controls */
 #airStart{color:#fce7bd;background:#fff3d217}
 #airStart:hover{background:#ffe6a0;color:#152d2e}
@@ -1294,7 +1387,7 @@ body.rocket-on #walk{background:#173b3c;color:#bdfdeb}
  color:#effaf9;touch-action:manipulation;user-select:none;
  font:600 14px/1.24 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif
 }
-.mode-rail[hidden],.clean .mode-rail,.mode-picking .mode-rail,.boarding-vehicle .mode-rail{display:none!important}
+.swimming .mode-rail,.mode-rail[hidden],.clean .mode-rail,.mode-picking .mode-rail,.boarding-vehicle .mode-rail{display:none!important}
 .mode-rail button{
  display:flex;align-items:center;justify-content:center;gap:7px;height:45px;
  padding:0 13px;cursor:pointer;border:1px solid transparent;white-space:nowrap;
@@ -1330,7 +1423,7 @@ body.with-rail .bottom .group,body.with-rail :is(#driverTools,#airTools,#walkToo
 body.with-rail :is(.bottom .group,#driverTools,#airTools,#walkTools) button{height:35px;min-height:35px;padding:0 12px;border-radius:10px;font-size:13px}
 body.with-rail :is(#airGuide,#gearHint){bottom:138px}
 body.with-rail .board-near{bottom:142px}
-body.with-rail #talkKey{bottom:145px}
+body.with-rail:not(.swimming) #talkKey{bottom:145px}
 body.with-rail #helpStrip{bottom:91px;max-width:min(610px,calc(100vw - 504px))}
 body.with-rail #door{bottom:138px}
 @media(max-width:1200px),(pointer:coarse){
@@ -1346,7 +1439,7 @@ body.with-rail #door{bottom:138px}
  .mode-rail .mode-open:before{left:-3px}
  .mode-rail button svg{width:20px;height:20px}
  body.with-rail :is(.bottom,#driverTools,#airTools,#walkTools,#airGuide,#gearHint){display:none!important}
- body.with-rail :is(.board-near,#talkKey,#door){bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px));padding:8px 12px}
+ body.with-rail:not(.swimming) :is(.board-near,#talkKey,#door){bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px));padding:8px 12px}
  body.with-rail #helpStrip{display:none}
 }
 @media(max-height:540px){
@@ -1652,12 +1745,14 @@ window.addEventListener('unhandledrejection',e=>showLoadError(e.reason));
 
 
 
+
+
 <noscript>浏览校园需要启用 JavaScript。</noscript><script>
 'use strict';
 // Static hosting or a self-contained copy of the exact same compressed bytes.
 // Only the small lookup table contains records for the three inactive maps.
 window.cfStream=(()=>{
- const manifest={"assets":["play/people.7f65e216abcb5830.bin","play/portrait.bcf765a99e0ecad5.bin","play/wardrobe.0c8342e83140c033.bin","play/hair.a00ee606de588e74.bin","play/ground.b16e0313ca9dbfa7.bin","play/streets.139d697f9c586a8a.bin"],"maps":{"seu":"play/seu.02a5a955d6e35f2b.bin","nus":"play/nus.e2973e3a91c53446.bin","xdu":"play/xdu.b53814c92d3d26b4.bin","ntu":"play/ntu.812725bdcf8d1c9b.bin"},"cars":{"family-sedan":"play/family-sedan.66c4e1776424166e.bin","supercar":"play/supercar.e93e6210a583024b.bin"},"index":"play/lookup.41c9069d7ea7fa58.bin","order":["three.min.js","street-vendor.js","drive-model.js","street-junctions.js","drive-roads.js","shelter.js","climate.js","facades.js","sports.js","courtfurniture.js","world.js","sg-ground.js","response.js","night-stone.js","campus-light.js","garden-kit.js","soft-ground.js","campus-places.js","library-garden.js","shore-garden.js","contact.js","entrance.js","auditorium.js","hive.js","natatorium.js","interior.js","gaia.js","academytrees.js","academy.js","concert.js","culture.js","yst.js","uscwater.js","slope-garden.js","yusof.js","usc.js","uhall.js","sea.js","jiulonggate.js","administration.js","eastgate.js","jizhong.js","classrooms.js","institute.js","zhuang.js","research.js","orchards.js","waterside.js","terraces.js","jiao.js","jiulonghu.js","pooldeck.js","northhill.js","halls.js","adm.js","arc.js","axis.js","gym.js","valley.js","stone-names.js","architecture.js","lakeside.js","structure.js","spine.js","southspine.js","academic.js","studenthouse.js","plaza.js","lecture.js","east-stone.js","eastcourt.js","dining.js","laboratories.js","graduate.js","residence.js","xinyuan.js","course.js","wenzheng.js","natural-history.js","landmarks.js","pavement.js","park.js","planting.js","wave.js","wavecourt.js","town-plaza.js","utown.js","town-green.js","tahir.js","kentridge.js","kent.js","campus.js","water.js","grounds.js","canopy.js","traces.js","meadow.js","nature.js","frontage.js","detail.js","lanes.js","mobility.js","roadlight.js","footpaths.js","people.js","traffic.js","wayfinding.js","jiuqu.js","streets.js","batching.js","visibility.js","sky.js","body-batches.js","playback.js","flybys.js","routes.js","footing.js","sound.js","gamepad.js","pilot.js","transit.js","scatter.js","optics.js","flight.js","orbit.js","destination.js","itinerary.js","heightmap.js","atlas.js","search.js","street-display.js","ranges.js","street-environment.js","street-hud.js","journey.js","drive-nav.js","venue.js","eng4-block.js","eng4-house.js","eng4-lift.js","eng4-office.js","kent-reading.js","library.js","library-visit.js","locomotion-core.js","native-stride.js","capture-data.js","capture.js","stage-kit.js","actor-detail.js","packed-mesh.js","portrait.js","wrist.js","atelier.js","wardrobe.js","pace.js","action-look.js","actors.js","street-life.js","conversations.js","belts.js","driver.js","road-fleet.js","avatar.js","grove.js","arbor.js","canopy-zones.js","dynamic-shades.js","tyre-traces.js","parking.js","cockpit.js","student-gear.js","field-notes.js","campus-lens.js","portrait-pair.js","pedestrian-space.js","crossings.js","street-visibility.js","pool-hall.js","pool-wing.js","pool-water.js","pool-athlete.js","aquatics.js","pool-visit.js","road-probe.js","coachwork.js","lamps.js","companion.js","rideshare.js","social-motion.js","social-view.js","detail-faces.js","face-art.js","cast-material.js","skin-light.js","salon.js","court-shoes.js","knitwear.js","couture.js","collection.js","articulation.js","expression.js","frames.js","guest-cast.js","cycle.js","riding.js","east-garden.js","arena.js","arena-court.js","basketball.js","hoops.js","arena-nav.js","meiyuan.js","mealtime.js","meal-props.js","kit-print.js","rain-drive.js","rain-glass.js","umbrellas.js","land-stream.js","street-index.js","player-cards.js","pace-cards.js","guest-cards.js","studio-light.js","lookbook.js","persona.js","tour-guide.js","vehicle-form.js","sl-body.js","sl-fascia.js","sl-wheels.js","sl-trim.js","sl-cabin.js","sl-top.js","sl-drive.js","apache-body.js","apache-glass.js","apache-gear.js","apache-rotor.js","apache-cockpit.js","rotor-motor.js","rotor-zone.js","rotor-base.js","rotor-vfx.js","rotor-flight.js","rotor-hud.js","stride.js","smart-feet.js","gesture.js","kinesthetics.js","team-mesh.js","team-pose.js","tracked.js","vehicle-boarding.js","vehicle-action.js","campus-access.js","traffic-motion.js","campus-traffic.js","court-match.js","court-park.js","court-day.js","travel-dock.js","pack-option.js","jetpack.js","warm-view.js","campus-travel.js","scenic-start.js","street-pose.js","promenade.js","ui.js","flight-avatar.js","arcade-kit.js","arcade-fx.js","arcade-surface.js","crowd-response.js","campus-action.js"],"common":"play/engine.94a4b622869c0c2a.bin","code":"play/campus.254696148ed42e05.bin"},pending=new Map(),failed=new Set(),models=new Map(),campuses=new Map();
+ const manifest={"assets":["play/people.7f65e216abcb5830.bin","play/portrait.bcf765a99e0ecad5.bin","play/wardrobe.0c8342e83140c033.bin","play/hair.a00ee606de588e74.bin","play/ground.b16e0313ca9dbfa7.bin","play/streets.139d697f9c586a8a.bin"],"maps":{"seu":"play/seu.02a5a955d6e35f2b.bin","nus":"play/nus.e2973e3a91c53446.bin","xdu":"play/xdu.b53814c92d3d26b4.bin","ntu":"play/ntu.812725bdcf8d1c9b.bin"},"cars":{"family-sedan":"play/family-sedan.66c4e1776424166e.bin","supercar":"play/supercar.e93e6210a583024b.bin"},"index":"play/lookup.41c9069d7ea7fa58.bin","order":["three.min.js","street-vendor.js","drive-model.js","street-junctions.js","drive-roads.js","shelter.js","climate.js","facades.js","sports.js","courtfurniture.js","world.js","sg-ground.js","response.js","night-stone.js","campus-light.js","garden-kit.js","soft-ground.js","campus-places.js","library-garden.js","shore-garden.js","contact.js","entrance.js","auditorium.js","hive-lift.js","hive-sign.js","hive-detail.js","hive-rooms.js","hive.js","natatorium.js","interior.js","gaia.js","academytrees.js","academy.js","concert.js","culture.js","yst.js","uscwater.js","slope-garden.js","yusof.js","usc.js","uhall.js","sea.js","jiulong-axis.js","axis-schools.js","south-campus.js","jiulonggate.js","administration.js","eastgate.js","jizhong.js","classrooms.js","institute.js","zhuang.js","research.js","orchards.js","waterside.js","terraces.js","jiao.js","jiulonghu.js","pooldeck.js","northhill.js","halls.js","adm-court.js","adm.js","arc.js","axis.js","xidian-gallery.js","xidian-museum.js","gym.js","changan.js","xidian-library.js","valley.js","stone-names.js","architecture.js","lakeside.js","structure.js","spine.js","southspine.js","academic.js","studenthouse.js","plaza.js","lecture.js","east-stone.js","eastcourt.js","dining.js","laboratories.js","graduate.js","residence.js","xinyuan.js","course.js","wenzheng.js","natural-history.js","landmarks.js","pavement.js","understory.js","garden-lamps.js","nanyang-lake.js","cascade.js","reflection-court.js","singapore-materials.js","nantah.js","heritage-hall.js","heritage-trail.js","rain-tree.js","garden-verges.js","nantah-gate.js","park.js","planting.js","wave.js","wavecourt.js","town-plaza.js","utown.js","riady.js","town-green.js","tahir.js","kentridge.js","design-court.js","design-four.js","kent.js","campus.js","water.js","grounds.js","canopy.js","traces.js","meadow.js","nature.js","frontage.js","detail.js","lanes.js","mobility.js","roadlight.js","footpaths.js","people.js","traffic.js","wayfinding.js","jiuqu.js","streets.js","batching.js","visibility.js","sky.js","body-batches.js","playback.js","flybys.js","routes.js","footing.js","sound.js","gamepad.js","pilot.js","transit.js","scatter.js","optics.js","flight.js","orbit.js","destination.js","itinerary.js","heightmap.js","atlas.js","kent-catalogue.js","search.js","street-display.js","ranges.js","street-environment.js","street-hud.js","journey.js","drive-nav.js","venue.js","west-hill.js","life-sciences.js","techno-edge.js","eng7.js","eng-ea.js","eng-grade.js","eng4-block.js","eng4-house.js","engineering-way.js","engineering-life.js","engineering-arcade.js","cde-bakery.js","eng-three.js","campus-lift.js","engineering-design.js","engineering-one.js","engineering-two.js","to-gather.js","utown-erc.js","create-campus.js","eng-walk.js","court-verge.js","engineering-lawn.js","eng4-lift.js","eng4-office.js","kent-gallery.js","kent-reading.js","kent-north.js","kent-link.js","kent-talk.js","arts-forum.js","arts-coffee.js","arts-study.js","arts-corner.js","arts-link.js","arts-wings.js","arts-lecture.js","arts-ten.js","arts-podium.js","deck-hill.js","deck-house.js","arts-four.js","arts-four-skin.js","arts-four-inside.js","arts-four-base.js","arts-passage.js","deck-kitchen.js","deck-canopy.js","campus-window.js","computing-one.js","computing-history.js","computing-foyer.js","computing-link.js","sea-terrace.js","sea-stair.js","sea-commons.js","terrace-tree.js","terrace-food.js","sea-business.js","terrace-gallery.js","sea-makers.js","sea-walk.js","sea-rooms.js","sea-garden.js","sea-front.js","sea-drop.js","sea-drive.js","sea-valley.js","sea-plaza.js","sea-entry.js","business-school.js","hon-building.js","hon-floors.js","hon-walk.js","hon-skin.js","hon-arrival.js","hon-ground.js","hon-study.js","hon-books.js","hon-coffee.js","hon-gallery.js","seminar-kit.js","hon-seminar.js","hon-pods.js","hon-access.js","biz-two.js","biz-two-plate.js","biz-two-skin.js","biz-two-road.js","biz-two-bank.js","biz-two-club.js","biz-two-class.js","biz-two-halls.js","biz-two-roof.js","biz-two-link.js","biz-lecture.js","biz-rake.js","biz-podium.js","biz-porch.js","biz-junction.js","biz-cafe-walk.js","computing-two.js","computing-skin.js","computing-flight.js","computing-passage.js","computing-break.js","computing-print.js","computing-gate.js","computing-side.js","computing-basement.js","computing-study.js","computing-lab.js","computing-printlab.js","computing-tutorial.js","biz-type.js","biz-entrance.js","biz-glass.js","biz-shell.js","biz-atrium.js","biz-foyer.js","biz-banners.js","biz-careers.js","biz-spread.js","biz-gallery.js","biz-pods.js","biz-seminar.js","biz-lab.js","biz-offices.js","biz-arcade.js","biz-arrival.js","faculty-skywalk.js","shaw-house.js","shaw-face.js","alumni-screen.js","shaw-ground.js","shaw-concourse.js","shaw-water.js","shaw-foyer.js","shaw-pictures.js","shaw-terrace.js","shaw-art.js","kent-guild.js","guild-entry.js","guild-hall.js","guild-tennis.js","guild-pool.js","guild-poolside.js","guild-cafe.js","guild-gym.js","ridge-house.js","ridge-court.js","library.js","library-visit.js","locomotion-core.js","native-stride.js","capture-data.js","capture.js","stage-kit.js","actor-detail.js","packed-mesh.js","portrait.js","wrist.js","atelier.js","wardrobe.js","pace.js","action-look.js","actors.js","street-life.js","conversations.js","belts.js","driver.js","road-fleet.js","avatar.js","grove.js","arbor.js","canopy-zones.js","dynamic-shades.js","tyre-traces.js","parking.js","cockpit.js","student-gear.js","field-notes.js","campus-lens.js","portrait-pair.js","pedestrian-space.js","crossings.js","street-visibility.js","pool-hall.js","pool-wing.js","pool-water.js","pool-athlete.js","aquatics.js","pool-visit.js","road-probe.js","coachwork.js","lamps.js","companion.js","rideshare.js","social-motion.js","social-view.js","detail-faces.js","face-art.js","cast-material.js","skin-light.js","salon.js","court-shoes.js","knitwear.js","couture.js","collection.js","articulation.js","expression.js","frames.js","guest-skin.js","guest-cast.js","cycle.js","riding.js","east-garden.js","arena.js","arena-court.js","basketball.js","hoops.js","arena-nav.js","meiyuan.js","mealtime.js","meal-props.js","kit-print.js","rain-drive.js","rain-glass.js","umbrellas.js","land-stream.js","street-index.js","player-cards.js","pace-cards.js","guest-cards.js","studio-light.js","lookbook.js","persona.js","tour-guide.js","vehicle-form.js","sl-body.js","sl-fascia.js","sl-wheels.js","sl-trim.js","sl-cabin.js","sl-top.js","sl-drive.js","apache-body.js","apache-glass.js","apache-gear.js","apache-rotor.js","apache-cockpit.js","rotor-motor.js","rotor-zone.js","rotor-base.js","rotor-vfx.js","rotor-flight.js","rotor-hud.js","stride.js","smart-feet.js","gesture.js","kinesthetics.js","team-mesh.js","team-pose.js","tracked.js","vehicle-boarding.js","vehicle-action.js","campus-access.js","traffic-motion.js","campus-traffic.js","court-match.js","court-park.js","court-day.js","travel-dock.js","pack-option.js","jetpack.js","warm-view.js","campus-travel.js","scenic-start.js","street-pose.js","promenade.js","ui.js","flight-avatar.js","arcade-kit.js","arcade-fx.js","arcade-surface.js","crowd-response.js","campus-action.js"],"common":"play/engine.94a4b622869c0c2a.bin","code":"play/campus.19b13339f3672cc4.bin"},pending=new Map(),failed=new Set(),models=new Map(),campuses=new Map();
  const embedded=/*LOCAL*/null;
  const text=new TextDecoder(),assets=window.CFAssets={};
  const params=new URLSearchParams(location.search);

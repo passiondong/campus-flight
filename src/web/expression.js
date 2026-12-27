@@ -66,7 +66,7 @@ const Expressions={
   const blink=Math.max(pulse(phase),Math.sin(cycle*2.675+seed)>.836?pulse(phase-.29)*.94:0);
   m.x=blink*blink*(3-2*blink);
   const talking=p?.inTalk,near=talking||p?.glance||a.waving;
-  const canTalk=talking||rider||p?.companion;
+  const canTalk=talking||rider||p?.companion||(p?.studio&&!!p.speech);
   const jaw=SpeechCue.animate(a,p,dt,canTalk);
   const speech=p?.speech&&a.talk<p.speech.time&&canTalk;
   const air=running*(.044+.066*(.5+.5*Math.sin(6.32*t+seed)));
@@ -78,9 +78,9 @@ const Expressions={
   const scan=Math.sin(t*.778),check=keys&&!near?clamp((scan-.419)*1.72,0,1):0;
   const glance=check*check*(3-2*check);
   const side=Math.sin(seed*1.831+t*.529);
-  const friendly=studio?.704:near?.816:rider?.5:desk?a.smileBase*.717:a.smileBase;
+  const friendly=studio?(p.studioMood??.704):near?.816:rider?.5:desk?a.smileBase*.717:a.smileBase;
   m.z=Motor.blend(m.z,clamp(friendly-.291*running+breathing+(talking?.103*Math.sin(t*2.31):0),.084,.941),4.86,dt);
-  m.w=Motor.blend(m.w,(speech?.163+.718*a.diction.value.z+.154*Math.sin(4.1*t):near?.365:.12)-running*.239+breathing*.83,6.24,dt);
+  m.w=Motor.blend(m.w,(speech?.163+.718*a.diction.value.z+.154*Math.sin(4.1*t):studio?(p.studioBrow??.12):near?.365:.12)-running*.239+breathing*.83,6.24,dt);
   if(a.guest)GuestCast.expression?.(a);
   // Looking at a page, a monitor and the person in front of us call for
   // different fixation distances. The eyes shift ahead of the neck.

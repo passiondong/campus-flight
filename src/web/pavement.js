@@ -36,6 +36,7 @@ function roadSurface(){
   return builders[key]
  }
  function streetTexture(mode){
+  if(mode==='granite')return HeritageTrail.granite();
   let c=canvas(512,512),path=mode==='path'||mode==='sidewalk',road=mode==='lane'||mode==='asphalt';
   c.fillStyle=path?'#cebfa9':road?'#6f7477':'#b3b5ac';c.fillRect(0,0,512,512);
   if(path){
@@ -98,6 +99,11 @@ function roadSurface(){
    let A=at(a,from,offset),B=at(a,to,offset),C=at(b,to,offset),E=at(b,from,offset);
    const junction=material==='lane'&&motorRoad((a.x+b.x)*.5,(a.z+b.z)*.5,ps,1.38);
    strip(junction?mk('asphalt'):g,A,B,C,E,len);
+   if(material==='granite'){
+    for(let [l,r]of [[A,E],[B,C]]){
+     mk('curb').quad(l,r,[r[0],r[1]-.269,r[2]],[l[0],l[1]-.269,l[2]],0x918f88)
+    }
+   }
    if(material==='sidewalk'){
     let curb=mk('curb'),L=from<0?B:A,R=from<0?C:E;
     curb.quad(L,R,[R[0],R[1]-.15,R[2]],[L[0],L[1]-.15,L[2]],0x9a9486)
@@ -106,14 +112,14 @@ function roadSurface(){
   }
  }
  for(let [mode,w,ps,flag,name,category] of D.roads){
-  if(!['road','walk'].includes(mode)||flag===1||ps.length<2)continue;
+  if(SeaDrive.has(ps)||BusinessSchool.cover(ps)||HonBuilding.cover(ps)||BizTwo.cover(ps)||ComputingTwo.cover(ps)||ShawHouse.cover(ps)||ArtsFour.cover(ps)||BusinessSchool.forecourt(ps)||(D.k==='xdu'&&ps===D.roads[267]?.[2])||JlhSouth.forecourt(ps)||NanyangLake.has(ps)||!['road','walk'].includes(mode)||flag===1||ps.length<2)continue;
   let path=segments(ps);
-  if(!path.out.length||path.length<3)continue;
+  if(!path.out.length||path.length<3&&!HeritageTrail.onPath(ps))continue;
   let street=mode==='road';
-  if(!street&&path.length<7||Math.min(...ps.map(([x,z])=>Math.max(Math.abs(x),Math.abs(z))))>D.r-80)continue;
+  if(!street&&path.length<7&&!HeritageTrail.onPath(ps)||Math.min(...ps.map(([x,z])=>Math.max(Math.abs(x),Math.abs(z))))>D.r-80)continue;
   let pts=[];
   for(let j=0;j<path.out.length;j++){
-   let edge=path.out[j],n=Math.max(1,Math.ceil(edge.l/5));
+   let edge=path.out[j],n=Math.max(1,Math.ceil(edge.l/(HeritageTrail.onPath(ps)?1.31:5)));
    let prev=path.out[j-1]||edge;
    let denom=Math.max(1+edge.c*prev.c+edge.s*prev.s,.84);
    for(let i=0;i<n;i++){
@@ -133,7 +139,7 @@ function roadSurface(){
     }
    }
    offsetShape(pts,ps,-half,half,.057,eastClear(...ps[0])&&eastClear(...ps.at(-1))?'path':w>=6.5&&path.length>20?'lane':'asphalt')
-  }else offsetShape(pts,ps,-half,half,.026,'path')
+  }else offsetShape(pts,ps,-half,half,HeritageTrail.onPath(ps)?.162:.026,HeritageTrail.onPath(ps)?'granite':'path')
  }
  for(let k in builders){
   const tex=k==='curb'?null:streetTexture(k);

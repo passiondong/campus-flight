@@ -49,8 +49,11 @@ class StreetCourse {
    this.sizes.push(list.length)
   }
   this.major=this.sizes.indexOf(Math.max(...this.sizes));
-  const prop=(x,z,r,label)=>this.put(this.blockers,x,z,r+3.64,{x,z,r,label});
-  for(let [x,z,size] of visibleTrees)prop(x,z,.18+.0017*size,'树木');
+  const prop=(x,z,r,label,base,top)=>this.put(this.blockers,x,z,r+3.64,{x,z,r,label,base,top});
+  for(let [x,z,size,deck,,,,high] of visibleTrees){
+   const base=deck??height(x,z);
+   prop(x,z,.18+.0017*size,'树木',base,base+(high??size*(tropic?.121:.108)))
+  }
   for(let [x,z,a] of D.gardens?.benches||[]){
    for(let d of [-.72,0,.72])prop(x+Math.cos(a)*d,z+Math.sin(a)*d,.37,'座椅')
   }
@@ -85,11 +88,13 @@ class StreetCourse {
   }
   return result
  }
- surface(x,z,edge=null){
+ surface(x,z,edge=null,heading){
+  const deck=SeaDrive.level(x,z,heading);
+  if(deck!==null)return deck;
   const g=height(x,z),p=edge||this.near(x,z);
   if(!p||p.d>p.e.r+1.5)return g+.012;
   const {t,d,e}=p;
-  if(e.bridge&&d<e.r+.25)return g+roadLift(t+e.t,e.length,e.lake);
+  if(e.bridge&&!SeaDrive.has(D.roads[e.index]?.[2])&&d<e.r+.25)return g+roadLift(t+e.t,e.length,e.lake);
   return g+.059+(e.w>=6.5?clamp((d-e.r+.16)/.31,0,1)*.079:0)
  }
  // Check the car footprint against solid volume, bounds, water, props and parked cars.
@@ -101,25 +106,30 @@ class StreetCourse {
    if(props)for(const p of props){
     const a=p.x-x,b=p.z-z;
     const i=Math.max(0,Math.abs(a*c+b*s)-w),j=Math.max(0,Math.abs(a*s-b*c)-len);
-    if(i*i+j*j<p.r*p.r)return p.label
+    if(i*i+j*j>=p.r*p.r)continue;
+    if(p.base!=null){
+     const bed=SeaDrive.level(x,z,h)??height(x,z);
+     if(p.base>bed+spec.view+.62||p.top<bed+.045)continue
+    }
+    return p.label
    }
   }
   for(let q=0;q<9;q++){
    const u=q<3?len:q<6?-len:0,v=(q%3-1)*w;
-   const X=x+u*s+v*c,Z=z-u*c+v*s,base=height(X,Z);
+   const X=x+u*s+v*c,Z=z-u*c+v*s,deck=SeaDrive.level(X,Z,h),base=deck??height(X,Z);
    const y=solidHeight(X,Z,base+spec.view+.42);
    if(y>base+.37){
     const p=this.near(X,Z);
     if(!p||!p.e.bridge||p.d>p.e.r-.18||y>this.surface(X,Z,p)+.27)return '建筑或台阶'
    }
    const cell=surfaceCells.get(cellAt(X,Z));
-   if(cell)for(let lake of cell.water){
+   if(deck===null&&cell)for(let lake of cell.water){
     if(!inside(X,Z,lake))continue;
     const p=this.near(X,Z);
     if(!p||p.d>p.e.r-.12)return '水岸'
    }
    if(q===1||q===4){
-    if(Math.abs(base-height(x,z))>.57*len)return '陡坡'
+    if(Math.abs(base-(SeaDrive.level(x,z,h)??height(x,z)))>.57*len)return '陡坡'
    }
   }
   return ''

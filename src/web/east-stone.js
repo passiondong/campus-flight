@@ -16,7 +16,7 @@ function eastStones(origin){
    const fade=Math.pow(v/H,6);
    let p=15*Math.sin(u*.032+Math.cos(.09*v)*.51)*Math.cos(v*.037)+5*Math.cos((u+v)*.26)+55*(random()-.54);
    if(random()<.075)p-=55*random();
-   pixels[k++]=226+p*.76-24*fade;pixels[k++]=203+p-22*fade;pixels[k++]=194+p-16*fade;pixels[k++]=255
+   pixels[k++]=203+p*.85-23*fade;pixels[k++]=177+p-23*fade;pixels[k++]=165+p-20*fade;pixels[k++]=255
   }
   c.putImageData(bitmap,0,0);
   const paint=(char,x,y,sz,tilt)=>{
@@ -27,7 +27,7 @@ function eastStones(origin){
    for(const [row,x,y] of [['全心全意为人',.69,.165],['民服务',.46,.147],['毛泽东',.283,.53]]){
     [...row].forEach((ch,j)=>paint(ch,W*(x+.005*Math.sin(j*1.67)),H*(y+j*.136),W*(x<.3?.137:.175),-.043+.039*Math.cos(j)))
    }
-  }else [...'西安电子科技大学'].forEach((char,i)=>paint(char,W*(.146+i*.1013),H*(.488+.009*Math.sin(i)),W*.071,-.044));
+  }else [...'西安电子科技大学'].forEach((char,i)=>paint(char,W*(.146+i*.1013),H*(.485+.021*Math.sin(i*2.16)),W*.064,-.068+.049*Math.sin(i*4.5)));
   const g=new T.BufferGeometry(),faces=T.ShapeUtils.triangulateShape(outline.map(p=>new T.Vector2(...p)),[]);
   const bevel=upright?.14:.17;
   const vertices=outline.map(([x,y])=>s.v(x,y+ground,deep));
@@ -44,6 +44,18 @@ function eastStones(origin){
   g.setAttribute('uv',new T.Float32BufferAttribute(outline.flatMap(([x,y])=>[x/w+.5,y/h]),2));
   g.setIndex(faces.flat());g.computeVertexNormals();
   const m=new T.MeshStandardMaterial({map:texture(c),roughness:.864,metalness:.013,side:T.DoubleSide});
+  // Low floods are inset into the foreground. Anchor the beam pattern
+  // to the cut stone's UVs, so lettering darkens with the mineral grain.
+  m.customProgramCacheKey=()=>upright?'eastTablet':'eastWall';
+  m.onBeforeCompile=sh=>{
+   sh.uniforms.tabletLight=Venues.night;
+   sh.fragmentShader='uniform float tabletLight;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',[
+    'float t=clamp(vMapUv.y,.0,1.);',
+    upright?'float fan=1.-smoothstep(0.,.31+t*.4,abs(abs(vMapUv.x-.5)-.26));':'float fan=1.-smoothstep(0.,.093+t*.047,abs(abs(abs(vMapUv.x-.5)-.263)-.152));',
+    'outgoingLight+=tabletLight*diffuseColor.rgb*vec3(1.,.827,.633)*(.161+(.441-.27*t)*fan);',
+    '#include <opaque_fragment>'
+   ].join('\n'))
+  };
   const o=mesh(g,m,true,true);o.name=upright?'题词石':'长安校区 · 东门校名石';
   const a=w*.491;
   recordPrism(s,[[-a,-deep],[a,-deep],[a,deep],[-a,deep]],ground-.2,ground+h);
@@ -66,6 +78,28 @@ function eastStones(origin){
   }
  }
  const s=site(487,73.71),H=1.49,marble=0xa7abad;
+ // The narrow planted strip ends at the last of the three side landings.
+ for(let i of [-1,1]){
+  let u=i*4.32;
+  s.box(u,.027,-.796,1.191,.155,19.68,0x687839);
+  s.box(u+i*.637,.061,-.792,.129,.192,19.82,0x945840);
+  s.box(u,.07,9.067,1.19,.19,.109,0x935a43)
+ }
+ const tree=(x,y,z,q)=>{
+  const green=[0x385127,0x486735,0x254528,0x536931];
+  for(const [r,t,h] of [[.219,.262,.169],[.262,.312,.189],[.309,.321,.053]]){
+   let rim=s.ring(x,z,t*q,12);s.belt(s.ring(x,z,r*q,12),rim,y,y+h*q,t>.32?0xb48e6c:0x69382c);y+=h*q;
+   if(t>.32)s.cap(rim,y,0x382e21)
+  }
+  s.f.post(...s.v(x,y+.112*q,z),.08*q,.286*q,0x574231);
+  for(let j=0;j<24;j++){
+   const a=j*2.399,c=Math.cos(a),si=Math.sin(a),r=.57-.257*(j%3)/2,H=.21+.175*(j%3);
+   const v=(u,w,h)=>s.v(x+(u*c-w*si)*q,y+h*q,z+(u*si+w*c)*q);
+   let A=v(.011,0,.097),b=v(.53*r,.09,H+.15),d=v(.53*r,-.09,H+.17),e=v(r,0,H);
+   s.tops.tri(A,b,e,green[j%4],undefined,s.i);
+   s.tops.tri(A,e,d,green[(j+1)%4],undefined,s.i)
+  }
+ };
  deckSlab(s,0,-2.69,7.31,14.98,H,1.99,marble);
  s.stairs(0,5.001,4.22,H,10,.382,0);
  for(let sign of [-1,1]){
@@ -77,7 +111,7 @@ function eastStones(origin){
   }
   for(let j=0;j<4;j++){
    let z=3.34-j*3.95;
-   planter(s,3.082*sign,H,z,.83,.957,.207,0x786954,0x477338,21)
+   if(j!==1)tree(3.113*sign,H,z,1.184)
   }
   // Tall white and russet markers curve on either side of the forecourt,
   // outside the two mapped vehicle lanes.
@@ -86,10 +120,25 @@ function eastStones(origin){
    const y=height(...s.pt(X,Z))-s.base;
    const trim=(u,h,w,d,c)=>s.box(X,y+u,Z,w,h,d,c,-a*sign);
    trim(.265,.879,1.856,1.74,0xa5a6a5);trim(1.776,2.113,1.614,1.438,0x8a4c45);
-   trim(4.988,4.344,1.587,1.390,0xf3f0e8);
-   trim(2.879,.126,1.634,1.445,0xb77558);
-   trim(7.166,.163,1.68,1.466,0xf7f6f0);
-   for(let n=1;n<7;n++)trim(2.879+n*.603,.025,1.602,1.409,0xc6c3b9)
+   trim(3.064,.631,1.621,1.451,0x844038);
+   // Sloped limestone cap and an oblique junction with the granite.
+   const f=(u,v,h)=>{
+    const c=Math.cos(a),t=Math.sin(a)*sign;
+    return s.v(X+sign*c*u+t*v,y+h+.259*u,Z-sign*t*u+c*v)
+   };
+   const corners=[[-.835,-.762],[.835,-.762],[.835,.762],[-.835,.762]];
+   let prev=3.121;
+   for(let k=1;k<=7;k++){
+    const high=3.121+k*.581;
+    for(let n=0;n<4;n++){
+     const A=corners[n],B=corners[(n+1)%4];
+     s.tops.quad(f(...A,prev),f(...B,prev),f(...B,high-.012),f(...A,high-.012),k%2?0xeee8e5:0xe5e2e1,1,1,s.i);
+     s.tops.quad(f(...A,high-.012),f(...B,high-.012),f(...B,high),f(...A,high),0xa69d92,1,1,s.i)
+    }
+    prev=high
+   }
+   s.tops.quad(...corners.map(pt=>f(...pt,prev)),0xf9f7f3,1,1,s.i);
+   trim(5.182,3.91,1.544,1.343,0xe3dddb)
   }
  }
  const base=[[-2.485,0],[2.45,.03],[2.497,1.485],[2.34,2.185],[2.22,2.69],[2.136,5.97],[1.997,6.757],[1.443,7.159],[.967,7.315],[-.79,6.718],[-1.365,6.392],[-1.424,5.082],[-1.918,4.578],[-2.178,4.01],[-2.129,2.747],[-2.487,1.645]];

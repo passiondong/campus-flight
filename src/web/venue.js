@@ -2,9 +2,10 @@
 // Small local construction kit for walkable interiors. All dimensions are metres.
 const Venues={
  rooms:[],night:{value:0},gold:{value:0},
+ get lift(){return this.galleryLift||this.engineering?.lift||this.hive?.lift},
  clear(){
   for(const room of this.rooms)room.beforeRemove?.();
-  this.rooms=[];this.engineering=this.library=this.pool=this.arena=this.canteen=this.current=this.seat=null
+  this.rooms=[];this.hive=this.engineering=this.library=this.lapPool=this.pool=this.arena=this.canteen=this.current=this.seat=null
  },
  texture(name){return window.StreetFX?.maps[name]||null},
  local(s,p){
@@ -19,16 +20,21 @@ const Venues={
    const inside=room.contains?.(p);
    room.root.visible=inside||Math.abs(p.x)<room.bound&&Math.abs(p.z)<room.bound+32&&p.y<82;
    if(inside)this.current=room;
-   if(!room.root.visible){if(room===this.canteen&&window.Mealtime?.busy)Mealtime.reset();continue}
+   if(!room.root.visible){
+    if(window.Mealtime?.busy&&room===Mealtime.hall)Mealtime.reset();
+    if((room.artsLecture||room.artsTen||room.lectureNo)&&room.zoom&&!room.zoom.hidden)room.zoom.hidden=true;
+    continue
+   }
    const mate=window.Companion?.active&&!Companion.who.aboard?this.local(room.site,Companion.who):null;
    for(const door of room.doors){
     const distance=Math.hypot((p.x-door.x)*(door.across?.74:1),(p.z-door.z)*(door.across?1:.74),(p.y-door.y-1.57)*1.45);
     const nearbyMate=mate&&Math.hypot(mate.x-door.x,mate.z-door.z,(mate.y-door.y)*1.81)<3.05;
-    const to=nearbyMate||distance<(door.open>.2?5.6:4.24)?1:0;
+    const range=door.single?(door.open>.2?2.673:2.123):(door.open>.2?5.6:4.24);
+    const to=nearbyMate||distance<range?1:0;
     door.open=Motor.blend(door.open,to,to?10.8:4,dt);
     if(Math.abs(to-door.open)<.001)door.open=to;
     for(const [side,o] of door.parts){
-     const offset=side*(.25+door.open*.53)*door.w;
+     const offset=side*(door.single?door.open*1.018:.25+door.open*.53)*door.w;
      if(door.across)o.position.z=door.z-offset;else o.position.x=door.x+offset
     }
    }
@@ -41,12 +47,16 @@ const Venues={
   }
  },
  action(){
-  if(!walking)return null;
+  if(!walking||this.galleryLift?.moving)return null;
   if(window.Hoops?.active)return {name:"退出投篮",run:()=>Hoops.exit()};
   if(window.Aquatics?.active)return {name:'上岸',run:()=>Aquatics.finish()};
   if(this.seat?.dining)return Mealtime.seatAction();
   if(this.seat)return {name:'起身',run:()=>this.stand()};
   if(this.engineering){const a=E4Visit.hint;if(a||E4Visit.moving)return a}
+  if(this.hive?.lift){
+   if(this.hive.lift.moving)return null;
+   if(this.hive.lift.nearby())return {name:'电梯 · 选层',run:()=>this.hive.lift.menu()}
+  }
   const bridge=Jiuqu.action();if(bridge)return bridge;
   let near=null,best=Infinity;
   for(const room of this.rooms){
@@ -78,12 +88,17 @@ const Venues={
  contact(x,z,eye){
   if(this.engineering&&E4Visit.block(x,z,eye))return true;
   for(const r of this.rooms){
+   if(r.obstruct?.(x,z,eye))return true;
    for(const d of r.doors){
     if(Math.abs(eye-r.site.base-d.y-1.78)>1.9)continue;
     const p=this.local(r.site,{x,y:eye,z});
     const a=Math.abs(p.x-d.x),b=Math.abs(p.z-d.z);
     const front=d.across?a:b,u=d.across?b:a;
-    if(front<.26&&u<=d.w/2+.04&&u+.26>d.w*.53*d.open)return true
+    if(front>=.26||u>d.w/2+.04)continue;
+    if(d.single){
+     const signed=(d.across?d.z-p.z:p.x-d.x)*d.parts[0][0];
+     if(signed+.26>d.w*(1.018*d.open-.5))return true
+    }else if(u+.26>d.w*.53*d.open)return true
    }
   }
   return false

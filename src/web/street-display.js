@@ -176,7 +176,7 @@ class PlayerVehicle{
  pose(car,ground,dt,opts){
   const {x,z,h}=car,p=car.spec,w=p.track*.5;
   const sn=Math.sin(h),cs=Math.cos(h);
-  const yAt=(u,v)=>ground.surface(x+cs*u+sn*v,z+sn*u-cs*v);
+  const yAt=(u,v)=>ground.surface(x+cs*u+sn*v,z+sn*u-cs*v,null,h);
   const fl=yAt(-w,p.front),fr=yAt(w,p.front),rl=yAt(-w,-p.rear),rr=yAt(w,-p.rear);
   const pitch=Math.atan2((fl+fr-rl-rr)*.5,p.front+p.rear),roll=Math.atan2((fr+rr-fl-rl)*.5,p.track);
   let y=(fl+fr+rl+rr)*.25+.012;

@@ -6,7 +6,7 @@ function waveProfile(x){
  return a<32?18.64-.0062*x*x:10.194+.021*(a-42)**2
 }
 function gymTimberRoof(s){
- const iron=0x777d80,silver=0xa9b2b5,timber=0xcf934f,lacquer=0xbe8552;
+ const iron=0x777d80,silver=0xd2d4d5,timber=0xcf934f,lacquer=0xbe8552;
  const piece=(a,b,z,y,w,h,col)=>{
   let l=waveProfile(a)-y,r=waveProfile(b)-y;
   const angle=Math.atan2(r-l,b-a);
@@ -63,4 +63,12 @@ function gymTimberRoof(s){
   }
  }
  fittings.build(new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),false,false);
+}
+
+// Keep the V braces and the approach to the entrance free of automatic tree rows.
+function waveForecourt(x,z){
+ let p=x-707,q=z+69.9;
+ if(Math.abs(p)+Math.abs(q)>133)return false;
+ let u=-.265*p+.964*q,w=-.964*p-.265*q;
+ return Math.abs(u)<66&&w<-18&&w>-42
 }

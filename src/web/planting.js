@@ -12,7 +12,7 @@ function gardenBeds(){
   if(l2>.01)line.push([x,z,u,v,l2,w/2,Math.min(a,x)-w-4,Math.min(c,z)-w-4,Math.max(a,x)+w+4,Math.max(c,z)+w+4])
  }
  function clear(x,z,size,bank=false){
-  if(!inside(x,z,park[1]))return false;
+  if(Nantah.clear(x,z)||!inside(x,z,park[1]))return false;
   if(Math.hypot(x-229.25,z-662.36)<9||Math.hypot(x-174,z-594)<6.1)return false;
   for(let [a,b,u,v,ll,w,x0,z0,x1,z1] of line){
    if(x<x0||z<z0||x>x1||z>z1)continue;
@@ -53,8 +53,11 @@ function gardenBeds(){
    shrubs.push([x,height(x,z)+.23,z,.64+rand()*.32,(rock?.41:.68)*(.6+rand()),.82,rock?pick([0x8d8c7f,0x756f69,0xafa393]):color(),rand()*tau])
   }
  }
- const mat=new T.MeshLambertMaterial();
- tileRows(shrubs.filter(([x,y,z])=>!pavilionClear(x,z,.52)),new T.IcosahedronGeometry(1,0),mat,{max:535,cast:false});
- treeParts.push({material:mat});seed=saved
+ const beds=shrubs.filter(([x,y,z])=>!pavilionClear(x,z,.52));
+ const isRock=a=>[0x8d8c7f,0x756f69,0xafa393].includes(a[6]);
+ const rocks=beds.filter(isRock);
+ if(rocks.length)tileRows(rocks,new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial(),{max:317,cast:false});
+ Understory.row(beds.filter(a=>!isRock(a)));
+ seed=saved
 }
 

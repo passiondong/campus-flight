@@ -34,3 +34,8 @@
 @media(max-height:520px){#info .caption{display:none}#info{padding:8px 12px}}
 @media(max-width:520px){#info{width:calc(100vw - var(--pad)*2);max-width:calc(100vw - var(--pad)*2)}.coord{font-size:11px}}
 
+
+#results .kentSelector{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 3px 15px}
+#results .kentArea,#results .kentBack{font-size:13px;min-height:42px;line-height:1.35;white-space:normal;text-align:left;justify-content:flex-start;border:1px solid #c7ffed29;border-radius:10px;background:#8cfad313;padding:7px 10px;color:#e5fff6;font-weight:550}
+#results .kentBack{grid-column:1/-1;color:var(--mint)}
+#results .kentArea:hover,#results .kentBack:hover,#results .kentSelector .pick{background:#66edc339;border-color:#8affd784}

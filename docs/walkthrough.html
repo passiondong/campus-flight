@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10201f">
+<title>四校实景对照 · 云游校园</title>
+<meta name="description" content="拖动分界线查看同机位的前后两版校园模型。选中一处建筑，核对公开照片和资料，或直接走进三维校园。">
+<style>
+:root{color-scheme:dark;--ink:#f4f5ed;--mint:#c4f8ce;--warm:#f2cd8f;--dim:#b3c6bf;--line:#354944;--paper:#0d201e;--panel:#172e2b;font:16px/1.54 system-ui,"Microsoft YaHei UI",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 5% 12%,#24453f,transparent 62%),linear-gradient(152deg,#122422,#0c1519);min-height:100vh}
+main{width:min(92vw,1250px);margin:auto;padding-bottom:32px}
+header,nav,.logo,.filters,.heading,.action,.caption,.tags,.counter,.mode,footer{display:flex;align-items:center}
+header,.heading,.caption,footer{justify-content:space-between;gap:15px}
+a,button{color:inherit;text-decoration:none;border:none;background:none;font:inherit;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{transition:color .12s, background .12s}a:hover,button:hover{color:var(--mint)}
+:is(button,a,input):focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+header{min-height:65px;border-bottom:1px solid var(--line);font-size:15px}
+nav,.logo{gap:18px}.logo{font-size:16px;font-weight:670;letter-spacing:.048em;gap:12px}
+.logo svg{width:27px;height:27px;fill:var(--mint)}.logo span{font-size:13px;font-weight:520;color:var(--dim);padding-left:12px;border-left:1px solid #536961}
+nav{font-size:14px;color:var(--dim)}.filters{margin:17px 0 22px;gap:7px;flex-wrap:wrap}
+.filters button{font-size:14px;padding:6px 14px;background:#172e2be0;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);letter-spacing:.032em}
+.filters button[aria-pressed=true]{color:#112821;background:var(--mint);font-weight:650;box-shadow:none}
+.filters b{font-weight:500;margin-left:8px;font-size:12px;opacity:.72}
+.heading{margin-bottom:13px;align-items:flex-end}
+h1{font-size:clamp(24px,3.38vw,37px);line-height:1.27;letter-spacing:-.024em;margin:5px 0 0;font-weight:650}
+#school{color:var(--mint);font-size:13px;font-weight:550;letter-spacing:.082em}
+.counter{font:14px ui-monospace,monospace;color:var(--dim);gap:8px;flex-shrink:0}
+#count{margin-right:6px;white-space:pre}.counter button{width:38px;height:37px;border:1px solid #4c665f;border-radius:11px;font:22px/1 system-ui}
+.counter button:hover,.mode button:hover,#list button:hover{background:#264139}
+section{display:grid;grid-template-columns:minmax(0,1fr) min(23vw,246px);gap:18px}
+figure{margin:0;aspect-ratio:16/9;position:relative;border-radius:15px;overflow:hidden;user-select:none;cursor:ew-resize;background:#132622;isolation:isolate;--split:38%}
+figure img{position:absolute;width:100%;height:100%;object-fit:cover;display:block;inset:0;pointer-events:none}
+#left{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+figure input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0;touch-action:pan-y}
+figure:focus-within{outline:2px solid var(--mint);outline-offset:2px}
+.rule{position:absolute;left:var(--split);height:100%;top:0;pointer-events:none;box-shadow:0 0 8px #10221f66;background:#f6fff5;width:2px;transform:translateX(-1px)}
+.rule i{position:absolute;left:1px;top:50%;display:grid;place-items:center;transform:translate(-50%,-50%);background:#132d27e6;box-shadow:0 1px 15px #0018;border:3px solid #f2fff7;border-radius:50%;width:44px;height:44px;font:650 22px/1 system-ui}
+.tag{position:absolute;top:14px;background:#0c1a1bd9;padding:5px 12px;border-radius:9px;font-size:13px;line-height:1.58;font-weight:650;backdrop-filter:blur(6px);pointer-events:none}
+.tag.a{left:14px}.tag.b{right:14px;color:var(--mint)}
+#message{background:#091716b8;color:var(--ink);position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+#message:empty,[hidden]{display:none!important}
+aside{position:relative}#list{display:flex;flex-direction:column;position:absolute;inset:0;overflow-y:auto;gap:4px;scrollbar-width:thin;scrollbar-color:#53736a transparent;padding:3px 7px 6px 3px;overscroll-behavior:contain}
+#list button{display:flex;align-items:center;flex-shrink:0;gap:10px;line-height:1.3;min-height:41px;padding:9px 12px;border:1px solid transparent;color:#c7d7d3;font-size:14px;text-align:left;border-radius:10px}
+#list button[aria-current=true]{background:#2c4b39;color:var(--mint);border-color:#62895e}
+#list button span{font:12px ui-monospace,monospace;letter-spacing:.02em;color:#88a79f}
+#list button[aria-current=true] span{color:var(--mint)}
+.caption{align-items:flex-start;margin:14px 0 0;min-height:75px}
+.caption p{margin:0 0 8px;color:#dbe5e0;font-size:15px;line-height:1.62;max-width:665px}
+.action{gap:9px;flex-shrink:0;font-size:14px}
+.mode{gap:1px;border-radius:11px;background:#0b1a18b2;padding:4px;box-shadow:inset 0 0 0 1px var(--line);color:#c9d7d2}
+.mode button{border-radius:8px;padding:6px 12px}
+.mode button[aria-pressed=true]{color:var(--ink);background:#365449}
+#enter{padding:10px 16px;border-radius:11px;color:#152e25;background:var(--mint);font-weight:660}
+#enter:hover{background:#ecffe3}
+.tags{gap:16px;font-size:13px;color:var(--warm)}#share{color:var(--dim);min-height:28px}#share:hover{color:var(--mint)}
+#manualCopy{display:block;min-width:0;width:100%;box-sizing:border-box;border:1px solid #5d8776;color:var(--ink);background:#0b191a;border-radius:7px;padding:8px;margin:4px 0;font-size:16px}
+footer{font-size:13px;color:var(--dim);padding-top:15px;margin-top:17px;border-top:1px solid var(--line);gap:9px;flex-wrap:wrap}
+@media(min-width:961px) and (max-height:820px){header{min-height:50px}.filters{margin:10px 0 12px}.caption{margin-top:10px}.heading{margin-bottom:8px}h1{font-size:27px;margin-top:3px}main{width:min(95vw,max(986px,152vh))}}
+@media(max-width:960px){main{width:min(95vw,813px)}section{display:flex;flex-direction:column;gap:9px}aside{order:-1}#list{position:static;flex-direction:row;padding:3px 1px 5px;overflow-x:auto;overscroll-behavior:auto}#list button{min-height:36px;font-size:13px;background:#13272393;gap:7px;border-color:var(--line);white-space:nowrap;padding:6px 10px}.caption{flex-direction:column;gap:12px}.action{order:-1;justify-content:space-between;width:100%}.caption p{max-width:775px}footer{gap:5px}.filters{margin-bottom:15px}}
+@media(max-width:620px){main{width:93vw}header{min-height:55px}.logo{gap:7px;font-size:15px}.logo span{display:none}.logo svg{width:23px;height:23px}nav{gap:12px;font-size:13px}.filters{gap:6px;margin:13px 0 15px}.filters button{font-size:13px;padding:6px 11px;letter-spacing:0}.filters b{display:none}.heading{gap:6px;align-items:flex-end;margin-bottom:9px}h1{font-size:21px;line-height:1.29}#school{font-size:12px}.counter{font-size:12px;gap:6px}.counter button{width:32px;height:33px;font-size:18px}#count{margin-right:1px}figure{border-radius:11px}.rule i{width:35px;height:35px;font-size:18px}.tag{font-size:11px;top:8px;padding:4px 8px}.tag.a{left:8px}.tag.b{right:8px}.caption{margin-top:12px}footer{font-size:12px}.action{font-size:13px}.mode button{padding:6px 13px}}
+@media(max-width:365px){.counter{gap:4px}#count{display:none}.mode button{padding:6px 10px}.filters button{padding:5px 9px}h1{font-size:20px}}
+</style></head>
+<body><main>
+<header><a class="logo" href="index.html"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 27L20 5 32 27 19 22zM14 27l5-2 4 2-5 4z"/></svg>云游校园 <span>四校实景对照</span></a>
+<nav><a href="portraits.html">四人肖像</a><a href="index.html">回到首页 ↗</a></nav></header>
+<div class="filters" aria-label="按学校筛选"></div>
+<div class="heading"><div aria-live="polite"><div id="school"></div><h1 id="title"></h1></div>
+<div class="counter"><span id="count"></span><button id="prev" aria-label="上一处" title="上一处">←</button><button id="next" aria-label="下一处" title="下一处">→</button></div></div>
+<section><article>
+<figure id="pair" aria-label="同机位游戏画面对照">
+<img id="right" alt="新版模型"><img id="left" alt="旧版模型">
+<div class="rule"><i aria-hidden="true">↔</i></div>
+<span class="tag a" id="old">旧版</span><span class="tag b" id="fresh">新版</span><div id="message" role="status"></div>
+<input type="range" id="split" aria-label="旧版画面占比" min="0" max="100" value="38">
+</figure>
+<div class="caption">
+<div><p id="note"></p><div class="tags">
+<a id="ref" href="#" target="_blank" rel="noopener noreferrer">查看参考资料 ↗</a>
+<button type="button" id="share">复制此处链接</button></div><input id="manualCopy" aria-label="手动复制的分享链接" readonly hidden></div>
+<div class="action"><div class="mode" aria-label="对比方式"><button id="fullA">旧版</button><button id="both">对照</button><button id="fullB">新版</button></div>
+<a id="enter" href="index.html">去现场 ↗</a></div></div>
+</article><aside><div id="list" aria-label="地标列表"></div></aside></section>
+<footer><span>拖动分隔线对比两版游戏画面。用键盘 ↑ ↓ 切换地点。</span><span>建筑比例和布局依据公开资料估算，部分室内陈设为游戏设计。</span></footer>
+</main>
+<script>
+'use strict';
+const shots=[["ntu","华裔馆","正门重新分成两层绿瓦屋面。沿着喷泉走上石阶，穿过朱门可以进天井、登二层回廊。","gallery/heritage/ntu-heritage-before.webp","gallery/heritage/ntu-heritage-after.webp","CampusFlight.html?walk=heritage&avatar=0#ntu","ntu-heritage","https://www.ura.gov.sg/conservation/find-a-building/conservation-portal/042-fnyu/"],["ntu","云南园与华裔馆","从花园回望主楼，红砖侧翼、悬挑门楼、窗格和两侧的雨树一起构成前院。外观以翻新前的照片为准。","gallery/heritage/ntu-portico-before.webp","gallery/heritage/ntu-portico-after.webp","CampusFlight.html?walk=portico&avatar=0#ntu","ntu-portico","https://ntuhistoryspeaks.wordpress.com/chinese-heritage-centre-site3/"],["ntu","镜水广场","椭圆池沿分成内外两圈。金属喷头上方的水柱有高低变化，落点会荡开水纹。","gallery/heritage/ntu-fountain-before.webp","gallery/heritage/ntu-fountain-after.webp","CampusFlight.html?walk=fountain&avatar=0#ntu","ntu-fountain","https://www.stxla.com/page_media/yunnan-garden-rejuvenation/"],["ntu","建校纪念碑","石桥对正纪念碑，两侧补了低栏、湿地植物和景石。碑文字号和笔画按游戏画面简化。","gallery/heritage/ntu-memorial-before.webp","gallery/heritage/ntu-memorial-after.webp","CampusFlight.html?walk=memorial&avatar=0#ntu","ntu-memorial","https://www.stxla.com/page_media/yunnan-garden-rejuvenation/"],["ntu","南洋大学牌坊","按正面照片重新搭出绿瓦、白梁和四根门柱。穿过写有「南洋大学」的牌坊，就能沿石径前往园内。","gallery/heritage/ntu-garden-before.webp","gallery/heritage/ntu-garden-after.webp","CampusFlight.html?walk=garden&avatar=0#ntu","ntu-garden","https://www.stxla.com/page_media/yunnan-garden-rejuvenation/"],["ntu","云南园上空","按园林设计图和航拍照调整水面、红亭、园路、纪念碑和校训坡之间的关系。","gallery/heritage/ntu-moongate-before.webp","gallery/heritage/ntu-moongate-after.webp","CampusFlight.html?walk=moongate&avatar=0#ntu","ntu-moongate","https://www.stxla.com/page_media/yunnan-garden-rejuvenation/"],["ntu","中医诊所","南大中医诊所在生物科学学院。门口补上木色板墙、中英文门楣、玻璃门和两盆绿植。","gallery/heritage/ntu-tcm-before.webp","gallery/heritage/ntu-tcm-after.webp","CampusFlight.html?walk=tcm&avatar=0#ntu","ntu-tcm","https://www.ntu.edu.sg/tcm/contact-us"],["ntu","生物科学学院","蓝玻璃连桥跨过两翼之间的入口，下方留出行人穿行的科学广场。","gallery/heritage/ntu-science-before.webp","gallery/heritage/ntu-science-after.webp","CampusFlight.html?walk=science&avatar=0#ntu","ntu-science","https://www.ntu.edu.sg/sbs/about-us/contact-us"],["ntu","The Hive · 入口","原来的 The Hive 在 2026 年改名为 UOB Innovation Hub。入口花台的三排字和弧形窗带会在黄昏亮起。","gallery/heritage/ntu-uob-before.webp","gallery/heritage/ntu-uob-after.webp","CampusFlight.html?walk=uob&avatar=1#ntu","ntu-uob","https://www.ntu.edu.sg/innovates/news-events/news/detail/a-new-home-for-big-ideas-to-thrive"],["ntu","The Hive · 立面","沿曲面展开预制板的横纹，深槽、竖缝、褐色楼梯笼和外侧种植槽各自分层。","gallery/heritage/ntu-hive-before.webp","gallery/heritage/ntu-hive-after.webp","CampusFlight.html?walk=hive&avatar=0#ntu","ntu-hive","https://heatherwick.com/project/learning-hub-the-hive/"],["ntu","The Hive · 中庭","在 B5 学习圆桌旁坐下，再搭电梯到高层，能看到一层层弧形回廊和下垂的藤蔓。","gallery/heritage/ntu-hivelounge-before.webp","gallery/heritage/ntu-hivelounge-after.webp","CampusFlight.html?walk=hivelounge&avatar=0#ntu","ntu-hivelounge","https://cpgconsultants.com.sg/blog/projects/the-hive-learning-hub-nanyang-technological-university-of-singapore/"],["ntu","The Hive · 小组课","从 B4 玻璃门进入教室，找一把空椅坐下。室内参考公开课堂照片，位置和投影内容为游戏设计。","gallery/heritage/ntu-hiveclass-before.webp","gallery/heritage/ntu-hiveclass-after.webp","CampusFlight.html?walk=hiveclass&avatar=0#ntu","ntu-hiveclass","https://archinect.com/news/article/122754938/look-inside-heatherwick-studio-s-newly-opened-learning-hub-at-ntu-singapore"],["ntu","实验医学楼","玻璃外墙细分为竖向窗框，建筑顶部和连桥各自收边，树梢后面露出入口。","gallery/heritage/ntu-emb-before.webp","gallery/heritage/ntu-emb-after.webp","CampusFlight.html?walk=emb&avatar=0#ntu","ntu-emb","https://www.ntu.edu.sg/medicine/about-us/our-dual-campus"],["ntu","物理与数学科学院","弧面玻璃中庭把两侧的窗列连在一起。沿草坡走到雨棚下，可从门厅进楼。","gallery/heritage/ntu-spms-before.webp","gallery/heritage/ntu-spms-after.webp","CampusFlight.html?walk=spms&avatar=0#ntu","ntu-spms","https://virtualtours.ntu.edu.sg/spms/spmstour/"],["ntu","研究科技广场","沿南洋道依次展开弧形玻璃幕墙、连廊和内院。穿过入口可到中央天井。","gallery/heritage/ntu-rtp-before.webp","gallery/heritage/ntu-rtp-after.webp","CampusFlight.html?walk=rtp&avatar=0#ntu","ntu-rtp","https://www.ntu.edu.sg/sarc/about-us/contact-us"],["ntu","黄金辉传播与信息学院","把入口圆弧与相邻侧翼分开，深蓝色窗格外有一圈白色挑檐。校内还有彩伞庭院。","gallery/heritage/ntu-wkw-before.webp","gallery/heritage/ntu-wkw-after.webp","CampusFlight.html?walk=wkw&avatar=0#ntu","ntu-wkw","https://www.ntu.edu.sg/wkwsci/about-us/our-facilities"],["ntu","陈振传讲堂","讲堂正面由玻璃厅、白色门廊和上方的题名墙组成，走到镜池边能看见喷泉。","gallery/heritage/ntu-tct-before.webp","gallery/heritage/ntu-tct-after.webp","CampusFlight.html?walk=tct&avatar=0#ntu","ntu-tct","https://www.um.org/umap2018/umap-venue-guidance.pdf#page=2"],["ntu","南大行政楼","原来的整排凹窗改成连续的蓝色幕墙，入口前保留草坡和车行环路。","gallery/heritage/ntu-registrar-before.webp","gallery/heritage/ntu-registrar-after.webp","CampusFlight.html?walk=registrar&avatar=0#ntu","ntu-registrar","https://www.ntu.edu.sg/convocation/information-for-guests"],["ntu","艺术学院 · 绿坡屋顶","两块草坡从地面升起，弧形幕墙围住中间的水庭，沿屋顶台阶能够走到坡顶。","gallery/heritage/ntu-admroof-before.webp","gallery/heritage/ntu-admroof-after.webp","CampusFlight.html?walk=admroof&avatar=0#ntu","ntu-admroof","https://www.ntu.edu.sg/adm/research"],["ntu","艺术学院 · 水庭","补出扇形木阶、池边步道和横跨水面的踏石。沿弧线转弯可以走到玻璃墙前。","gallery/heritage/ntu-admbridge-before.webp","gallery/heritage/ntu-admbridge-after.webp","CampusFlight.html?walk=admbridge&avatar=0#ntu","ntu-admbridge","https://www.ntu.edu.sg/research/srgs/venue"],["seu","九龙湖校区南大门","从校外望向中央大道，能看到门楼、校徽圆铺地、花坛和远处的国旗广场依次展开。","gallery/heritage/seu-south-before.webp","gallery/heritage/seu-south-after.webp","CampusFlight.html?walk=south&avatar=0#seu","seu-south","https://sfl.seu.edu.cn/_upload/article/files/5c/78/d0c6194442d9affd595ab6f00c01/13edb960-162b-40f3-ad5c-6984c7ba18d6.pdf"],["seu","校名墙","把国旗移到大道中段的广场，校门正面保留石材分缝、金色题名和两侧门柱。","gallery/heritage/seu-seustone-before.webp","gallery/heritage/seu-seustone-after.webp","CampusFlight.html?walk=seustone&avatar=0#seu","seu-seustone","https://history.seu.edu.cn/2022/0527/c18650a409482/page.htm"],["seu","国旗广场","旗杆回到圆形铺地中心，花坛沿两侧展开。两翼建筑的角塔带有蓝色挑檐。","gallery/heritage/seu-flag-before.webp","gallery/heritage/seu-flag-after.webp","CampusFlight.html?walk=flag&avatar=0#seu","seu-flag","https://news.seu.edu.cn/2020/1001/c5495a348853/page.htm"],["seu","金智楼","从大道一侧能看到石材外墙、落地玻璃和蓝色角塔。穿过楼下通道可以进入内庭。","gallery/heritage/seu-goldwisdom-before.webp","gallery/heritage/seu-goldwisdom-after.webp","CampusFlight.html?walk=goldwisdom&avatar=0#seu","seu-goldwisdom","https://seuef.seu.edu.cn/1005/list.htm"],["seu","至善亭","把占满整块台地的方楼改成四面相通的亭子。可以从台阶进去，抬头看八角穹顶。","gallery/heritage/seu-zhishan-before.webp","gallery/heritage/seu-zhishan-after.webp","CampusFlight.html?walk=zhishan&avatar=0#seu","seu-zhishan","https://history.seu.edu.cn/2022/0527/c18650a409482/page.htm"],["seu","李文正图书馆","拆开屋顶，补上两个内庭和中间的通道。南侧保留通往二层的主台阶。","gallery/heritage/seu-library-before.webp","gallery/heritage/seu-library-after.webp","CampusFlight.html?walk=library&avatar=0#seu","seu-library","https://www.seu.edu.cn/2013/1203/c124a52493/page.htm"],["seu","月牙湾和草坪","清出弧形大草坪，按现有步道重排花坛，让视线从月牙湾延伸到图书馆。","gallery/heritage/seu-reflection-before.webp","gallery/heritage/seu-reflection-after.webp","CampusFlight.html?walk=reflection&avatar=0#seu","seu-reflection","https://zwc.seu.edu.cn/2013/1210/c4322a39985/page.htm"],["seu","人文社科综合楼","临湖玻璃厅向内退让，上层露台换成木色铺装与种植池，斜廊屋顶可以步行。","gallery/heritage/seu-rooftop-before.webp","gallery/heritage/seu-rooftop-after.webp","CampusFlight.html?walk=rooftop&avatar=0#seu","seu-rooftop","https://jbjsc.seu.edu.cn/2026/0616/c18724a571843/page.htm"],["seu","七拱游泳馆","屋面交线换成浅色金属压条，抬高相邻拱间的汇水处，补上外窗和南门步道。","gallery/heritage/seu-poolfront-before.webp","gallery/heritage/seu-poolfront-after.webp","CampusFlight.html?walk=poolfront&avatar=0#seu","seu-poolfront","https://jbjsc.seu.edu.cn/2024/0430/c44715a489537/page.htm"],["seu","九龙湖体育馆","重排银色折板、楼梯和三组入口，窄灯柱沿广场两侧布置，中间的玻璃门可以走进。","gallery/heritage/seu-lantern-before.webp","gallery/heritage/seu-lantern-after.webp","CampusFlight.html?walk=lantern&avatar=0#seu","seu-lantern","https://www.seu.edu.cn/2023/0913/c154a464380/page.htm"],["xdu","西电博物馆","按入口近照补上红色中英文馆名、铜色墙面和条窗。内设两层展廊，展品陈列为示意。","gallery/heritage/xdu-xmuseum-before.webp","gallery/heritage/xdu-xmuseum-after.webp","CampusFlight.html?walk=xmuseum&avatar=0#xdu","xdu-xmuseum","https://pd.xidian.edu.cn/info/1104/1339.htm"],["xdu","博物馆与远望谷","这个角度可以看出博物馆、东侧台阶和金色碗形体育馆之间的高差。","gallery/heritage/xdu-xbowl-before.webp","gallery/heritage/xdu-xbowl-after.webp","CampusFlight.html?walk=xbowl&avatar=0#xdu","xdu-xbowl","https://jjh.xidian.edu.cn/info/1108/1014.htm"],["xdu","网安大楼","根据校方照片补上网安天下雕塑，用两条弯曲的金属带、方块和球杆表现前后关系。","gallery/heritage/xdu-cipher-before.webp","gallery/heritage/xdu-cipher-after.webp","CampusFlight.html?walk=cipher&avatar=0#xdu","xdu-cipher","https://news.xidian.edu.cn/info/1014/314826.htm"],["xdu","图书馆圆厅","弧形落地窗背后有阅览区。走进自动门，可以在书桌前坐下，或到书架翻阅校园小品。","gallery/heritage/xdu-rotunda-before.webp","gallery/heritage/xdu-rotunda-after.webp","CampusFlight.html?walk=rotunda&avatar=0#xdu","xdu-rotunda","https://news.xidian.edu.cn/info/1014/32568.htm"],["xdu","远望谷体育馆","恢复圆形广场、深色分缝和看台前的大台阶，调整训练馆与主馆的衔接。","gallery/heritage/xdu-invengo-before.webp","gallery/heritage/xdu-invengo-after.webp","CampusFlight.html?walk=invengo&avatar=0#xdu","xdu-invengo","https://jjh.xidian.edu.cn/info/1108/1014.htm"],["xdu","D 楼钟塔","把连廊一侧的实墙换成通透的屏风。站在钟塔下，能看到光线穿过格栅的变化。","gallery/heritage/xdu-atrium-before.webp","gallery/heritage/xdu-atrium-after.webp","CampusFlight.html?walk=atrium&avatar=0#xdu","xdu-atrium","https://news.xidian.edu.cn/xyfm/1.htm"],["nus","Engineering 4","连续的折面铝板包住西端转角。楼下是深窗带和黄梁，门厅电梯可以直达七层。","gallery/heritage/nus-e4court-before.webp","gallery/heritage/nus-e4court-after.webp","CampusFlight.html?walk=e4court&avatar=0#nus","nus-e4court","https://www.ar43.com/en/projects/faculty-of-engineering-e4-nus/"],["nus","EA 工程学院","按工程学院实拍重做两翼交会的窄窗、圆窗塔、礼堂入口和草坪前的螺旋雕塑。","gallery/heritage/nus-faceng-before.webp","gallery/heritage/nus-faceng-after.webp","CampusFlight.html?walk=faceng&avatar=0#nus","nus-faceng","https://www.green-ic.org/contacts-and-location/"],["nus","EA 玻璃雨棚","在两层错开的节点之间放入三角形支撑，穿过雨棚能看到门厅和台阶。","gallery/heritage/nus-spaceframe-before.webp","gallery/heritage/nus-spaceframe-after.webp","CampusFlight.html?walk=spaceframe&avatar=0#nus","nus-spaceframe","https://commons.wikimedia.org/wiki/File:NUS_Engineering,_Singapore.jpg"],["nus","E7 工程楼","把竖向绿墙、窄窗和深色格片按立面实拍分层，入口前保留街角的人行道。","gallery/heritage/nus-engseven-before.webp","gallery/heritage/nus-engseven-after.webp","CampusFlight.html?walk=engseven&avatar=0#nus","nus-engseven","https://a61.com.sg/projects/nus-e7"],["nus","Techno Edge","沿工程学院一侧的林荫外廊进入食堂，橙色遮阳伞后是通往档口的天井。","gallery/heritage/nus-techno-before.webp","gallery/heritage/nus-techno-after.webp","CampusFlight.html?walk=techno&avatar=0#nus","nus-techno","https://theridge.sg/2021/03/21/reopening-of-techno-edge/"],["nus","校务大楼","旗庭和草坪后方是两侧的水平窗带，通高的中庭里能看到几道连桥。","gallery/heritage/nus-university-before.webp","gallery/heritage/nus-university-after.webp","CampusFlight.html?walk=university&avatar=0#nus","nus-university","https://edukatesg.com/portfolio/nus-university-hall-lee-kong-chian-wing-kent-ridge-2026-photo-guide/"],["nus","大学文化中心","新建铜色框架和发光题名，门廊后方为玻璃中庭，可步行至礼堂舞台。","gallery/heritage/nus-ucc-before.webp","gallery/heritage/nus-ucc-after.webp","CampusFlight.html?walk=ucc&avatar=0#nus","nus-ucc","https://theridge.sg/2018/04/09/reopening-of-the-university-cultural-centre/"],["nus","大学运动中心","弧形红色格片沿运动馆侧面排开，主入口的木色挑檐下方留出通道。","gallery/heritage/nus-usfront-before.webp","gallery/heritage/nus-usfront-after.webp","CampusFlight.html?walk=usfront&avatar=0#nus","nus-usfront","https://news.nus.edu.sg/new-sporting-arena-on-campus/"],["nus","SDE4 设计楼","从草坡看向薄屋顶和外露的白色柱网。公共楼梯与工作室外的空中花园贯通。","gallery/heritage/nus-sderain-before.webp","gallery/heritage/nus-sderain-after.webp","CampusFlight.html?walk=sderain&avatar=0#nus","nus-sderain","https://news.nus.edu.sg/nus-launches-singapores-first-new-build-net-zero-energy-building/"],["nus","SDE1 雨棚","入口处的锯齿雨棚与上方的洞孔遮阳板错开，雨棚下可以穿行。","gallery/heritage/nus-sdedrop-before.webp","gallery/heritage/nus-sdedrop-after.webp","CampusFlight.html?walk=sdedrop&avatar=0#nus","nus-sdedrop","https://cpgcorp.com.sg/project/nus-school-of-design-and-environment-1-3/"],["nus","李棕中心","从 Town Green 草坪看悬挑圆顶。到环形天井下可以转入食堂、露台或楼上泳池。","gallery/heritage/nus-riady-before.webp","gallery/heritage/nus-riady-after.webp","CampusFlight.html?walk=riady&avatar=0#nus","nus-riady","https://www.dpa.com.sg/projects/dpd-stephen-riady-centre/"],["nus","工程学院草坪","雨树下立着红白两色的工程学院字牌。沿庭院进楼，乘电梯到游戏里的 E4 七层办公室。","gallery/heritage/nus-engsign-before.webp","gallery/heritage/nus-engsign-after.webp","CampusFlight.html?walk=engsign&avatar=0#nus","nus-engsign","https://nus.edu.sg/oam/virtual-tour/cde/"],["nus","E4 内院","浅色横梁、上层遮阳片和黄色廊底围成庭院，连廊从右边通往 E5。","gallery/heritage/nus-e4ramp-before.webp","gallery/heritage/nus-e4ramp-after.webp","CampusFlight.html?walk=e4ramp&avatar=0#nus","nus-e4ramp","https://www.ar43.com/en/projects/faculty-of-engineering-e4-nus/"],["nus","E2A 设计与创新中心","把入口改成一宽一窄的台阶。树池后方是高窗，窗外竖着彩色标识。","gallery/heritage/nus-edic-before.webp","gallery/heritage/nus-edic-after.webp","CampusFlight.html?walk=edic&avatar=0#nus","nus-edic","https://www.ar43.com/en/projects/engineering-design-innovation-centre/"],["nus","教育资源中心","从草坪对面看通长的浅色层板和红色格栅。走进玻璃门，可以去咖啡厅和楼上自习室。","gallery/heritage/nus-erccafe-before.webp","gallery/heritage/nus-erccafe-after.webp","CampusFlight.html?walk=erccafe&avatar=0#nus","nus-erccafe","https://uci.nus.edu.sg/campus-life/campus-services/utown/education-resource-centre/"],["nus","CREATE 研究楼","重新错开高层实验楼和低层翼楼，外侧的绿化露台交替伸出。","gallery/heritage/nus-skycreate-before.webp","gallery/heritage/nus-skycreate-after.webp","CampusFlight.html?walk=skycreate&avatar=0#nus","nus-skycreate","https://perkinswill.com/project/create-campus-for-research-excellence-and-technological-enterprise/"],["nus","Town Plaza 水庭","沿浅水池走过树阵和户外座位，抬头能看到跨楼的网架顶棚。","gallery/heritage/nus-tpwater-before.webp","gallery/heritage/nus-tpwater-after.webp","CampusFlight.html?walk=tpwater&avatar=0#nus","nus-tpwater","https://www.dpa.com.sg/projects/createnus-utown/"],["nus","中央图书馆","从 Forum 走向主入口，挑空处可以看到木构书桥，进馆后可上楼看书。","gallery/heritage/nus-clfoyer-before.webp","gallery/heritage/nus-clfoyer-after.webp","CampusFlight.html?walk=clfoyer&avatar=0#nus","nus-clfoyer","https://a61.com.sg/projects/aa-to-nus-central-library"],["nus","AS8 临街立面","玻璃横带在转角折回，深色顶檐挑出露台。入口下有坡道、楼梯和咖啡馆。","gallery/heritage/nus-as8-before.webp","gallery/heritage/nus-as8-after.webp","CampusFlight.html?walk=as8&avatar=0#nus","nus-as8","https://a61.com.sg/projects/nus-as8"],["nus","The Deck 文社食堂","沿山坡分出多层用餐区，圆厅天窗周围留出一圈座位，外侧连着 LT9。","gallery/heritage/nus-deck-before.webp","gallery/heritage/nus-deck-after.webp","CampusFlight.html?walk=deck&avatar=0#nus","nus-deck","https://chs.nus.edu.sg/virtual-tour"],["nus","COM1 主入口","白色题字悬在玻璃雨棚上。门里有校史展柜，往里走能到机房和窗边自习区。","gallery/heritage/nus-com1-before.webp","gallery/heritage/nus-com1-after.webp","CampusFlight.html?walk=com1&avatar=0#nus","nus-com1","https://www.comp.nus.edu.sg/about/venues/"],["nus","COM1 门厅","从玻璃门看向内侧楼梯、电子屏和印有学院历史的展墙。可搭电梯上二楼，或去地下自习区。","gallery/heritage/nus-cblook-before.webp","gallery/heritage/nus-cblook-after.webp","CampusFlight.html?walk=cblook&avatar=0#nus","nus-cblook","https://nus.edu.sg/oam/virtual-tour/computing/"],["nus","COM2 与教学楼连廊","落客区沿街种着一排棕榈。上台阶穿过门厅，从侧楼梯可以走到 COM1。","gallery/heritage/nus-ccschool-before.webp","gallery/heritage/nus-ccschool-after.webp","CampusFlight.html?walk=ccschool&avatar=0#nus","nus-ccschool","https://www.comp.nus.edu.sg/about/venues/"],["nus","COM3 弧形庭院","重新抬高跨越低谷的弯曲楼体。长窗下是深廊，柱间留出步道和草坪。","gallery/heritage/nus-com3-before.webp","gallery/heritage/nus-com3-after.webp","CampusFlight.html?walk=com3&avatar=0#nus","nus-com3","https://www.laudarchitects.com/nus-com3-1"],["nus","COM3 与 The Terrace","从屋顶看弧形主楼与两座采光天井的关系。沿旋转楼梯可以走到食堂。","gallery/heritage/nus-searoof-before.webp","gallery/heritage/nus-searoof-after.webp","CampusFlight.html?walk=searoof&avatar=0#nus","nus-searoof","https://news.nus.edu.sg/not-just-for-dining-the-new-terrace-offers-common-spaces-e-sports-and-more/"],["nus","商学院一号楼","白色斜柱横跨多层玻璃幕墙。入口台阶通向中庭，楼上的连廊通往图书馆。","gallery/heritage/nus-mrb-before.webp","gallery/heritage/nus-mrb-after.webp","CampusFlight.html?walk=mrb&avatar=0#nus","nus-mrb","https://nus.edu.sg/oam/virtual-tour/business/"],["nus","韩瑞生纪念图书馆","把街角入口、层叠窗带和上方的深色格栅分开。楼内有阅览区、自习桌和展廊。","gallery/heritage/nus-hssml-before.webp","gallery/heritage/nus-hssml-after.webp","CampusFlight.html?walk=hssml&avatar=0#nus","nus-hssml","https://www.nus.edu.sg/nuslibraries/spaces/our-libraries/hon-sui-sen-memorial-library"],["nus","商学院二号楼","顺着 Business Link 的坡度调整楼体和站台。玻璃走廊跨过车道，下方可步行通行。","gallery/heritage/nus-biz2-before.webp","gallery/heritage/nus-biz2-after.webp","CampusFlight.html?walk=biz2&avatar=0#nus","nus-biz2","https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/05/NUS-BIZ-School-Self-Guided-Walking-Tour-2025.pdf"],["nus","校友楼 · 汇流","树下的雕塑沿步道排列，旁边是木座椅，上层连桥通往校友会所。","gallery/heritage/nus-shrings-before.webp","gallery/heritage/nus-shrings-after.webp","CampusFlight.html?walk=shrings&avatar=0#nus","nus-shrings","https://nus.edu.sg/alumnet/alumnihouse/alumni-complex"],["nus","校友会所 · 露天泳池","沿泳池排布阳伞和躺椅，长窗内侧是咖啡馆。从泳道端点可以计时游泳。","gallery/heritage/nus-kgpool-before.webp","gallery/heritage/nus-kgpool-after.webp","CampusFlight.html?walk=kgpool&avatar=0#nus","nus-kgpool","https://www.nuss.org.sg/our-guild-houses/kent-ridge/"],["nus","校友会所 · 网球场","顺着山坡把围网球场、架空连桥、泳池和会所分层，可以沿看台走到池边。","gallery/heritage/nus-kgcourt-before.webp","gallery/heritage/nus-kgcourt-after.webp","CampusFlight.html?walk=kgcourt&avatar=0#nus","nus-kgcourt","https://www.nuss.org.sg/sports-recreation/tennis/"]],el=id=>document.getElementById(id),range=el('split'),list=el('list'),filters=document.querySelector('.filters');
+const schools={all:'全部',ntu:'南洋理工',seu:'东南大学',xdu:'西电',nus:'新国大'};
+const names={seu:'东南大学 · 九龙湖校区',xdu:'西安电子科技大学 · 长安校区',ntu:'南洋理工大学 · 云南园校区',nus:'新加坡国立大学 · 肯特岗校区'};
+const pad=i=>String(i).padStart(2,'0');
+let view=-1,key='all',subset=[],revision=0,copiedTimer,loadTimer;
+function slide(v){
+ range.value=v;el('pair').style.setProperty('--split',v+'%');
+ el('old').hidden=v<18;el('fresh').hidden=v>82;
+ document.querySelector('.rule').hidden=v===0||v===100;
+ range.setAttribute('aria-valuetext','旧版占 '+v+'%');
+ ['fullA','both','fullB'].forEach((k,j)=>el(k).setAttribute('aria-pressed',String(j===(v===0?2:v===100?0:1))))
+}
+function reveal(i){
+ const b=list.children[i],vr=b.getBoundingClientRect(),rl=list.getBoundingClientRect();
+ if(list.scrollWidth>list.clientWidth+1&&(vr.left<rl.left||vr.right>rl.right))list.scrollLeft+=vr.left-rl.left-(rl.width-vr.width)/2;
+ if(list.scrollHeight>list.clientHeight+1&&(vr.top<rl.top||vr.bottom>rl.bottom))list.scrollTop+=vr.top-rl.top-(rl.height-vr.height)/2
+}
+function swap(a,b,title){
+ const seq=++revision,msg=el('message');
+ const old=el('left'),fresh=el('right');
+ const visible=seq>1;
+ old.style.visibility=fresh.style.visibility='hidden';
+ msg.textContent=visible?'':'载入画面中…';
+ clearTimeout(loadTimer);
+ loadTimer=setTimeout(()=>{if(revision===seq)msg.textContent='载入画面中…'},230);
+ old.alt=title+'，旧版游戏截图';fresh.alt=title+'，新版游戏截图';
+ old.src=a;fresh.src=b;
+ Promise.all([old,fresh].map(m=>m.decode?m.decode():Promise.resolve())).then(()=>{
+  if(revision!==seq)return;
+  clearTimeout(loadTimer);msg.textContent='';old.style.visibility=fresh.style.visibility='visible'
+ },()=>{
+  if(revision!==seq)return;
+  clearTimeout(loadTimer);msg.textContent='图片未载入，请重新选择这个地点。'
+ })
+}
+function show(i,route=true){
+ const j=(i+subset.length)%subset.length;view=j;
+ const [school,title,text,a,b,link,slug,ref]=shots[subset[j]];
+ el('school').textContent=names[school];el('title').textContent=title;el('note').textContent=text;
+ document.title=title+' · 四校实景对照 · 云游校园';
+ el('count').textContent=pad(j+1)+' / '+pad(subset.length);
+ el('enter').href=link;el('enter').setAttribute('aria-label','走进'+title);
+ el('ref').href=ref;el('ref').title='参考资料 · '+new URL(ref).host;
+ swap(a,b,title);el('manualCopy').hidden=true;el('share').textContent='复制此处链接';
+ [...list.children].forEach((q,n)=>q.setAttribute('aria-current',String(n===j)));
+ reveal(j);
+ if(route&&location.hash!=='#'+slug)try{history.replaceState(null,'','#'+slug)}catch{}
+}
+function school(k,n=0,route=true){
+ key=k;subset=shots.flatMap(([id],i)=>k==='all'||k===id?[i]:[]);
+ list.replaceChildren();
+ [...filters.children].forEach(b=>b.setAttribute('aria-pressed',String(k===b.dataset.school)));
+ subset.forEach((idx,i)=>{
+  const row=shots[idx],b=document.createElement('button'),q=document.createElement('span');
+  q.textContent=pad(i+1);b.append(q,document.createTextNode(row[1]));b.title=names[row[0]]+' · '+row[1];
+  b.onclick=()=>show(i);list.append(b)
+ });
+ const ix=subset.indexOf(n);show(ix<0?0:ix,route)
+}
+function init(){
+ const s=location.hash.slice(1);
+ const index=shots.findIndex(q=>q[6]===s);
+ if(index>=0)school(shots[index][0],index,false);
+ else school(s&&Object.hasOwn(schools,s)?s:'all',0,false)
+}
+for(const [name,title]of Object.entries(schools)){
+ const b=document.createElement('button'),n=document.createElement('b');
+ n.textContent=shots.filter(([k])=>k===name||name==='all').length;
+ b.append(document.createTextNode(title),n);b.dataset.school=name;
+ b.onclick=()=>school(name);filters.append(b)
+}
+range.oninput=()=>slide(+range.value);
+el('prev').onclick=()=>show(view-1);el('next').onclick=()=>show(view+1);
+el('fullA').onclick=()=>slide(100);el('fullB').onclick=()=>slide(0);el('both').onclick=()=>slide(50);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target===el('manualCopy'))return;
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();show(view+(e.key==='ArrowUp'?-1:1))}
+});
+el('share').onclick=async()=>{
+ const b=el('share'),url=new URL('walkthrough.html',location.protocol==='file:'?'https://passiondong.github.io/campus-flight/':location.href);url.hash=shots[subset[view]][6];
+ clearTimeout(copiedTimer);
+ try{await navigator.clipboard.writeText(url.href);b.textContent='链接已复制'}
+ catch{const box=el('manualCopy');box.value=url.href;box.hidden=false;box.focus();box.select();b.textContent='请手动复制'}
+ copiedTimer=setTimeout(()=>b.textContent='复制此处链接',3000)
+};
+addEventListener('hashchange',init);
+addEventListener('resize',()=>reveal(view));
+init();slide(38)
+</script></body></html>

@@ -268,7 +268,7 @@ class CampusTank{
  pose(car,ground,dt,opts={}){
   const {x,z,h}=car,p=this.spec,w=p.track*.5;
   const sn=Math.sin(h),cs=Math.cos(h);
-  const at=(u,v)=>ground.surface(x+cs*u+sn*v,z+sn*u-cs*v);
+  const at=(u,v)=>ground.surface(x+cs*u+sn*v,z+sn*u-cs*v,null,h);
   const fl=at(-w,p.front),fr=at(w,p.front),rl=at(-w,-p.rear),rr=at(w,-p.rear);
   const damp=this.ready?1-Math.exp(-dt*24):1;
   this.pitch=lerp(this.pitch,Math.atan2((fl+fr-rl-rr)*.5,p.front+p.rear),damp);

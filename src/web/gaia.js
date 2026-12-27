@@ -21,7 +21,7 @@ function gaia(s){
    s.box((x+X)/2,y,(z+Z)/2,Math.hypot(X-x,Z-z)+.04,h,width,col,Math.atan2(Z-z,X-x))
   }
  };
- const glassRoof=new Batch();
+ const glassRoof=new Batch(),timberStudy=new Batch();
  // Cut into the upper terrace: this keeps the full width of the mapped
  // drop-off lane clear. In local coordinates that lane runs near z = -29.
  const foot=outline(s),lip=14.65,half=6.25;
@@ -111,8 +111,10 @@ function gaia(s){
     }
    }else{
     post.box(0,(roof+cut)*.5,0,.43,roof-cut,1.54,col);
-    post.box(0,(roof+cut)*.5,side*.773,.33,roof-cut,.058,0xd59c6d)
+    post.box(0,(roof+cut)*.5,side*.773,.33,roof-cut,.058,0xd59c6d);
+    ModelSurface.blades(timberStudy,post,0,(roof+cut)*.5,side*.022,.435,roof-cut,1.596,side,i%3?0xc08c65:0xba8153)
    }
+   if(i<along.length-1)ModelSurface.facade(timberStudy,post,side,floor,outer,Math.abs(t+1.75)<leave,t,along[i+1]);
    const colln=local(t,porch);
    const postColour=[0xdca877,0xd6a272,0xdeaf82,0xe1ad7a][i%4];
    colln.box(0,roof*.5,0,.5,roof,.53,postColour);
@@ -343,6 +345,8 @@ function gaia(s){
    planter(east,d*11.99,h-.57,38.6,2.55,7.71,1.35,0xa9a997,0x617b45,54)
   }
  }
+ ModelSurface.cover(timberStudy,ModelSurface.timber(),'Glulam sun fins and grille panels');
+ ModelSurface.gallery(s);
  west.box(0,3.83,29.85,21.44,1.36,.84,0x644c3b);
  west.box(0,3.91,29.16,21.74,.267,2.77,pine);
  west.sign('NANYANG  BUSINESS  SCHOOL',0,3.84,30.3,19.7,1.26);

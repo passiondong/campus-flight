@@ -3,7 +3,9 @@
 // front of a long wall and proximity to footpaths. They are marked in the UI.
 function modelEntry(b,id,walls,tops,forms){
  if(!b.doorHint)return;
- const [x,z,angle,w,depth]=b.doorHint;
+ const [x,z,angle,w,estimate]=b.doorHint;
+ // The covered E1 link passes just above the LT5 doors.
+ const depth=D.k==='nus'&&b.id===139979137?Math.min(estimate,.667):estimate;
  const s=new Site(b,id,walls,tops,forms,angle);
  s.x=x;s.z=z;
  const dye=({xdu:0xad5d43,seu:0x974b36,nus:0x335d77,ntu:0x557c78})[D.k];

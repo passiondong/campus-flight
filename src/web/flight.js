@@ -119,7 +119,7 @@ function step(dt){
   pilotStep(dt,u,v,h,turn)
  }
  const lim=D.r-60;pos.x=clamp(pos.x,-lim,lim);pos.z=clamp(pos.z,-lim,lim);
- if(!Venues.seat&&!window.Aquatics?.active)pos.y=clamp(pos.y,height(pos.x,pos.z)+(walking?1.78:1.85),1050);
+ if(!Venues.seat&&!window.Aquatics?.active)pos.y=clamp(pos.y,EngineSection.ground(pos.x,pos.z,pos.y)+(walking?1.78:1.85),1050);
  camera.rotation.set(pitch+(walking?Math.sin(walkPhase)*.003:0),-yaw,tiltBank,'YXZ');camera.updateMatrixWorld();sky.position.copy(pos)
 }
 let lastFrame=0,prev=new V(),speed=0,contextLost=false;
@@ -178,7 +178,7 @@ async function load(k,direct=false){
  Arrival.stage(1);
  if(direct)await Arrival.pause();
  if(world)destroyWorld();makeWorld(img);indexBuildings();indexSurfaces();setPeople();reset(false);renderer.shadowMap.enabled=quality>0;weather();setupUI();prev.copy(camera.position);
- Arrival.stage(2);
+ WarmView.surfaces();Arrival.stage(2);
  if(direct)await Arrival.pause();
  await Journey.setup(k);CourtDay.setup();
  step(0);visibility(true);

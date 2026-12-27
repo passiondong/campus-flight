@@ -102,6 +102,9 @@ const MealProps={
  },
  prepare(room){
   if(this.room===room)return;
+  // Reuse a hall’s static groups on return visits. Only the carried
+  // tray is a scene-level object and there is just one active set.
+  if(this.whole)this.whole.removeFromParent();
   this.room=room;
   this.mat??=new T.MeshStandardMaterial({roughness:.437,metalness:.093,envMapIntensity:.397,vertexColors:true});
   this.mat.customProgramCacheKey=()=>'plate-colour-a';
@@ -112,8 +115,8 @@ const MealProps={
   const food=this.food=new T.Mesh(this.geometry(0),this.mat);tray.add(food);
   const spoon=this.spoon=new T.Mesh(this.geometry('spoon'),this.mat);whole.add(spoon);
   whole.visible=false;scene.add(whole);
-  this.decor(room);
-  if(Wardrobe.ready)this.diners(room)
+  if(!room.mealsDrawn){this.decor(room);room.mealsDrawn=true}
+  if(Wardrobe.ready&&!room.dinersDrawn){this.diners(room);room.dinersDrawn=true}
  },
  decor(room){
   const n=room.staticMeals.length;
@@ -305,7 +308,7 @@ const MealProps={
   this.spoon.visible=false;
   if(s.seated){
    const {x,b,dir,facing}=Venues.seat;
-   dish.position.copy(r.v(x,b.y+.784,b.z+dir*.19));
+   dish.position.copy(Venues.seat.servedAt||r.v(x,b.y+.784,b.z+dir*.19));
    dish.rotation.set(0,PI-facing,0)
   }else if(!Avatar.active){
    dish.position.copy(camera.position).add(new V(.552*Math.sin(yaw),-.583,-.552*Math.cos(yaw)));

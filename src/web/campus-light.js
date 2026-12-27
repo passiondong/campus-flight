@@ -81,7 +81,9 @@ const CampusLight=(()=>{
   NightStone.uniforms(shader.uniforms);
   const u=sky.material.uniforms;
   Object.assign(shader.uniforms,{
-   librarySky:u.dome||{value:null},solarAxis:u.lightDir,libraryMist:u.horizon,
+   // Warm starts can compile glass before prepareDome has installed u.dome.
+   // Use the stable sampler updated in place when that async decode finishes.
+   librarySky:StreetFX.skyView,solarAxis:u.lightDir,libraryMist:u.horizon,
    campusGrid:field,chambers:rooms,climateKey:illum,limestone:plaster,streetPlan:{value:groundTex}
   })
  }
@@ -274,6 +276,228 @@ const CampusLight=(()=>{
   vec4 land=survey(vPlace.xz);
   float edgeShadow=skyAccess(vPlace,land);
   vec3 sunlit=outgoingLight*brushed*(1.-.32*edgeShadow);
+  // Filtered light under the high eave of SDE4. Upper worktables
+  // and the planter walk use the ceiling as a second, warmer source.
+  if(litTerrace>.5&&abs(vPlace.x+572.7)<48.&&abs(vPlace.z-132.4)<37.){
+   vec2 f=vPlace.xz-vec2(-572.7,132.4);
+   vec2 p=vec2(dot(f,vec2(.94701,.321204)),dot(f,vec2(-.321204,.94701)));
+   float x=p.x,z=p.y,y=vPlace.y-9.692;
+   float court=1.-smoothstep(37.3,38.7,abs(x));
+   float atrium=court*smoothstep(-12.,-6.,z)*(1.-smoothstep(18.6,20.4,z));
+   float top=smoothstep(16.87,17.14,y)*(1.-smoothstep(23.,24.3,y));
+   float stone=max(0.,surfaceN.y);
+   float light=smoothstep(-3.,9.,z)*(.876+.184*surfaceN.x);
+   float aura=top*(.19+.203*light+.111*stone)+(.074+.149*light)*(1.-top);
+   float nearTable=(1.-smoothstep(17.61,19.25,abs(x)))*(1.-smoothstep(5.2,6.8,z));
+   float line=deflect(mod(x+1.1,2.2)-1.1,.61);
+   float task=deflect(y-17.886,.894)*nearTable;
+   float indirect=task*(.19+.14*line)+top*nearTable*(.083+.085*line);
+   float along=mod(x+5.34,10.734)-5.367;
+   float contact=smoothstep(.185,1.172,length(vec2(along,z-8.747)));
+   float reveal=1.-.216*(1.-contact)*stone-.066*(1.-smoothstep(.013,.17,mod(y-17.04,4.718)));
+   float iv=top*smoothstep(7.94,9.33,z)*stone;
+   float joint=deflect(mod(x,.857)-.4285,.021);
+   float split=deflect(mod(z,.781)-.3905,.022);
+   float lead=1.-.26*iv*max(joint,split);
+   vec3 bounce=vec3(1.,.94,.794)*aura*(1.-evening*.755)+vec3(.991,.971,.839)*indirect*(.778+.368*evening);
+   vec3 baseLight=(sunlit+bounce*brushed*diffuseColor.rgb)*reveal*lead;
+   sunlit=mix(sunlit,baseLight,atrium);
+  }
+  // Warm reflected light from the round atrium, the refectory and the
+  // high-level sports galleries, seen through the clear, offset glazing.
+  if(litTerrace>.5&&abs(vPlace.x+334.)<79.&&abs(vPlace.z+762.)<88.){
+   vec2 d=vPlace.xz+vec2(334.2,762.1);
+   float x=dot(d,vec2(-.836463,-.548024)),z=dot(d,vec2(.548024,-.836463)),y=vPlace.y+9.875;
+   if(y<20.03&&x>-65.&&x<44.&&z>-71.&&z<41.){
+    float nearY=length(vec2(x,z+3.088));
+    float bend=deflect(nearY-15.72,12.6)*(1.-smoothstep(-4.2,2.3,z));
+    float rim=deflect(y-4.931,1.41)+deflect(y-9.927,1.19)+deflect(y-14.63,1.45);
+    float back=deflect(x,19.8)*deflect(z+16.,24.);
+    float court=(.138*deflect(nearY,26.)+.204*back+.151*bend)*(1.-smoothstep(15.7,18.5,y));
+    float gallery=deflect(nearY-16.774,7.71)*(1.-smoothstep(-5.3,1.2,z));
+    float canopy=deflect(y-18.72,1.25)*(1.-smoothstep(16.53,17.3,nearY));
+    float eaves=deflect(z-1.67,.921)+deflect(y-4.788,1.57);
+    float bx=x+15.334;
+    float read=(1.-smoothstep(-14.,-9.,x))*smoothstep(-64.,-54.,x)*(1.-smoothstep(2.81,7.71,z-.0713*bx));
+    float shelf=read*smoothstep(-23.,-15.,z);
+    float bistro=shelf*(1.-smoothstep(4.83,6.21,y))*(1.-smoothstep(-36.,-32.,x));
+    float lighting=deflect(y-4.355,.216)*deflect(mod(x+50.81,3.352)-1.676,.647);
+    float cafe=deflect(x-15.3,8.01)*deflect(z,12.);
+    float dt=z-x*1.04+9.56;
+    float gym=deflect(dt,10.667)*smoothstep(7.,14.,x)*(1.-smoothstep(29.,40.,x));
+    float gymIn=gym*deflect(y-7.99,3.504);
+    float arch=deflect(x-6.91,16.53)*deflect(z+52.,22.8)*smoothstep(4.44,6.78,y);
+    float drop=deflect(y-12.83,1.717)*arch;
+    float core=1.-smoothstep(14.18,20.431,nearY);
+    float base=court+canopy*.233+(bistro*.316+shelf*.163+cafe*.144+gymIn*.211+arch*.278);
+    float cove=.53*canopy+.279*core+(.453+.649*rim)*gallery+.79*cafe+.814*drop+.577*arch;
+    cove+=shelf*(.371+.294*eaves+.371*rim)+gym*(.231+.336*rim)+.97*gymIn;
+    float gain=bistro*(.247+lighting*1.648)+.211*rim*bend+.137*rim*read;
+    float receive=deflect(y-.234,1.33)*deflect(x,15.)*deflect(z,20.);
+    vec3 bounce=vec3(1.,.913,.749)*(base+.144*receive)+vec3(1.,.828,.613)*gain;
+    bounce+=vec3(1.,.575,.232)*evening*(cove+.77*gain+.38*receive);
+    float rooms=shelf*deflect(z+4.54-.0713*bx,3.42)*smoothstep(5.731,6.426,y);
+    float work=deflect(dt+8.34,5.28)*smoothstep(11.4,16.1,x)*deflect(y-7.63,3.051)*deflect(x-22.,14.);
+    float head=deflect(z+30.1,4.71)*deflect(x,20.)*deflect(y-12.14,4.);
+    float lettering=deflect(x-20.311,7.46)*deflect(z-x*1.224+2.531,2.4)*deflect(y-10.011,1.253);
+    float pinhead=deflect(y-3.1,1.13)*deflect(abs(x)-6.67,2.34)*deflect(z+1.8,10.72);
+    bounce+=vec3(1.,.599,.257)*evening*(rooms*2.251+work*2.43+head*1.38+lettering*.476+pinhead*.617);
+    sunlit+=diffuseColor.rgb*brushed*bounce;
+   }
+  }
+  // Warm soffit downlights and the two independent entrance stairs at SDE1.
+  if(litTerrace>.5&&abs(vPlace.x+579.4)<36.&&abs(vPlace.z-44.2)<40.){
+   vec2 d=vPlace.xz-vec2(-579.3968,44.1791);
+   float x=dot(d,vec2(-.336314,.94175)),z=dot(d,vec2(-.94175,-.336314))+2.623,h=vPlace.y-12.037;
+   float trim=(1.-smoothstep(7.59,8.33,h))*(1.-smoothstep(24.97,26.657,abs(x-3.852)));
+   float canopy=smoothstep(-7.41,-2.7,z)*(1.-smoothstep(4.68,8.1,z));
+   float door=deflect(x-12.683,11.8)*deflect(z+2.465,4.89);
+   float line=deflect(mod(x+22.065,3.84531)-1.92266,1.877);
+   float lit=deflect(h-5.52,.62)*deflect(mod(x+22.065,3.84531)-1.92266,.342);
+   float spots=lit*(deflect(z-1.811,.298)+deflect(z-3.773,.298));
+   float stepwash=(deflect(x+11.68,7.3)+deflect(x-.2,5.1))*deflect(z+7.71,13.76);
+   float stairs=.43+.147*max(0.,surfaceN.y)+.291*deflect(h-6.57,1.044);
+   float apron=canopy*(.176+.13*line+.17*deflect(h-5.48,1.77)+3.63*spots);
+   float fill=trim*(apron+stepwash*stairs+door*(.62+.69*deflect(h-3.41,.614)));
+   sunlit+=vec3(1.,.682,.371)*fill*diffuseColor.rgb*brushed*(.312+.85*evening);
+  }
+  // At EA the north-facing render looks out onto a pale open square.
+  // A broad cool return fills the elevation behind its roof projection.
+  if(litTerrace>.5&&evening<.996&&abs(vPlace.x+525.)<52.&&abs(vPlace.z+280.)<47.){
+   vec2 diff=vPlace.xz+vec2(536.7,253.2);
+   vec2 p=vec2(dot(diff,vec2(.94108,.33820)),dot(diff,vec2(-.33820,.94108)));
+   float mask=(1.-smoothstep(32.25,34.,abs(p.x)))*smoothstep(-52.,-47.2,p.y)*(1.-smoothstep(-18.,-11.3,p.y));
+   float cover=smoothstep(11.,25.,vPlace.y);
+   float gain=mask*(.137+.116*cover)*(1.-evening)*(.76+.24*(1.-max(0.,surfaceN.y)));
+   sunlit+=vec3(.914,.965,1.)*gain*diffuseColor.rgb*brushed;
+  }
+  if(litTerrace>.5&&abs(vPlace.x-258.)<57.&&abs(vPlace.z-72.)<43.){
+   vec2 d=vPlace.xz-vec2(239.,101.);
+   vec2 p=vec2(dot(d,vec2(.94924,.31457)),dot(d,vec2(-.31457,.94924)));
+   float facade=1.-smoothstep(6.,11.,abs(p.y+34.));
+   float fill=(.106+.106*smoothstep(10.,30.,vPlace.y))*facade;
+   sunlit+=diffuseColor.rgb*vec3(.996,.985,1.01)*fill*(1.-evening);
+  }
+  // Screened edges, foyer returns and the interior coves of the auditorium.
+  // The fitted lamps stay on indoors even while it is daytime outside.
+  if(litTerrace>.5&&abs(vPlace.x+381.)<69.&&abs(vPlace.z+403.)<75.){
+   vec2 d=vPlace.xz+vec2(366.5,408.5);
+   vec2 p=vec2(dot(d,vec2(.93902,.34383)),dot(d,vec2(-.34383,.93902)));
+   float u=p.x,v=p.y,h=vPlace.y+.981;
+   if(u<-.611&&u>-64.7&&v>6.&&v<40.7&&h<16.99){
+    float bowl=39.05-(u+28.83)*(u+28.83)*.00668;
+    float interior=1.-smoothstep(bowl-.1,bowl+.27,v);
+    float glow=deflect(h-6.777,1.95)+deflect(h-11.33,1.86);
+    float down=deflect(h-15.782,1.172)*(.3+.7*deflect(mod(u+1.32,2.42)-1.21,.61));
+    float beams=.311+.34*glow+1.036*down;
+    sunlit+=vec3(1.,.811,.56)*beams*diffuseColor.rgb*brushed*interior*(.65+.83*evening);
+   }
+   if(u>-.883&&u<35.18&&v> -41.16&&v<19.1&&h<20.86){
+    float x=abs(u-17.26);
+    float ring=deflect(h-7.42,2.63)+deflect(h-12.45,2.14);
+    float cove=ring*(smoothstep(11.,15.,x)+smoothstep(1.67,7.717,v));
+    float stage=deflect(v+26.,13.)*(1.-smoothstep(6.7,12.66,x));
+    float floorBeam=.026+.063*deflect(mod(x+.64,2.64)-1.32,.53);
+    float fill=.338+cove*.245+stage*.617+floorBeam;
+    sunlit+=vec3(1.,.813,.612)*fill*diffuseColor.rgb*(.874+.216*evening)*brushed;
+   }
+   if(v>35.&&v<63.&&abs(u+29.)<16.7&&h<12.52){
+    float entrance=deflect(u+29.,11.)*deflect(v-48.,16.);
+    float wall=deflect(v-57.16-(u+28.9)*.083,.94);
+    float glow=deflect(h-6.621,.862)*entrance;
+    sunlit+=vec3(1.,.746,.465)*diffuseColor.rgb*(.17*wall+.231*entrance+evening*(.681*wall+.588*entrance+1.071*glow));
+   }
+  }
+  if(litTerrace>.5&&abs(vPlace.x+29.)<28.&&abs(vPlace.z+193.)<58.){
+   vec2 r=vPlace.xz+vec2(5.7,190.6);
+   float u=dot(r,vec2(.996802,-.079915)),v=dot(r,vec2(.079915,.996802)),h=vPlace.y-2.49;
+   float portal=deflect(u+22.,11.)*(1.-smoothstep(10.23,21.,abs(v+17.2)));
+   float panel=deflect(u+29.04,2.9)*deflect(v+15.,15.97)*deflect(h-12.9,8.151);
+   float louvre=deflect(u+22.71,9.42)*deflect(h-14.7,13.472)*(1.-smoothstep(19.7,24.,abs(v-10.63)));
+   float light=deflect(h-6.405,6.45)*portal;
+   sunlit+=diffuseColor.rgb*vec3(1.,.925,.803)*(.185*panel+.076*louvre+.173*portal);
+   sunlit+=evening*vec3(1.,.545,.221)*(.44*panel+.66*portal+.61*louvre+1.65*light)*diffuseColor.rgb;
+  }
+  // Sun through the scalloped well, reflected off the atrium floor. The
+  // terrace edge receives a soft gradient instead of uniform illumination.
+  if(ntGarden>.5&&abs(vPlace.x+32.2)<42.&&abs(vPlace.z-585.4)<39.){
+   vec2 f=vPlace.xz+vec2(32.2,-585.4);
+   float u=dot(f,vec2(.694658,-.71934)),v=dot(f,vec2(.71934,.694658)),h=vPlace.y-13.80155;
+   float radius=length(vec2(u*.791,v+.831));
+   float atrium=1.-smoothstep(10.4,19.74,radius);
+   float ground=1.-smoothstep(3.21,5.371,h);
+   float interior=(1.-smoothstep(24.8,29.8,abs(u)))*(1.-smoothstep(16.93,21.12,abs(v)));
+   float podium=deflect(h-.08,1.496)*(1.-smoothstep(16.,22.,radius));
+   float lamp=deflect(mod(h-.081,4.57)-.22,.94);
+   float window=smoothstep(5.,8.73,radius)*(1.-smoothstep(16.24,20.872,radius));
+   float canopy=deflect(h-3.52,2.757);
+   float day=smoothstep(11.,31.,h);
+   float spot=deflect(length(vec2(u+1.816,v*.878)),10.);
+   vec3 light=vec3(1.,.958,.835)*(.254+.247*day)*atrium;
+   light+=vec3(1.,.882,.724)*(.34*spot+.344*atrium+.219*ground)*podium;
+   light+=vec3(1.22,.947,.671)*(.169+.314*lamp+.328*canopy)*window;
+   light+=vec3(1.08,.831,.582)*evening*(window*(.217+.331*lamp)+.132*ground);
+   float band=deflect(mod(h-.31,4.57)-.337,.469)*smoothstep(3.608,5.38,h);
+   float splay=mix(1.,.78+.22*(1.-band),1.-atrium);
+   sunlit=mix(sunlit,(sunlit+light*diffuseColor.rgb*(.648-evening*.218))*splay*(.852+.114*day),interior);
+   float tower=(1.-smoothstep(27.1,32.7,abs(u)))*(1.-smoothstep(24.4,27.9,abs(v)));
+   float street=(1.-smoothstep(21.,25.4,abs(u-1.52)))*smoothstep(6.4,12.7,v);
+   float windows=.085+.24*deflect(mod(h+2.237,4.57)-2.285,1.017);
+   float lampLine=(1.-smoothstep(1.7,5.3,abs(h-.917)))*(.38+.62*deflect(h-3.493,4.66));
+   float bearing=smoothstep(7.1,15.,radius);
+   float rimLight=deflect(length(vec2(u-7.136,v-25.683)),4.89);
+   float tier=smoothstep(3.62,6.33,h)*(1.-smoothstep(36.4,37.7,h));
+   float canopyLift=lampLine*tower*street;
+   vec3 bounce=vec3(1.,.966,.883)*.145*tower*tier*evening;
+   bounce+=vec3(1.,.643,.261)*windows*tier*tower*evening;
+   bounce+=vec3(1.,.832,.523)*(.425+.616*evening)*canopyLift;
+   bounce+=vec3(.989,.884,.638)*(.132+.663*evening)*rimLight*deflect(h+1.,3.21);
+   bounce+=vec3(.1,.285,1.)*evening*rimLight*deflect(h+2.972,.529)*.325;
+   sunlit+=bounce*diffuseColor.rgb*bearing;
+  }
+  // The limewash covers stone joints on the gate & monument.
+  if(ntGarden>.5&&abs(vPlace.x-197.)<67.&&abs(vPlace.z-627.)<71.){
+   vec2 d=vPlace.xz-vec2(111.68,519.26);
+   float u=dot(d,vec2(.77568,-.63115)),z=dot(d,vec2(.63115,.77568));
+   float gate=(1.-smoothstep(7.8,8.6,abs(u-.91)))*(1.-smoothstep(1.7,2.51,abs(z-185.2)));
+   float memorial=(1.-smoothstep(2.13,2.75,abs(u-1.23)))*(1.-smoothstep(2.1,3.52,abs(z-97.17)));
+   float w=gate+memorial;
+   float ao=deflect(abs(u-.94)-2.64,.88)+deflect(abs(u-.94)-6.43,.86);
+   float grooves=1.-.124*ao*deflect(vPlace.y-4.67,1.27);
+   float capital=deflect(vPlace.y-7.64,1.265)+.71*deflect(vPlace.y-6.52,.491);
+   float kick=smoothstep(-.46,1.63,vPlace.y);
+   sunlit*=mix(1.,(.25+.75/brushed)*grooves,w);
+   float amount=.147+.092*kick-.126*capital*gate+.123*deflect(vPlace.y-4.04,3.);
+   float light=amount*gate+.191*memorial;
+   sunlit+=vec3(1.,.983,.887)*diffuseColor.rgb*light*(1.-evening);
+  }
+  // The heritage centre faces the bright granite court. Diffuse return
+  // keeps the lime render and tile work distinct even under the roof.
+  if(ntGarden>.5&&evening<.994&&abs(vPlace.x-112.)<63.&&abs(vPlace.z-519.)<61.){
+   vec2 w=vPlace.xz-vec2(111.68,519.26);
+   vec2 localCH=vec2(dot(w,vec2(.77568,-.63115)),dot(w,vec2(.63115,.77568)));
+   float front=smoothstep(3.1,7.65,localCH.y)*(1.-smoothstep(17.,23.,localCH.y));
+   float hip=smoothstep(17.35,23.6,vPlace.y)*smoothstep(-5.1,4.,localCH.y);
+   float rim=max(front,hip)*(1.-smoothstep(54.,58.,abs(localCH.x)));
+   float stone=smoothstep(5.37,6.26,vPlace.y);
+   float x=abs(localCH.x),z=localCH.y,y=vPlace.y-7.35;
+   float porch=(1.-smoothstep(5.57,6.61,x))*deflect(z-9.424,4.147)*(1.-smoothstep(4.32,5.36,y))*smoothstep(-.13,.46,y);
+   float gallery=(1.-smoothstep(11.991,13.173,x))*deflect(z-5.745,3.47)*deflect(y-13.135,3.55);
+   float shade=deflect(y-14.369,1.788)*deflect(z-8.134,3.94)+deflect(y-19.649,1.814)*deflect(z-6.133,3.618);
+   float fascia=deflect(y-4.642,1.23)*deflect(z-11.,3.387)*(1.-smoothstep(5.296,6.963,x));
+   float podium=deflect(y-.07,1.481)*deflect(z-9.,1.831);
+   float drift=deflect(z-7.,2.418)*deflect(x-14.49,2.371)*deflect(y-5.38,9.88);
+   float band=smoothstep(16.8,17.68,y)*(1.-smoothstep(19.76,20.21,y))*deflect(z-6.35,1.363);
+   float plaster=mix(.122,.204,stone)+.085*max(surfaceN.y,.0);
+   float lime=front*(1.-smoothstep(11.928,13.417,x));
+   float coat=.266+.734/brushed;
+   sunlit=mix(sunlit,sunlit*coat,lime);
+   sunlit+=vec3(1.,.986,.966)*diffuseColor.rgb*rim*plaster*mix(brushed,1.,lime)*(1.-evening);
+   vec3 ambient=vec3(1.)-vec3(.198,.154,.127)*clamp(.918*porch+.907*gallery+.84*shade+.73*fascia,0.,1.);
+   float shelter=1.-.32*porch-.356*gallery-.184*shade-.207*fascia-.117*podium-.181*drift;
+   sunlit=mix(sunlit,sunlit*max(.24,shelter)*ambient,1.-.81*evening);
+   sunlit+=vec3(.026,.033,.041)*band;
+  }
   if(evening>.01)sunlit+=nightWash(vPlace,surfaceN,diffuseColor.rgb,land)*evening*evening;
   outgoingLight=sunlit;
  `;
@@ -285,6 +509,22 @@ const CampusLight=(()=>{
   float clear=smoothstep(.025,.132,frameTex.b-frameTex.r)*(1.-smoothstep(.1,.6,abs(surfaceN.y)));
   vec2 local=vMapUv*4.;
   float suiteKey=floor(suiteNumber+.5);
+  bool adm=abs(suiteNumber+21.)<.1;
+  bool timber=abs(suiteNumber+22.)<.1;
+  bool auditorium=abs(suiteNumber+23.)<.1;
+  bool lab=abs(suiteNumber+24.)<.1;
+  bool uHall=abs(suiteNumber+25.)<.1;
+  bool sbs=abs(suiteNumber+26.)<.1;
+  bool emb=abs(suiteNumber+27.)<.1;
+  bool west=abs(suiteNumber+28.)<.1;
+  bool wee=abs(suiteNumber+29.)<.1;
+  bool create=abs(suiteNumber+30.)<.1;
+  bool arts=abs(suiteNumber+31.)<.1;
+  if(create||arts||auditorium||lab||uHall||sbs||emb||west||wee)clear=.998;
+  if(adm){
+   clear=.994;
+   local=vMapUv*vec2(8.0,4.0);
+  }
   vec2 floorKey=floor(local)+vec2(suiteKey*1.19,suiteKey*.857);
   float room=rnd(floorKey+12.73),lamp=rnd(floorKey*.096+3.267);
   float lit=step(.42,lamp)*(.28+.72*room)*(.052+evening*1.41);
@@ -307,6 +547,111 @@ const CampusLight=(()=>{
    vec3 paired=(1.-strength)*inner+strength*exterior*cold;
    float blinds=smoothstep(.075,.43,min(frameTex.r,frameTex.g));
    vec3 color=mix(paired,sunlit,.172+blinds*.55)*damp;
+   if(adm){
+    vec2 line=abs(fract(local+.5)-.5);
+    vec2 seam=1.-smoothstep(vec2(.003),max(vec2(.005),fwidth(local)*1.136),line);
+    float joinery=max(seam.x,seam.y);
+    // The facing ribbon screens the lower stories from the sky. Use the
+    // opposite crest in the reflected direction rather than an opaque
+    // rectangle at the tallest part of the building's map footprint.
+    float filmKey=rnd(floor(local*vec2(1.,2.))+.479);
+    vec3 film=mix(vec3(.293,.527,.684),vec3(.441,.646,.749),filmKey);
+    vec2 q=vPlace.xz-vec2(100.2,-99.6);
+    vec2 farPoint=q+ray.xz*34.;
+    float rise=34.19-.00204*dot(farPoint-vec2(-12.,3.),farPoint-vec2(-12.,3.));
+    rise-=8.*smoothstep(24.,45.,farPoint.x);
+    float stair=vPlace.y+ray.y*34.;
+    float acrossCourt=smoothstep(-.07,.17,dot(outward.xz,vec2(9.,-1.7)-q));
+    float open=mix(smoothstep(-.094,.16,ray.y),smoothstep(rise-.126,rise+.247,stair),acrossCourt);
+    float phi=atan(ray.z,ray.x)-atan(solarAxis.z,solarAxis.x);
+    vec2 polar=vec2(phi*.15915494+.595,asin(clamp(ray.y,0.,.99999))*.63661977);
+    vec3 cloud=texture2D(librarySky,polar).rgb;
+    vec3 sky=mix(libraryMist,cloud,clamp(.623+ray.y,.28,.999))*(1.-evening*.956)*(1.-rainfall*.493);
+    sky*=mix(vec3(.923,1.,1.18),vec3(1.14,.653,.358),climateKey.y);
+    float sun=max(.0,dot(ray,solarAxis));
+    sky+=vec3(.92,.9,.86)*(.255*pow(sun,31.)+3.5*pow(sun,1950.))*(1.-rainfall)*(1.-evening);
+    float levels=abs(fract((stair-17.954)/3.85+.5)-.5);
+    vec3 farGlass=mix(vec3(.026,.044,.056),vec3(.09,.174,.247),smoothstep(20.,max(rise+7.,21.),stair));
+    farGlass*=.952+.084*filmKey-.38*(1.-smoothstep(.012,.045,levels));
+    farGlass=mix(farGlass,vec3(.178,.203,.17),1.-smoothstep(17.73,18.36,stair));
+    farGlass*=1.-evening*.892;
+    vec3 folded=mix(mix(exterior,farGlass,.866*acrossCourt),sky,open);
+    vec3 curtain=(.531+.062*filmKey+.241*(1.-facing)+.09*rainfall)*folded*film;
+    float soffit=1.-smoothstep(.11,.19,fract(local.y));
+    float roomLight=(.083+.172*room+.494*evening)*(1.-.84*open);
+    curtain+=roomLight*inner*vec3(.62,.79,.832)*(1.-soffit*.79);
+    curtain*=.993-.134*soffit;
+    curtain=mix(curtain,sky*vec3(.364,.624,.818)*(.87+.193*filmKey),open*.78);
+    float split=1.-smoothstep(.002,.004+fwidth(local.y),abs(fract(local.y+.03)-.5));
+    color=mix(curtain,vec3(.008,.011,.013)*(1.-evening*.82),max(joinery*.916,split*.636));
+   }else if(auditorium){
+    float sheen=mix(.52,.849,1.-facing);
+    vec3 blue=mix(vec3(.064,.358,.506),vec3(.148,.491,.637),pane);
+    color=exterior*blue*sheen+(.183+evening*.41)*inner*vec3(.51,.79,.85);
+    color+=blue*(.052+smoothstep(2.,14.,vPlace.y-26.)*.079)*(1.-evening);
+   }else if(sbs){
+    vec3 ink=mix(vec3(.122,.308,.434),vec3(.244,.551,.669),pane);
+    float bridge=(1.-step(405.3,vPlace.z))+(step(433.87,vPlace.z));
+    bridge=max(bridge,step(15.,abs(vPlace.x+398.)));
+    float stripe=(1.-bridge)*smoothstep(37.,40.,vPlace.y)*(1.-step(50.,vPlace.y));
+    vec3 glass=mix(ink*vec3(1.27,1.04,1.),vec3(.043,.391,.667)*(.883+.334*pane),stripe);
+    color=exterior*glass*(.449+.319*(1.-facing)+.29*stripe)+inner*vec3(.403,.516,.525)*(.503+evening);
+    color+=glass*(.025+stripe*.09)*(1.-evening);
+   }else if(arts){
+    // AS8. Cooler spandrels and subtle variations between the panes
+    // behind the real horizontal blades. Filter out narrow mullions.
+    vec2 p=local*vec2(2.,1.),q=abs(fract(p+.5)-.5);
+    vec2 w=fwidth(p)+.0001;
+    float bar=(1.-smoothstep(.005,.014+w.x*.58,q.x))*min(1.,.111/w.x);
+    float body=1.-smoothstep(.157,.168+w.y*.45,q.y);
+    vec3 film=mix(vec3(.122,.297,.427),vec3(.25,.494,.682),.54*pane+.244*body);
+    color=exterior*film*(.712+.288*(1.-facing));
+    color+=inner*vec3(.332,.395,.451)*(.434+.977*evening)*(1.-body*.83);
+    color+=film*(.143+.074*body)*(1.-evening);
+    color*=1.-.56*bar;
+   }else if(create){
+    // Vitreous enamel aprons, clear lights and a closely spaced pair of
+    // horizontal fins. Use metre-scaled UVs across all three low wings.
+    vec3 oxide=mix(vec3(.198,.456,.407),vec3(.335,.588,.562),pane);
+    vec3 tint=oxide*exterior*(.616+.241*(1.-facing));
+    tint+=inner*vec3(.327,.534,.551)*(.628+evening*.563)+oxide*.091*(1.-evening);
+    vec2 p=local*vec2(2.,1.);vec2 aa=fwidth(p)+.0001;
+    float paneY=fract(p.y);
+    float apron=1.-smoothstep(.309,.334+aa.y,paneY);
+    float vertical=1.-smoothstep(.006,.017+aa.x,abs(fract(p.x+.5)-.5));
+    float window=1.-smoothstep(.006,.011+aa.y,abs(paneY-.842));
+    float mullion=max(vertical,window)*min(1.,.493/max(aa.x,aa.y));
+    float grain=.831+.137*rnd(floor(p)+.718);
+    vec3 porcelain=mix(vec3(.631,.656,.643),vec3(.747,.738,.708),room);
+    vec3 tile=(sunlit*.667+vec3(.224,.25,.249)*(1.-evening))*porcelain*grain;
+    color=mix(tint,tile,apron*.898);
+    color*=1.-.423*smoothstep(.813,.992,paneY);
+    color=mix(color,vec3(.055,.103,.116)*(1.-.706*evening),mullion*.77);
+   }else if(wee){
+    vec3 film=mix(vec3(.061,.239,.469),vec3(.146,.377,.663),pane);
+    float intensity=.693+.21*pow(1.-facing,1.28);
+    color=film*exterior*intensity+inner*(.099+.416*evening)+film*.176*(1.-evening);
+   }else if(west){
+    vec3 film=mix(vec3(.112,.339,.497),vec3(.346,.635,.78),pane);
+    float sheen=.624+.276*pow(1.-facing,1.45);
+    color=film*exterior*sheen+inner*(.117+.527*evening)+film*.058*(1.-evening);
+   }else if(emb){
+    float sheen=.623+.321*pow(1.-facing,1.3);
+    vec3 film=mix(vec3(.354,.413,.54),vec3(.496,.628,.741),pane);
+    color=film*exterior*sheen+inner*(.049+.427*evening)+film*.026*(1.-evening);
+   }else if(uHall){
+    float mirror=mix(.32,.651,1.-facing);
+    vec3 cool=mix(vec3(.118,.229,.216),vec3(.302,.425,.45),room);
+    color=exterior*mirror*vec3(.55,.764,.81)+inner*(.282+evening*.56)+cool*(.375+pane*.157)*(1.-evening);
+   }else if(lab){
+    float sky=.548+.286*(1.-facing);
+    vec3 glassTone=mix(vec3(.331,.486,.677),vec3(.654,.746,.834),pane*.747);
+    color=sky*glassTone*exterior+inner*(.211+.552*evening);
+    color+=vec3(.021,.039,.057)*(1.-evening);
+   }else if(timber){
+    float goldGlow=lit*.78*(.231+evening*.859);
+    color=mix(color,vec3(1.34,.664,.267)*goldGlow+exterior*.17,.36);
+   }
    outgoingLight=mix(sunlit,color,clear);
   }
  `;
@@ -353,18 +698,49 @@ const CampusLight=(()=>{
  }
  function address(g,ids){
   const a=new Float32Array(ids.length*3);
-  for(let i=0;i<ids.length;i++)a[i*3]=a[i*3+1]=a[i*3+2]=ids[i]%128;
+  // A dedicated curtain-wall treatment follows the real building, independent of map ordering.
+  let adm=D.k==='ntu'?D.b.findIndex(b=>b.id===49968559):-999;
+  let timber=D.k==='ntu'?D.b.findIndex(b=>b.id===-15522104):-999;
+  let uh=D.k==='nus'?D.b.findIndex(b=>b.id===140087580):-999,uh2=D.k==='nus'?D.b.findIndex(b=>b.id===140087584):-999;
+  let e7=D.k==='nus'?D.b.findIndex(b=>b.id===1060426986):-999;
+  let wee=D.k==='ntu'?D.b.findIndex(b=>b.id===49967851):-999;
+  let rtp=D.k==='ntu'?D.b.findIndex(b=>b.id===49967874):-999;
+  let spms=D.k==='ntu'?D.b.findIndex(b=>b.id===-21406048):-999;
+  let sbs=D.k==='ntu'?D.b.findIndex(b=>b.id===49968067):-999,emb=D.k==='ntu'?D.b.findIndex(b=>b.id===405664349):-999;
+  let hill=D.k==='ntu'?D.b.findIndex(b=>b.id===49968758):-999;
+  let tan=D.k==='ntu'?D.b.findIndex(b=>b.id===506855835):-999;
+  let auditorium=D.k==='ntu'?D.b.findIndex(b=>b.id===49968619):-999;
+  let arts=D.k==='nus'?D.b.findIndex(b=>b.id===54583485):-999;
+  let tower=D.k==='nus'?D.b.findIndex(b=>b.id===125842215):-999,east=D.k==='nus'?D.b.findIndex(b=>b.id===420847275):-999;
+  for(let i=0;i<ids.length;i++)a[i*3]=a[i*3+1]=a[i*3+2]=ids[i]===adm?-21:ids[i]===timber?-22:ids[i]===auditorium||ids[i]===hill?-23:ids[i]===e7?-24:ids[i]===uh||ids[i]===uh2?-25:ids[i]===sbs?-26:ids[i]===emb?-27:ids[i]===spms||ids[i]===rtp||ids[i]===tan?-28:ids[i]===wee?-29:ids[i]===east||ids[i]===tower?-30:ids[i]===arts?-31:ids[i]%128;
   g.setAttribute('suite',new T.BufferAttribute(a,1))
  }
  // A continuous curtain wall has no apartment grid. Trace the same street
  // and sky as the other panes, but keep the theatre curtain behind them.
- function theatre(m){
+ function theatre(m,polished=false){
   const surface=panel(m).onBeforeCompile;
-  m.customProgramCacheKey=()=>'utown-auditorium-02';
+  m.customProgramCacheKey=()=>polished==='pane'?'campus-transparent-lantern-01':polished?'polished-campus-steel-01':'utown-auditorium-02';
   m.onBeforeCompile=s=>{
    surface(s);
    s.fragmentShader=s.fragmentShader.replace('void main() {',glazing.replace('varying float suiteNumber;','float noise2(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(rnd(i),rnd(i+vec2(1,0)),u.x),mix(rnd(i+vec2(0,1)),rnd(i+1.),u.x),u.y);}')+'\nvoid main() {')
-    .replace('#include <opaque_fragment>',String.raw`
+    .replace('#include <opaque_fragment>',polished==='pane'?String.raw`
+     vec3 eye=normalize(surfaceEye);
+     vec3 N=surfaceN*sign(dot(eye,surfaceN));
+     float edge=pow(1.-abs(dot(N,eye)),3.);
+     float joint=rnd(floor(vec2(dot(vPlace.xz,vec2(.635,.147)),vPlace.y*.192)));
+     vec3 bounce=reflect(-eye,normalize(N+vec3(N.z,.452,-N.x)*.006*(joint-.5)));
+     vec3 mirror=streetReflection(vPlace,bounce,N,nearView);
+     float fade=smoothstep(3.,18.,length(surfaceEye));
+     vec3 cool=mix(vec3(.63,.827,.91),vec3(.761,.958,1.),joint);
+     outgoingLight=mirror*cool*(.702+.158*edge)+vec3(.013,.023,.03)*(.94-.82*evening);
+     diffuseColor.a=clamp(.114+fade*.465+edge*.351+.12*rainfall-.332*evening,.087,.879);
+     #include <opaque_fragment>`:polished?String.raw`
+     vec3 eye=normalize(surfaceEye);
+     vec3 lightRay=reflect(-eye,surfaceN);
+     vec3 brightChrome=streetReflection(vPlace,lightRay,surfaceN,nearView);
+     float haze=.06+.21*pow(1.-abs(dot(surfaceN,eye)),2.);
+     outgoingLight=brightChrome*diffuseColor.rgb*1.24+outgoingLight*haze;
+     #include <opaque_fragment>`:String.raw`
      vec3 eye=normalize(surfaceEye);
      vec3 N=surfaceN*sign(dot(eye,surfaceN));
      float oblique=pow(1.-abs(dot(eye,N)),2.);

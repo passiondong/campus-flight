@@ -26,7 +26,7 @@ function roundLibrary(s,x,z,r,side,low,top){
 }
 function skylight(s,x0,x1,y){
  const field=new Batch(),white=0xe4dfce,tint=0x98bec1;
- const L=x1-x0,n=30,dx=L/n,ht=z=>y+2.62*(1-(z/18)**2);
+ const L=x1-x0,n=30,dx=L/n,ht=z=>y+1.84*(1-(z/18)**2);
  const point=(i,k)=>[x0+dx*i,ht(k*4.5),k*4.5];
  for(let j=0;j<n;j++){
   for(let k=-4;k<4;k++){
@@ -60,7 +60,7 @@ function skylight(s,x0,x1,y){
   // Fine tie rods between the forked supports.
   for(let d of [-1,1])brace(s,[x,11.31,4.5*d],[x,ht(0),0],.106,0xb9bbae,5)
  }
- let gm=new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.44,depthWrite:false,side:T.DoubleSide});
+ let gm=new T.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:.272,depthWrite:false,side:T.DoubleSide});
  gm.name='North Spine Plaza roof';gm.userData.translucent=true;field.build(gm,true,false);
  for(let j=-4;j<4;j++){
   let z=j*4.5,p=[[x0,z],[x1,z],[x1,z+4.5],[x0,z+4.5]];
@@ -70,6 +70,7 @@ function skylight(s,x0,x1,y){
 function northSpine(s){
  const white=spineWhite,trim=spineTrim,rail=0x576266,top=20.5,grey=0xaaa9a0;
  const low=-5.5;
+ const tropical=courtNursery(s);
  // Lee Wee Nam Library at the northern head.
  roundLibrary(s,-114.6,.56,35.94,-1,low,top);
  s.block(-97.32,.4,34.61,66.4,low,25.8,5,white,spineRoof,4);
@@ -142,20 +143,7 @@ function northSpine(s){
   // Fins and planters along the plaza. Keep the middle three metres clear.
   for(let j=0;j<14;j++){
    let x=-72+j*13.05,z=side*9.8;
-   if(j%3!==0)planter(s,x,4.7,z,7.2,2.6,.62,0x995f47,0x52713c,21);
-   if(j%3===1)for(let o of [-1,1]){
-    let u=x+o*2.47;
-    s.post(u,8.04,z,.185,5.8,0x947859);
-    for(let k=0;k<9;k++){
-     let a=k*tau/9,co=Math.cos(a),si=Math.sin(a),y=10.93+.23*Math.sin(3*k);
-     const pt=(d,h,w)=>s.v(u+co*d-si*w,y+h,z+si*d+co*w);
-     const stem=pt(0,0,0),tip=pt(2.86,-.3,0);
-     for(let r of [-1,1]){
-      let leaf=pt(1.32,.95,r*.53);
-      s.tops.tri(stem,leaf,tip,k%2?0x4b7b3a:0x829946,undefined,s.i)
-     }
-    }
-   }
+   if(j%3!==0)spineGarden(s,tropical,x,z,j,side);
    if(j%3===0){
     for(let u of [-1,1]){
      s.post(x+u*2.4,5.23,z,.09,1.05,iron);
@@ -174,6 +162,77 @@ function northSpine(s){
  s.box(132,20.92,5,19,.99,12.45,grey);
  solarRoof(s,133.23,5,21.75,38,14,18,7);
  skylight(s,-74.7,99.7,18.9);
+ tropical.bind();
+ spineShops(s)
  s.b.zh='北区教学长廊 · 李伟南图书馆';s.b.alias='Lee Wee Nam Library'
 }
 
+
+// Hanging climbers, palms and curved timber seating at the atrium gardens.
+function spineGarden(s,plants,x,z,j,side){
+ let keep=seed;seed=20733+133*j+19*side;
+ let lo=4.759,y=5.19,k=2.24,r=1.34,n=23,wall=0x935d40;
+ const ring=(q)=>s.ring(x,z,q,n,r/k);
+ s.belt(ring(k),ring(k),lo,y,wall);
+ s.belt(ring(k+.13),ring(k+.13),y,y+.109,0xbe9464);
+ s.cap(ring(k+.13),y+.105,0x956d4a);
+ s.cap(ring(k-.215),y+.129,0x574f3a);
+ recordPrism(s,ring(k),lo,y+.105);
+ const green=()=>pick([0x33632f,0x487837,0x65933f,0x608032,0x78a642,0x437c31]);
+ for(let i=0;i<15;i++){
+  let a=i*tau/15;
+  plants.shrub(x+1.39*Math.cos(a),y+.41,z+.741*Math.sin(a),.709,.36+.27*rand(),.68,green(),a)
+ }
+ if(j%3===1){
+  // A planted cable trellis reaching the white roof truss, open at eye level.
+  for(let i=0;i<9;i++){
+   let a=i/9*tau,u=x+1.49*Math.cos(a),v=z+.91*Math.sin(a);
+   let hx=x+.47*Math.cos(a),hz=z+.482*Math.sin(a);
+   brace(s,[u,y+.1,v],[hx,19.69,hz],.022,0x627062,4);
+   let count=10+Math.floor(rand()*7);
+   for(let k=0;k<count;k++){
+    let f=(k+.165)/16,h=lerp(y+.2,19.58,f),m=.42+rand()*.23-.15*f;
+    if(rand()<.11&&f>.24)continue;
+    plants.shrub(lerp(u,hx,f)+(rand()-.5)*.22,h,lerp(v,hz,f),m,.62+rand()*.25,m,green(),a+k*.713)
+   }
+  }
+  s.band(x,z,.57,.57,19.41,19.718,0x77766c,14)
+ }else{
+  plants.palm(x+.13,y,z,6.437+.47*rand(),2.98);
+  plants.palm(x-1.09,y,z+.19,5.53+rand()*.42,2.43,-.59);
+  plants.palm(x+1.1,y,z-.23,4.624,1.924,.51)
+ }
+ seed=keep
+}
+function spineShops(s){
+ const box=Nantah.facade(s);
+ for(let d of [-1,1]){
+  for(let [j,x]of [-45.32,-18.44,8.29,34.96,61.83,88.21].entries()){
+   let y=4.72,v=d*15.619;
+   box(x,8.49,v,19.65,1.053,.61,j%2?0x515b5e:0x8c644a);
+   box(x,7.934,v,19.97,.112,.91,0xc2c2ae);
+   box(x,8.966,v,19.97,.118,1.12,0x9c9283);
+   for(let i=-4;i<=4;i++){
+    let u=x+i*2.17;
+    box(u,y+1.671,v,.104,3.43,.22,0x2b393d);
+    box(u+1,7.691,v,1.56,.039,.449,0xf8e5b2);
+    if((i+1)%4===0)box(u+.21,y+1.21,v,.164,2.4,.223,0x293738)
+   }
+   for(let k of [-1,1]){
+    let u=x+k*8;
+    box(u,6.06,d*14.652,1.34,2.497,.252,0x2a3234);
+    box(u,6.396,d*14.491,1.12,1.416,.153,j%2?0x9b745a:0x75888a);
+    for(let n=0;n<4;n++)box(u,6.23+n*.23,d*14.402,.622+(n%2)*.21,.055,.051,0xd9d4b8)
+   }
+  }
+ }
+ // Fans under the white trusses. Hubs and blades share the static detail pass.
+ for(let x of [-49,-13,22,56,89]){
+  s.post(x,18,0,.059,5.02,0x686864);
+  s.post(x,15.493,0,.23,.394,0x5c6063);
+  for(let j=0;j<6;j++){
+   let a=j*PI/3+x*.25;
+   box(x+1.85*Math.cos(a),15.45,1.85*Math.sin(a),3.634,.065,.241,0x46494a,a)
+  }
+ }
+}

@@ -11,7 +11,7 @@ const localNames={
  'The Hive':'蜂巢 小笼包 UOB Innovation Hub Learning Hub South','The Arc':'Learning Hub North 圆弧','Gaia 商学院':'Wee Cho Yaw Plaza NTU business school 木构商学院',
  '艺术、设计与媒体学院':'ADM school of art design media 绿色屋顶 艺术学院','云南园':'Yunnan Garden 南大 花园','南大湖':'Nanyang Lake 南洋湖',
  '李光前自然历史博物馆':'LKCNHM Lee Kong Chian Natural History Museum dinosaur 恐龙','田径场':'体育场 操场 stadium sports field',
- '华裔馆':'Chinese Heritage Centre CHC','李文正图书馆':'图书馆 Library Li Wenzheng','九龙湖体育馆':'gym 体育中心',
+ '华裔馆':'Chinese Heritage Centre CHC 華裔館 华医馆 南洋大学原行政楼','李文正图书馆':'图书馆 Library Li Wenzheng','九龙湖体育馆':'gym 体育中心',
  '大学体育中心':'USC University Sports Centre 体育馆','大学文化中心':'UCC auditorium Ho Bee 礼堂',
  'Crescent 与 Pioneer':'Crespion 先锋 宿舍','North Hill 北山宿舍区':'北山 Binjai Tanjong Banyan',
  'Nanyang Crescent 宿舍区':'Tamarind Saraca 宿舍 Hall 7','尤索夫伊沙楼':'YIH Yusof Ishak House','SDE4':'建筑学院 设计与环境学院',
@@ -28,6 +28,1006 @@ function searchIndex(k){
   entries.push(item)
  };
  const code=schools[k],data=maps[k];
+ if(k==='nus')for(const [walk,...alias]of [
+  ["cbcerebro","COM1","二楼","02-05","课室","Cerebro"],
+  ["cbround","COM1","二楼","02-05","圆背椅","讲台"],
+  ["cbclass","COM1","02-06","大屏幕","Seminar","Room","1","研讨课"],
+  ["cbstudio1","COM1","Seminar","Room","1","听课","入座"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["cbstudiogate","COM1","L1","Robotics","Living","Studio","机器人","研究室","走廊"],
+  ["cbprint","COM1","B1","打印机","打印区","Printing"],
+  ["cbprintup","COM1","打印","一楼","学习区","L1"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["cbplone","COM1","PL1","B12","机房","地下","Programming","Lab","1","一体机"],
+  ["cbpltwo","COM1","B09","PL2","机房","地下","Programming","lab","2"],
+  ["cbdesk1","COM1","B1","Lab1","机位","入座","一体机"],
+  ["cbdesk2","COM1","B1","Lab2","机位","入座","电脑"],
+  ["cbsection","COM1","PL1","B1","Lab","1","后排","机房","投影"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["cbdown","COM1","B1","学生自习区","地下学习区","楼梯","通高窗"],
+  ["cblook","COM1","L1","Student","area","窗边","楼梯","B1","自习区"],
+  ["cbstudy","COM1","地下","圆头学习桌","自习区","Student","Area","Basement"],
+  ["cbseat","COM1","地下","靠窗","空座","入座","自习","B1"],
+  ["cblift","COM1","B1","机房","自习","电梯"],
+  ["cbhall","COM1","B1","入口","电梯","楼层","一楼","地下学生自习区"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["ccside","COM2","COM1","通道","楼梯"],
+  ["ccglass","COM2","通道","学生社团","玻璃门","连廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["ccschool","Computing","Drive","COM1","玻璃门","计算机楼","正门","楼梯","Level","2","步行","导航"],
+  ["ccgate","COM2","Computing","2","计算机学院","校门","入口","小卖部","门廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["ccshop","LT16","Cold","Cool","Spot","小卖部","社团","COM2","咖啡","学生"],
+  ["ccorder","COM2","点餐","咖椰吐司","奶茶","水果","咖啡","LT16"],
+  ["cctable","Cool","Spot","桌子","座位","吃点心"],
+  ["ccreturn","Cool","Spot","回收台","盘子","BIZ2"],
+  ["ccprint","BIZ2","COM2","LT17","LT19","打印机","打印角","路线卡","print"],
+  ["ccwalk","LT17","到","LT16","小卖部","打印","导航","步行","路线","卡","课间"],
+  ["ccback","Cool","Spot","回","打印机","LT19","教室","课间","步行"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["cclift","COM2","B1","电梯","Level","1","2","3","4","BIZ2"],
+  ["ccbridge","Computing","2","连廊","COM1","计算机学院"],
+  ["ccfoyer","Computing","计算机楼","LT17","LT19","Foyer","门厅","上层"],
+  ["ccb1","COM2","Basement","1","地下层","过道","低层"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lt17","LT","17","Lecture","theatre","讲堂","计算机学院","商学院","楼梯","阶梯","课室","LT17"],
+  ["lt17desk","演示","投影幕","讲台","课程","LT17"],
+  ["lt17seat","LT17","座位","中排","讲堂","课室","入座"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lt16","LT","16","Lecture","theatre","讲堂","计算机学院","商学院","楼梯","阶梯","课室","LT16"],
+  ["lt16desk","演示","投影幕","讲台","课程","LT16"],
+  ["lt16seat","LT16","座位","中排","讲堂","课室","入座"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["hsflat3","3-2","平地课室","直排桌","研讨室","HSS","三楼"],
+  ["hsflat4","4-1","四楼","平地教室","HSS","商学院","研讨室"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["bbclass","5-11","5","11","511","商学院","五楼","双屏","投影","seminar","room"],
+  ["bbfront","研讨室","5-11","5/11","投影","白板","讲台","BIZ2"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["bizreturn","回商学院","The","Terrace","食堂","BIZ2","四楼","社团","步行","LT19"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["bizwalk","去食堂","鸡饭","咖啡","The","Terrace","商学院","BIZ2","四楼","步行","餐盘","LT19"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["seadoor","The","Terrace","食堂","BIZ2","入口","连廊","商学院","南侧","食堂"],
+  ["seatea","The","Terrace","BIZ2","饮料","空座","入座","窗边"],
+  ["seahome","COM3","走廊","LT19","回商学院","BIZ2","食堂"],
+  ["seatree","The","Terrace","食堂","饭堂","树下","圆顶","入口"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["ltrear","BIZ2","L4","LT19","后门","讲堂","门牌"],
+  ["ltterrace","LT19","通往","COM3","The","Terrace","食堂","连廊"],
+  ["ltwest","LT18","后门","3层","BIZ2"],
+  ["ltcomp","LT19","通往","COM2","4楼","BIZ2"],
+  ["ltsteps","LT19","COM2","B1","楼下","走廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lt19","Lecture","Theatre","19","LT","19","商学院","阶梯","讲堂","课堂","计算机","课室"],
+  ["lt19desk","LT19","讲台","投影","幕布","路线","导览"],
+  ["lt19seat","LT19","入座","课室","讲台","中排"],
+  ["lt19foyer","LT19","拱顶","大厅","玻璃","讲堂","低层连廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lt18","Lecture","Theatre","18","LT","18","教学楼","商学院","阶梯教室","讲堂","课堂","自习"],
+  ["lt18desk","LT18","投影","讲台","幕布","导览","HSS"],
+  ["lt18seat","LT18","入座","座位","中排","讲座"],
+  ["lt18way","LT18","入口","门牌","BIZ2","二层"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["hsway","HSSML","商学院","3楼","LT18","图书馆","连廊","BIZ2"],
+  ["bbsky","HSSML","连廊","绿化","庭院","俯瞰","LT18"],
+  ["bbjoin","去","HSSML","3","BIZ2","2","商学院","LT18","走廊","连廊","电梯"],
+  ["bbsit","BIZ2","L2","长椅","连廊","室外","花园","休息"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["bbinez","Inez","迎新","学生社团","聊天","活动"],
+  ["bbalia","Alia","候车","Opp","HSSML","站台","聊天","车站","乘车"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["bbseat","The","Pulse","休息室","窗前","沙发","坐下","Jocelyn"],
+  ["bbtalk","BIZ2","等车的学生","候车","校园巴士","Kai","问路"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["bbclub","L4","学生社团","商学院","活动室","俱乐部","四楼","入口"],
+  ["bbinside","Inez","社团","同学","讨论","活动"],
+  ["bbpulseup","上楼","楼梯","五层","本科","BIZ2","The","Pulse"],
+  ["bbpulse","Business","Undergraduate","Lounge","The","Pulse","BIZ2","5-16","学生休息区","5楼"],
+  ["bbsofa","Jocelyn","休息室","讨论","本科生","The","Pulse","BIZ2"],
+  ["bboffice","BBA","Office","本科办公室","5","楼","NUS","商学院","学生服务"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["bbnlift","BIZ2","图书馆","教学翼","电梯"],
+  ["bb2","BIZ2","二层","通往","HSSML","韩瑞生","图书馆","LT18"],
+  ["bb3","BIZ2","三层","商学院","COM2","LT19"],
+  ["bb4","BIZ2","四层","商学院","计算机","COM2"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["biz2","BIZ","2","Business","School","商学院","路牌","巴士","商科","青年","楼"],
+  ["bbwait","BIZ2","Bus","Stop","巴士站","公交","车站","长椅"],
+  ["bbopp","Opp","Hon","Sui","Sen","Memorial","Library","HSSML","Bus","Stop","车站","巴士","商学院","对面","车站","坐下"],
+  ["bbunder","Business","Link","车道","穿楼","公交","车站","道路"],
+  ["bbdoor","商学院","BIZ2","门厅","商科","一楼","巴士站"],
+  ["bbalift","BIZ2","主楼","电梯","Business","Link"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["hspods","Study","Pods","自习","讨论","学习区","三层","商学院"],
+  ["hsgreen","Green","2","私人隔间","自习","HSS"],
+  ["hsdesk","上机","HSS","三楼","图书馆","公共电脑"],
+  ["hsmba","HSS","门禁","MBA","三楼","休息室"],
+  ["hsmsc","HSS","门禁","MSc","四层","休息室"],
+  ["hshub","Open","Discussion","HSS","讨论区","自习室","商学","图书馆"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["hsseminar","商学院","HSS","研讨室","Seminar","Room","75","课桌"],
+  ["hsroom4","HSS","商学院","4","楼","Seminar","四楼","讲台","讲座","研讨课"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["hsrag","RAG","商学","活动","花车","展廊","图录","HSS","2F"],
+  ["hsart","BizRAG","Receiving","and","Giving","三楼画廊","展览","商学院"],
+  ["hsbridgebooks","连桥","HSS","书桌","2F","读书","同学"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["tomoro","咖啡店","TOMORO","COFFEE","商学院","藏书","自习室","HSS","二楼"],
+  ["hsorder","咖啡","点单","取餐","Coffee","TOMORO"],
+  ["hstable","TOMORO","Coffee","休息","吃饭","桌椅","座位"],
+  ["hsreturn","TOMORO","咖啡","回收","餐盘"],
+  ["hscafe2","2层","休息区","沙发","咖啡厅","商学院","休闲"],
+  ["hsmural","TOMORO","咖啡","彩绘","墙","杯子"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["hscollection","HSSML","Collection","图书馆","藏书区","书库","Reserve","RBR"],
+  ["hsbooks","HSSML","书架","翻阅","校园手记","RBR","读书"],
+  ["hskiosk","HSSML","自助","借阅","还书","借书","阅读","校园手记"],
+  ["hsquiet","Quiet","Study","Area","图书馆","预约","安静自习","01","08","书桌"],
+  ["hsstudy","MPR","Multi","Purpose","Room","小组讨论","木桌","自习室"],
+  ["hsglass","自习区","图书馆","玻璃门阅览室"],
+  ["hssign","HSSML","西花园","馆名","棕榈","大字","Hon","Sui","Sen"],
+  ["hsstairs","L1","台阶","图书馆","咖啡馆","自习室","楼梯"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["hssml","商学院","HSSML","Hon","Sui","Sen","Memorial","Library","HSS","韩瑞生","纪念","图书馆","西门"],
+  ["hsentry","G","门厅","停车场","CP12","入口","门廊","落客","图书馆","HSS"],
+  ["hslift","HSS-P1","电梯","藏书","自习室","2F","访客"],
+  ["hsp2","HSS-P2","lift","elevator","2F","电梯"],
+  ["hseast","Coffee","咖啡","TOMORO","二楼","HSS","EAST","电梯"],
+  ["hsplaque","HSS","商学院","大厅","短楼梯","奠基","纪念"],
+  ["mbbridge","天桥","HSSML","2F","BIZ","1","商学院","MRB","桥","图书馆","连廊"],
+  ["hs2f","HSSML","BIZ1","2F","商学院","平台","连廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["tengate","FASS","LT","10","LT10","AS4","一楼","讲堂入口"],
+  ["tenramp","AS1","AS4","LT10","窄廊","斜坡","侧门"],
+  ["tenweststairs","AS1","AS4","LT10","西侧连廊","台阶","阶梯"],
+  ["as1lower","AS1","AS4","LT10","Level","2","lower","FASS","二楼","连廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lt10","LT10","Lecture","Theatre","10","LT","十号讲堂","第十","阶梯教室","心理学","AS4"],
+  ["tenclock","时钟","投影","心理学","LT10"],
+  ["tenproject","LT10","演示","投影","实验","讲台","讲堂","视觉"],
+  ["tenchair","LT10","入座","桌椅","上课","讲座"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["as4psy","心理学","系","接待处","Psychology","Department"],
+  ["as4illusion","艾宾浩斯","错觉","展板","心理学","实验","图像","视觉","perception"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["as4lift","楼层","选层","AS4-P1","电梯","心理学系","Psychology","直梯"],
+  ["as4drive","Driveway","下客","接驳","电梯","AS4","车道"],
+  ["as4hall","FASS","AS4","文社学院","连廊","文社食堂","The","Deck"],
+  ["as4deck","食堂","The","Deck","文社学院","AS4"],
+  ["as4stair","Staircase","2","二号","楼梯","AS4"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["kggym","健身房","跑步机","训练区","器械","健身","运动","三楼","Treadmill"],
+  ["kgbistro","露台","红伞","露天茶座","游泳池","咖啡","露天","花园"],
+  ["kggymdoor","健身房","楼梯","三楼","健身中心"],
+  ["kgweight","哑铃","训练凳","举重","健身房","力量训练"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["kgcourt","天台","网球场","KRGH","NUSS","网球","Alumni","House","Tennis"],
+  ["kgcourtone","天台","网球场","球网","看台","Tennis","court","roof"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["kgcafe","NUSS","校友会所","咖啡馆","游泳池","餐厅","二楼"],
+  ["kgtable","喝咖啡","窗边","餐厅","Café","休息"],
+  ["kgorder","点餐","冰咖啡","松饼","池边餐厅","NUSS"],
+  ["kgseat","躺椅","休息","游泳","红伞","泳池"],
+  ["kgmatch","酒店","正立面","NUSS","空中泳池"],
+  ["kgsun","健身房","校友会所","健身中心","玻璃窗","跑步机","gym","NUSS"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["ridgewalk","酒店","客房","木平台","花园","泳池","庭院","空中花园","The","Ridge","NUS"],
+  ["ridgeview","泳池","中庭","看台","The","Ridge","Hotel"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["kgswim","第五道","NUSS","游泳","计时","泳池","游泳池","50米","新加坡国立大学"],
+  ["kgreturn","泳池","第五道","反向","游泳","NUSS"],
+  ["kgpool","Swimming","Pool","露台","水面","50米","泳池","棕榈","NUSS"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["kggate","NUSS","Kent","Ridge","Guild","House","KRGH","校友会所","正门","门廊"],
+  ["kgstair","NUSS","Guild","House","楼梯","弧形楼梯"],
+  ["kgview","NUSS","回廊","连桥","校友会所"],
+  ["kglounge","NUSS","大厅","沙发","休息厅","接待"],
+  ["kglift","NUSS","KRGH","直梯","选层","泳池","网球场"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["shterrace","Alumni","Terrace","校友庭院","露台","过道","校友楼","NUSS"],
+  ["shrings","The","Confluence","不锈钢","环","雕塑","五道环","校友露台"],
+  ["shsquare","The","Faculty","Square","13","大理石","校友雕塑","纪念","校友庭院"],
+  ["shupper","Link","Bridge","KRGH","NUSS","二楼","天桥","校友会所"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["shlook","校友楼","三楼","玻璃窗","楼下","大厅","观景窗"],
+  ["shhistory","NUS","History","七个主题","校友","楼","沿革","1905","校史","展览","校史墙"],
+  ["shmosaic","雕塑","水池","蓝色","水","毕业","校友会所"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["shbridge","Shaw","Foundation","Alumni","House","商学院","校友楼","四楼","天桥","BIZ1"],
+  ["shlift","SFAH","电梯","校友楼","礼堂"],
+  ["shdoor","校友楼","邵氏基金会","校友会所","新加坡国立大学","NUS","Alumni"],
+  ["shwater","水景","The","Waterway","蓝色","马赛克","校友楼"],
+  ["shstair","旋转楼梯","螺旋","楼梯","旋梯","校友楼"],
+  ["shfoyer","Benefactors","Foyer","邵氏基金会校友楼","灯柱","题字","大厅"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["mbmural","Innovation","创意","彩绘","商学院","墙绘","滑翔机"],
+  ["mbwalkway","商学院","桥下","架空","底层","通道","入口"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["mblab","Investment","Management","Trading","Lab","商学院","模拟","交易","实验室"],
+  ["mbticker","BIZ1","行情屏","股票","模拟","教室"],
+  ["mbsteps2","商学院","高架","楼梯","天窗","俯视","彩旗"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["mb24","Leong","Siew","Meng","Seminar","Room","2-4","商学院","教室","研讨室"],
+  ["mblearn","案例","讲台","研讨课","讨论课","服务设计","2-4"],
+  ["mbstudy","研讨室","课桌","白板","弧形座位"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["mbhistory","Heritage","Wall","Our","1961","1965","1987","2002","校史墙"],
+  ["mbpods","Study","Pods","1","自习","隔间","红色"],
+  ["mbpod2","Study","Pods","2","自习","彩色","蓝色"],
+  ["mbstairs","楼梯","室内","广告牌","圆桌","吊旗"],
+  ["mbupper","六层","楼梯","回廊","俯视","中庭","天窗"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["mrb","BIZ1","MRB","Business","School","Mochtar","Riady","Building","力宝","商学院","正门","金属字"],
+  ["mbatrium","Atrium","商学院","大堂","中庭","楼梯","挑空"],
+  ["mblift","商学院","电梯","阅览室","六楼","选层"],
+  ["mbcareer","BIZCareers","Office","职业发展","办公室"],
+  ["mbdonor","Donor","Wall","商学院","彩色玻璃"],
+  ["mbinfo","接待","商学院","前台","Rachel"],
+  ["mbspread","The","Spread","咖啡馆","商学院","拼接屏"],
+  ["mborder","点餐","咖啡","松饼","贝果","The","Spread","菜单"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["seaseminar","Seminar","Room","21","02-40","二楼"],
+  ["seaorange","休息","橙色椅子","二楼"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["seacycle","B3","自行车库","广场","车棚","Tess"],
+  ["seabike","B3","自行车","停车场"],
+  ["seacreek","B3","小桥","桥下","谷底","绿荫"],
+  ["seawood","B3","木格栅","广场","吊扇"],
+  ["seavalley","B3","楼梯","下客区"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["seasign","COM3","门牌","下客处","Research","Link","11"],
+  ["seaarrival","B1","主入口","玻璃门"],
+  ["seaentry","B1","楼梯","电梯","门厅"],
+  ["searoad","COM3","车道","架空层"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["searoof","Roof","花架","屋顶花园"],
+  ["seapatio","格栅","日光","椅子","同学","露天"],
+  ["seacover","圆形","玻璃","雨棚","楼梯入口"],
+  ["searoofstep","L2","屋顶楼梯"],
+  ["seasky","楼顶","天窗","圆顶","俯瞰","roof"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["seahall","COM3","多用途厅","演讲","厅","Multipurpose","Hall"],
+  ["seatalk","COM3","圆桌","研讨会","展示厅","学生"],
+  ["seaglass","COM3","旋梯","玻璃窗","采光井"],
+  ["seasocial","COM3","公共","门厅","采光井"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["comwalk","COM1","鸡饭","步行","走廊","点餐","计算机学院","食堂"],
+  ["comreturn","COM3","回","COM1","正门","计算机学院","连廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["seamakers","Makers@SoC","COM3","创客","工作坊","3D","打印"],
+  ["seaprint","3D","Print","打印","04","纪念品"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["searice","鸡饭","Chicken","Rice","计算机学院","餐厅","档口"],
+  ["seakopi","Kopi","Teh","咖啡","茶","食堂"],
+  ["seapine","校园食堂","伞状灯盘","木饰回廊","档口"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["sealink","COM1","Link","COM3","雨棚","连廊"],
+  ["seaspiral","COM3","楼梯","向上","spiral","stairs"],
+  ["seab1","COM3","B1","共用门厅"],
+  ["seawell","COM3","round","common","seats","glass","study","area","采光井","软椅"],
+  ["sealift","COM3","Lift","屋顶花园电梯"],
+  ["com3","The","Terrace","Canteen","计算机学院食堂","COM3","餐厅"],
+  ["seadome","The","Terrace","天窗","COM3","食堂","圆顶"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["com1foyer","COM1","Level","2","Foyer","student","area","学习区","彩色柱子"],
+  ["cerebro","Cerebro","SoC","COM1","02","05","课室"],
+  ["com1chat","COM1","talk","Jamie","聊天"],
+  ["com1desk","COM1","desk","入座自习"],
+  ["com1case","COM1","timeline","展柜","计算机展","校史时间线"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["com1","COM1","School","of","Computing","计算机学院","13","Computing","Drive"],
+  ["com1in","COM1","Lobby","glass","entrance","门厅"],
+  ["com1history","COM1","校史","计算机展柜","电脑","History","display"],
+  ["com1lift","COM1","Lift","电梯"],
+  ["com1rail","COM1","foyer","阳台","俯瞰门厅"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lt9","LectureTheatre9","LT9","演讲厅","阶梯教室","文社讲堂"],
+  ["lt9stage","讲台","投影","投影仪","课件","翻页"],
+  ["lt9porch","LT9","讲堂后门","入口","连廊"],
+  ["lt9row","LT9","座位","阶梯讲堂","中排","入座"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lunchwalk","去吃饭","导航","TheDeck","路线","AS6","AS1","午餐","lunchwalk"],
+  ["bookwalk","回图书馆","导航","TheDeck","步行","CLB","AS1","AS6","bookwalk"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["deck","TheDeck","文社食堂","艺术与社会科学学院食堂","圆厅","FASSCanteen"],
+  ["deckorder","TheDeck","选餐","点餐","午餐","饮料","印度香饭","印度风味"],
+  ["deckseat","TheDeck","入座","座位","吃午饭","用餐"],
+  ["deckreturn","餐盘","还餐具","TrayReturn"],
+  ["deckgreen","TheDeck","二楼","餐厅","绿色吊顶","档口"],
+  ["decklow","TheDeck","下层","南侧","露台"],
+  ["deckhill","TheDeck","山坡","楼梯","入口","露台"],
+  ["decklink","AS1","TheDeck","食堂连廊","LT9","LectureTheatre9"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["assteps","AS8台阶","大台阶","AS8入口阶梯"],
+  ["astcr","烘焙坊","咖啡窗","TCR落地窗","咖啡馆窗边"],
+  ["aswalk","AS8无障碍坡道","AS6方向","AS8L4坡道"],
+  ["asbench","黄色长廊","黄色走廊","文社长桌","AS1有盖连廊"],
+  ["as1","AS1","研讨室","文社学院","AS103"],
+  ["as6","AS6","计算机","AS602","AS6通道"],
+  ["asbridge","AS6连桥","图书馆连廊"],
+  ["asforum","中央馆四楼入口","Forum上层"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["aslab","AS8电脑室","AS80201","AS8-02-01","ComputerRoom"],
+  ["asart","AS8画廊","白墙画廊"],
+  ["ascafe","咖啡馆入座","咖啡座"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["as8","AS8","文社学院","文社楼","FASS","行政楼","FacultyofArtsandSocialSciences"],
+  ["asentrance","CLB站","中央馆巴士站","肯特岗路","AS8入口"],
+  ["ascourt","白色中庭","AS8中庭","ASPATIO"],
+  ["asramp","AS8坡道","AS8Ramps","无障碍坡道"],
+  ["asview","街景露台","AS8露台","文社露台"],
+  ["aslift","AS8电梯","文社楼电梯"],
+  ["ascoffee","AS8咖啡馆","TCR","TheCoffeeRoaster","咖啡烘焙坊"],
+  ["asbrew","咖啡师","咖啡吧台","AS8柜台","Kai"],
+  ["asrest","PitStopFASS","AS8休息室","学生休息室","文社休息室"],
+  ["aslink","AS8连廊","FASS连廊","文社连廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["chlib","中文图书馆","中文馆","雲茂潮中文圖書館","云茂潮","WanBooSow","CHL","WBS"],
+  ["chlreading","中文馆隔间","学习隔间","中文馆自习"],
+  ["chlcase","中文馆特藏","东南亚特藏","csea"],
+  ["clp3","LP3","中文馆电梯"],
+  ["cltech","TechCentral","数字学术","实验室"],
+  ["engbridge","天桥","工程桥","工程天桥","过街天桥","EngineeringBridge"],
+  ["e4return","中文馆回E4","返回E4","中文馆导览"],
+  ["librarywalk","中文馆导览","图书馆导览","E4过天桥","图书馆步行"],
+  ["e5hall","东西长廊","E5一层","东西走廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["cllift","中央图书馆电梯","CLB","Lift"],
+  ["clforumlift","Forum","电梯","外廊","玻璃"],
+  ["clfoyer","图书馆","红色沙发","书店","NUSCoop"],
+  ["clguide","图书馆","导览","服务台","ServiceDesk"],
+  ["bookbridge","书墙","内廊","珍本","书桥","书廊","珍本书墙"],
+  ["clstudy","图书馆讨论区","图书馆三楼","讨论区","学习桌"],
+  ["cldigital","图书馆四楼","数字学习空间","项目室","讨论室","数字学术"],
+  ["clstack","图书馆五楼","主书架","馆藏","书架","校园手记"],
+  ["clquiet","图书馆六楼","自习室","安静阅览","静读区","阅览室"],
+  ["clpark","公园侧","楼梯","侧楼梯","CLB"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["tpwater","喷泉","水池","水庭","CREATE","广场","喷水池"],
+  ["tpudon","乌冬面","木顶","餐厅","水庭","Udon","Don","Bar"],
+  ["tphwang","韩国餐厅","韩餐","Hwang","Innovation"],
+  ["tpsapore","Sapore","意大利餐厅","Research","Town","Plaza"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["finefood","UTown","餐厅","美食广场","食阁","FineFood","Fine","Food"],
+  ["tplounge","TownPlaza","Spiral","staircase","旋转楼梯","旋梯","研讨室"],
+  ["tpsr","SR3","SR8","SR9","SR2","研讨室","Seminar"],
+  ["tplift","CREATE","电梯","升降机","lift"],
+  ["skycreate","sky","gardens","CREATE","研究中心","花园","空中花园"],
+  ["royals","bistro","royals","townplaza"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["erccafe","ERC","Learning","Cafe","Starbucks","UTown","星巴克","学习咖啡厅","草坪咖啡厅"],
+  ["ercstudio","ERC","Radio","Pulze","校园电台","直播间","glass","radio","UTown"],
+  ["ercbowl","ERC","Rain","Tree","木平台","树庭","环形木座","Tree","Deck","UTown"],
+  ["ercstudy","ERC","The","Study","自习室","二层","图书","阅读","UTown"],
+  ["ercview","ERC","Ian","Peony","Ferguson","Study","L3","三层","自习室","临窗","UTown"],
+  ["erccourt","ERC","Rain","Tree","Atrium","庭院","中庭","回廊","雨树","UTown"],
+  ["erclift","ERC","L1","lift","电梯","树庭电梯","UTown"],
+  ["ercwest","ERC","Drop","Off","西侧","落客处","UTown"],
+  ["nakfoyer","ERC","Ngee","Ann","Kongsi","Auditorium","NAK","红墙","长廊","义安公司礼堂","UTown"],
+  ["nakstage","ERC","Ngee","Ann","Kongsi","Auditorium","舞台","讲台","UTown"],
+  ["nak","Ngee","Ann","Kongsi","Auditorium","NAK","ERC","礼堂","报告厅","座位","UTown"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["teramp","TE连廊","TE三层连廊","E1连廊"],
+  ["tegarden","岩石花园","石灯","RockGarden","BBQpit","烧烤园"],
+  ["tecafe","三层咖啡","星巴克","Starbucks","ToGather","咖啡吧"],
+  ["teplot","花圃","社区花园","CommunityGarden","CommunityPlot"],
+  ["telift","TE三层电梯","TE电梯","TE3","LiftLobby2"],
+  ["telift1","TE一层电梯","Lift2","食堂电梯","TE1"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["pooltable","台球桌","开球","落袋","台球","billiard","CueBall","PoolTable"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["edic","E2A","EngineeringDesignandInnovationCentre","EDIC","创新中心","设计创新中心"],
+  ["ediclift","E2A电梯","E2ALift"],
+  ["edicbridge","中庭天窗","黄桥","斜桥","EDICBridge"],
+  ["ediclab","工作室","电子工位","EDICWorkshop"],
+  ["e2lift","E2电梯","B1电梯","E2B1","E2Lift"],
+  ["techhub","TechHub","E2科技","E2三层"],
+  ["pitstop","E1","PitStop","PitStopCDE","学生休息室","E10414","E1-04-14"],
+  ["spacebar","SpaceBar","TheSpaceBar","休息室","Billiards"],
+  ["bluecafe","蓝伞座位区","蓝伞","露天座位"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["engsign","NUSENGINEERING","EngineeringLetters","工程草坪","合影","三维字","地标大字"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["cdetour","CDE导览","工程区导览","工程导览","CDEwalk","步行导览","E4导览"],
+  ["common","CommonGround","Common","THECOMMONGROUND","E3自习区","自习桌"],
+  ["activeclass","ALR","E3教室","E3研讨课","圆桌教室"],
+  ["e3hall","E3","六层走廊","教学楼","E3-06","研讨课","辅导室"],
+  ["cheers","Cheers","便利店","工程超市","自助商店"],
+  ["e3print","E3打印","kiosk","自助售卖机","自动售货机"],
+  ["e3bridge","E3连廊","E3桥","有盖短桥","E4面包店"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["bakery","Arise","Shine","Bakery","面包店","面包"],
+  ["clubwall","CDEClub","CDE社团墙","社团墙","学生生活"],
+  ["westwalk","E4西翼","学习廊","西翼自习桌"],
+  ["e40404","E40404","E4-04-04","ActiveLearningRoom","主动学习室"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["e5drop","E5","Dropoff","Drop-off","下客点","送客点","工程五号楼"],
+  ["e5lane","E5连廊","工程通道"],
+  ["ecubes","E-Cubes","E-Cube","ECube","ECubes","研讨室","研讨教室","工程教室"],
+  ["cuberoom","E-Cube1","E4-04-01","研讨室1","折叠隔墙"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["admbridge","水庭","石板桥","ADM水池","棕榈"],
+  ["admeast","艺术学院水庭","ADM东侧"],
+  ["admroof","艺术学院屋顶","草顶","草坡","ADM步道"],
+  ["admred","第三天堂","红色绿篱","TheThirdParadise","ADM入口"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["uob","UOB花台","大华创新中心入口","TheHive南门","蜂巢字牌"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["hiveclass","蜂巢教室","小笼包教室","教室","Classroom","HiveClass","TutorialRoom","B4教室"],
+  ["hiveread","蜂巢底层","学习圆桌","HiveStudy","AtriumTable"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["hivelift","大华银行创新中心","大华创新中心","UOBInnovationHub","TheHive","LHS","NTU蜂巢","小笼包"],
+  ["hivelounge","HiveB4","蜂巢回廊","HiveLobby"],
+  ["hivesky","UOBl3","L3蜂巢","HiveL3"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["gardenpath","云南园石桥","花岗岩桥","纪念碑小径","观赏石","YunnanGardenWalk"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["riady","李棕中心","李棕体育馆","Stephen","Riady","Centre","University","Town","Town","Green","大学城","草坪正面"],
+  ["oculus","李棕中心","中庭","挑高","天窗","天井","广场","光井","Oculus","Atrium"],
+  ["riadycafe","SRC","李棕中心","咖啡座","自习","露台","Café"],
+  ["flavours","李棕中心","UTown","食堂","餐厅","美食广场","Flavours","food","Dining"],
+  ["riadygym","李棕中心","跑步机","Gym","健身","运动"],
+  ["riadypool","新国大","李棕中心","无边泳池","游泳池","屋顶泳池","三楼","Recreation","Pool","Infinity","UTown","Swimming"],
+  ["riadydrop","李棕中心","体育馆","落客区","落客点","冲孔板","雨棚","Drop-off"],
+  ["riadygallery","李棕中心","回廊","弧廊","环廊","天窗","观景台"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["sdedrop","SDE1","设计与环境学院","建筑学院","西门","落客点","蝴蝶","百叶","锯齿形雨棚","Sawtooth","Adaptive","reuse"],
+  ["sdestair","SDE1","台阶","庭院入口","楼梯"],
+  ["sdelobby","SDE1","主楼","入口","迎宾门廊"],
+  ["sderound","SDE1","圆厅","弧形窗","南楼","教师楼","Rotunda"],
+  ["sdejungle","SDE1","花园","内院","热带庭院","绿植","雨林","Jungle","Court"],
+  ["sdebutterfly","SDE3","SDE","蝶形百叶","建筑","立面","改造","Brise","Soleil"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["sderain","SDE4","建筑学院","雨树","步道","草坡","设计与环境学院","雨水花园","Garden"],
+  ["sdeplaza","SDE4","展览","楼梯","活动","三层","开放空间","Exhibition","Plaza"],
+  ["sdegallery","SDE4","模型展台","建筑","设计","四层","模型","Gallery"],
+  ["sdebaffle","SDE4","六楼","设计","工作室","画室","绘图","建筑师","建筑学院","6F","Studio","Design"],
+  ["sdeterrace","SDE4","花园","绿植","走廊","光伏","露台","六层","Terrace"],
+  ["sdescreen","SDE4","折板","幕墙","西立面","建筑","Volumes"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='xdu')for(const [walk,...alias]of [
+  ["xmuseum","西电博物馆","博物馆","西安电子科技大学博物馆","远望谷","Xidian","University","Museum","电子科技博物馆","馆前广场"],
+  ["xmdoor","西电","博物馆","入口","参观","进馆","展厅","序厅","Museum"],
+  ["xdish","西电","博物馆","通信厅","雷达厅","通信","雷达","电报机","电键","Radar"],
+  ["xscope","西电","博物馆","计算机厅","计算机","二楼","展览","电子元器件","示波器","电子测量","未来厅","二层展廊"],
+  ["xbowl","西电","远望谷","体育馆","入口","东阶","东楼梯","大金碗","露台"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='seu')for(const [walk,...alias]of [
+  ["seustone","校名墙","南门校名石","南大门","南校门"],
+  ["seuseal","校标","校徽","校徽石","止于至善","校徽广场","石刻"],
+  ["flag","国旗广场","国旗台","旗杆","升旗台","旗台","升旗","中央大道"],
+  ["goldwisdom","金智楼","电子电工实验楼","金智角楼","角塔","电子楼"],
+  ["jincourt","金智连廊","金智楼内庭","电子电工","学院内院"],
+  ["computing","计算机楼","软件楼","计算机学院","玻璃连廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["shhk","SHHK","HSS","CoHASS","Singapore","Hokkien","Huay","Kuan","Building","人文艺术与社会科学院","福建会馆","学院楼","48","Nanyang","Avenue"],
+  ["shhkgarden","SHHK","HSS","花园","阶梯花园","连廊","玻璃桥"],
+  ["chcgate","华裔馆","华医馆","南洋道","棕榈步道","46","Nanyang","Avenue","路牌","Palm","Walk"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["chcfoyer","华裔馆","门厅","大厅","华医馆","Chinese","Heritage","foyer","门廊","entrance","南洋大学"],
+  ["chcwell","八角天井","八角中庭","天井","八角井","atrium","lightwell"],
+  ["chcupper","华裔馆","华医馆","二楼","楼上","展廊","上层","图展","华裔馆二层回廊","二层","图片展","Exhibition","Nantah","Pictorial","楼梯"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["wings","The","Wind","and","Wings","风与翼","青奥会","青年奥运","雕塑","北区草坪"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["registrar","行政楼","行政大楼","蓝玻璃","行政处","Administration","Registrar","AdministrationBuilding"],
+  ["tct","陈振传","讲堂","陳振傳","TCTLT","Tan","Chin","Tuan","Lecture","Theatre","喷泉","镜池","北区"],
+  ["tctsteps","红砖阶","梯级","步道","讲堂门廊","LectureTheatre"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["wkw","WKWSCI","黄金辉","传播","媒体","信息学院","黄金辉传播与信息学院","Wee","Kim","Wee","Communication","Information"],
+  ["wkcourt","彩伞","雨伞","中庭","courtyard"],
+  ["wkstudy","媒体","传播学院","连廊","长廊","学习区"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["rtp","Research","Techno","Plaza","RTP","科技广场","南洋道50号"],
+  ["rthall","RTP天井","研究科技广场","天井","大堂"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["spms","SPMS","spms","School","Physical","Mathematical","Sciences","物理与数学学院","草坡"],
+  ["sphall","自习区","数学学院","学习中庭","物理","数学","科学","中庭"],
+  ["spdrive","门廊","SPMS","圆弧","落客区","环道"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["emb","云南园医学院","LKCMedicine","李光前医学院","Experimental","Medicine","Building","EMB","实验医学楼"],
+  ["skyway","南洋道","NanyangDrive","SBS","skyway","天桥","连廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["science","理学院","蓝色连廊","SBS","Science","College","Biological","sbs"],
+  ["tcm","华医馆","南大中医诊所","TCM","ntutcm","中医馆","NTU中医","ChineseMedicine","Clinic"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["ucstage","礼堂舞台","霍氏礼堂","HoBeeAuditorium","钢琴","观众席","演奏厅"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["ucc","UCC","文化中心","铜色门廊","大学文化中心","CulturalCentre"],
+  ["ucbirds","UCC雕塑","铜鸟","双鸟"],
+  ["ucfoyer","中庭","玻璃中庭","剧院门厅","HoBee"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["usfront","体育馆正门","体育中心","USC","SportsCentre"],
+  ["usarc","弧形百叶","SportsCentre","红色百叶"],
+  ["university","旗庭","国大行政楼","旗杆","Hall"],
+  ["chian","李光前翼楼","LeeKongChianWing","李光前楼"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["engseven","E7","垂直绿墙","绿墙","E7工程楼"],
+  ["e7hall","E7门廊","落客区"],
+  ["e7stair","E7楼梯","EastSteps","E7东侧"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["techno","TechnoEdge","Techno","南食堂","工程食堂"],
+  ["teseats","食堂天井","天井小院","露天餐厅"],
+  ["tecoffee","Kopi","咖啡","新国大食堂","Hawker"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["e4court","E4西侧","天井","Engineering4","棕榈庭院"],
+  ["e4stairs","E4外梯","露天楼梯","E4楼梯"],
+  ["e4shade","西晒","折板走廊","遮阳板","七楼","E4Fins"],
+  ["e4ramp","E5","有盖走廊","E4A连廊","无障碍坡道"],
+  ["faceng","EA","工程学院","礼堂","EA主入口","Engineering","Auditorium"],
+  ["spaceframe","EA连廊","空间网架","空间桁架","LT7A"],
+  ["coil","雕塑","双螺旋","EA螺旋","花园"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='xdu')for(const [walk,...alias]of [
+  ["invengo","大金碗","圆形广场","远望谷体育馆","gym"],
+  ["bronze","体育馆正门","铜幕墙","训练馆"],
+  ["cipher","网安天下","智创未来","网安雕塑"],
+  ["cyport","网安大楼","网络安全","网安楼","北门"],
+  ["rotunda","长安校区图书馆","图书馆","圆厅"],
+  ["studyroom","长安图书馆","自习区","自习室","阅览区","书架"],
+  ["librarywall","曲廊","图书馆东侧","图书墙","弧廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='seu')for(const [walk,...alias]of [
+  ["lantern","体育馆","东广场","灯柱","体育馆外墙","体育馆东门"],
+  ["basketentry","体育馆","主馆","进馆","篮球馆","东侧入口"],
+  ["poolfront","九龙湖游泳馆","七拱","南门","红顶","游泳馆入口","Natatorium"],
+  ["rooftop","人文楼","屋顶花园","斜廊","人文社科","综合楼","平台"],
+  ["salon","人文社科综合楼","水岸展廊","临湖","湖畔","玻璃展廊"],
+  ["gatewalk","南门","景观大道","绿篱","中轴"],
+  ["parterre","李文正图书馆","花坛","西花园","图书馆广场"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='seu')for(const [walk,...alias]of [
+  ["zhishan","至善亭","北草坪","Zhishan","Pavilion","1902","东南大学止于至善"],
+  ["oculus","至善亭","穹顶","校徽","校名柱","八角","蟠石穹顶"],
+  ["bookwall","图书馆书墙","书架","二层","图书馆中庭","李文正图书馆","书墙"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["moongate","月门","月洞门","圆拱","Moon","Gate","竹林"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["nanyanglake","南大湖","湖畔","水上栈桥","Nanyang","Lake","bridge"],
+  ["butterfly","花架","蝴蝶园","Butterfly","Garden"],
+  ["adm","艺术学院","绿屋顶","ADM","School","of","Art","Design","Media","反射池"],
+  ["auditorium","Nanyang","Auditorium","南洋礼堂","南洋大礼堂","庆典"],
+  ["vibrance","Vibrance","铜雕","Anthony","Poon"],
+  ["spine","北区长廊","North","Spine","Lee","Wee","Nam","Library","李伟南图书馆","李偉南圖書館"],
+  ["arc","The","Arc","Learning","Hub","North","北区学习中心"],
+  ["wave","The","Wave","Sports","Hall","波浪体育馆","波浪馆","胶合木"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='ntu')for(const [walk,...alias]of [
+  ["heritage","华裔馆","华医馆","華裔館","Chinese","Heritage","Centre","CHC","南洋大学旧行政楼"],
+  ["portico","门廊","朱门","石阶","牌匾"],
+  ["fountain","喷泉","倒影","广场","云南园","fountain","Yunnan","Garden"],
+  ["motto","自强不息","力求上进","自強不息","力求上進","校训坡"],
+  ["memorial","建校纪念碑","南洋大学","纪念碑","Memorial"],
+  ["pavilion","凉亭","八角亭","亭子","Chinese","Pavilion"],
+  ["waterfall","云南园瀑布","瀑布","waterfall","南大湖瀑布"],
+  ["marsh","架空步道","瀑布近景","观景栈道","湿地","wetland","boardwalk"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
  if(k==='nus')for(const [walk,sub,...alias]of [
   ['office','七层办公室 · 直接进门','E40706','E4-07-06','E4 07 06','E4办公室','E4七楼办公室','工程四号楼办公室','E4 7层','07-06'],
   ['e4','从庭院进楼 · 电梯与楼梯','E4','Engineering 4','Engineering4','Engineering 4楼','工程四号楼','工程4楼','E4楼'],
@@ -35,6 +1035,17 @@ function searchIndex(k){
  ]){
   const [name,x,z]=WalkIn.points.nus[walk];
   add({k,kind:'walk',walk,name,x,z,sub},[name,...alias])
+ }
+ if(k==='nus'){
+  // Cover the historic stops and the three positions created by
+  // Promenade after their actors have been placed on the lawn.
+  const seen=new Set(entries.map(e=>e.walk));
+  for(const area of KentCatalogue)for(const [id,label,,keys]of area[3])for(const walk of keys.split(' ')){
+   if(seen.has(walk)||!WalkIn.points[k][walk])continue;
+   const [name,x,z]=WalkIn.points[k][walk];
+   seen.add(walk);
+   add({k,kind:'walk',walk,name,x,z,sub:label},[name,walk,label])
+  }
  }
  for(let p of code.poi){
   let b=data.b.find(t=>t.i&&Math.hypot(t.x-p[1],t.z-p[2])<5);
@@ -136,7 +1147,39 @@ function search(){
  function render(){
   const q=input.value.trim();results.replaceChildren();index=-1;panel.scrollTop=0;
   if(!q){
-   if(D.k==='nus'){title('E4 · 工程四号楼');for(let e of searchIndex('nus'))if(e.kind==='walk')add(e)}
+   if(D.k==='nus'){
+    const entries=new Map(searchIndex('nus').filter(e=>e.kind==='walk').map(e=>[e.walk,e]));
+    const stop=k=>{
+     const a=WalkIn.points.nus[k];
+     add(entries.get(k)||{k:'nus',kind:'walk',name:a[0],x:a[1],z:a[2],walk:k,sub:'到这里散步'})
+    };
+    // Reuse the same district list as the static Kent Ridge guide.
+    // Keep keyboard navigation on the visible buttons only.
+    const menu=document.createElement('nav');
+    menu.className='kentSelector';menu.setAttribute('aria-label','按片区和建筑浏览');
+    function groupView(area,group=null){
+     index=-1;results.replaceChildren(menu);panel.scrollTop=0;menu.replaceChildren();
+     const back=button(menu,group?'‹  '+area[1]:'‹  全部片区',()=>group?groupView(area):render(),'kentBack');
+     back.title=group?'返回建筑列表':'切换片区';
+     if(group){
+      title(group[1]);
+      for(let k of group[3].split(' '))stop(k)
+     }else{
+      title(area[1]+' · '+area[2]);
+      for(const g of area[3]){
+       const n=g[3].split(' ').length;
+       const b=button(results,g[1],()=>groupView(area,g),'row found',n+' 个位置　·　'+g[2]);
+       b.insertAdjacentHTML('afterbegin',icon('walk'))
+      }
+     }
+     if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true})
+    }
+    title('肯特岗 · '+Object.keys(WalkIn.points.nus).length+' 个步行位置');
+    results.append(menu);
+    for(const a of KentCatalogue)button(menu,a[1],()=>groupView(a),'kentArea');
+    title('常用入口');
+    for(let k of ['engsign','office','cblook','erccafe','librarywalk','lunchwalk','comwalk'])stop(k)
+   }
    cameraList(results,'');
    title('低空航线');
    flightButtons(results,'');

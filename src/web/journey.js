@@ -133,8 +133,9 @@ const Journey={
    for(const side of [preferred,-preferred]){
     for(const v of [0,-1.51,1.85,-3.2,3.55]){
      const [x,z]=t.local(side*r,v);
-     if(!validLanding(x,z)||!validLanding(x+.22,z)||!validLanding(x,z+.22))continue;
-     let y=pedestrianY(x,z,true);
+     const eye=this.display.bodyY+1.78;
+     if(!validLanding(x,z,eye)||!validLanding(x+.22,z,eye)||!validLanding(x,z+.22,eye))continue;
+     let y=pedestrianY(x,z,true,eye);
      if(y===null||Math.abs(y-this.display.bodyY)>1.58)continue;
      if(RoadFleet.blocked(x,z)||StreetLife.people.some(p=>Math.hypot(p.x-x,p.z-z)<.74))continue;
      this.display.doorSide=side;
@@ -310,6 +311,7 @@ const Journey={
    if(!this.door)this.display.pose(this.car,this.roads,1,{parked:true})
   }
   Venues.step(dt);
+  if(D.k==='nus')EngineeringWalk.frame();
   window.Avatar?.frame(dt);
   window.StreetLife?.step(dt);
   window.StreetFX?.frame(dt);
@@ -361,6 +363,18 @@ const Journey={
  },
  updateInteraction(){
   let action=Lifts.action()||FieldNotes.action()||Venues.action()||window.StreetLife?.interaction();
+  // At a shared bench, aiming at a person should initiate a chat.
+  // Look at the adjoining empty seat to sit there instead.
+  if(action?.bySeat&&walking){
+   const p=StreetLife.closest();
+   if(p?.seated){
+    const dot=v=>{
+     const x=v.x-camera.position.x,z=v.z-camera.position.z;
+     return (x*Math.sin(yaw)-z*Math.cos(yaw))/(Math.hypot(x,z)+.001)
+    };
+    if(dot(p)>.952&&dot(p)>dot(action)+.057)action=StreetLife.interaction()||action
+   }
+  }
   if(Venues.current&&Venues.current===Venues.arena&&action?.penalty>1.1){
    const npc=window.StreetLife?.closest();
    if(npc?.id?.startsWith('arena-')&&Math.hypot(npc.x-camera.position.x,npc.z-camera.position.z)<3.56)

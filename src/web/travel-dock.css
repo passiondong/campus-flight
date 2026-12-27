@@ -100,7 +100,7 @@ body.rocket-on #walk{background:#173b3c;color:#bdfdeb}
  color:#effaf9;touch-action:manipulation;user-select:none;
  font:600 14px/1.24 "Segoe UI","Microsoft YaHei UI",system-ui,sans-serif
 }
-.mode-rail[hidden],.clean .mode-rail,.mode-picking .mode-rail,.boarding-vehicle .mode-rail{display:none!important}
+.swimming .mode-rail,.mode-rail[hidden],.clean .mode-rail,.mode-picking .mode-rail,.boarding-vehicle .mode-rail{display:none!important}
 .mode-rail button{
  display:flex;align-items:center;justify-content:center;gap:7px;height:45px;
  padding:0 13px;cursor:pointer;border:1px solid transparent;white-space:nowrap;
@@ -136,7 +136,7 @@ body.with-rail .bottom .group,body.with-rail :is(#driverTools,#airTools,#walkToo
 body.with-rail :is(.bottom .group,#driverTools,#airTools,#walkTools) button{height:35px;min-height:35px;padding:0 12px;border-radius:10px;font-size:13px}
 body.with-rail :is(#airGuide,#gearHint){bottom:138px}
 body.with-rail .board-near{bottom:142px}
-body.with-rail #talkKey{bottom:145px}
+body.with-rail:not(.swimming) #talkKey{bottom:145px}
 body.with-rail #helpStrip{bottom:91px;max-width:min(610px,calc(100vw - 504px))}
 body.with-rail #door{bottom:138px}
 @media(max-width:1200px),(pointer:coarse){
@@ -152,7 +152,7 @@ body.with-rail #door{bottom:138px}
  .mode-rail .mode-open:before{left:-3px}
  .mode-rail button svg{width:20px;height:20px}
  body.with-rail :is(.bottom,#driverTools,#airTools,#walkTools,#airGuide,#gearHint){display:none!important}
- body.with-rail :is(.board-near,#talkKey,#door){bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px));padding:8px 12px}
+ body.with-rail:not(.swimming) :is(.board-near,#talkKey,#door){bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px));padding:8px 12px}
  body.with-rail #helpStrip{display:none}
 }
 @media(max-height:540px){

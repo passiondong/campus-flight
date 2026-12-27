@@ -2,7 +2,102 @@
 
 本版基于 2026 年 12 月采集或核对的公开资料。各底图、建筑高度和设计资料的年份不同。人工复原使用公开平面、校方介绍、图片和设计说明作参照，网页中的三维几何和材质由程序绘制。原始照片、论文、第三方图纸未随包分发。项目未经四校官方认证。
 
-## 四校照片校准与游戏机位
+## 从照片到可走的校园
+
+[四校 67 组同机位对照](walkthrough.html#nus-engsign) 的左右两张均由游戏渲染。照片、校园导览和设计单位的项目介绍用于判断建筑比例、材料、楼体关系和光线。下表按机位列出主要参考，点最右一列可去原网站查看。照片年代不同，树木、店面、路牌与施工状态可能和今天有差异。照片里看不到的尺寸、楼层关系和内部活动会按游戏需要补全。
+
+[新国大漫游](kent.html) 的地图由当前游戏中的道路和建筑轮廓简化生成，按片区选点。工程四号楼的七层走廊、办公室和互动家具属于游戏创作。对照 [工学院导览](https://nus.edu.sg/oam/virtual-tour/cde/)、[文社学院无障碍路线图](https://osa.nus.edu.sg/wp-content/uploads/2025/03/250224-FASS-Access-Route-Faculty-Map.pdf)、[计算机学院场地照片](https://www.comp.nus.edu.sg/about/venues/)、[校园参访图集](https://www.sohu.com/a/589334802_121124015)和[商学院自助参观手册](https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/05/NUS-BIZ-School-Self-Guided-Walking-Tour-2025.pdf)安排楼间连接、公共区域和教室。游戏内的走线、开放范围和人物不表示现实情况。
+
+南洋理工的华裔馆参考旧南洋大学行政楼翻新前的外观。云南园附近的华裔馆和另一处中医诊所分别建模。
+
+### 肯特岗 · 31 组
+
+| 游戏画面 | 建模变化 | 参考照片与说明 |
+| --- | --- | --- |
+| [Engineering 4](walkthrough.html#nus-e4court) | 连续的折面铝板包住西端转角。楼下是深窗带和黄梁，门厅电梯可以直达七层。 | [ar43.com](https://www.ar43.com/en/projects/faculty-of-engineering-e4-nus/) |
+| [EA 工程学院](walkthrough.html#nus-faceng) | 按工程学院实拍重做两翼交会的窄窗、圆窗塔、礼堂入口和草坪前的螺旋雕塑。 | [green-ic.org](https://www.green-ic.org/contacts-and-location/) |
+| [EA 玻璃雨棚](walkthrough.html#nus-spaceframe) | 在两层错开的节点之间放入三角形支撑，穿过雨棚能看到门厅和台阶。 | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/File:NUS_Engineering,_Singapore.jpg) |
+| [E7 工程楼](walkthrough.html#nus-engseven) | 把竖向绿墙、窄窗和深色格片按立面实拍分层，入口前保留街角的人行道。 | [a61.com.sg](https://a61.com.sg/projects/nus-e7) |
+| [Techno Edge](walkthrough.html#nus-techno) | 沿工程学院一侧的林荫外廊进入食堂，橙色遮阳伞后是通往档口的天井。 | [theridge.sg](https://theridge.sg/2021/03/21/reopening-of-techno-edge/) |
+| [校务大楼](walkthrough.html#nus-university) | 旗庭和草坪后方是两侧的水平窗带，通高的中庭里能看到几道连桥。 | [edukatesg.com](https://edukatesg.com/portfolio/nus-university-hall-lee-kong-chian-wing-kent-ridge-2026-photo-guide/) |
+| [大学文化中心](walkthrough.html#nus-ucc) | 新建铜色框架和发光题名，门廊后方为玻璃中庭，可步行至礼堂舞台。 | [theridge.sg](https://theridge.sg/2018/04/09/reopening-of-the-university-cultural-centre/) |
+| [大学运动中心](walkthrough.html#nus-usfront) | 弧形红色格片沿运动馆侧面排开，主入口的木色挑檐下方留出通道。 | [news.nus.edu.sg](https://news.nus.edu.sg/new-sporting-arena-on-campus/) |
+| [SDE4 设计楼](walkthrough.html#nus-sderain) | 从草坡看向薄屋顶和外露的白色柱网。公共楼梯与工作室外的空中花园贯通。 | [news.nus.edu.sg](https://news.nus.edu.sg/nus-launches-singapores-first-new-build-net-zero-energy-building/) |
+| [SDE1 雨棚](walkthrough.html#nus-sdedrop) | 入口处的锯齿雨棚与上方的洞孔遮阳板错开，雨棚下可以穿行。 | [cpgcorp.com.sg](https://cpgcorp.com.sg/project/nus-school-of-design-and-environment-1-3/) |
+| [李棕中心](walkthrough.html#nus-riady) | 从 Town Green 草坪看悬挑圆顶。到环形天井下可以转入食堂、露台或楼上泳池。 | [dpa.com.sg](https://www.dpa.com.sg/projects/dpd-stephen-riady-centre/) |
+| [工程学院草坪](walkthrough.html#nus-engsign) | 雨树下立着红白两色的工程学院字牌。沿庭院进楼，乘电梯到游戏里的 E4 七层办公室。 | [nus.edu.sg](https://nus.edu.sg/oam/virtual-tour/cde/) |
+| [E4 内院](walkthrough.html#nus-e4ramp) | 浅色横梁、上层遮阳片和黄色廊底围成庭院，连廊从右边通往 E5。 | [ar43.com](https://www.ar43.com/en/projects/faculty-of-engineering-e4-nus/) |
+| [E2A 设计与创新中心](walkthrough.html#nus-edic) | 把入口改成一宽一窄的台阶。树池后方是高窗，窗外竖着彩色标识。 | [ar43.com](https://www.ar43.com/en/projects/engineering-design-innovation-centre/) |
+| [教育资源中心](walkthrough.html#nus-erccafe) | 从草坪对面看通长的浅色层板和红色格栅。走进玻璃门，可以去咖啡厅和楼上自习室。 | [uci.nus.edu.sg](https://uci.nus.edu.sg/campus-life/campus-services/utown/education-resource-centre/) |
+| [CREATE 研究楼](walkthrough.html#nus-skycreate) | 重新错开高层实验楼和低层翼楼，外侧的绿化露台交替伸出。 | [perkinswill.com](https://perkinswill.com/project/create-campus-for-research-excellence-and-technological-enterprise/) |
+| [Town Plaza 水庭](walkthrough.html#nus-tpwater) | 沿浅水池走过树阵和户外座位，抬头能看到跨楼的网架顶棚。 | [dpa.com.sg](https://www.dpa.com.sg/projects/createnus-utown/) |
+| [中央图书馆](walkthrough.html#nus-clfoyer) | 从 Forum 走向主入口，挑空处可以看到木构书桥，进馆后可上楼看书。 | [a61.com.sg](https://a61.com.sg/projects/aa-to-nus-central-library) |
+| [AS8 临街立面](walkthrough.html#nus-as8) | 玻璃横带在转角折回，深色顶檐挑出露台。入口下有坡道、楼梯和咖啡馆。 | [a61.com.sg](https://a61.com.sg/projects/nus-as8) |
+| [The Deck 文社食堂](walkthrough.html#nus-deck) | 沿山坡分出多层用餐区，圆厅天窗周围留出一圈座位，外侧连着 LT9。 | [chs.nus.edu.sg](https://chs.nus.edu.sg/virtual-tour) |
+| [COM1 主入口](walkthrough.html#nus-com1) | 白色题字悬在玻璃雨棚上。门里有校史展柜，往里走能到机房和窗边自习区。 | [comp.nus.edu.sg](https://www.comp.nus.edu.sg/about/venues/) |
+| [COM1 门厅](walkthrough.html#nus-cblook) | 从玻璃门看向内侧楼梯、电子屏和印有学院历史的展墙。可搭电梯上二楼，或去地下自习区。 | [nus.edu.sg](https://nus.edu.sg/oam/virtual-tour/computing/) |
+| [COM2 与教学楼连廊](walkthrough.html#nus-ccschool) | 落客区沿街种着一排棕榈。上台阶穿过门厅，从侧楼梯可以走到 COM1。 | [comp.nus.edu.sg](https://www.comp.nus.edu.sg/about/venues/) |
+| [COM3 弧形庭院](walkthrough.html#nus-com3) | 重新抬高跨越低谷的弯曲楼体。长窗下是深廊，柱间留出步道和草坪。 | [laudarchitects.com](https://www.laudarchitects.com/nus-com3-1) |
+| [COM3 与 The Terrace](walkthrough.html#nus-searoof) | 从屋顶看弧形主楼与两座采光天井的关系。沿旋转楼梯可以走到食堂。 | [news.nus.edu.sg](https://news.nus.edu.sg/not-just-for-dining-the-new-terrace-offers-common-spaces-e-sports-and-more/) |
+| [商学院一号楼](walkthrough.html#nus-mrb) | 白色斜柱横跨多层玻璃幕墙。入口台阶通向中庭，楼上的连廊通往图书馆。 | [nus.edu.sg](https://nus.edu.sg/oam/virtual-tour/business/) |
+| [韩瑞生纪念图书馆](walkthrough.html#nus-hssml) | 把街角入口、层叠窗带和上方的深色格栅分开。楼内有阅览区、自习桌和展廊。 | [nus.edu.sg](https://www.nus.edu.sg/nuslibraries/spaces/our-libraries/hon-sui-sen-memorial-library) |
+| [商学院二号楼](walkthrough.html#nus-biz2) | 顺着 Business Link 的坡度调整楼体和站台。玻璃走廊跨过车道，下方可步行通行。 | [bba.nus.edu.sg](https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/05/NUS-BIZ-School-Self-Guided-Walking-Tour-2025.pdf) |
+| [校友楼 · 汇流](walkthrough.html#nus-shrings) | 树下的雕塑沿步道排列，旁边是木座椅，上层连桥通往校友会所。 | [nus.edu.sg](https://nus.edu.sg/alumnet/alumnihouse/alumni-complex) |
+| [校友会所 · 露天泳池](walkthrough.html#nus-kgpool) | 沿泳池排布阳伞和躺椅，长窗内侧是咖啡馆。从泳道端点可以计时游泳。 | [nuss.org.sg](https://www.nuss.org.sg/our-guild-houses/kent-ridge/) |
+| [校友会所 · 网球场](walkthrough.html#nus-kgcourt) | 顺着山坡把围网球场、架空连桥、泳池和会所分层，可以沿看台走到池边。 | [nuss.org.sg](https://www.nuss.org.sg/sports-recreation/tennis/) |
+
+### 云南园校区 · 20 组
+
+| 游戏画面 | 建模变化 | 参考照片与说明 |
+| --- | --- | --- |
+| [华裔馆](walkthrough.html#ntu-heritage) | 正门重新分成两层绿瓦屋面。沿着喷泉走上石阶，穿过朱门可以进天井、登二层回廊。 | [ura.gov.sg](https://www.ura.gov.sg/conservation/find-a-building/conservation-portal/042-fnyu/) |
+| [云南园与华裔馆](walkthrough.html#ntu-portico) | 从花园回望主楼，红砖侧翼、悬挑门楼、窗格和两侧的雨树一起构成前院。外观以翻新前的照片为准。 | [ntuhistoryspeaks.wordpress.com](https://ntuhistoryspeaks.wordpress.com/chinese-heritage-centre-site3/) |
+| [镜水广场](walkthrough.html#ntu-fountain) | 椭圆池沿分成内外两圈。金属喷头上方的水柱有高低变化，落点会荡开水纹。 | [stxla.com](https://www.stxla.com/page_media/yunnan-garden-rejuvenation/) |
+| [建校纪念碑](walkthrough.html#ntu-memorial) | 石桥对正纪念碑，两侧补了低栏、湿地植物和景石。碑文字号和笔画按游戏画面简化。 | [stxla.com](https://www.stxla.com/page_media/yunnan-garden-rejuvenation/) |
+| [南洋大学牌坊](walkthrough.html#ntu-garden) | 按正面照片重新搭出绿瓦、白梁和四根门柱。穿过写有「南洋大学」的牌坊，就能沿石径前往园内。 | [stxla.com](https://www.stxla.com/page_media/yunnan-garden-rejuvenation/) |
+| [云南园上空](walkthrough.html#ntu-moongate) | 按园林设计图和航拍照调整水面、红亭、园路、纪念碑和校训坡之间的关系。 | [stxla.com](https://www.stxla.com/page_media/yunnan-garden-rejuvenation/) |
+| [中医诊所](walkthrough.html#ntu-tcm) | 南大中医诊所在生物科学学院。门口补上木色板墙、中英文门楣、玻璃门和两盆绿植。 | [ntu.edu.sg](https://www.ntu.edu.sg/tcm/contact-us) |
+| [生物科学学院](walkthrough.html#ntu-science) | 蓝玻璃连桥跨过两翼之间的入口，下方留出行人穿行的科学广场。 | [ntu.edu.sg](https://www.ntu.edu.sg/sbs/about-us/contact-us) |
+| [The Hive · 入口](walkthrough.html#ntu-uob) | 原来的 The Hive 在 2026 年改名为 UOB Innovation Hub。入口花台的三排字和弧形窗带会在黄昏亮起。 | [ntu.edu.sg](https://www.ntu.edu.sg/innovates/news-events/news/detail/a-new-home-for-big-ideas-to-thrive) |
+| [The Hive · 立面](walkthrough.html#ntu-hive) | 沿曲面展开预制板的横纹，深槽、竖缝、褐色楼梯笼和外侧种植槽各自分层。 | [heatherwick.com](https://heatherwick.com/project/learning-hub-the-hive/) |
+| [The Hive · 中庭](walkthrough.html#ntu-hivelounge) | 在 B5 学习圆桌旁坐下，再搭电梯到高层，能看到一层层弧形回廊和下垂的藤蔓。 | [cpgconsultants.com.sg](https://cpgconsultants.com.sg/blog/projects/the-hive-learning-hub-nanyang-technological-university-of-singapore/) |
+| [The Hive · 小组课](walkthrough.html#ntu-hiveclass) | 从 B4 玻璃门进入教室，找一把空椅坐下。室内参考公开课堂照片，位置和投影内容为游戏设计。 | [archinect.com](https://archinect.com/news/article/122754938/look-inside-heatherwick-studio-s-newly-opened-learning-hub-at-ntu-singapore) |
+| [实验医学楼](walkthrough.html#ntu-emb) | 玻璃外墙细分为竖向窗框，建筑顶部和连桥各自收边，树梢后面露出入口。 | [ntu.edu.sg](https://www.ntu.edu.sg/medicine/about-us/our-dual-campus) |
+| [物理与数学科学院](walkthrough.html#ntu-spms) | 弧面玻璃中庭把两侧的窗列连在一起。沿草坡走到雨棚下，可从门厅进楼。 | [virtualtours.ntu.edu.sg](https://virtualtours.ntu.edu.sg/spms/spmstour/) |
+| [研究科技广场](walkthrough.html#ntu-rtp) | 沿南洋道依次展开弧形玻璃幕墙、连廊和内院。穿过入口可到中央天井。 | [ntu.edu.sg](https://www.ntu.edu.sg/sarc/about-us/contact-us) |
+| [黄金辉传播与信息学院](walkthrough.html#ntu-wkw) | 把入口圆弧与相邻侧翼分开，深蓝色窗格外有一圈白色挑檐。校内还有彩伞庭院。 | [ntu.edu.sg](https://www.ntu.edu.sg/wkwsci/about-us/our-facilities) |
+| [陈振传讲堂](walkthrough.html#ntu-tct) | 讲堂正面由玻璃厅、白色门廊和上方的题名墙组成，走到镜池边能看见喷泉。 | [um.org](https://www.um.org/umap2018/umap-venue-guidance.pdf#page=2) |
+| [南大行政楼](walkthrough.html#ntu-registrar) | 原来的整排凹窗改成连续的蓝色幕墙，入口前保留草坡和车行环路。 | [ntu.edu.sg](https://www.ntu.edu.sg/convocation/information-for-guests) |
+| [艺术学院 · 绿坡屋顶](walkthrough.html#ntu-admroof) | 两块草坡从地面升起，弧形幕墙围住中间的水庭，沿屋顶台阶能够走到坡顶。 | [ntu.edu.sg](https://www.ntu.edu.sg/adm/research) |
+| [艺术学院 · 水庭](walkthrough.html#ntu-admbridge) | 补出扇形木阶、池边步道和横跨水面的踏石。沿弧线转弯可以走到玻璃墙前。 | [ntu.edu.sg](https://www.ntu.edu.sg/research/srgs/venue) |
+
+### 九龙湖校区 · 10 组
+
+| 游戏画面 | 建模变化 | 参考照片与说明 |
+| --- | --- | --- |
+| [九龙湖校区南大门](walkthrough.html#seu-south) | 从校外望向中央大道，能看到门楼、校徽圆铺地、花坛和远处的国旗广场依次展开。 | [sfl.seu.edu.cn](https://sfl.seu.edu.cn/_upload/article/files/5c/78/d0c6194442d9affd595ab6f00c01/13edb960-162b-40f3-ad5c-6984c7ba18d6.pdf) |
+| [校名墙](walkthrough.html#seu-seustone) | 把国旗移到大道中段的广场，校门正面保留石材分缝、金色题名和两侧门柱。 | [history.seu.edu.cn](https://history.seu.edu.cn/2022/0527/c18650a409482/page.htm) |
+| [国旗广场](walkthrough.html#seu-flag) | 旗杆回到圆形铺地中心，花坛沿两侧展开。两翼建筑的角塔带有蓝色挑檐。 | [news.seu.edu.cn](https://news.seu.edu.cn/2020/1001/c5495a348853/page.htm) |
+| [金智楼](walkthrough.html#seu-goldwisdom) | 从大道一侧能看到石材外墙、落地玻璃和蓝色角塔。穿过楼下通道可以进入内庭。 | [seuef.seu.edu.cn](https://seuef.seu.edu.cn/1005/list.htm) |
+| [至善亭](walkthrough.html#seu-zhishan) | 把占满整块台地的方楼改成四面相通的亭子。可以从台阶进去，抬头看八角穹顶。 | [history.seu.edu.cn](https://history.seu.edu.cn/2022/0527/c18650a409482/page.htm) |
+| [李文正图书馆](walkthrough.html#seu-library) | 拆开屋顶，补上两个内庭和中间的通道。南侧保留通往二层的主台阶。 | [seu.edu.cn](https://www.seu.edu.cn/2013/1203/c124a52493/page.htm) |
+| [月牙湾和草坪](walkthrough.html#seu-reflection) | 清出弧形大草坪，按现有步道重排花坛，让视线从月牙湾延伸到图书馆。 | [zwc.seu.edu.cn](https://zwc.seu.edu.cn/2013/1210/c4322a39985/page.htm) |
+| [人文社科综合楼](walkthrough.html#seu-rooftop) | 临湖玻璃厅向内退让，上层露台换成木色铺装与种植池，斜廊屋顶可以步行。 | [jbjsc.seu.edu.cn](https://jbjsc.seu.edu.cn/2026/0616/c18724a571843/page.htm) |
+| [七拱游泳馆](walkthrough.html#seu-poolfront) | 屋面交线换成浅色金属压条，抬高相邻拱间的汇水处，补上外窗和南门步道。 | [jbjsc.seu.edu.cn](https://jbjsc.seu.edu.cn/2024/0430/c44715a489537/page.htm) |
+| [九龙湖体育馆](walkthrough.html#seu-lantern) | 重排银色折板、楼梯和三组入口，窄灯柱沿广场两侧布置，中间的玻璃门可以走进。 | [seu.edu.cn](https://www.seu.edu.cn/2023/0913/c154a464380/page.htm) |
+
+### 西电南校区 · 6 组
+
+| 游戏画面 | 建模变化 | 参考照片与说明 |
+| --- | --- | --- |
+| [西电博物馆](walkthrough.html#xdu-xmuseum) | 按入口近照补上红色中英文馆名、铜色墙面和条窗。内设两层展廊，展品陈列为示意。 | [pd.xidian.edu.cn](https://pd.xidian.edu.cn/info/1104/1339.htm) |
+| [博物馆与远望谷](walkthrough.html#xdu-xbowl) | 这个角度可以看出博物馆、东侧台阶和金色碗形体育馆之间的高差。 | [jjh.xidian.edu.cn](https://jjh.xidian.edu.cn/info/1108/1014.htm) |
+| [网安大楼](walkthrough.html#xdu-cipher) | 根据校方照片补上网安天下雕塑，用两条弯曲的金属带、方块和球杆表现前后关系。 | [news.xidian.edu.cn](https://news.xidian.edu.cn/info/1014/314826.htm) |
+| [图书馆圆厅](walkthrough.html#xdu-rotunda) | 弧形落地窗背后有阅览区。走进自动门，可以在书桌前坐下，或到书架翻阅校园小品。 | [news.xidian.edu.cn](https://news.xidian.edu.cn/info/1014/32568.htm) |
+| [远望谷体育馆](walkthrough.html#xdu-invengo) | 恢复圆形广场、深色分缝和看台前的大台阶，调整训练馆与主馆的衔接。 | [jjh.xidian.edu.cn](https://jjh.xidian.edu.cn/info/1108/1014.htm) |
+| [D 楼钟塔](walkthrough.html#xdu-atrium) | 把连廊一侧的实墙换成通透的屏风。站在钟塔下，能看到光线穿过格栅的变化。 | [news.xidian.edu.cn](https://news.xidian.edu.cn/xyfm/1.htm) |
+
+## 第一辑 · 四校照片校准与游戏机位
 
 [并排对照 20 组场景](district.html)　·　[四校地图](atlas.html)　·　[人物和街头表演](STREET-ASSETS.md)
 
