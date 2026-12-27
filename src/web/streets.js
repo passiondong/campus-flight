@@ -59,7 +59,7 @@ function bridges(f){
   if(Jiuqu.matches(name)){Jiuqu.build(f,foot,pts,path);continue}
   const road=mode==='road',walk=mode==='walk',fence=!road&&!walk;
   if(road&&length>3)paths.push(path);
-  if(SeaDrive.has(pts)||BusinessSchool.cover(pts)||HonBuilding.cover(pts)||BizTwo.cover(pts)||ComputingTwo.cover(pts)||ShawHouse.cover(pts)||ArtsFour.cover(pts))continue;
+  if(SeaDrive.has(pts)||BusinessSchool.cover(pts)||HonBuilding.cover(pts)||BizTwo.cover(pts)||ComputingTwo.cover(pts)||ShawHouse.cover(pts)||ArtsFour.cover(pts)||Tahir.cover(pts)||MedLibrary.cover(pts)||Frontier.cover(pts))continue;
   if(flag===1||walk&&flag===2||fence){
    let count=Math.ceil(length/6.5),span=length/count;
    const over=flag===2,rail=flag===1,lake=road&&rail&&northLakeBridge(pts);
@@ -99,20 +99,21 @@ function bridges(f){
    for(let i=0;i<n;i++){
     let [x,z,a]=at((i+.48)*length/n,(w*.5+(D.k==='seu'&&name==='南工路'?1.961:1.16))*(i%2?1:-1));
     let key=Math.floor(x/17)+':'+Math.floor(z/17);
-    if(ComputingOne.clear(x,z)||BizLecture.beside(x,z)||BusinessSchool.clear(x,z)||HonBuilding.clear(x,z)||BizTwo.clear(x,z)||ShawHouse.clear(x,z)||KentGuild.clear(x,z)||ArtsFour.clear(x,z)||D.k==='nus'&&Math.abs(x+383.9)<12.7&&Math.abs(z+713.4)<9.88||JlhSouth.onApron(x,z)||(Math.max(Math.abs(x),Math.abs(z))>1200&&!(D.valley&&x>-570&&x<1020&&z<2090&&z>1000&&category!=='motorway_link'))||lightGrid.has(key)||motorRoad(x,z,pts,.53))continue;
+    if(ComputingOne.clear(x,z)||BizLecture.beside(x,z)||BusinessSchool.clear(x,z)||HonBuilding.clear(x,z)||BizTwo.clear(x,z)||ShawHouse.clear(x,z)||KentGuild.clear(x,z)||ArtsFour.clear(x,z)||MedLibrary.clear(x,z)||Tahir.clear(x,z)||Frontier.clear(x,z)||D.k==='nus'&&Math.abs(x+383.9)<12.7&&Math.abs(z+713.4)<9.88||JlhSouth.onApron(x,z)||(Math.max(Math.abs(x),Math.abs(z))>1200&&!(D.valley&&x>-570&&x<1020&&z<2090&&z>1000&&category!=='motorway_link'))||lightGrid.has(key)||motorRoad(x,z,pts,.53))continue;
     lightGrid.add(key);mark(f,x,z,a,'street');queueStreetSign(x,z,a,name)
    }
   }
  }
  for(let [j,[t,x,z,name]] of D.markers.entries()){
   if(t!=='bus'&&t!=='cross')continue;
+  if(D.k==='nus'&&j===208&&t==='cross')continue;
   let best=24,angle=0,ox=0,oz=0;
   for(let path of paths)for(let p of path.out){
    let u=clamp((x-p.x)*p.c+(z-p.z)*p.s,0,p.l),dx=p.x+u*p.c-x,dz=p.z+u*p.s-z,d=Math.hypot(dx,dz);
    if(d<best){best=d;angle=-Math.atan2(p.s,p.c);ox=dx;oz=dz}
   }
   if(t==='bus'){
-   if(D.k==='nus'&&(j===80||j===85))continue;
+   if(D.k==='nus'&&(j===80||j===85||j===31))continue;
    // AS8 includes a continuous glass shelter on the mapped CLB stop.
    if(D.k==='nus'&&Math.abs(x+366.7)<.14&&Math.abs(z-190.7)<.14)continue;
    if(D.k==='nus'&&Math.abs(x+54.4)<.2&&Math.abs(z-340.6)<.2){x+=2.45;z-=1.12}

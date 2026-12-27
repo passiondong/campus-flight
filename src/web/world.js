@@ -82,6 +82,7 @@ function paint(img){
  if(D.k==='xdu'){residentialPaths(c);labsPaving(c)}
  if(D.k==='seu'){lanCourt(c);researchGround(c);institutePaving(c);lessonGround(c)}
  if(D.k==='ntu')WestHill.tiled(c);
+ if(D.k==='nus')FrontierLawn.ground(c);
  ambientGround(c);
  groundTex=texture(c);groundTex.anisotropy=8;
 }
@@ -222,7 +223,7 @@ function surroundings(){
 function makeWorld(img){
  resetContact();setupTiles();treeParts=[];seasonNodes=[];targets=[];directTargets=[];dial=null;seed=12345;tropic=['ntu','nus'].includes(D.k);
  world=new T.Group();scene.add(world);
- GardenLamps.reset();Nantah.prepare(D);AdmCourt.prepare(D);JiulongAxis.prepare(D);TownGreen.level(D);Riady.level(D);CreateCampus.level(D);KentGallery.level(D);ArtsForum.level(D);DeckHouse.prepare(D);ComputingOne.prepare(D);ComputingTwo.prepare(D);BusinessSchool.prepare(D);HonBuilding.prepare(D);BizTwo.prepare(D);ShawHouse.prepare(D);KentGuild.prepare(D);ArtsFour.prepare(D);DesignFour.level(D);DesignCourt.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
+ GardenLamps.reset();Nantah.prepare(D);AdmCourt.prepare(D);JiulongAxis.prepare(D);TownGreen.level(D);Riady.level(D);CreateCampus.level(D);KentGallery.level(D);ArtsForum.level(D);DeckHouse.prepare(D);ComputingOne.prepare(D);ComputingTwo.prepare(D);BusinessSchool.prepare(D);HonBuilding.prepare(D);BizTwo.prepare(D);ShawHouse.prepare(D);KentGuild.prepare(D);ArtsFour.prepare(D);MedLibrary.prepare(D);Tahir.prepare(D);Frontier.prepare(D);DesignFour.level(D);DesignCourt.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();RainTree.finish();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
 }
 function destroyWorld(){
  clearShelter();CampusLight.dispose();

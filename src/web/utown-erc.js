@@ -1023,5 +1023,5 @@ const EducationCentre=(()=>{
   frontage(t,r);coffeeshop(r);readers(r);upper(r);courtyard(t,r);woodDeck(t,r);west(t,r);exhibits(t,r);
   r.finish()
  }
- return {auditorium,erc,trees,trim,garden,Atrium,glazing,arc,rail,plate,steps,line,cup,laptop}
+ return {auditorium,erc,trees,trim,garden,Atrium,glazing,edges,arc,rail,plate,steps,line,cup,laptop}
 })();

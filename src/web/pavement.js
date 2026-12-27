@@ -112,7 +112,7 @@ function roadSurface(){
   }
  }
  for(let [mode,w,ps,flag,name,category] of D.roads){
-  if(SeaDrive.has(ps)||BusinessSchool.cover(ps)||HonBuilding.cover(ps)||BizTwo.cover(ps)||ComputingTwo.cover(ps)||ShawHouse.cover(ps)||ArtsFour.cover(ps)||BusinessSchool.forecourt(ps)||(D.k==='xdu'&&ps===D.roads[267]?.[2])||JlhSouth.forecourt(ps)||NanyangLake.has(ps)||!['road','walk'].includes(mode)||flag===1||ps.length<2)continue;
+  if(SeaDrive.has(ps)||BusinessSchool.cover(ps)||HonBuilding.cover(ps)||BizTwo.cover(ps)||ComputingTwo.cover(ps)||ShawHouse.cover(ps)||ArtsFour.cover(ps)||MedLibrary.cover(ps)||Tahir.cover(ps)||Frontier.cover(ps)||BusinessSchool.forecourt(ps)||(D.k==='xdu'&&ps===D.roads[267]?.[2])||JlhSouth.forecourt(ps)||NanyangLake.has(ps)||!['road','walk'].includes(mode)||flag===1||ps.length<2)continue;
   let path=segments(ps);
   if(!path.out.length||path.length<3&&!HeritageTrail.onPath(ps))continue;
   let street=mode==='road';

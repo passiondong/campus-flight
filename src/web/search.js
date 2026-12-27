@@ -29,6 +29,201 @@ function searchIndex(k){
  };
  const code=schools[k],data=maps[k];
  if(k==='nus')for(const [walk,...alias]of [
+  ["shelfback","食堂","C4","步行","返程","午餐"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["tahirback","返程","经食堂","MD1","18301","导航"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["tahirwalk","Tahir","医学院","站台","MD1","路线","导航","18301"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lt28road","120","LT28","LowerKentRidgeRoad","车道","科学大道","路口"],
+  ["lectwalk","去讲堂","上课","导航","蓝柱","连廊","步行"],
+  ["lectback","去车站","站台","返程","LT27"],
+  ["shelfwalk","书架","导航","步行","MSL","LT29","去图书馆"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lt27","LimSengTjoe","LectureTheatre27","LT27","外墙","理学院","书店"],
+  ["lt27up","LT27","楼梯","门厅","上台阶"],
+  ["lt27back","玻璃门","高区","入口"],
+  ["lt27rear","后排","扇形","前排","讲台"],
+  ["lt27view","听课","630","seats","投影","入座"],
+  ["lt27curve","浅木","绿椅","台阶","弧顶"],
+  ["lt27front","前排阶梯","折叠桌"],
+  ["lt27pod","讲台","演讲台","投影仪"],
+  ["lt27talk","投影","座谈会","幻灯片"],
+  ["lt27seat","圆桌","嘉宾入座","沙发"],
+  ["lt27entry","Foyer","前门","投影入口"],
+  ["foswalk","黄色顶棚","导览","18301"],
+  ["fosbanner","入口","FOYER","FACULTYOFSCIENCE"],
+  ["fosmeet","休息区","门厅","长桌","LT28"],
+  ["fostable","休息","长桌","自习"],
+  ["foslink","走廊","风扇","栏杆","食堂"],
+  ["foscan","楼梯","食堂","出口","LT27"],
+  ["foslib","MSL","图书馆","通道"],
+  ["foscross","MSL","落客区","过街","人行横道"],
+  ["lt28","LectureTheatre28","入口","讲堂"],
+  ["lt28rear","阶梯教室","300","后排"],
+  ["lt28view","讲堂","听课","入座","演示"],
+  ["lt28talk","上课","讲台","幻灯片"],
+  ["lt29","LT29","教室","入口","LectureTheatre29"],
+  ["lt29rear","230","seats","后排"],
+  ["lt29view","阶梯教室","入座","过道"],
+  ["lt29talk","演示厅","讲台","投影"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["s16hybrid","S160306","Hybrid","白板","拼桌","理学院"],
+  ["s16pod","拼桌","分组","自习","桌边"],
+  ["s16solo","S160307","绿椅","独立课桌","三层"],
+  ["s16lab","S160598","Seminar","窗帘","分组","蓝椅","5F","五楼"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["lt27stop","巴士","18301","Science","Drive","LowerKentRidgeRoad","BusStop","候车亭"],
+  ["lt27wait","候车","等车","公交车站"],
+  ["sciword","Science","Faculty","草坪","心形","橘心","理学院"],
+  ["s16loop","ScienceDrive1","Carpark10","10号","停车场"],
+  ["s16","S16","Science","Faculty","of","Science","理学院","LT31","统计","数学","科学讲堂"],
+  ["s16porch","DropOff","ScienceAuditorium","红砖","落客","车道"],
+  ["s16door","门厅","Faculty","入口"],
+  ["s16lift","L1","Lift","Level1","一楼","三楼","五楼","九楼","电梯"],
+  ["s16stairs","楼梯","Stairs","S16-02","C4"],
+  ["s16link","二楼","TheFrontier","过街","走廊","雨棚"],
+  ["s16food","ScienceCanteen","C4","走廊","往食堂"],
+  ["s16ramp","AccessibleRoute","Ramp","坡道","LT27","TheFrontier","MD1","近路"],
+  ["s16turn","折返","坡道","有盖","通道"],
+  ["s16east","食堂","东门","走廊"],
+  ["s16blue","理学院","五楼","5F","Dean","Faculty"],
+  ["s16nine","九楼","Lobby","Reception","9F","波纹"],
+  ["s16desk","Faculty","of","Science","九楼","接待台"],
+  ["s16meet","S16-09-04","S160904","MeetingRoom","会议室","九层"],
+  ["s16table","会议桌","入座","会议厅"],
+  ["lt31","Auditorium","LectureTheatre31","S16-03","LT31","3楼","三层"],
+  ["lt31blue","阶梯教室","蓝椅","前排"],
+  ["lt31view","入座","LectureTheatre31","第六排","看投影"],
+  ["lt31rear","后排","讲堂","阶梯","科学"],
+  ["lt31talk","投影","开讲","讲台","科学讲堂"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["frontier","ScienceCanteen","C4","Frontier","理科","食阁","露台","餐厅"],
+  ["frarcade","外廊","主入口","草坪","MD1"],
+  ["frgreen","FrontierGreen","草坪","教学绿地","学术绿地"],
+  ["frfood","食堂","档口","菜单","美食"],
+  ["frjuice","鲜榨果汁","水果","Fruit","Juice"],
+  ["frchicken","鸡饭","白切鸡","海南","烧鸡","点餐"],
+  ["frmeal","食堂","午饭","用餐","就餐"],
+  ["frtray","还餐具","餐盘","回收","TrayReturn"],
+  ["frtables","主厅","大厅","聚餐","吃饭"],
+  ["frcool","空调餐厅","空调食堂","Aircon"],
+  ["frrice","台湾饭","卤肉饭","台式饭"],
+  ["frseat","靠窗","午餐","空调","小桌"],
+  ["frlift","理学院食堂","电梯","一楼","Lift"],
+  ["frsky","天窗","庭院","采光井"],
+  ["frstair","楼梯","二楼连廊"],
+  ["frloft","上层","回廊","天井","绿植"],
+  ["frmpr","C40201","MPR","多功能厅","多功能室","Multipurpose"],
+  ["frhall","开放日","活动厅"],
+  ["frclub","PitStopScience","休息室","入口"],
+  ["frpit","PitStop","PitStopScience","理学院休息区","圆亭","木条"],
+  ["frsun","黄色座椅","沙发","休息"],
+  ["frpairs","小游戏","翻翻看","翻牌","记忆","配对"],
+  ["frstudy","学习区","study","cluster","电脑","自习"],
+  ["frlock","储物柜","二楼","连廊"],
+  ["frgarden","平台","屋顶","草坡","花园","观景"],
+  ["frbridge","桥上看食堂","绿桥","露台","Bridge"],
+  ["frspan","高架","绿廊","连桥","有盖步道"],
+  ["frbranch","横廊","MD7","枝廊"],
+  ["frsteps","MD4","台阶","草坪"],
+  ["frbelow","桥下","垂藤","近景"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["md1","TahirFoundationBuilding","MD1","翁俊民","科学通道","门廊","医学院","大台阶"],
+  ["mdfront","铜色幕墙","竖向遮阳板","ScienceDrive2","塔楼","门前广场"],
+  ["mdporch","悬挑雨棚","落客区","横向百叶","楼梯入口"],
+  ["md1door","平层","入口","进楼","电梯方向","门厅"],
+  ["md1entry","自动门","电梯间通道","大厅","楼内"],
+  ["md1seat","等候椅","等候区","红色","坐下"],
+  ["mdlift","电梯","医学院","垂直交通","讲堂","三楼"],
+  ["mdstep","大楼梯","阶梯入口","二楼"],
+  ["mdsecond","二层露台","俯瞰","二楼楼梯"],
+  ["mdlink","2F","雨棚","玻璃长廊","MD2","连接"],
+  ["mdup","三楼步梯","手扶","楼梯板","走到LT37"],
+  ["mdlanding","LT37方向","三楼","电梯外","楼梯上方"],
+  ["mdwing","LearningWing","KwanImThongHoodChoTemple","教学区","观音堂","LT37方向"],
+  ["mdhex","红地毯","六边形","黄","红橙","讲堂入口"],
+  ["lt37","LectureTheatre37","LT37","350座","医学院","大讲堂","红座椅"],
+  ["lt37view","坐下","听课","观众席","G排","讲堂中间"],
+  ["lt37rear","后排","放映","白板","俯瞰"],
+  ["lt37stage","讲台","木饰面","麦克风","投影","讲堂音响"],
+  ["lt37talk","投影仪","讲台视角","图片导览","切幻灯片"],
+  ["s9look","WetScienceBuilding","S9","湿实验楼","湿科学大楼","图解","玻璃幕墙","草坪"],
+  ["s9corner","S9","白色边框","百叶","玻璃","蓝色","立面"],
+  ["s9porch","S9","玻璃盒子","底层","通廊"],
+  ["s9pass","MD1","MD4","S9","雨棚","上坡","车道","弯道"],
+  ["md4a","MD4A","MD4","端墙","百叶","遮阳板"],
+  ["md4pair","MD4","窗带","医学院","玻璃幕墙"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
+  ["msl","MSL","Medicine+Science","MedicineScienceLibrary","医学图书馆","科学图书馆","弧形幕墙","正门","地标"],
+  ["mscross","MSL","入口","斑马线","MedicalDrive","过街"],
+  ["msgate","MSL","主入口","MainEntrance","自动门","MedicineScience"],
+  ["msrear","LT29","MSL","后门","落客点","盲道","车道","Dropoff"],
+  ["msback","MSL","EntranceII","旋梯","入口","雨棚","LT29"],
+  ["mswhite","MSL","螺旋楼梯","Atrium","SpiralStaircase","中庭","白色楼梯"],
+  ["mscafe","MSL","GoodDayCafe","GoodDay","咖啡厅","咖啡店","咖啡","点餐"],
+  ["msboard","MSL","LED","数字展厅","展览","电子屏","入口"],
+  ["mslab","MSL","DigitalScholarshipLab","数字实验室","工作站"],
+  ["msreturn","MSL","还书","Bookdrop","归还","图书"],
+  ["mslift","MSL","电梯","PL1","Lift","升降机"],
+  ["msdesk","MSL","图书馆助理","LibraryDesk","咨询台","数字前台","借阅"],
+  ["msstacks","MSL","书架","书库","书丛","RBR","Collections","借书","藏书区"],
+  ["mscheck","MSL","自助借书","自助借还","SelfCheck","机器","借阅"],
+  ["msreading","MSL","藏书区","读书","靠窗","书桌"],
+  ["mspods","MSL","隔板","24h","24小时","Olive","Pods","自习座位","自修室"],
+  ["msrecord","MSL","RecordingRoom","录播间","绿幕","摄影棚","录音室","录影"],
+  ["msedit","MSL","PostEditing","剪辑室","音频制作","视频剪辑"],
+  ["msquiet","MSL","QuietZone","安静区","阅读","校园小记"],
+  ["msblue","MSL","蓝色隔板","阅览","阅读区","自习区","StudyCarrel"],
+  ["msglass","MSL","自修","阅读区","窗户","玻璃窗","景观"],
+  ["mscascade","MSL","TheCascade","Cascade","阶梯","大台阶","橙色","看台"],
+  ["msroom3","MSL","DiscussionRoom","小组讨论","讨论间","研讨室"],
+  ["msgroup","MSL","GroupStudy","小组学习","共学","长桌"],
+  ["mstop","MSL","天窗","Cascade","平台","挑空","TheCascade"],
+  ["mslounge","MSL","研讨区","休息室","StudyLounge","红色单椅"],
+  ["msroom4","MSL","DiscussionRoom1","讨论间1","讨论室","小组会议","研讨间"],
+  ["mshall4","MSL","讨论区","研讨间","玻璃门","走廊"]
+ ]){
+  const [name,x,z]=WalkIn.points[k][walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
+ }
+ if(k==='nus')for(const [walk,...alias]of [
   ["cbcerebro","COM1","二楼","02-05","课室","Cerebro"],
   ["cbround","COM1","二楼","02-05","圆背椅","讲台"],
   ["cbclass","COM1","02-06","大屏幕","Seminar","Room","1","研讨课"],

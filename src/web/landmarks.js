@@ -128,7 +128,20 @@ function specialBuildings(b,site){
   case 1150078058:return true; // Glass porte-cochere built with COM1.
   case -15780831:seaLab(site(-.431));return true;
   case 1060426986:e7(site(-.456));return true;
-  case 141912739:md1(site(.351));return true;
+  case 141913116:return MedLibrary.build(site(MedLibrary.A));
+  case 1203132426:return true; // Library driveway and overhead reading rooms.
+  case 1151101075:case 1186359925:case 1207742839:case 141910524:return true; // C4 link roofs and the LT27 access ramp.
+  case 141907703:return ScienceWay.build(site(LimTjoe.A)); // Covered walkway from C4 to LT27.
+  case 141907104:return SciencePair.build(site(LimTjoe.A),SciencePair.hall28);
+  case 141907010:return SciencePair.build(site(LimTjoe.A),SciencePair.hall29);
+  case 141907258:return LimTjoe.build(site(LimTjoe.A));
+  case 141906506:return ScienceSixteen.build(site(Frontier.A));
+  case 141910213:return Frontier.build(site(Frontier.A));
+  case 874067395:case 1086101788:return true; // The Frontier roof and the landscaped bridge.
+  case 141912739:return Tahir.build(site(Tahir.A));
+  case 141906130:return WetSciences.build(site(Tahir.A));
+  case 141910523:case 141910559:return MedicalFour.build(site(Tahir.A),b.id===141910523);
+  case 1086101786:return true; // Suspended crossing on Science Drive 2, modeled with S9.
   case 141912974:md6(site(-1.214));return true;
   case -22059478:DesignCourt.first(site(.343));return true;
   case 140079084:DesignCourt.third(site(1.1284));return true;

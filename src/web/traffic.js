@@ -39,6 +39,7 @@ function parkedCars(data){
   garageRows.push(row.detail);rows.push(row)
  }
  if(D.k==='seu')jiaoParking(rows);
+ if(D.k==='nus')ScienceArrival.parking(rows);
  const painted=lines.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),false,false);
  if(painted)partition(painted,435,378);
  if(!rows.length)return;

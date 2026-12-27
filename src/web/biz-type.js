@@ -11,6 +11,8 @@ const BizType=(()=>{
   };
   function hole(points){let p=new T.Path();path(p,points);shape.holes.push(p)}
   function trace(w,p){path(shape,p);return {w,shape}}
+  if(ch==='J')return trace(.561,[[0,.344],[.193,.344],[.193,.096,.357,.077,.357,.302],[.357,1],[.556,1],[.556,.311],[.556,-.118,0,-.118,0,.344]]);
+  if(ch==='7')return trace(.581,[[0,.818],[0,1],[.565,1],[.565,.843],[.296,.003],[.083,.003],[.363,.818]]);
   if(ch==='P'){
    hole([[.188,.519],[.299,.52],[.508,.526,.508,.834,.291,.834],[.188,.834]]);
    return trace(.643,[[0,0],[0,1],[.309,1],[.742,.999,.748,.364,.374,.346],[.192,.342],[.192,0]])
@@ -58,13 +60,13 @@ const BizType=(()=>{
       const u=ox+(shift+p.getX(i))*width/full,d=.014+p.getZ(i)*h;
       return s.v(x+c*u-sn*d,y+oy+p.getY(i)*h,z+sn*u+c*d)
      }
-     for(let i=0;i<p.count;i+=3)front.tri(v(i),v(i+1),v(i+2),navy==='silver'?(n.getZ(i)>.494?0x939897:0x454945):navy==='orange'?(n.getZ(i)>.464?0xc64b26:0x772513):navy==='brass'?(n.getZ(i)>.484?0xb6a67e:0x685632):navy?(n.getZ(i)>.494?0x214473:0x141b2b):n.getZ(i)>.494?0xfffefa:n.getZ(i)>.022?0x939392:0x454849);
+     for(let i=0;i<p.count;i+=3)front.tri(v(i),v(i+1),v(i+2),navy==='charcoal'?(n.getZ(i)>.41?0x29282c:0x161419):navy==='silver'?(n.getZ(i)>.494?0x939897:0x454945):navy==='orange'?(n.getZ(i)>.464?0xc64b26:0x772513):navy==='brass'?(n.getZ(i)>.484?0xb6a67e:0x685632):navy?(n.getZ(i)>.494?0x214473:0x141b2b):n.getZ(i)>.494?0xfffefa:n.getZ(i)>.022?0x939392:0x454849);
      geo.dispose()
     }
     shift+=g.w+.076
    }
   }
-  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.261,metalness:.278,emissive:navy==='silver'?0x212526:navy==='orange'?0x571502:navy==='brass'?0x332514:navy?0x0b1425:0x383b3c,envMapIntensity:.721});
+  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.261,metalness:.278,emissive:navy==='charcoal'?0x090808:navy==='silver'?0x212526:navy==='orange'?0x571502:navy==='brass'?0x332514:navy?0x0b1425:0x383b3c,envMapIntensity:.721});
   front.build(m,true,true).name=label
  }
  return {raised}

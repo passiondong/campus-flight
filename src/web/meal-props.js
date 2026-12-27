@@ -156,6 +156,7 @@ const MealProps={
  // Sample the rig in a seated pose once for the background tables. Nearby
  // diners have a proper skeleton and can talk to the visitor.
  diners(room){
+  if(room.frontier)return SeatedCast.add(room);
   this.casts??=new Map();
   const sampling=new WeakMap();
   for(let f=0;f<2;f++){
@@ -168,7 +169,7 @@ const MealProps={
     const parts=[];
     a.body.traverseVisible(o=>{
      if(!o.isMesh||!o.geometry.index||o===a.gear||o===a.teeth)return;
-     const g=ActorDetail.reduce(o.geometry,o.isSkinnedMesh?.027:.009),pos=g.attributes.position,uv=g.attributes.uv;
+     const g=ActorDetail.reduce(o.geometry,o.isSkinnedMesh?.027:.009,this.cafeCache??=new WeakMap()),pos=g.attributes.position,uv=g.attributes.uv;
      const image=o.material.map?.image;
      const tag=Expressions.kind(o.material);
      if(['brow','lash'].includes(tag)||o.material.transparent)return;
@@ -216,7 +217,7 @@ const MealProps={
    fabric.customProgramCacheKey=()=>'meiyuan_tables_v2';
    const group=new T.InstancedMesh(this.casts.get(f),fabric,places.length);
    for(let i=0;i<places.length;i++){
-    const [x,y,z,sign,n]=places[i],m=new T.Matrix4().makeRotationY((sign>0?PI:0)+.061*Math.cos(i*2.839));
+    const [x,y,z,sign,n,a]=places[i],m=new T.Matrix4().makeRotationY((a??(sign>0?PI:0))+.061*Math.cos(i*2.839));
     group.setMatrixAt(i,m.setPosition(x,y,z));group.setColorAt(i,new T.Color([0xe49c80,0x729a95,0x6c9be6,0xb0aea6,0xc86775,0xf3ebd6][i%6]))
    }
    group.name='餐厅 · 同学';group.computeBoundingSphere();group.userData.live=true;

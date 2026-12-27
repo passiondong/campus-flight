@@ -8,6 +8,8 @@ const EngineSection=(()=>{
  const bounds=[-30.287,38.152,4.863,18.568];
  function establish(s){baseY=s.base}
  function ground(x,z,eye){
+  if(D.k==='nus'&&ScienceSixteen.cutAt(x,z))return ScienceSixteen.Y-.28;
+  if(D.k==='nus'&&Tahir.cutAt(x,z))return Tahir.Y-.26;
   const h=height(x,z);
   if(D.k==='nus'&&eye<19.198&&Math.abs(x+181.1)<74&&Math.abs(z-337.2)<74){
    const [u,v]=ComputingOne.point(x,z);
@@ -21,6 +23,8 @@ const EngineSection=(()=>{
  // Preserve existing normals and UVs where a triangle intersects an edge.
  function cut(g){
   if(D.k!=='nus')return;
+  subtract(g,ScienceSixteen.uv,ScienceSixteen.cut,ScienceSixteen.X,ScienceSixteen.Z);
+  for(const r of Tahir.baseCuts)subtract(g,Tahir.uv,r,Tahir.X,Tahir.Z);
   subtract(g,E4Block.loc,bounds,-376.5,-65.7);
   for(const r of ComputingBasement.rects)subtract(g,ComputingOne.point,r,-181.1,337.2)
  }

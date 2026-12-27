@@ -8,9 +8,9 @@ const all=areas.flatMap(a=>a[3]);
 // same building and floor, so no single pin implies a precise doorway.
 const pins={
  engineering:[-457,-147],computing:[-70,314],utown:[-250,-783],
- library:[-308,164],biz:[-53,607],alumni:[-329,560],design:[-671,77],central:[138,-129]
+ library:[-308,164],biz:[-53,607],alumni:[-329,560],design:[-671,77],central:[138,-129],medicine:[661,291],science:[511,43]
 };
-const guided=new Set('cdetour engsign ccschool librarywalk e4return lunchwalk bookwalk comwalk comreturn bizwalk bizreturn ccwalk ccback'.split(' '));
+const guided=new Set('cdetour engsign ccschool librarywalk e4return lunchwalk bookwalk comwalk comreturn bizwalk bizreturn ccwalk ccback lectwalk lectback shelfwalk shelfback tahirwalk tahirback'.split(' '));
 const number=i=>String(i+1).padStart(2,'0');
 const glyph=id=>'<svg class="glyph" aria-hidden="true"><use href="#'+id+'"/></svg>';
 let area,group,choice,shareTimer,pressed=-1;
@@ -139,7 +139,7 @@ function mount(){
   const pin=make('button',get('pins')),button=make('button',get('regions'));
   pin.className='pin';
   const [x,z]=pins[id];
-  pin.style.left=((x+883)/1390*100)+'%';pin.style.top=((z+1010)/1880*100)+'%';
+  pin.style.left=((x+883)/1760*100)+'%';pin.style.top=((z+1010)/1880*100)+'%';
   for(const el of [pin,button]){
    el.type='button';el.dataset.region=id;el.setAttribute('aria-label',title);
    make('span',el,number(i));

@@ -44,7 +44,7 @@ aside{min-width:0;align-self:start}
 .mapHead,.index,.sectionHead #english{color:var(--muted)}
 .mapHead{border-top:1px solid var(--line);letter-spacing:.06em}
 .mapToggle{display:none}
-#drawing{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;border:1px solid #345650;background:#132627;aspect-ratio:139/188}
+#drawing{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;border:1px solid #345650;background:#132627;aspect-ratio:176/188}
 .inset,#pins{position:absolute;inset:0;width:100%;height:100%}
 .inset{fill-rule:evenodd}.grounds{fill:#1a3332}.campus{fill:#193837;stroke:#4f7770;stroke-width:3;stroke-dasharray:10 12}
 .field{fill:#24483d}.water{fill:#235261}.halls{fill:#37605a}

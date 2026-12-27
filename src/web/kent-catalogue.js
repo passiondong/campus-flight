@@ -49,5 +49,35 @@ const KentCatalogue=[
  ["central","校园中心","Campus Life",[
   ["usfront","大学运动中心","沿弧形的红色格片绕到大门，经过木色挑檐下的开放走廊。","usfront usarc usc"],
   ["university","行政楼与学生中心","站在旗庭看行政楼和李光前翼楼，或去尤索夫伊沙楼的下层入口。","university hall chian yusof yih"]
+ ]],
+ ["medicine","医学院与食堂","Medicine & The Frontier",[
+  ["msl","图书馆两侧入口","从 Medical Drive 的斑马线看弧形幕墙，沿中庭穿到 LT29 一侧的雨棚和落客区。","msl mscross msgate msback msrear"],
+  ["mswhite","白色旋梯与一楼咖啡店","在 Good Day Café 选一份轻食，经过展墙和实验室，绕白色旋梯或坐 PL1 电梯上楼。","mswhite mscafe msboard mslab msreturn mslift"],
+  ["msstacks","馆藏与安静自习区","在二楼的绿色书架旁借一本校园小记，带去三楼安静区读，或去弧窗前坐坐。","msstacks msdesk mscheck msreading mspods msrecord msedit msquiet msblue msglass"],
+  ["mscascade","The Cascade 与讨论室","从三楼沿木阶坐席走上四楼，回头看天窗和挑空，再去找玻璃讨论室。","mscascade msroom3 msgroup mstop mslounge msroom4 mshall4"],
+  ["shelfwalk","步行 · 在食堂和图书馆之间","从食堂下楼，经过 LT27 与 LT29，从斑马线到图书馆门口，再沿盲道走到中庭。也可以从中庭出发找午餐。","shelfwalk shelfback"],
+  ["tahirwalk","步行 · 从巴士站到 MD1","沿 Science 草坪上坡，经过折返坡道，穿过一排档口到露台，再沿雨棚到 MD1 门厅。","tahirwalk tahirback"],
+  ["md1","MD1 · 从街角看塔楼","从食堂方向走过落客区，抬头看铜色竖片和横向百叶。沿楼梯左侧的平层通道进入门厅。","md1 mdfront mdporch mdstep md1door md1entry md1seat mdlift"],
+  ["mdwing","MD1 · 教学翼","从二楼连廊走到楼梯，或在一楼乘电梯到三楼，沿蓝色路牌找到红色地毯和六角装饰墙。","mdwing mdsecond mdlink mdup mdlanding mdhex"],
+  ["lt37","LT37 · 坐进大讲堂","沿过道选一排入座，或走到讲台放映三页校园导览。点击「走进这一页」就能跳到画面中的地点。","lt37 lt37view lt37rear lt37stage lt37talk"],
+  ["s9look","S9 与科学二道","在草坪上看 S9 转角的白色框架，穿过柱廊，再到医学院看两栋低楼的遮阳百叶。","s9look s9corner s9porch s9pass md4a md4pair"],
+  ["frontier","The Frontier · 露台与草坡","从草坪看敞开的屋檐和垂藤，穿过排柱，在有风扇的用餐区找张空桌。","frontier frarcade frgreen frtables"],
+  ["frchicken","15 个档口的午餐","沿着一楼的招牌选一份主食，到桌边坐下用餐，最后把餐盘送到回收台。","frchicken frjuice frfood frmeal frtray"],
+  ["frcool","空调餐区与多功能厅","到玻璃厅点一份台式饭，在窗边坐坐。楼上的 C4-02-01 也可以进去看看。","frcool frrice frseat frmpr frhall"],
+  ["frpit","PitStop · 天井与圆亭","从果汁档旁的升降梯到二楼，穿过木格栅，在黄色沙发旁玩一局校园配对。","frpit frsky frstair frlift frloft frclub frsun frpairs frstudy frlock"],
+  ["frbridge","从食堂到 MD4 的绿桥","由屋顶花园走上连桥，在岔路看向 MD7，或顺着另一边的楼梯下到 MD4。","frbridge frgarden frspan frbranch frsteps frbelow"]
+ ]],
+ ["science","理学院与讲堂","Faculty of Science",[
+  ["sciword","站台、草坪与 Science 白字","从 18301 站台出发，沿草坪走向红砖铺地和 S16 的弧形外墙。","sciword lt27stop lt27wait s16loop"],
+  ["s16","S16 · 从落客区到食堂","沿一楼白柱进门，抬头看立体字牌。可以爬楼梯去二楼，或沿有盖步道和两段折返坡道到 C4。","s16 s16porch s16door s16lift s16stairs s16link s16food s16ramp s16turn s16east"],
+  ["s16nine","S16 · 九楼与会议室","坐电梯到九楼，穿过磨砂曲线玻璃门。经过前台后，在会议桌旁坐下。","s16nine s16desk s16meet s16table"],
+  ["s16hybrid","三间不同的理科教室","从三楼能拼成小组的桌椅走到绿椅教室，再坐电梯到五楼，在蓝墙旁找六角桌。","s16hybrid s16pod s16solo s16blue s16lab"],
+  ["lt31","LT31 · 200 个蓝色座位","从三楼电梯厅走进 LT31，选个靠过道的位置。也可以走到讲台，放映三页校园导览。","lt31 lt31blue lt31view lt31rear lt31talk"],
+  ["fosbanner","从车站穿过理学院门厅","沿蓝柱黄顶的走道进门，到长桌边坐坐。前往图书馆可以从 LT29 侧面过街，去食堂则从彩柱走廊另一端上楼。","fosbanner foswalk fosmeet fostable foslink foscan foslib foscross"],
+  ["lectwalk","步行 · 从车站走进 LT27","从 18301 站台出发，穿过有蓝色圆柱的走道和理学院门厅，经银幕右侧走上讲台。","lectwalk lectback"],
+  ["lt27","LT27 · 楼梯与两处入口","从书店旁的室外楼梯绕到最后一排，或从理学院门厅进场，从前排看向弧形座席。","lt27 lt27up lt27back lt27rear lt27entry"],
+  ["lt27view","LT27 · 630 席的扇形讲堂","在浅木座椅旁入座，看两台投影机和弧形顶棚。走到讲台可切换幻灯片，或坐到嘉宾席。","lt27view lt27curve lt27front lt27pod lt27talk lt27seat"],
+  ["lt28","LT28 · 三组阶梯座席","从门厅左侧进入，沿过道走到后排，转身看向讲台。300 个座位的排布为推测复原。","lt28 lt28rear lt28view lt28talk lt28road"],
+  ["lt29","LT29 · 靠图书馆的讲堂","沿中间过道走到投影前，再走上讲台。230 个座位的排布和色彩为推测复原。","lt29 lt29rear lt29view lt29talk"]
  ]]
 ];

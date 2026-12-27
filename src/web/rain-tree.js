@@ -25,8 +25,28 @@ const RainTree=(()=>{
   }
   c.putImageData(im,0,0);return texture(c,true)
  }
+ // Keep each tree's growth seed independent. Shared geometry, bark and
+ // materials avoid one draw and one new texture per planting bed.
+ let grove=null;
+ function batches(){return {wood:new Batch(),twigs:new Batch(),branches:new Batch(),live:[]}}
+ function finish(){
+  if(!grove)return;
+  const batch=grove;grove=null;
+  publish(batch,true)
+ }
+ function distant(){
+  // At walking height a leaf cluster here is only a few pixels across.
+  // Match the projected area and vertical tint of the two-lobed crown.
+  const g=new T.OctahedronGeometry(1,0),p=g.attributes.position,c=[];
+  for(let i=0;i<p.count;i++){
+   const k=.753+.264*p.getY(i);c.push(k,k,k);
+   p.setXYZ(i,p.getX(i)*1.168,p.getY(i)*.912+.071,p.getZ(i)*1.166)
+  }
+  g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g
+ }
  function stand(s,rows,shade=()=>{}){
-  const wood=new Batch(),live=[],twigs=new Batch();
+  const shared=D.k==='nus',batch=shared?(grove??=batches()):batches();
+  const {wood,live,twigs,branches}=batch;
   let seed=248744;
   const r=()=>(seed=seed*16807%2147483647)/2147483647;
   const toWorld=p=>s.v(p.x,p.y,p.z);
@@ -34,6 +54,7 @@ const RainTree=(()=>{
    // Parallel transport the profile to keep successive sections aligned.
    const line=points.map(p=>new V(...p)),m=line.length;
    let last,up=new V(.68,.083,.48).normalize(),distance=0;
+   const buf=shared&&radii[0]<.118?branches:wood;
    const phase=r()*tau;
    for(let i=0;i<m;i++){
     const p=line[i],t=line[Math.min(i+1,m-1)].clone().sub(line[Math.max(i-1,0)]).normalize();
@@ -46,8 +67,8 @@ const RainTree=(()=>{
      const z=distance;distance+=line[i-1].distanceTo(p)*.619;
      for(let j=0;j<n;j++){
       let k=(j+1)%n,u=j/n,v=(j+1)/n;
-      wood.tri(last[j],last[k],now[k],tone,[u,z,v,z,v,distance]);
-      wood.tri(last[j],now[k],now[j],tone,[u,z,v,distance,u,distance])
+      buf.tri(last[j],last[k],now[k],tone,[u,z,v,z,v,distance]);
+      buf.tri(last[j],now[k],now[j],tone,[u,z,v,distance,u,distance])
      }
     }
     last=now
@@ -109,12 +130,25 @@ const RainTree=(()=>{
    shade(x,z,R*.793,R*.678,0x3a4737)
   }
   for(let row of rows)tree(...row);
+  if(!shared)publish(batch,false)
+ }
+ function publish({wood,live,twigs,branches},shared){
+  if(!live.length)return;
   const mat=new T.MeshLambertMaterial({vertexColors:true}),detail=canopyMesh(24,155);
   const mesh=clusterGeometry([[-.168,-.062,.074,.813,.676,.862,.746],[.148,.18,-.151,.876,.796,.867,1.051]]);
   treeParts.push({material:mat},{material:detail.mat});
-  tileRows(live,mesh,mat,{detail,span:109,max:796,type:'elm',lowDetail:true});
-  wood.build(new T.MeshLambertMaterial({vertexColors:true,map:bark(),side:T.DoubleSide}),false,true);
-  twigs.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false,false)
+  const opt={detail,span:109,max:796,type:'elm',lowDetail:true};
+  if(shared)Object.assign(opt,{far:distant(),threshold:174,grove:true});
+  tileRows(live,mesh,mat,opt);
+  const rind=new T.MeshLambertMaterial({vertexColors:true,map:bark(),side:T.DoubleSide});
+  const trunk=wood.build(rind,false,true);
+  const twig=twigs.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false,false);
+  if(shared){
+   const bough=branches.build(rind,false,true);
+   for(const [o,label,range] of [[trunk,'Trunks',null],[bough,'Boughs',[134,222,331]],[twig,'Twigs',[61,104,166]]]){
+    if(o){o.name='Rain trees · '+label;o.userData.rainStand=true;o.userData.rainRange=range}
+   }
+  }
  }
- return {stand}
+ return {stand,finish}
 })();

@@ -24,7 +24,7 @@ const StreetIndex={
    const tiled=!!source.userData.renderTile;
    const building=mat===roofMat||wallMaterials.includes(mat);
    const surface=mat.userData.surface;
-   const span=terrain?D.r*.071:building?74:surface?69:84;
+   const span=source.userData.rainStand?23:terrain?D.r*.071:building?74:surface?69:84;
    const groups=[];
    // Group once by spatial bin. Bounds include the full triangles, so long
    // bridges, footpaths and façade strips are never clipped at cell edges.
@@ -62,7 +62,7 @@ const StreetIndex={
     }
     groups.push({object,bins})
    }
-   const reach=terrain?[1190,1830,3190]:building?[1060,1680,2960]:surface?[385,657,955]:[680,1140,2170];
+   const reach=source.userData.rainRange||(terrain?[1190,1830,3190]:building?[1060,1680,2960]:surface?[385,657,955]:[680,1140,2170]);
    this.banks.push({groups,source,terrain,tiled,reach,mat,surface,building,count,Storage,cache:[]})
   }
  },
@@ -92,18 +92,19 @@ const StreetIndex={
    }
    // The expanded frustum allows slow head movement to reuse the index buffer.
    const angle=1-Math.abs(cam.quaternion.dot(s.look));
-   const refresh=changed||cam.position.distanceToSquared(s.start)>4.4||angle>.000221||
+   const refresh=changed||RoomDepth.rev!==s.frameID||cam.position.distanceToSquared(s.start)>4.4||angle>.000221||
     s.option!==quality||s.fov!==cam.fov||s.slope!==cam.aspect;
    if(refresh){
+    s.frameID=RoomDepth.rev;
     s.start.copy(p);s.look.copy(cam.quaternion);s.fov=cam.fov;s.slope=cam.aspect;s.option=quality;
     let n=0;
     const above=p.y-height(p.x,p.z);
     const reveal=T.MathUtils.smoothstep(above,44,265);
-    const horizon=b.terrain||b.building?D.r*2.98:b.surface?1580:2375;
+    const horizon=b.source.userData.rainRange?b.reach[quality]:b.terrain||b.building?D.r*2.98:b.surface?1580:2375;
     const reach=lerp(b.reach[quality],horizon,reveal);
     const highFidelity=[422,712,1016][quality],errorScale=[725,1214,2257][quality];
     const mapLimit=view===3?137:view?263:highFidelity;
-    const far=view===1?(b.building?427:319):view===3?(b.building?402:216):view?561:reach;
+    const far=b.source.userData.rainRange?Math.min(view?83:1e5,reach):view===1?(b.building?427:319):view===3?(b.building?402:216):view?561:reach;
     const array=s.idx.array;
     for(let i=0;i<b.groups.length;i++){
      if(!s.keep[i])continue;
@@ -112,6 +113,7 @@ const StreetIndex={
       const d2=(x-p.x)**2+(y-p.y)**2+(z-p.z)**2;
       if(d2>(far+radius+6)**2)continue;
       if(!inFrustum(x,y,z,radius+4.1+Math.sqrt(d2)*.068))continue;
+      if(RoomDepth.hidden(x,y,z,radius))continue;
       const small=bin.small&&d2>(mapLimit+radius+bin.loss*errorScale)**2;
       const list=small?bin.small:ii;
       array.set(list,n);n+=list.length

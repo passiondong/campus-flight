@@ -70,7 +70,7 @@ const EngineeringWalk=(()=>{
   constructor(stage,room){
    this.stage=stage;this.room=room;this.cde=true;this.progress=0;
    const floor=stage==='office'?7:4,eye=room.site.base+room.level(floor)+1.78;
-   const link=SeaWalk.walk(stage)||artsWalk(stage)||KentLink.walk(room,stage);
+   const link=ScienceWalk.walk(stage)||SeaWalk.walk(stage)||artsWalk(stage)||KentLink.walk(room,stage);
    this.libraryLink=!!link;
    this.cde=!link||stage==='return';
    this.path=link||path(stage).map(([x,z,label])=>{
@@ -85,7 +85,7 @@ const EngineeringWalk=(()=>{
     this.length+=l
    }
    this.goal=this.path.at(-1);
-   this.name=SeaWalk.guide[stage]?.[0]||(stage==='lunch'?'The Deck · 印度风味':stage==='books'?'中央图书馆 · 四层':stage==='library'?'雲茂潮中文图书馆':floor===7?'E4-07-06 · 办公室':'E4 电梯  /  7 层');
+   this.name=ScienceWalk.guide[stage]?.[0]||SeaWalk.guide[stage]?.[0]||(stage==='lunch'?'The Deck · 印度风味':stage==='books'?'中央图书馆 · 四层':stage==='library'?'雲茂潮中文图书馆':floor===7?'E4-07-06 · 办公室':'E4 电梯  /  7 层');
    this.scale=['clearing','table','tea','teaclear','coolseat','coolclear'].includes(stage)?.763:floor===7?.838:1.426;
    this.makeArrows()
   }
@@ -175,7 +175,8 @@ const EngineeringWalk=(()=>{
   Journey.navigate(a.name,p.x,p.z,true);
   Object.assign(Journey.objective,{y:p.y+1.57,inside:'cde',course:a});
   Journey.lastArrival=null;Journey.updateRoute();drawMap();
-  if(SeaWalk.guide[stage])notice(SeaWalk.guide[stage][1]);
+  if(ScienceWalk.guide[stage])notice(ScienceWalk.guide[stage][1]);
+  else if(SeaWalk.guide[stage])notice(SeaWalk.guide[stage][1]);
   else if(stage==='lawn')notice('面对立体字向左走　·　进 E4 大厅，乘电梯到 7 层');
   else if(stage==='lunch')notice('沿青色箭头　·　经 AS6 和 AS1，去 The Deck 吃午饭');
   else if(stage==='books')notice('沿青色箭头　·　出食堂，经 AS1 和 AS6 回中央图书馆');

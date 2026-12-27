@@ -178,13 +178,13 @@ const ActorDetail={
     actor.cuts.push([o,o.geometry,.0086,3]);actor.details.push(o)
    }else if(['brow','lash'].includes(Expressions.kind(o.material))||['Eyewear','Lenses'].includes(o.material.name))actor.details.push(o)
   });
-  actor.simple=false;actor.distant=false;actor.macro=false
+  actor.simple=false;actor.distant=false;actor.macro=false;actor.street=false
  },
- choose(actor,small=false,distant=false,macro=false){
-  if(!actor.cuts||actor.simple===small&&actor.distant===distant&&actor.macro===macro)return;
-  actor.simple=small;actor.distant=distant;actor.macro=macro;
-  for(const [o,g,pitch,kind] of actor.cuts)o.geometry=distant?this.reduce(g,pitch*2.04,this.distant):small?this.reduce(g,pitch):macro&&kind?this.refine(g,kind,actor):g;
-  for(const o of actor.details)o.visible=!small&&(o.name!=='Race / trim'||actor.outfit===1||(actor.outfit===2||actor.outfit===12||actor.outfit===13)&&actor.fit==='kai')
+ choose(actor,small=false,distant=false,macro=false,street=false){
+  if(!actor.cuts||actor.simple===small&&actor.distant===distant&&actor.macro===macro&&actor.street===street)return;
+  actor.simple=small;actor.distant=distant;actor.macro=macro;actor.street=street;
+  for(const [o,g,pitch,kind] of actor.cuts)o.geometry=distant?this.reduce(g,pitch*2.04,this.distant):small||street&&kind===0?this.reduce(g,pitch):macro&&kind?this.refine(g,kind,actor):g;
+  for(const o of actor.details)o.visible=!small&&(!street||o.name!=='Fine locks')&&(o.name!=='Race / trim'||actor.outfit===1||(actor.outfit===2||actor.outfit===12||actor.outfit===13)&&actor.fit==='kai')
  },
  update(actor,p){
   if(!actor.cuts)return;
@@ -193,6 +193,18 @@ const ActorDetail={
   const far=[17,24,38][quality]-(actor.distant?3:0);
   const d=p.inTalk||p.companion&&Companion.active?0:(camera.position.x-p.x)**2+(camera.position.z-p.z)**2+(camera.position.y-p.y-1.27)**2;
   const macro=[1.1,2.53,3.877][quality]+(actor.macro?.682:0);
+  if(typeof D!=='undefined'&&D?.k==='nus'&&d>macro*macro){
+   // Use the lens, not the avatar's feet. The middle tier keeps the full
+   // face, eyes, hairstyle, fingers' animation and pose. Only independent
+   // fine strands and subpixel folds in the outfit can be simplified.
+   const lens=window.Avatar?.active&&Avatar.ready&&Avatar.lens||camera;
+   const eye=lens.position;
+   const scale=clamp(1.56*Math.tan(lens.fov*Math.PI/360),.61,1.38);
+   const range=((eye.x-p.x)**2+(eye.z-p.z)**2+(eye.y-p.y-1.27)**2)*scale*scale;
+   const locks=[4.11,5.41,9.52][quality]-((actor.street||actor.simple)?.73:0);
+   const small=range>radius*radius;
+   this.choose(actor,small,range>far*far,false,!small&&range>locks*locks);return
+  }
   this.choose(actor,d>radius*radius,d>far*far,d<macro*macro)
  }
 };

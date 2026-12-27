@@ -14,7 +14,7 @@ def payload(name):
 
 def inset():
  d=payload('nus.js')
- def inmap(p):return -985<p[0]<615 and -1100<p[1]<950
+ def inmap(p):return -985<p[0]<962 and -1100<p[1]<950
  def path(r,closed=True):
   if len(r)<2 or not any(inmap(p)for p in r):return ''
   pts=[]
@@ -55,6 +55,18 @@ def roster():
 # renders. Ordinary keys resolve to their own image in gallery/kent/.
 images={
  "engsign": "@engsign",
+ "msl": "@msl",
+ "md1": "@md1",
+ "s9look": "@s9look",
+ "frontier": "@frontier",
+ "frbridge": "@frbridge",
+ "sciword": "@sciword",
+ "s16": "@s16",
+ "lt27": "@lt27",
+ "fosbanner": "@fosbanner",
+ "shelfwalk": "@msrear",
+ "tahirwalk": "~kent/tahirwalk",
+ "lectwalk": "~kent/lectwalk",
  "faceng": "@faceng",
  "techno": "@techno",
  "com1": "@com1",
@@ -78,7 +90,7 @@ images={
 def build(dest):
  areas=payload('kent-catalogue.js');points=roster()
  paths={}
- links={}
+ links={'lt28road':'lt28road'}
  keys=[]
  for rid,_,_,groups in areas:
   for primary,_,_,s in groups:

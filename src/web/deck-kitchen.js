@@ -168,15 +168,16 @@ const DeckKitchen=(()=>{
    [['看看菜单',()=>order(r,i)],['哪里有空位？',()=>say('天窗下和靠窗都有座位，沿中间的台阶下去也能找到桌子。',[['选一份',()=>order(r,i)],bye])],bye]);
   return true
  }
- function stall(r,i,x,y,z,a,w){
-  const c=Math.cos(a),s=Math.sin(a),k=i%3,tint=i>=10?0xd6a25a:0x892416;
+ function stall(r,i,x,y,z,a,w,venue=null){
+  const c=Math.cos(a),s=Math.sin(a),k=i%3,tint=venue?venue.tint:i>=10?0xd6a25a:0x892416;
   const q=(u,h,v)=>[x+c*u+s*v,y+h,z-s*u+c*v];
   const box=(u,h,v,W,H,D,col=white,mat='stone')=>r.part(mat,...q(u,h,v),W,H,D,col,a);
   const high=y>2?3.152:3.893;
   box(0,high*.5,-2.192,w,high,.181,0x53473c);
   box(0,high-.117,-.986,w,.218,2.541,0xd6c9b5);
   box(0,2.85,-.033,w,1.218,.53,tint);
-  menuBoard(r,i,...q(0,2.786,.241),w-.092,a);
+  if(venue)venue.board(r,...q(0,2.786,.241),w-.092,a);
+  else menuBoard(r,i,...q(0,2.786,.241),w-.092,a);
   box(0,2.209,.103,w-.181,.067,.149,0xffe9ca,'lamp');
   box(0,.543,-.176,w-.111,1.107,.723,i===8?0x587957:i<10?0x964937:0x826b58);
   box(0,1.116,-.086,w-.056,.085,.987,silver);
@@ -238,6 +239,7 @@ const DeckKitchen=(()=>{
     r.part('rod',...q(X,1.358,-1.682),.043,.082,.043,iron)
    }
   }
+  if(venue){venue.serve(r,q,a);return}
   r.action(...q(.116,0,.543),1.987,'点餐 · '+menu[i][1],()=>order(r,i),.087,.47);
   if([0,2,3,5,7,9,10,12].includes(i)){
    let title=['En','Leo','Ravi','Amelia','Jia','Chloe','Jing','Yee','Bo','Qin','Yu','Hui','Vivian'][i];
@@ -271,10 +273,11 @@ const DeckKitchen=(()=>{
   service(r,-12.747,-1.956,21.348,half);
   service(r,18.778,3.508,11.191,PI)
  }
- function sit(r,x,y,z,d){
-  Venues.sit(r.v(x,y+1.248,z+.766*d),r.site.angle+(d===1?0:PI));
+ function sit(r,x,y,z,d,angle=0){
+  const at=(h,v)=>r.v(x-Math.sin(angle)*v*d,y+h,z+Math.cos(angle)*v*d);
+  Venues.sit(at(1.248,.766),r.site.angle+angle+(d===1?0:PI));
   if(!Mealtime.busy)return;
-  Object.assign(Venues.seat,{dining:true,dir:d,b:{x,y,z},x,servedAt:r.v(x,y+.784,z+.186*d)});
+  Object.assign(Venues.seat,{dining:true,dir:d,b:{x,y,z},x,servedAt:at(.784,.186)});
   Mealtime.clock=0;Mealtime.eating=0;
   pitch=Avatar.mode?-.281:-.635;
   if(Avatar.mode)yaw=Venues.seat.facing-d*1.921;
@@ -430,5 +433,5 @@ const DeckKitchen=(()=>{
  function build(r){
   counters(r);furniture(r);header(r)
  }
- return {build,menu,chat,menuBoard,order,service,meal,drink,sit}
+ return {build,menu,chat,menuBoard,order,service,meal,drink,sit,stall,dish,sketch}
 })();

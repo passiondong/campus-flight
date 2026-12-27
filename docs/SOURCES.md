@@ -4,13 +4,13 @@
 
 ## 从照片到可走的校园
 
-[四校 67 组同机位对照](walkthrough.html#nus-engsign) 的左右两张均由游戏渲染。照片、校园导览和设计单位的项目介绍用于判断建筑比例、材料、楼体关系和光线。下表按机位列出主要参考，点最右一列可去原网站查看。照片年代不同，树木、店面、路牌与施工状态可能和今天有差异。照片里看不到的尺寸、楼层关系和内部活动会按游戏需要补全。
+[四校 78 组同机位对照](walkthrough.html#nus-engsign) 的左右两张均由游戏渲染。照片、校园导览和设计单位的项目介绍用于判断建筑比例、材料、楼体关系和光线。下表按机位列出主要参考，点最右一列可去原网站查看。照片年代不同，树木、店面、路牌与施工状态可能和今天有差异。照片里看不到的尺寸、楼层关系和内部活动会按游戏需要补全。
 
 [新国大漫游](kent.html) 的地图由当前游戏中的道路和建筑轮廓简化生成，按片区选点。工程四号楼的七层走廊、办公室和互动家具属于游戏创作。对照 [工学院导览](https://nus.edu.sg/oam/virtual-tour/cde/)、[文社学院无障碍路线图](https://osa.nus.edu.sg/wp-content/uploads/2025/03/250224-FASS-Access-Route-Faculty-Map.pdf)、[计算机学院场地照片](https://www.comp.nus.edu.sg/about/venues/)、[校园参访图集](https://www.sohu.com/a/589334802_121124015)和[商学院自助参观手册](https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/05/NUS-BIZ-School-Self-Guided-Walking-Tour-2025.pdf)安排楼间连接、公共区域和教室。游戏内的走线、开放范围和人物不表示现实情况。
 
 南洋理工的华裔馆参考旧南洋大学行政楼翻新前的外观。云南园附近的华裔馆和另一处中医诊所分别建模。
 
-### 肯特岗 · 31 组
+### 肯特岗 · 42 组
 
 | 游戏画面 | 建模变化 | 参考照片与说明 |
 | --- | --- | --- |
@@ -45,6 +45,35 @@
 | [校友楼 · 汇流](walkthrough.html#nus-shrings) | 树下的雕塑沿步道排列，旁边是木座椅，上层连桥通往校友会所。 | [nus.edu.sg](https://nus.edu.sg/alumnet/alumnihouse/alumni-complex) |
 | [校友会所 · 露天泳池](walkthrough.html#nus-kgpool) | 沿泳池排布阳伞和躺椅，长窗内侧是咖啡馆。从泳道端点可以计时游泳。 | [nuss.org.sg](https://www.nuss.org.sg/our-guild-houses/kent-ridge/) |
 | [校友会所 · 网球场](walkthrough.html#nus-kgcourt) | 顺着山坡把围网球场、架空连桥、泳池和会所分层，可以沿看台走到池边。 | [nuss.org.sg](https://www.nuss.org.sg/sports-recreation/tennis/) |
+| [医学与科学图书馆](walkthrough.html#nus-msl) | Medical Drive 一侧的弧形幕墙换上深竖片，斑马线通向玻璃门。进门可绕白色旋梯上四楼。 | [designinglibraries.org.uk](https://designinglibraries.org.uk/case-studies/the-national-university-of-singapore-medicine-and-science-library/) |
+| [图书馆落客区](walkthrough.html#nus-msrear) | 从 LT29 一侧进馆，坡道和人行道在雨棚下汇合。进门向右找电梯，向前看中庭。 | [lib.nus.edu.sg](https://lib.nus.edu.sg/learning/digital_pub/teli/libtours/medicine-science-library/level-1/app-files/index.html) |
+| [MD1 · 翁俊民基金会大楼](walkthrough.html#nus-md1) | 从落客区仰望高楼。铜色竖片分段错位，玻璃雨棚下有一条平层通道，一楼可乘电梯。 | [ecas.com.sg](https://www.ecas.com.sg/featured_item/medical-school-building-nus/) |
+| [S9 · Wet Sciences Building](walkthrough.html#nus-s9look) | 沿 Science Drive 2 看白色框架、深蓝色水平窗带和桥下的柱廊，左侧是 MD1。 | [beca.com](https://www.beca.com/what-we-do/projects/buildings/national-university-of-singapore-wet-sciences-building) |
+| [The Frontier · 从绿桥看食堂](walkthrough.html#nus-frontier) | 从桥上看低矮的斜屋面、爬藤和树荫下的露台。十五个档口可以点餐，也可以上二楼休息。 | [ar43.com](https://www.ar43.com/en/projects/frontier-canteen-nus/) |
+| [食堂和医学院间的绿桥](walkthrough.html#nus-frbridge) | 从草坪回望 C4 的天井与绿桥。顺着桥走到岔口，沿楼梯可以下到 MD4。 | [ar43.com](https://www.ar43.com/en/projects/frontier-canteen-nus/) |
+| [站台旁的 Science 草坪](walkthrough.html#nus-sciword) | 沿 18301 站台走向草坪，从雨树下看白色字母和橙色的小心形，树后是讲堂。 | [snas.org.sg](https://snas.org.sg/directions) |
+| [S16 与 LT31](walkthrough.html#nus-s16) | 红砖车道尽头是黑白相间的弧形墙。经过落客区，进入有立体字和挑空的门厅。 | [snas.org.sg](https://snas.org.sg/directions) |
+| [Lim Seng Tjoe 讲堂](walkthrough.html#nus-lt27) | 从室外双跑梯可以直接到最后一排。留意瓷砖墙上的黑体字、金属压顶和球形灯。 | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/File:NUS_SoC_LT27.JPG) |
+| [蓝柱连廊与欢迎横幅](walkthrough.html#nus-fosbanner) | 从 LT27 站台沿黄顶走到理学院门厅，在长桌旁转往讲堂或食堂。 | [stat.nus.edu.sg](https://www.stat.nus.edu.sg/directions-to-lt-27-28-29/) |
+| [Lower Kent Ridge Road](walkthrough.html#nus-lt28road) | 从车行道看 LT28 的弧形屋顶和蓝色纪念牌，往前是两排雨树间的 LT27 站台。 | [snasforum.org.sg](https://www.snasforum.org.sg/venue) |
+
+#### 医学与科学图书馆
+
+图书馆沿用 OpenStreetMap 的轮廓，以 [NUS Libraries 的分层导览](https://www.nus.edu.sg/nuslibraries/spaces/our-libraries/medicine-science-library) 和[楼层平面图](https://lib.nus.edu.sg/learning/gen_pub/outreach/msl/MSLMap_2024.pdf)校准两处入口、楼梯、挑空、书架和讨论室的相对位置。可从[一楼](https://lib.nus.edu.sg/learning/digital_pub/teli/libtours/medicine-science-library/level-1/app-files/index.html)、[二楼](https://lib.nus.edu.sg/learning/digital_pub/teli/libtours/medicine-science-library/level-2/app-files/index.html)、[三楼](https://lib.nus.edu.sg/learning/digital_pub/teli/libtours/medicine-science-library/level-3/app-files/index.html)和[四楼](https://lib.nus.edu.sg/learning/digital_pub/teli/libtours/medicine-science-library/level-4/app-files/index.html)的全景查看室内用色和家具。借阅项目、菜单和讨论室互动为游戏内容。
+
+#### 理学院讲堂与 S16
+
+- [统计与数据科学系的步行照片](https://www.stat.nus.edu.sg/directions-to-lt-27-28-29/)和 [SNAS 的会场图](https://www.snasforum.org.sg/venue)用于定位车站、横幅、门厅、用餐区、LT27 前门和 LT28、LT29 的入口。道路端的纪念牌取自 NUS 120 周年期间的照片。
+- LT27 的外墙和梯道参考 [2007 年的照片](https://commons.wikimedia.org/wiki/File:Lim_Seng_Tjoe_Lecture_Theatre,_National_University_of_Singapore_-_20070125.jpg)及另一角度的[书店外墙](https://commons.wikimedia.org/wiki/File:NUS_SoC_LT27.JPG)。[2024 年的内景](https://commons.wikimedia.org/wiki/File:NUS_Lecture_Theatre_27_20240322_092729.jpg)与 [NUSPS 的活动照片](https://nusps.org/latest-events/nhg-keynote-lecture)用于估算弧形阶梯、浅木椅、绿色软垫、顶棚和投影机的位置。
+- 按[院方场地表](https://nus.atlassian.net/wiki/spaces/TLF/pages/31851061/FoS%2BTeaching%2BVenues)设置 LT27、LT28、LT29 和 LT31 的座位总数，分别为 630、300、230 和 200。未取得逐座测绘数据，分排、过道宽度和座椅朝向为估算，LT28、LT29 的室内材质主要依据同区讲堂推测。
+- [S16 实景路径](https://snas.org.sg/directions)和 [LT31 到达说明](https://www.stat.nus.edu.sg/directions-to-lt-31/)提供了落客区、楼层和走廊关系。教室参考 [S16-03-05/06](https://nus.atlassian.net/wiki/spaces/TLF/pages/31852103/S16%2B03-05%2B06%2BHybrid%2BReady)、[S16-03-07](https://nus.atlassian.net/wiki/spaces/TLF/pages/31852108/S16%2B03-07%2BHybrid%2BReady)、[S16-05-98/99](https://nus.atlassian.net/wiki/spaces/TLF/pages/31852113/S16%2B05-98%2B99%2BHybrid%2BReady) 的官方照片。游戏只开放五个电梯站层，各层只做可游玩的部分。
+
+#### 食堂和医学院
+
+- [AR43 的 The Frontier 项目](https://www.ar43.com/en/projects/frontier-canteen-nus/)可查看树下餐区、屋顶、天井和连桥。依据[校园餐饮目录](https://uci.nus.edu.sg/campus-life/campus-services/retail-dining/kent-ridge/)与[学院导览](https://chs.nus.edu.sg/virtual-tour/)设置 15 个档口和 700 个餐位。[PitStop@Science](https://www.science.nus.edu.sg/student-life-and-services/wellness-academic-financial-support/pitstopscience/) 位于二楼。桌椅摆位、菜品和翻牌游戏为场景设计，现实中的开放范围、菜单和开放时间以校方为准。
+- 从巴士站穿过食堂走向 MD1，主要走向参考 [2026 年 5 月校方图解，第 8 至 10 页](https://bpb-us-w2.wpmucdn.com/blog.nus.edu.sg/dist/4/6173/files/2026/06/Map-to-MD1-version-18-May-2026-Walk-ISB.pdf#page=8)与[理学院通行示意图](https://osa.nus.edu.sg/wp-content/uploads/2025/11/FoS-Access-Route-Faculty-Map_31-10-25.pdf)。路径标注的米数来自游戏内的中心线，不对应实测里程。
+- MD1 塔楼外墙参考 [CitiWall 的立面工程](https://citiwall.com.sg/building-facade-md1-tahir-foundation-building/)和 [SLEB 的建筑记录](https://sleb.sg/Building/BuildingDetail?BuildID=281)。[医学院 LT37 的路线照片](https://medicine.nus.edu.sg/dbmi/wp-content/uploads/sites/27/2023/05/Directional-Guide-to-LT37.pdf)用于核对玻璃门厅、连廊、六边形装饰和走廊地毯。[校方场地表](https://nus.atlassian.net/wiki/spaces/TLF/pages/31851038/FoM%2BTeaching%2BVenues)给出 350 人容量，内部排布为估算。楼外模型延伸至屋顶，室内只开放门厅和教学通道涉及的三层。
+- S9 的弧角和深色条窗参考 [Beca 的项目介绍](https://www.beca.com/what-we-do/projects/buildings/national-university-of-singapore-wet-sciences-building)及[校方的照片](https://news.nus.edu.sg/nus-raises-s300-million-through-second-green-bond-to-finance-sustainable-infrastructure-projects/)。MD4、MD4A 的外观参考 [BCA 项目册，第 48 页](https://isomer-user-content.by.gov.sg/338/87182419-95b4-494c-bc13-2350f92e0cbb/gm2013.pdf#page=48)和 MD1 周边照片。三座楼在本轮以外观为主。
 
 ### 云南园校区 · 20 组
 

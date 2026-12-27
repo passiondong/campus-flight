@@ -79,6 +79,11 @@ const KentTalk=(()=>{
    const where=['图书馆怎么走？',()=>guided('去中庭另一头坐电梯到二楼，沿北侧的连廊找图书馆指示牌。','mblift','mbbridge','hssml')];
    say('欢迎来商学院！从大门进来，沿着吊旗走就能找到电梯和职业咨询办公室。',[look,where,photo,bye]);return
   }
+  if(id.startsWith('frseat')){
+   const things=['等下要去图书馆找一张靠窗的桌子。','今天风不小，坐在垂藤旁边很舒服。','吃完沿草地走到对面，正好能看到 MD1 那排铜色的板。'];
+   guided(things[Number(id.slice(6))%3],'mswhite','md1');return
+  }
+  if(id.startsWith('frcook')&&FrontierMarket.chat(p,say,bye))return;
   if(id.startsWith('deckcook')&&DeckKitchen.chat(p,say,bye))return;
   if(id.startsWith('deckseat')){
    const row=['天窗下面的圆台是我们约好碰头的地方。今天打算去咖啡馆坐坐。','顺着写着回收的绿牌就能还餐具。我习惯吃完去图书馆复习。','这里风很舒服。往圆厅那边走，楼梯旁边就是去 AS1 的长廊。'][+id.slice(8)%3];

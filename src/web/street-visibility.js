@@ -21,7 +21,7 @@ const StreetView=(()=>{
   }
   clipped.delete(p);return false
  }
- function reset(){banks.length=0}
+ function reset(){banks.length=0;RoomDepth.reset()}
  function source(parent,items,options){
   if(!items.length)return;
   let count=0;for(const t of items)count+=t.near.count;
@@ -91,6 +91,9 @@ const StreetView=(()=>{
  }
  function filter(bank,entry,pos,view){
   const {a,b,c,mid}=entry;
+  const id=RoomDepth.stamp;
+  if(id&&entry.id===id&&entry.quality===quality&&entry.snow===snowAmount.value)return;
+  entry.id=id;entry.quality=quality;entry.snow=snowAmount.value;
   if(a)a.count=0;if(b)b.count=0;if(c)c.count=0;if(mid)mid.count=0;
   const {type}=bank,trees=['pine','elm','limbs','fir','trunk','palm'].includes(type);
   const f=view?.365:[.64,1,1.51][quality];
@@ -101,6 +104,7 @@ const StreetView=(()=>{
    Math.min(bank.max*f,trees?[525,845,1200][quality]:[710,1220,1610][quality]),
    crown?D.r*2.89:bank.form?bank.max*1.18:bank.max*f,airborne);
   let nearRange=trees?Math.min(265*f,bank.threshold):bank.threshold*f;
+  if(bank.options.grove)nearRange=view?54:[112,174,255][quality];
   const specimen=!!bank.options.species;
   const spriteRange=specimen?max+17:mid?[420,647,965][quality]*(1.-.44*airborne):0;
   let detail=bank.detail*f;
@@ -127,7 +131,7 @@ const StreetView=(()=>{
     const x=m[16*j+12],y=m[16*j+13],z=m[16*j+14],r=project[2*j];
     const d=(x-pos.x)**2+(y-pos.y)**2+(z-pos.z)**2;
     if(d>(max+r)**2||bank.form&&d>(project[j*2+1]*forms+r+46)**2||stems&&d>twigRange*twigRange)continue;
-    if(!inFrustum(x,y,z,r+1.28))continue;
+    if(!inFrustum(x,y,z,r+1.28)||RoomDepth.hidden(x,y,z,r+1.28))continue;
     if(type==='tassel'&&d>(view?19:[42,76,125][quality])**2)continue;
     const dst=c&&d<detail*detail?c:
      mid&&d<spriteRange*spriteRange&&(specimen||d>alt*alt*1.76)?mid:
@@ -178,12 +182,48 @@ const StreetView=(()=>{
   const lo=seated?layer(ActorDetail.reduce(source.geometry,.042,ActorDetail.distant)):null;
   return {hi,lo,cloud,blocks:Array.from(bins.values())}
  }
+ // Tiny batches are cheaper to submit intact, but a dozen different
+ // materials behind a solid partition still cost a dozen draw calls.
+ // A single potentially visible sphere preserves the whole batch.
+ const smallCache=new WeakMap(),ballSmall=new T.Sphere(),matrixSmall=new T.Matrix4();
+ function coveredBatch(r,o){
+  const stamp=RoomDepth.rev;
+  if(!stamp||o.userData.live||o.material.transparent||o.name.slice(0,5)!=='室内 · ')return false;
+  if(o.position.lengthSq()>0||o.scale.x!==1||o.scale.y!==1||o.scale.z!==1||
+    o.quaternion.x||o.quaternion.y||o.quaternion.z)return false;
+  let info=smallCache.get(o);
+  if(!info||info.version!==o.instanceMatrix.version||info.count!==o.count){
+   if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+   const b=o.geometry.boundingSphere;
+   const bounds=new Float32Array(o.count*4),s=r.site;
+   for(let i=0,j=0;i<o.count;i++,j+=4){
+    o.getMatrixAt(i,matrixSmall);ballSmall.copy(b).applyMatrix4(matrixSmall);
+    const p=ballSmall.center;
+    bounds[j]=s.x+p.x*s.c-p.z*s.s;bounds[j+1]=s.base+p.y;bounds[j+2]=s.z+p.x*s.s+p.z*s.c;
+    bounds[j+3]=ballSmall.radius+.181
+   }
+   info={bounds,count:o.count,version:o.instanceMatrix.version};
+   smallCache.set(o,info)
+  }
+  if(info.stamp===stamp)return info.hidden;
+  info.stamp=stamp;
+  const b=info.bounds;
+  for(let i=0;i<b.length;i+=4){
+   if(!inFrustum(b[i],b[i+1],b[i+2],b[i+3]))continue;
+   if(!RoomDepth.hidden(b[i],b[i+1],b[i+2],b[i+3]))return info.hidden=false
+  }
+  return info.hidden=true
+ }
  function sliceRoom(r,at,view,box=null){
   const items=r.root.children;
   const level=view?9:[12,18,27][quality];
   for(let k=items.length-1;k>=0;k--){
    const src=items[k];
-   if(!src.visible||!src.isInstancedMesh||!src.instanceColor||src.userData.transient||src.count<78&&src.name!=='餐厅 · 同学')continue;
+   if(!src.visible||!src.isInstancedMesh||!src.instanceColor||src.userData.transient)continue;
+   if(src.count<78&&src.name!=='餐厅 · 同学'){
+    if(!view&&coveredBatch(r,src))hide(src);
+    continue
+   }
    if(!src.name.startsWith('室内 · ')&&src.name!=='餐厅 · 同学')continue;
    if(src.boundingSphere){
     const p=src.boundingSphere.center;
@@ -193,14 +233,23 @@ const StreetView=(()=>{
    }
    hide(src);
    if(!rooms.has(src))rooms.set(src,interior(r,src));
-   const {hi,lo,blocks,cloud}=rooms.get(src);
+   const cache=rooms.get(src),{hi,lo,blocks,cloud}=cache;
+   const stamp=RoomDepth.stamp;
+   if(stamp&&cache.stamp===stamp&&cache.level===level&&!src.userData.live&&
+    cache.color===src.instanceColor.version&&cache.pose===src.instanceMatrix.version){
+    temporary.push(hi);hi.visible=hi.count>0;
+    if(lo){temporary.push(lo);lo.visible=lo.count>0}
+    continue
+   }
+   cache.stamp=stamp;cache.level=level;
+   cache.color=src.instanceColor.version;cache.pose=src.instanceMatrix.version;
    hi.count=0;if(lo)lo.count=0;
    const matrix=src.instanceMatrix.array,color=src.instanceColor.array;
    for(let o of blocks){
-    if(!inFrustum(o.x,o.y,o.z,o.r))continue;
+    if(!inFrustum(o.x,o.y,o.z,o.r)||RoomDepth.hidden(o.x,o.y,o.z,o.r))continue;
     for(let i of o.list){
      const j=i*4,x=cloud[j],y=cloud[j+1],z=cloud[j+2],d=cloud[j+3];
-     if(!inFrustum(x,y,z,d))continue;
+     if(!inFrustum(x,y,z,d)||RoomDepth.hidden(x,y,z,d))continue;
      if(box){
       const l=i*16+12,u=matrix[l],v=matrix[l+2],h=matrix[l+1];
       if(u+d<box[0]||u-d>box[1]||v+d<box[2]||v-d>box[3]||h+d<box[4]||h-d>box[5])continue
@@ -270,7 +319,6 @@ const StreetView=(()=>{
     }
     sliceRoom(room,at,view,box);draw(cam);return
    }
-   StreetIndex.draw(cam,view,hide,inFrustum);
    for(const r of Venues.rooms){
     if(!r.root.visible||r===Venues.current)continue;
     const q=Venues.local(r.site,at);
@@ -282,7 +330,9 @@ const StreetView=(()=>{
     if(dist>(view?36:[47,65,102][quality])||overhead>38)hide(r.root);
     if(dist>(view?22:[32,51,79][quality]))for(const d of r.doors)for(const [,o] of d.parts)hide(o)
    }
-   for(const r of Venues.rooms)if(r.root.visible&&r.viewBounds)sliceRoom(r,at,view);
+   RoomDepth.begin(cam,view);
+   StreetIndex.draw(cam,view,hide,inFrustum);
+   for(const r of Venues.rooms)if(r.root.visible&&(r.viewBounds||RoomDepth.active&&r===Venues.engineering))sliceRoom(r,at,view);
    for(const bank of banks){
     if(!bank.parent.visible)continue;
     hide(bank.parent);
@@ -291,7 +341,7 @@ const StreetView=(()=>{
     filter(bank,entry,at,view)
    }
    for(const p of StreetLife.people){
-    if(p.rig&&(follow&&atLens(p,at)||!inFrustum(p.x,p.y+.92,p.z,1.9)||view&&(p.x-at.x)**2+(p.z-at.z)**2>(view===3?13:23)**2))hide(p.rig.root)
+    if(p.rig&&(follow&&atLens(p,at)||!inFrustum(p.x,p.y+.92,p.z,1.9)||RoomDepth.hidden(p.x,p.y+.92,p.z,2.16)||view&&(p.x-at.x)**2+(p.z-at.z)**2>(view===3?13:23)**2))hide(p.rig.root)
    }
    if(view){
     if(view!==1){hide(TyreTraces.dust);hide(TyreTraces.marks)}
@@ -308,7 +358,7 @@ const StreetView=(()=>{
   }finally{
    for(const item of suppressed)item.visible=true;suppressed.length=0;
    for(const o of temporary)o.visible=false;temporary.length=0;
-   StreetIndex.finish();
+   RoomDepth.stop();StreetIndex.finish();
    for(const bank of banks)if(bank.cache[view])bank.cache[view].root.visible=false
   }
  }

@@ -20,6 +20,21 @@
 
 游戏中再打开搜索，留空搜索框即可按片区选择。门牌、活动、店内陈设和楼层安排为游戏设计，不能用于实地找路。要和旧版画面对比，打开[同机位对照](walkthrough.html#nus-engsign)。想对照人物的正面、侧转和服装，打开[角色近景](portraits.html#fei)。
 
+## 理学院和医学院的三条路线
+
+这些入口自带青色箭头、转弯提示和剩余距离。沿途可以自由停留。靠近座位、升降梯、档口或讲台时按 **X**，手机上点屏幕中的动作按钮。下列距离按游戏内路线估算，不能用于现实导航。
+
+| 出发地与去向 | 看点 | 返程 |
+| --- | --- | --- |
+| [18301 至 LT27](CampusFlight.html?walk=lectwalk&avatar=1#nus) · 80 米 | 在蓝色立柱旁找横幅，经讲堂门厅进入前排。试试讲台投影，或在过道旁坐下。 | [回站台](CampusFlight.html?walk=lectback&avatar=1#nus) |
+| [食堂至医学与科学图书馆](CampusFlight.html?walk=shelfwalk&avatar=1#nus) · 159 米 | 从食堂下楼，经过 LT28 与 LT29，过斑马线走到白色旋梯。 | [回食堂](CampusFlight.html?walk=shelfback&avatar=1#nus) |
+| [18301 至 MD1](CampusFlight.html?walk=tahirwalk&avatar=1#nus) · 337 米 | 绕过 Science 白字，走两段折返坡道，在 The Frontier 从档口走到露台，再到 MD1 电梯厅。 | [回站台](CampusFlight.html?walk=tahirback&avatar=1#nus) |
+
+- 在[医学与科学图书馆](CampusFlight.html?walk=mswhite&avatar=1#nus)沿旋梯上二楼，找[借阅机](CampusFlight.html?walk=mscheck&avatar=1#nus)。选一本校园小记，在三楼安静区坐下来读。沿橙色阶梯坐席上四楼，坐电梯回一楼，还书后去咖啡厅。
+- [The Frontier](CampusFlight.html?walk=frchicken&avatar=1#nus) 分开放餐区和空调餐区。点一份主食，在空桌坐下，吃完把餐盘送回。沿果汁档旁的路线到二楼，在 [PitStop](CampusFlight.html?walk=frpairs&avatar=1#nus) 配对六组地标。
+- [S16](CampusFlight.html?walk=s16lift&avatar=1#nus) 的电梯停靠一、二、三、五、九楼。三楼可进 LT31 与两间教室，五楼看蓝墙和六角桌，九楼看接待区的磨砂玻璃与会议室。其他楼层没有开放。
+- [LT27](CampusFlight.html?walk=lt27view&avatar=0#nus)、[LT28](CampusFlight.html?walk=lt28view&avatar=0#nus)、[LT29](CampusFlight.html?walk=lt29view&avatar=0#nus)、[LT31](CampusFlight.html?walk=lt31view&avatar=0#nus) 和 [LT37](CampusFlight.html?walk=lt37view&avatar=0#nus) 支持入座、放映和翻页。按「走进这一页」直接去投影里的地点。想留在讲堂就选「继续看讲堂」。
+
 ## 移动和角色
 
 电脑按 **1 至 5**，或在底栏点选漫步、驾驶、直升机、矢量飞行和自由飞行。**更多** 里有当前模式的操作。按 **C** 换视角，靠近载具按 **F** 或 **Enter** 上下。手机横屏可用左侧控制移动，右边滑动看四周。按 **F2** 或点「角色」可以选择沐岚、陆骁等十二名角色。角色选择保存在当前浏览器中。
