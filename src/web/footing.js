@@ -11,10 +11,15 @@ function indexSurfaces(){
  };
  const place=(x,z,u,v,kind,item)=>{
   for(let i=Math.floor(x/30);i<=Math.floor(u/30);i++)
-   for(let j=Math.floor(z/30);j<=Math.floor(v/30);j++)cell(i,j)[kind].push(item)
+   for(let j=Math.floor(z/30);j<=Math.floor(v/30);j++){
+    const list=cell(i,j)[kind];
+    // Several consecutive boxes may cover the same bend of a stream.
+    if(kind!=='water'||list[list.length-1]!==item)list.push(item)
+   }
  };
  for(let [type,poly] of D.areas){
   if(type!=='water'&&type!=='pool')continue;
+  if(D.k==='seu'&&SEURim.bounds(poly,(...r)=>place(...r,'water',poly)))continue;
   const xs=poly[0].map(v=>v[0]),zs=poly[0].map(v=>v[1]);
   place(Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs),'water',poly)
  }
@@ -46,6 +51,8 @@ function pedestrianY(x,z,checkTree=true,eye=Infinity){
  if(AdmCourt.wet(x,z,h))return null;
  if(!grid)return h;
  if(checkTree)for(let [u,v,r,lo,hi] of grid.wood)if(h+1.88>lo&&h<hi&&(u-x)**2+(v-z)**2<r)return null;
+ const grade=Liangjiang.grade(x,z,true)??SEUAvenues.grade(x,z,true);
+ if(grade!==null)return Math.max(h,grade);
  let maxRise=-1;
  for(let a of grid.paths){
   if(a.viaduct)continue;
@@ -55,10 +62,9 @@ function pedestrianY(x,z,checkTree=true,eye=Infinity){
   maxRise=Math.max(maxRise,add)
  }
  if(D.k==='xdu'&&(x-308.72)**2+(z-376.26)**2<30.37*30.37&&h-ground<.2&&h<height(x,z)+.176)return Math.max(h,height(x,z)+.14);
- if(D.k==='seu'&&z>550&&z<741){
-  const lift=JlhSouth.top(x,z);
-  if(lift>0)return Math.max(h,height(x,z)+lift)
- }
+ // Crescent Bay has a stepped approach on the land side. Do not add
+ // the crown of a bridge to the top of a step at the overlap.
+ if(maxRise>.1&&D.k==='seu'&&WenzhengCourt.bridge(x,z))return Math.max(h,height(x,z)+maxRise);
  if(maxRise>=0)return h+maxRise;
  if(grid.water.some(p=>inside(x,z,p))&&h<height(x,z)+.16)return null;
  return h

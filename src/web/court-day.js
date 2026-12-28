@@ -349,6 +349,16 @@ const CourtDay=(()=>{
     if(range<d){d=range;which=v.i}
    }
    if(this.watching)which=this.index;
+   CourtPark.paintMatches(this.watching||!!window.CampusAction?.active);
+   const plum=CourtPark.showPlum(this.index===2||!!window.CampusAction?.active);
+   if(which===2&&!plum&&!this.watching){
+    if(this.view){this.view.dispose();this.view=null}
+    this.near=d<36?which:-1;
+    this.el.hidden=true;
+    this.hint.hidden=!walking||this.near<0||mapOpen||Journey.driving||Hoops.active||Riding.active||!!window.Conversation?.active;
+    if(!this.hint.hidden&&this.hint.textContent!=='X　梅园南林地 · 开启临时球场观战')this.hint.textContent='X　梅园南林地 · 开启临时球场观战';
+    return
+   }
    if(d>246){
     if(this.view){this.view.dispose();this.view=null}
     this.near=-1;this.el.hidden=this.hint.hidden=true;return

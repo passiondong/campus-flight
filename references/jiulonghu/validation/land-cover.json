@@ -1,0 +1,137 @@
+[
+ {
+  "pitches": {
+   "taoyuan_north": {
+    "centres": 49,
+    "red_median": 5400.0,
+    "red_gt_2950": 49,
+    "red_max": 5737.0
+   },
+   "taoyuan_south": {
+    "centres": 80,
+    "red_median": 1408.0,
+    "red_gt_2950": 0,
+    "red_max": 2031.0
+   },
+   "juyuan": {
+    "centres": 50,
+    "red_median": 1378.0,
+    "red_gt_2950": 0,
+    "red_max": 1584.0
+   }
+  },
+  "acquisition": "S2B_50SPA_20261007_0_L2A",
+  "bands": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/PA/2026/10/S2B_50SPA_20261007_0_L2A/",
+  "former_water_polygon": {
+   "centres": 86,
+   "NDVI": 0.693,
+   "NDWI": -0.621,
+   "NIR": 2566.5,
+   "NDWI_positive": 0
+  },
+  "grove": {
+   "centres": 126,
+   "NDVI": 0.811,
+   "NDWI": -0.726,
+   "NIR": 2895.5,
+   "NDWI_positive": 0
+  },
+  "opening": {
+   "centres": 6,
+   "NDVI": 0.356,
+   "NDWI": -0.312,
+   "NIR": 2027.5,
+   "NDWI_positive": 0
+  }
+ },
+ {
+  "pitches": {
+   "taoyuan_north": {
+    "centres": 49,
+    "red_median": 5142.0,
+    "red_gt_2950": 49,
+    "red_max": 5454.0
+   },
+   "taoyuan_south": {
+    "centres": 80,
+    "red_median": 1424.0,
+    "red_gt_2950": 0,
+    "red_max": 2627.0
+   },
+   "juyuan": {
+    "centres": 50,
+    "red_median": 1407.5,
+    "red_gt_2950": 0,
+    "red_max": 1564.0
+   }
+  },
+  "acquisition": "S2C_50SPA_20261121_0_L2A",
+  "bands": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/PA/2026/11/S2C_50SPA_20261121_0_L2A/",
+  "former_water_polygon": {
+   "centres": 86,
+   "NDVI": 0.515,
+   "NDWI": -0.498,
+   "NIR": 1948.5,
+   "NDWI_positive": 0
+  },
+  "grove": {
+   "centres": 126,
+   "NDVI": 0.76,
+   "NDWI": -0.686,
+   "NIR": 2448.0,
+   "NDWI_positive": 0
+  },
+  "opening": {
+   "centres": 6,
+   "NDVI": 0.295,
+   "NDWI": -0.292,
+   "NIR": 2121.0,
+   "NDWI_positive": 0
+  }
+ },
+ {
+  "pitches": {
+   "taoyuan_north": {
+    "centres": 49,
+    "red_median": 5093.0,
+    "red_gt_2950": 49,
+    "red_max": 5435.0
+   },
+   "taoyuan_south": {
+    "centres": 80,
+    "red_median": 1407.0,
+    "red_gt_2950": 0,
+    "red_max": 2512.0
+   },
+   "juyuan": {
+    "centres": 50,
+    "red_median": 1372.0,
+    "red_gt_2950": 0,
+    "red_max": 1567.0
+   }
+  },
+  "acquisition": "S2B_50SPA_20261126_0_L2A",
+  "bands": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/S/PA/2026/11/S2B_50SPA_20261126_0_L2A/",
+  "former_water_polygon": {
+   "centres": 86,
+   "NDVI": 0.494,
+   "NDWI": -0.504,
+   "NIR": 1866.5,
+   "NDWI_positive": 0
+  },
+  "grove": {
+   "centres": 126,
+   "NDVI": 0.746,
+   "NDWI": -0.684,
+   "NIR": 2287.0,
+   "NDWI_positive": 0
+  },
+  "opening": {
+   "centres": 6,
+   "NDVI": 0.281,
+   "NDWI": -0.281,
+   "NIR": 2148.0,
+   "NDWI_positive": 0
+  }
+ }
+]

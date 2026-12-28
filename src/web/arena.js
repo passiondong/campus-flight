@@ -8,7 +8,7 @@ class ArenaHall extends RoomKit{
   this.entryY=6.55;this.floorY=.28;
   this.fixed=0;this.mobile=0;this.seats=[];this.boards=[];this.net=[];
   this.lighting={value:1};
-  this.concourse();
+  this.concourse();this.exteriorDoors(s);
   this.tiers();
   this.structure();
   this.court();
@@ -18,6 +18,28 @@ class ArenaHall extends RoomKit{
   this.contains=p=>Math.hypot(p.x/43.25,(p.z+1.3)/38.2)<1.003&&p.y>-.25&&p.y<27.61;
   this.finishLights()
  }
+ // Match the two working glazed doors while the detailed interior is culled.
+ // This is a visual proxy. It never participates in pedestrian collision.
+ exteriorDoors(s){
+  const m=new Batch();
+  for(const dir of [-1,1]){
+   const pt=(x,y,e)=>s.v(dir*(43.566+e),y,x);
+   const panel=(x,y,w,h,e,c)=>{
+    const l=x-w*.5,r=l+w,a=y-h*.5,b=a+h;
+    m.quad(pt(l,a,e),pt(r,a,e),pt(r,b,e),pt(l,b,e),c)
+   };
+   panel(0,8.327,8.563,3.61,0,0x273a42);
+   for(let j=-3;j<=3;j++)panel(j*.897,7.896,.089,2.764,.04,0xe5ddc7);
+   for(let j=-3;j<3;j++){
+    panel((j+.5)*.897,8.439,.798,1.367,.021,0x3c5259);
+    panel((j+.5)*.897,7.159,.798,.962,.021,0x252f31)
+   }
+   for(let h of [6.619,7.704,9.205])panel(0,h,5.433,.094,.031,0xdaceb8)
+  }
+  this.farDoors=m.build(new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),false,false);
+  this.farDoors.name='九龙湖体育馆 · 东西门玻璃远景'
+ }
+ onHidden(){this.farDoors.visible=true}
  update(dt,p,inside){
   const close=inside||Math.abs(p.x)<76&&Math.abs(p.z)<24&&p.y<16.2;
   if(this.close!==close){
@@ -25,6 +47,7 @@ class ArenaHall extends RoomKit{
    for(const obj of this.details)obj.visible=close;
    for(const obj of this.seats)obj.visible=close
   }
+  this.farDoors.visible=!close;
   this.lighting.value=lights==='night'?1.31:lights==='gold'?1.09:1;
   this.skyPanels.material.color.setScalar(lights==='night'?.119:lights==='gold'?.762:1.27);
   if(typeof Hoops!=='undefined')Hoops.room(dt,p,inside)
@@ -255,9 +278,11 @@ ArenaHall.prototype.surfaceForSeats=function(){
 
 ArenaHall.prototype.structure=function(){
  const stone=0x7e8081,steel=0x818986,graphite=0x464a4c;
- const at=(r,y,t)=>[r*Math.cos(t),y,-1.3+.881*r*Math.sin(t)];
+ // Lift the interior truss to the entrance soffit to keep the metal
+ // lining behind the clerestory, clear of the automatic doors.
+ const at=(r,y,t)=>[r*Math.cos(t),y+rimLift(y,t),-1.3+.881*r*Math.sin(t)];
  const n=32,step=tau/n;
- const ribs=[[40.645,9.89],[41.353,11.18],[45.291,12.669],[49.418,21.611],[49.837,23.497],[48.84,24.632],[47.32,25.67],[41.884,27.079]];
+ const ribs=[[41.73,9.189],[45.66,9.854],[47.57,11.28],[50.898,21.107],[50.38,22.739],[49.41,24.006],[47.32,25.67],[41.884,27.079]];
  const strip=(p,q,r,k=graphite,key='stone')=>this.beam(p,q,r,k,key);
  for(let j=0;j<n;j++){
   const a=j*step,b=a+step,m=(a+b)/2;
@@ -376,7 +401,7 @@ ArenaHall.prototype.finishLights=function(){
 
 ArenaHall.prototype.trim=function(){
  // A continuous inner skin behind the window strips and the truss columns.
- const rows=[[41.742,9.61],[42.181,11.195],[46.171,12.577],[50.028,21.464],[50.349,23.692],[49.544,24.826],[48.041,26.04],[42.441,27.366],[40.331,27.45]];
+ const rows=[[42.19,8.841],[46.111,9.744],[48.18,11.113],[51.45,21.053],[51.03,22.74],[50.19,24.393],[48.041,26.04],[42.441,27.366],[40.331,27.45]];
  const xyz=[],colors=[],tris=[],base=new T.Color(0x737a7e);
  for(let j=0;j<32;j++){
   const first=xyz.length/3;
@@ -384,7 +409,7 @@ ArenaHall.prototype.trim=function(){
    const [r,y]=rows[k];
    for(let t=0;t<=6;t++){
     const a=(j+t/6)*tau/32;
-    xyz.push(r*Math.cos(a),y,-1.3+.881*r*Math.sin(a));
+    xyz.push(r*Math.cos(a),y+rimLift(y,a),-1.3+.881*r*Math.sin(a));
     let tone=(j%2===0?t/6:1-t/6);
     let v=[1.24,1.15,.97,.711,.619,.564,.518,.421,.381][k]*(.67+tone*tone*1.051);
     colors.push(v*base.r,v*base.g,v*base.b);

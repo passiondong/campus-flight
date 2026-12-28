@@ -47,7 +47,9 @@ window.Avatar={
   if(Venues.seat?.booth)this.boothView();
   else if(Venues.seat?.lecture)this.lectureView();
   else if(Venues.seat?.bridge)Jiuqu.viewSeat();
+  else if(Venues.seat?.terrace)SEUFields.viewSeat();
   else if(Venues.seat?.office)Venues.seat.office.seatView()
+  else if(Venues.seat?.juyuan)Venues.seat.juyuan.seatView();
   else if(Mealtime.seated){
    const seat=Venues.seat;
    yaw=seat.facing+(this.mode?(seat.dir<0?1:-1)*1.873:0);pitch=this.mode?-.291:-.698
@@ -73,7 +75,8 @@ window.Avatar={
   if(b){b.classList.toggle('lit',this.mode);b.setAttribute('aria-pressed',String(this.mode))}
  },
  start(){
-  this.mode=this.pick();this.display();this.range=0;this.last=null;this.eyeLift=0;
+  // A second walk-in can re-use the current rig before the next frame.
+  this.mode=this.pick();this.display();this.range=0;this.last=this.rig?camera.position.clone():null;this.eyeLift=0;
   this.findFloor=null;this.clock=0;this.teleport=true;this.seat=false
  },
  clear(){
@@ -145,7 +148,7 @@ window.Avatar={
   if(window.CampusAction?.aiming&&!seat)pawn.h=yaw;
   this.seat=!!seat;
   pawn.x=pos.x;pawn.y=pos.y-(seat?1.247:1.78);pawn.z=pos.z;pawn.sofa=seat?.sofa;
-  pawn.desk=seat&&!seat.dining&&!seat.sofa?seat.desk||'book':null;
+  pawn.desk=seat&&!seat.dining&&!seat.juyuan&&!seat.sofa?seat.desk||'book':null;
   pawn.deskTop=seat?.deskTop;pawn.bookZ=seat?.bookZ;
   pawn.indoor=!!Venues.current;pawn.seated=!!seat;
   if(seat)pawn.h=seat.facing;
@@ -155,9 +158,10 @@ window.Avatar={
   pawn.frameScale=clamp(actor.legScale,.81,1.14);
   Kinesthetics.advance(pawn,seat?0:delta,dt,Motor.turn(actor.heading,pawn.h),reset);
   actor.frame(dt,pawn);
-  const swivel=seat?.dining||seat?.terminal?0:clamp(Motor.turn(actor.heading,yaw),-.77,.77);
+  const swivel=seat?.dining||seat?.juyuan||seat?.terminal?0:clamp(Motor.turn(actor.heading,yaw),-.77,.77);
   actor.offset('neck',clamp(-pitch*.46,-.34,.43),-swivel*.69,0);
   if(Mealtime.busy)MealProps.pose(actor);
+  else Venues.current?.poseMeal?.(actor);
   if(!this.mode&&Mealtime.busy){MealProps.eyes(this);return}
   if(Venues.lift?.moving){actor.root.visible=false;this.ready=false;return}
   this.follow(dt,reset)
@@ -186,10 +190,10 @@ window.Avatar={
  follow(dt,reset=false){
   const lens=this.lens,pos=camera.position,inside=!!Venues.current;
   const low=this.seat,chat=which==='talk';
-  const dining=!!Venues.seat?.dining,booth=!!Venues.seat?.booth;
+  const dining=!!(Venues.seat?.dining||Venues.seat?.juyuan),booth=!!Venues.seat?.booth;
   const narrow=clamp((.984-camera.aspect)*1.994,0,1);
   const lecture=Venues.seat?.lecture;
-  const distance=lecture?1.876+.185*narrow:Venues.seat?.bridge?2.57:booth?1.717+.278*narrow:dining?1.695+.257*narrow:chat?2.38:inside?low?2.36:3.02:3.81;
+  const distance=lecture?1.876+.185*narrow:Venues.seat?.bridge?2.57:Venues.seat?.terrace?2.24:booth?1.717+.278*narrow:dining?1.695+.257*narrow:chat?2.38:inside?low?2.36:3.02:3.81;
   // A phone's narrower frame should include the working hands and the
   // screen. Keep the optical centre between the seat and its keyboard
   // as the camera orbits, instead of shifting both out of the left edge.

@@ -1,10 +1,11 @@
 'use strict';
-// The first two venues sit on existing basketball polygons. There is no
-// sufficiently precise public pitch outline for the Plum Garden court. Place
-// a fictional pair in the athletic precinct, south of its running track.
+// The first two venues sit on existing basketball polygons. At Juyuan
+// use the inner west pitch of the four-column layout for the match. The
+// Plum Garden pair is a game set in a woodland clearing. Only bring it
+// out on request. Keep the same keyboard, touch and deep-link actions.
 const CourtPark=(()=>{
  const defs=[
-  ['spurs',-426.15,597,1.5081,'橘园篮球场','菊菊园篮球场 菊园篮球场 桔园篮球场 圣安东尼奥马刺队 SAS Spurs Orange'],
+  ['spurs',-436.463,597.647,1.5081,'橘园篮球场','菊菊园篮球场 菊园篮球场 桔园篮球场 圣安东尼奥马刺队 SAS Spurs Orange'],
   ['warriors',801.75,-160.2,1.5552,'桃园篮球场','金州勇士队 Warriors GSW Peach'],
   ['bulls',818.2,543,1.54,'梅园篮球场','芝加哥公牛队 Bulls CHI Plum']
  ];
@@ -15,7 +16,26 @@ const CourtPark=(()=>{
   return {code,x,z,a,title,alias,i,c,s,place,local,theme:CourtMatch.teams[i]}
  });
  const id=code=>venues.findIndex(p=>p.code===code);
- const old=new WeakSet();
+ const old=new WeakSet(),stages=new WeakMap();
+ const always=typeof location!=='undefined'&&new URLSearchParams(location.search).get('seuSports')==='play';
+ // During the normal walk both banks keep their field paint. The team
+ // artwork is still available while watching, playing or using the sports link.
+ const floors=new WeakMap();
+ function paintMatches(on){
+  const a=floors.get(world);
+  if(!a||a.on===on)return;
+  for(const item of a.items)item.mat.map=on?item.match:a.plain;
+  a.on=on
+ }
+ function showPlum(on){
+  const group=stages.get(world);
+  if(always||!group)return true;
+  if(on!==group.visible){
+   group.visible=on;
+   if(quality>0)renderer.shadowMap.needsUpdate=true
+  }
+  return on
+ }
  function prepare(d){
   if(d.k!=='seu'||old.has(d))return;
   old.add(d);
@@ -49,6 +69,7 @@ const CourtPark=(()=>{
    if(!existing){
     panel={s:'basketball',w:32,d:18.56,L:31.8,B:18.1};
     const [x,z]=v.place(0,18.6);
+    if(v.i===2&&!always)panel.temporaryCourt=true;
     playAreas.push(panel,{...panel,x,z,c:v.c,t:v.s,angle:v.a})
    }
    Object.assign(panel,{x:v.x,z:v.z,c:v.c,t:v.s,angle:v.a,match:v.i});
@@ -58,11 +79,15 @@ const CourtPark=(()=>{
  function paint(c){
   if(D.k!=='seu')return;
   for(let v of venues){
+   if(v.i===2&&!always){
+    SEUFields.groveFloor(c);continue
+   }
    if(v.i===2){
     for(let [x,z] of [v.place(-15,0),v.place(15,18.6)]){
      road(c,[[x,z],[x*.8+147,z+31],[788,609]],3.45,'#bfb6a5')
     }
    }
+   if(v.i<2&&!always)continue;
    c.save();c.translate(v.x,v.z);c.rotate(v.a);
    if(v.i===2){c.fillStyle='#a4a38c';c.fillRect(-18,-11,36,40)}
    c.fillStyle=v.theme.court;c.fillRect(-15.87,-8.78,31.74,17.56);
@@ -134,16 +159,50 @@ const CourtPark=(()=>{
   const map=texture(c);map.anisotropy=8;return map
  }
 
- function equip(f){
+ // Keep the set outside the static building and street tile lists.
+ // Courts on the two mapped sites use the normal shared batches.
+ function portable(v){
+  const group=new T.Group(),f=new Forms();
+  group.name='梅园南林地 · 观赛临时场地';
+  world.add(group);stages.set(world,group);
+  equip(f,[v],group);
+  const mat=new T.MeshLambertMaterial();
+  for(const [items,geo] of [[f.boxes,new T.BoxGeometry()],[f.rounds,new T.CylinderGeometry(.9,1,1,7)]]){
+   group.add(instances(items,geo,mat))
+  }
+  const m=playAreas.find(p=>p.temporaryCourt&&p.match===undefined);
+  if(m){
+   const slab=new Batch();
+   groundPatch(slab,m.x,m.z,m.w,m.d,m.angle,.038);
+   const floor=seasonal(new T.MeshLambertMaterial({map:courtLines('basketball'),side:T.DoubleSide}),'roof');
+   group.add(slab.build(floor,false,false));
+   const hoops=[];
+   for(const sign of [-1,1]){
+    const u=sign*(14-1.575)*m.w/31.8,x=m.x+m.c*u,z=m.z+m.t*u;
+    hoops.push([x,height(x,z)+.044,z,1,1,1,0xffffff,-m.angle+(sign<0?PI:0)])
+   }
+   group.add(instances(hoops,hoopModel(true),new T.MeshLambertMaterial({vertexColors:true})))
+  }
+  group.visible=false
+ }
+ function equip(f,list=venues,portableGroup=null){
   if(D.k!=='seu')return;
   const clear=new Batch(),masts=new Batch(),wire=new Batch(),chalk=0xefefde,steel=0x222e37;
   const {ring,rim}=CourtMatch.dimensions;
-  for(const v of venues){
+  for(const v of list){
+   if(v.panel.temporaryCourt&&!portableGroup){portable(v);continue}
    const m=v.panel;
    const floor=new Batch();
    groundPatch(floor,v.x,v.z,m.w,m.d,v.a,.049);
    const mat=new T.MeshStandardMaterial({map:ink(v),roughness:.88,metalness:0,side:T.DoubleSide,envMapIntensity:.277});
+   if(!always&&v.i<2){
+    if(!floors.has(world))floors.set(world,{items:[],on:false,plain:courtLines('basketball')});
+    const bank=floors.get(world);
+    bank.items.push({mat,match:mat.map});
+    mat.map=bank.plain
+   }
    const surface=floor.build(mat,false,false);surface.name='5 v 5 · '+v.title;
+   if(portableGroup)portableGroup.add(surface);
    const p=(x,y,z)=>{let [a,b]=v.place(x,z);return [a,v.y+y,b]};
    const block=(x,y,z,w,h,d,col,a=0)=>f.box(...p(x,y,z),w,h,d,col,-v.a+a);
    const beam=(a,b,width,color,n=6)=>{
@@ -220,7 +279,8 @@ const CourtPark=(()=>{
   const glass=clear.build(new T.MeshStandardMaterial({vertexColors:true,metalness:.18,roughness:.15,transparent:true,depthWrite:false,opacity:.29,side:T.DoubleSide,forceSinglePass:true}),false,false);
   if(glass)glass.name='Backboard · polycarbonate';
   const hard=masts.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false,true);
-  if(hard)hard.name='Basket supports and hoops'
+  if(hard)hard.name='Basket supports and hoops';
+  if(portableGroup)portableGroup.add(glass,hard)
  }
  function scoreboard(v){
   const c=canvas(704,224);
@@ -269,5 +329,5 @@ const CourtPark=(()=>{
   };
   return {o,draw,free(){geo.dispose();m.dispose()}}
  }
- return {venues,prepare,plumClear,fit,paint,equip,scoreboard,net,id};
+ return {venues,prepare,plumClear,fit,paint,equip,scoreboard,net,id,showPlum,paintMatches,always};
 })();

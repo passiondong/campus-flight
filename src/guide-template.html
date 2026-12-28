@@ -71,7 +71,7 @@ const maps=/*META*/;
 const get=id=>document.getElementById(id),keys=Object.keys(maps),short=['钟塔与礼仪广场','月牙湾','大学城 · Town Green','The Hive'];
 let k='seu',winter=false,stops=false;
 const page=(p={})=>'CampusFlight.html?'+new URLSearchParams({season:winter?'winter':'summer',...p})+'#'+k;
-const pic=(key,v)=>'preview/'+key+'-'+v+'.jpg';
+const pic=(key,v)=>'preview/'+key+'-'+v+(['summer','winter'].includes(v)?'.jpg':'.avif');
 function choose(id,yes){get(id).setAttribute('aria-pressed',String(yes))}
 function update(){
  const record=maps[k],c=record.campus,i=keys.indexOf(k),season=winter?'winter':'summer',tropical=i>=2;

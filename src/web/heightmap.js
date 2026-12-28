@@ -59,7 +59,7 @@ function inspectMetric(e){
   metricCache.hit=b;box.replaceChildren();
   const title=document.createElement('b'),note=document.createElement('span');
   title.textContent=(b.zh||b.n||'未命名建筑')+' · '+b.h+' m';
-  note.textContent=buildingCode(b)+'　'+(b.designModel||b.design?'设计示意 · ':'')+(['体量估算','地图层数换算','地图高度','遥感辅助估算','公开层数换算','公开建筑高度'][b.s]);
+  note.textContent=buildingCode(b)+'　'+(b.frameDate?'施工外观 · ':b.designModel||b.design?'设计示意 · ':'')+(['体量估算','地图层数换算','地图高度','遥感辅助估算','公开层数换算','公开建筑高度'][b.s]);
   box.append(title,note)
  }
  box.hidden=false;

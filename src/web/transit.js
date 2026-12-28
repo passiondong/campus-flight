@@ -22,6 +22,7 @@ function walkableChord(a,b,width=.19){
 }
 function exitThroughDoor(p){
  for(let route of flybys[D.k]){
+  if(route.campus)continue;
   const b=D.b.find(b=>b.id===route.id);
   if(!b||Math.hypot(p.x-b.x,p.z-b.z)>150)continue;
   const sample=flightCurve(route),n=140;

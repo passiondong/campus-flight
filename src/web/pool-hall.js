@@ -51,7 +51,7 @@ class AquaticHall extends RoomKit{
   const s=this.site,base=this.axis;
   const setup=roof=>{
    const m=new T.MeshStandardMaterial({vertexColors:true,roughness:roof?.73:.84,envMapIntensity:.185,side:T.DoubleSide});
-   m.customProgramCacheKey=()=> roof?'terracotta-arch-v1':'concrete-arch-v1';
+   m.customProgramCacheKey=()=> roof?'terracotta-arch-v2':'concrete-arch-v2';
    m.name=roof?'Terracotta · 红陶板':'Fair-faced vaults · 清水混凝土';
    m.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,{origin:{value:base},axis:{value:new T.Vector2(s.c,s.s)},
@@ -75,7 +75,7 @@ class AquaticHall extends RoomKit{
     const common=[
      'vec3 p=hallPos;',
      'float dx=mod(p.x+6.15,12.3)-6.15;',
-     'float longitudinal=step(abs(p.z)/20.,abs(dx)/6.15);',
+     'float longitudinal=max(step(abs(p.z)/20.,abs(dx)/6.15),step(43.05,abs(p.x)));',
      'float chord=atan(dx/6.15,max(.01,p.y-.23)/10.57);',
      'float span=atan(p.z/20.,max(.01,p.y-.23)/10.57);',
      'vec2 metre=mix(vec2(chord*8.07,p.z),vec2(p.x,span*15.5),longitudinal);',

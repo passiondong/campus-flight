@@ -8,7 +8,8 @@ const Promenade=(()=>{
  const runners=['kai','lin','jay','maya','ning','lan','ye','shen'];
  // World position of the music stand, azimuth of the walk facing it, soloist.
  const stages={
-  seu:[[-135.57,22.445,-.064,'ning'],[485.14,-102.8,-.19,'maya'],[-180.86,110.15,-.08,'lin'],[811.38,6.78,2.87,'kai'],[253.13,-40.81,-.63,'ye']],
+  // Beside the entry rather than across the library stair sightline.
+  seu:[[-125.617,21.808,-.064,'ning'],[485.14,-102.8,-.19,'maya'],[-180.86,110.15,-.08,'lin'],[811.38,13.27,2.87,'kai'],[253.13,-40.81,-.63,'ye']],
   nus:[[-277.86,-769.41,-.178,'lin'],[-410.63,-31.73,-.68,'ning'],[-161.27,-611.59,.03,'jay'],[-341.94,168.67,-.19,'maya']],
   xdu:[[96.49,-120.18,.46,'ye'],[118.02,-158.62,-.84,'ning']],
   ntu:[[-13.72,615.28,-.271,'jay'],[234.63,677.3,-.53,'lin']]
@@ -48,9 +49,9 @@ const Promenade=(()=>{
  const seed=i=>{let d=Math.sin(513.737+i*17.729)*48731.278;return d-Math.floor(d)};
  const smooth=(a,b,n)=>{const v=clamp((n-a)/(b-a),0,1);return v*v*(3-2*v)};
  const marker=(k,i)=>'breeze-'+k+'-'+i;
- const floor=(x,z)=>pedestrianY(x,z,true,height(x,z)+1.77);
+ const floor=(x,z)=>pedestrianY(x,z,true,pathElevation(x,z)+1.77);
  function safe(x,z,r=.41){
-  const y=floor(x,z);if(y===null||Math.abs(height(x,z)-y)>.36)return false;
+  const y=floor(x,z);if(y===null||Math.abs(pathElevation(x,z)-y)>.36)return false;
   for(const [u,v]of [[x,z],[x+r,z],[x-r,z],[x,z+r],[x,z-r]]){
    if(!trailClear(u,v)||Math.abs((floor(u,v)??-900)-y)>.14)return false;
    const list=StreetLife.roads?.at(StreetLife.roads.blockers,u,v);
@@ -76,9 +77,9 @@ const Promenade=(()=>{
    const d=i*step,[x,z]=path.point(d),[ax,az]=path.point(d-1.144),[bx,bz]=path.point(d+1.144);
    const u=bx-ax,v=bz-az,len=Math.max(.001,Math.hypot(u,v)),c=u/len,s=v/len;
    way[i]=[c,s];
-   const h=height(x,z),room=.911;
+   const h=pathElevation(x,z),room=.911;
    if(len<2.152||!trailClear(x-s*room,z+c*room)||!trailClear(x-s*.51,z+c*.51))continue;
-   if(Math.abs(h-height(x-s*room,z+c*room))>.119)continue;
+   if(Math.abs(h-pathElevation(x-s*room,z+c*room))>.119)continue;
    width[i]=1;broad++
   }
   if(broad<n*.566)return null;
@@ -172,7 +173,7 @@ const Promenade=(()=>{
     for(let t=0;t<path.total;t+=.788){
      let [u,v]=path.point(t);
      const [nextX,nextZ]=path.point(t+.8);
-     if(!trailClear(u,v)||Math.abs(height(u,v)-height(nextX,nextZ))>.102||
+     if(!trailClear(u,v)||Math.abs(pathElevation(u,v)-pathElevation(nextX,nextZ))>.102||
       StreetLife.extras.some(p=>!p.indoor&&(p.x-u)**2+(p.z-v)**2<1.006)){
       continue seekCandidate
      }

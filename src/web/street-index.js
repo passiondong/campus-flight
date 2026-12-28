@@ -4,7 +4,18 @@
 // attributes, and only a compact index stream changes between street views.
 const StreetIndex={
  setup(){
-  this.banks=[];this.active=[];
+  this.banks=[];this.active=[];this.plates=[];
+  // The SEU lettering, photographs and route plates each have a distinct
+  // texture. Keep the full-size originals for shadows, picking and export.
+  // They are single quads parented directly to the world, in metres.
+  if(D.k==='seu')for(const o of world.children){
+   const p=o.geometry?.parameters;
+   if(o.geometry?.type!=='PlaneGeometry'||!o.material?.map||o.isInstancedMesh||
+      p.widthSegments!==1||p.heightSegments!==1)continue;
+   const w=Math.abs(p.width*o.scale.x),h=Math.abs(p.height*o.scale.y);
+   if(Math.max(w,h)>32)continue;
+   this.plates.push({o,short:Math.min(w,h),long:Math.max(w,h)})
+  }
   const groups=new Map();
   for(const o of world.children){
    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.material?.transparent)continue;
@@ -80,6 +91,17 @@ const StreetIndex={
  draw(cam,view,hide,inFrustum){
   const p=cam.position;
   if(!this.banks?.length)return;
+  if(this.plates.length){
+   const pixels=Math.abs(cam.projectionMatrix.elements[5])*(renderer.getRenderTarget()?.height||renderer.domElement.height)*.5;
+   const min=view?61:quality===2?260:148;
+   for(const {o,short,long} of this.plates){
+    if(!o.visible)continue;
+    const d2=p.distanceToSquared(o.position);
+    if(d2<min*min)continue;
+    const reach=pixels*Math.max(short*.426,long*.079)+long;
+    if(d2>reach*reach)hide(o)
+   }
+  }
   for(const b of this.banks){
    const skip=view===3&&(b.surface||b.terrain||b.source===waterMesh);
    if(skip){for(const item of b.groups)hide(item.object);continue}

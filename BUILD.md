@@ -83,3 +83,9 @@ python reproduce.py --test
 [更多导出、影片和校验步骤](src/README.md) · [底图与估算方法](docs/SOURCES.md)
 
 仓库只带选定的中间数据与已处理结果。早期 GIS 生成脚本依赖另外获取的区域文件和手工修订。`build.py` 会覆盖精修后的校区数据，如需试验请用独立副本。
+
+## 九龙湖导览
+
+三页入口位于 `src/portal/jiulong*.html`。在仓库根目录运行 `python site_build.py` 会同步游戏、首页、导览、图鉴和文章。图像位于 `docs/gallery/jiulong/`。同机位对照和北门晚高峰示意保留原始 1440 × 810 像素。图鉴的地标、航线和光照小图使用原尺寸 AVIF，八张全景海报保留 JPEG。离线游戏不依赖导览图像。
+
+[原始交付变更清单](references/jiulonghu/CHANGES.tsv) · [验收记录](references/jiulonghu/CHECKS.md) · [坐标复核与复算步骤](references/jiulonghu/ALIGNMENT.md)

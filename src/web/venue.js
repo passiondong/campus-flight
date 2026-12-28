@@ -17,12 +17,15 @@ const Venues={
   if(D.k==='nus')CampusPrint.sweep();
   this.night.value=lights==='night'?1:0;this.gold.value=lights==='gold'?1:0;
   this.current=null;
+  world?.userData?.turnstiles?.(camera.position);
   for(const room of this.rooms){
    const p=this.local(room.site,camera.position);
    const inside=room.contains?.(p);
+   const wasVisible=room.root.visible;
    room.root.visible=inside||Math.abs(p.x)<room.bound&&Math.abs(p.z)<room.bound+32&&p.y<82;
    if(inside)this.current=room;
    if(!room.root.visible){
+    if(wasVisible)room.onHidden?.();
     if(window.Mealtime?.busy&&room===Mealtime.hall)Mealtime.reset();
     if((room.artsLecture||room.artsTen||room.lectureNo)&&room.zoom&&!room.zoom.hidden)room.zoom.hidden=true;
     continue
@@ -53,6 +56,7 @@ const Venues={
   if(window.Hoops?.active)return {name:"退出投篮",run:()=>Hoops.exit()};
   if(window.Aquatics?.active)return {name:'上岸',run:()=>Aquatics.finish()};
   if(this.seat?.dining)return Mealtime.seatAction();
+  if(this.seat?.juyuan)return this.seat.juyuan.seatAction();
   if(this.seat)return {name:'起身',run:()=>this.stand()};
   if(this.engineering){const a=E4Visit.hint;if(a||E4Visit.moving)return a}
   if(this.hive?.lift){
@@ -60,6 +64,7 @@ const Venues={
    if(this.hive.lift.nearby())return {name:'电梯 · 选层',run:()=>this.hive.lift.menu()}
   }
   const bridge=Jiuqu.action();if(bridge)return bridge;
+  const stadium=SEUFields.action();if(stadium)return stadium;
   let near=null,best=Infinity;
   for(const room of this.rooms){
    if(!room.root.visible)continue;

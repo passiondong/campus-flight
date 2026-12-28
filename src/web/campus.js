@@ -15,6 +15,7 @@ function stadia(c,arr){
   let width=Math.max(88,h),len=Math.max(w,171);
   const lanes=8,lane=1.13;
   athletics.push([x,z,angle,len,width]);
+  if(D.k==='seu'&&SEUFields.paint(c,x,z))continue;
   c.save();c.translate(x,z);c.rotate(angle);c.lineCap='round';
   function oval(off,col,line){
    c.beginPath();c.roundRect(-len/2+off,-width/2+off,len-2*off,width-2*off,width/2-off);
@@ -90,8 +91,8 @@ function campusDetails(f){
 
  }
  if(D.k==='seu'){
-  eastCircle(f);
-  
+  eastCircle(f);SEUFields.build(f);return;
+
  }
  if(D.k==='ntu'){gardenMonuments(f);gardenBeds()}
  if(D.k==='nus')TownGreen.trees();

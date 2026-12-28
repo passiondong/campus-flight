@@ -2,7 +2,7 @@
 // Axes are the existing mapped building's. The architectural details are a
 // visual study of the two elevations of Li Wenzheng Library, not survey data.
 const Wenzheng=(()=>{
- const stone=0xe2dfd7,white=0xefeee7,sun=0xf5f5f1,pale=0xd2d0c8,sill=0xb8b6ad,
+ const stone=0xecebe6,white=0xf4f4ee,sun=0xf6f7f5,pale=0xe1e0d6,sill=0xb8b6ad,
   soffit=0x9a968b,shade=0x65635c,black=0x33383b,lead=0x5b6568,glass=0x587482;
  const pitch=7.72,pier=j=>7.54+j*pitch,signs=[-1,1];
  // Keep trim out of the walker's contact grid. Structural piers and slabs,
@@ -40,27 +40,115 @@ const Wenzheng=(()=>{
    b(x+6.958*i,32.053,z,.075,.083,15.51,lead)
   }
  }
+ // The small end pavilions each have a stair and a single tall, narrow
+ // roof over the external wall. They are exterior stops only.
+ function pavilion(s,q){
+  const g=setAxis(s,0,0,-q*PI/2),b=detail(g),concrete=0xdddace;
+  g.block(0,94.31,39.83,9.416,-1.925,25.981,0,concrete,0x9c9b8e);
+  for(const [y,w,h,d,c] of [[23.367,40.481,.491,10.318,stone],
+   [23.774,41.166,.331,11.089,white],[24.146,41.819,.437,11.738,stone],
+   [24.602,40.539,.601,10.523,0x8c8b7a],[25.042,42.011,.274,11.802,white]])
+   g.box(0,y,94.33,w,h,d,c);
+  b(0,25.221,94.33,39.83,.105,9.93,0x85816e);
+  for(let i=-12;i<=12;i++)b(1.579*i,24.547,99.822,.147,.708,.148,white);
+  const frame=0x788181;
+  for(const a of signs){
+   const side=19.95*a;
+   // Tall slot windows on the returns.
+   b(side,11.698,96.853,.191,22.147,3.244,0x314952);
+   for(let j=0;j<5;j++){
+    b(side+a*.084,2.972+j*4.416,96.842,.069,4.144,3.012,glass);
+    b(side+a*.112,.809+j*4.416,96.87,.13,.218,3.255,pale)
+   }
+   b(side+a*.13,11.753,96.83,.14,22.21,.103,frame);
+   for(let i of [9.419,11.818,14.208]){
+    const x=a*i;
+    b(x,12.573,99.096,.923,3.598,.191,lead);
+    b(x,12.57,99.211,.611,3.343,.076,glass);
+    b(x,10.734,99.307,1.045,.158,.657,white);
+    b(x,13.47,99.298,.847,.1,.117,lead)
+   }
+   for(let x of [6.929,17.142])b(a*x,11.533,99.206,.701,23.19,.665,stone);
+   for(let i=1;i<=7;i++)b(a*13.491,i*2.996,99.039,12.478,.037,.082,sill)
+  }
+  b(0,10.019,99.143,13.284,16.233,.304,black);
+  for(let j=0;j<=2;j++){
+   const y=6.021+j*4.353;
+   for(let i=-3;i<=3;i++)
+    b(i*1.86,y+1.008,99.307,1.764,3.334,.091,[0x57717a,0x4f686e,0x516c7a][j]);
+   for(const i of [-1,1])b(i*4.98,y,99.499,3.062,.754,.744,pale);
+   b(0,y-.927,99.357,13.162,.234,.228,frame)
+  }
+  for(let j=-3;j<=2;j++)b((j+.5)*1.861,10.085,99.418,.117,15.956,.228,frame);
+  for(const a of signs){
+   b(4.975*a,5.499,99.706,3.051,9.805,1.121,stone);
+   b(3.491*a,6.178,99.745,.574,8.338,1.203,white);
+   b(3.227*a,3.648,99.482,.116,2.658,.124,lead);
+   for(let i=0;i<2;i++){
+    const x=a*(.766+1.537*i);
+    b(x,3.65,99.431,1.467,2.609,.108,0x415864);
+    b(x,3.516,99.494,1.404,.118,.077,0x868985)
+   }
+  }
+  b(0,5.76,99.842,7.819,.538,1.864,pale);
+  b(0,6.234,99.836,7.963,.407,2.143,sun);
+  b(0,17.986,99.513,13.497,.481,.877,white);
+  // The paths at either end are at different grades. Keep the risers
+  // comparable in height and stop well short of the outer walk.
+  const top=2.342,n=q<0?19:13,step=.342,from=101.472,end=from+n*step;
+  const ground=height(...g.pt(0,end))+.055-g.base;
+  const at=i=>lerp(top,ground,i/n);
+  deckSlab(g,0,100.235,11.211,2.473,top,4.312,concrete);
+  recordStairs(g,0,from+step/2,7.207,top,n,step,0,ground);
+  for(let a of signs){
+   g.box(4.643*a,1.014,100.331,2.005,4.481,2.329,pale);
+   b(a*4.645,3.338,100.344,2.111,.166,2.422,white);
+   const post=(j,h)=>[3.802*a,h+.771,from+j*step];
+   brace(g,post(-.25,top),post(n-.25,ground),.066,lead,6)
+  }
+  for(let i=0;i<n;i++){
+   const z=from+(i+.5)*step,t=at(i);
+   b(0,(t-2.35)/2,z,7.22,t+2.35,step+.003,0xbab8af);
+   b(0,t-.031,z+.01,7.214,.062,step+.02,pale);
+   for(let a of signs){
+    const x=a*3.851;
+    g.box(x,(t-1.977)/2,z,.484,t+2.723,step,sill);
+    b(x,t+.395,z,.538,.087,step+.003,stone);
+    if(!(i%3)||i===n-1)b(a*3.802,t+.529,z,.084,.431,.082,lead)
+   }
+  }
+ }
  function wing(s,b,q){
-  const x=q*81;
-  s.block(x,0,34,32,-1.8,22,4,0xdce1df,0x899495,2);
+  const x=q*77.436;
+  s.block(x,0,26.477,32,-1.93,22,4,0xdce1df,0x899495,2);
   for(let j=1;j<=4;j++){
    const h=5*j;
-   s.box(x,h,0,35.7,.729,33.46,stone);
-   b(x,h-.416,0,35.04,.148,33.15,0x736f67)
+   s.box(x,h,0,26.56,.729,33.46,stone);
+   b(x,h-.416,0,26.444,.148,33.15,0x736f67)
   }
-  s.box(x,20.63,0,36,1,34,pale);
+  s.box(x,20.63,0,26.771,1,34,pale);
   for(const a of signs){
-   const X=q*94,Z=a*12;
-   s.box(X,11.81,Z,7,26,9,pale);
-   b(X+q*1.58,12.36,Z+a*4.54,.501,24.37,.088,lead);
-   b(X+q*3.525,12.36,Z-a*.96,.081,24.37,.512,lead);
-   s.box(X,24.94,Z,9,.756,11,stone);
-   s.box(X,25.53,Z,8,.568,10,shade);
-   s.box(X,26,Z,10,.68,12,white);
    tower(s,b,q*61.49,a);
    for(let j=0;j<6;j++)b(q*(67.85+j*3.845),10.04,16.28*a,.358,20.09,.51,pale);
-   for(let j=0;j<4;j++)b(q*63.89,12.46,a*(18.32+j*4.014),2.64,26.44,1.56,stone)
+   for(let j=0;j<4;j++)b(q*63.89,12.46,a*(18.32+j*4.014),2.64,26.44,1.56,stone);
+   s.box(x,21.571,a*16.646,25.673,1.306,.475,stone);
+   b(x,22.296,a*16.65,25.928,.162,.559,white);
+   if(q>0){
+    const L=Math.hypot(18.326,15.519);
+    b(79.127,21.789,7.76*a,L,.962,.579,stone,-a*.70266);
+    b(79.129,22.306,7.76*a,L+.087,.119,.657,sun,-a*.70266)
+   }else{
+    for(let j=0;j<4;j++){
+     const z=1.92+j*3.91;
+     b(x,21.286,a*z,23.588,.195,3.493,0xab9984);
+     b(x,21.893,a*z,24.215,.194,.431,white);
+     for(let i=-1;i<=1;i++)b(x+i*7.821,21.585,a*z,.323,.733,.314,sill)
+    }
+   }
   }
+  if(q>0)b(77.171,21.188,0,24.565,.111,32.516,0xa46b51);
+  else for(let i=-1;i<=1;i++)b(x+i*7.821,21.932,0,.37,.119,30.714,white);
+  pavilion(s,q)
  }
  function row(s,b,a,q){
   for(let j=0;j<=6;j++){
@@ -68,40 +156,49 @@ const Wenzheng=(()=>{
    // Two full height square piers separated by an open shadow joint.
    for(let u of signs){
     const X=x+u*.866;
-    s.box(X,12.71,48.44*a,1.347,28.11,3.285,stone);
-    b(X+u*.579,16.44,50.108*a,.076,20.08,.056,0xece9df);
+    s.box(X,12.71,48.44*a,1.424,28.11,3.285,stone);
     b(X,26.334,48.47*a,1.533,.296,3.448,white);
     b(X,26.588,48.46*a,1.616,.215,3.65,sun);
     b(X,5.949,48.457*a,1.544,.17,3.454,pale);
-    b(X,6.113,48.467*a,1.613,.201,3.452,white)
+    b(X,6.113,48.467*a,1.613,.201,3.452,white);
+    if(quality)for(let i=0;i<15;i++){
+     const y=6.723+i*1.333;
+     b(X,y,50.089*a,1.412,.018,.018,0xbebbb1)
+    }
    }
-   b(x,12.927,48.63*a,.41,27.15,.269,0x363a37);
+   b(x,12.927,48.63*a,.366,27.15,.269,0x77796f);
    if(j===6)continue;
    const X=x+q*pitch*.5;
    // Shorter secondary blades float in the glazing with one square light.
-   s.box(X,16.609,48.074*a,1.871,15.674,2.266,pale);
-   for(let k of signs){
-    let m=X+1.613*k;
-    // Inset charcoal window reveals give the pale hanging blades depth.
-    b(m,15.892,47.332*a,1.399,19.501,.119,0x354248);
-    for(let y of [6.231,9.097,13.561,17.887,22.311]){
-     const hi=y<8?2.728:y>22?3.281:4.237;
-     b(m,y+hi*.5,47.416*a,1.283,hi-.163,.134,j%3===1?0x445059:0x3c4a50);
-     b(m,y+hi*.5,47.489*a,.042,hi-.161,.048,0x2d3538);
-     b(m,y+.789,47.511*a,1.305,.064,.046,0x293434);
-    }
-    b(X+.925*k,16.612,49.194*a,.062,15.657,.111,0xb3b1a8)
-   }
+   s.box(X,16.181,48.101*a,2.084,16.689,2.479,pale);
    b(X,23.01,49.393*a,1.34,1.45,.164,0x888984);
-   b(X,23.01,49.501*a,1.172,1.263,.079,0x455965);
-   b(X,23.01,49.542*a,.052,1.269,.053,0x7c878a);
+   b(X,23.01,49.501*a,1.172,1.263,.079,0x73929c);
    b(X,23.666,49.547*a,1.292,.061,.114,white);
    b(X,22.353,49.553*a,1.299,.09,.143,stone);
-   b(X,8.724,48.12*a,1.934,.164,2.291,0x847e71);
+   b(X,7.805,48.12*a,2.096,.164,2.54,0x88857d);
+   // The windows are set back from the paired outer piers. Open
+   // steel rails sit over the horizontal limestone transoms, in
+   // contrast to the flush square lights in the shorter blades.
+   for(let side of signs){
+    const u=X+side*1.659;
+    b(u,16.435,a*48.11,1.214,18.637,.144,0x243839);
+    for(let j=0;j<4;j++){
+     const y=7.913+4.466*j;
+     const dark=(j*11+3*side+q*7)%5;
+     b(u,y+1.979,a*48.221,.973,3.462,.135,dark===0?0x4d646c:dark===1?0x35454c:0x31464e);
+     b(u+.297,y+1.891,a*48.31,.052,3.256,.128,0x8c989a);
+     b(u,y+2.821,a*48.343,1.147,.089,.086,0x809394);
+     b(u,y,a*48.751,1.266,.454,1.251,pale);
+     b(u,y+.237,a*49.334,1.258,.107,.28,white);
+     for(let v of [.56,.934,1.218])b(u,y+v,49.292*a,1.245,.042,.06,0x7a8280);
+     b(u-.133,y+.756,49.302*a,.046,.976,.057,lead)
+    }
+   }
+   if(quality)for(let j=1;j<14;j++)b(X,7.763+1.174*j,49.357*a,2.066,.021,.023,0xbab8ad);
+   for(let q of signs)b(X+.695*q,22.99,49.531*a,.063,1.449,.157,stone);
    if(j>0){
     s.box(X,2.56,48.05*a,4.628,6.709,2.31,0xd2ccbe);
-    b(X,3.296,49.232*a,2.978,2.947,.129,0x35474f);
-    b(X,4.092,49.296*a,2.969,.11,.092,0x78898e);
+    b(X,3.296,49.232*a,2.612,2.906,.129,0x586973);
     b(X,3.291,49.32*a,.094,3.09,.117,0x969e99);
     b(X,1.786,49.307*a,2.879,.121,.326,sill)
    }
@@ -122,7 +219,19 @@ const Wenzheng=(()=>{
   b(0,22.659,49.233*a,2.011,2.09,.174,0xc2b9aa);
   b(0,22.659,49.357*a,1.603,1.627,.118,0x74929d);
   b(0,21.762,49.366*a,1.898,.125,.365,sill);
-  for(let u of signs)b(u*2.806,19.677,49.237*a,.106,10.126,.081,pale);
+  for(let u of signs){
+   b(u*2.806,19.677,49.237*a,.106,10.126,.081,pale);
+   const x=4.433*u;
+   b(x,20.796,47.31*a,2.918,10.433,.148,0x477488);
+   for(let j of [-1,1]){
+    const z=j*.715+x;
+    b(z,21.281,47.407*a,1.376,5.306,.115,j>0?0x6592a3:0x4c809c);
+    b(z,16.884,47.433*a,1.381,2.661,.113,0x416e80)
+   }
+   for(let h of [15.233,18.376,22.448,24.126,25.987])b(x,h,47.506*a,2.918,.088,.134,0x354955);
+   for(let v of [-1,0,1])b(x+v*1.424,20.577,47.52*a,.076,10.334,.138,0x394850);
+   for(let y of [18.692,19.13,19.531])b(x,y,47.661*a,2.921,.043,.106,0x91a6a4)
+  }
   for(const [y,h,d,z,c] of [
    [26.722,.3,4.29,48.965,soffit],[27.061,.421,5.384,49.372,white],
    [27.352,.263,5.746,49.416,0xc2bcaf],[27.768,.613,5.98,49.464,pale],
@@ -225,134 +334,142 @@ const Wenzheng=(()=>{
    for(let j=0;j<5;j++)b(x,13.973,47.825+j*1.513,w-.16,.038,.042,0x8d8d89);
    b(x,13.987,47.495,w-.183,.073,.165,black)
   }
-  // Low polished handrails return down the two side walls of the flight.
-  const low=Math.min(4.52,height(...s.pt(0,57+26.5*.42))-s.base);
-  for(const a of signs){
-   const x=a*19.727,z=56.939;
-   for(let i=0;i<=9;i++){
-    const u=z+1.251*i,y=lerp(4.7,low,i/9);
-    b(x,y+.539,u,.076,1.101,.083,clip);
-    b(x,y+.049,u,.156,.099,.139,0x6f7778)
-   }
-   for(const h of [.76,1.076]){
-    brace(s,[x,4.7+h,z],[x,low+h,z+11.258],h>.8?.053:.028,0xb5bdbc,8);
-    b(x,4.7+h,55.196,.093,.098,3.53,clip);
-    b(x,low+h,68.608,.084,.089,.849,clip)
-   }
-   b(x,low+.539,68.976,.079,1.092,.082,clip)
-  }
  }
- // The official 4F and 5F visitor charts agree with the oblique aerials:
- // two open courts separate the outer reading rooms from a narrower centre spine.
+ // Roof plan from the SEU overlook, checked against the two oblique
+ // views. The courts really interrupt the upper floors. The shared
+ // ceiling below stays at the datum of the public two-level interior.
  function upper(s){
-  const w=129,d=94,gap=22.16;
-  for(let t of signs){
-   s.block(0,t*34.58,w,24.84,9.45,18.55,4,0xdce0d8,0xd0c4b0,2);
-   s.block(t*57.44,0,14.12,44.32,9.45,18.55,4,0xe4e1d8,0xd3c8b7,2)
+  const mass=(x,z,w,d)=>s.block(x,z,w,d,9.45,18.55,4,0xdce0d8,0xbab9b1,2);
+  mass(0,0,27,45.6);
+  for(let a of signs){
+   mass(0,a*34.9,129,24.2);
+   mass(a*55.55,0,17.9,45.6);
+   s.box(a*30.05,9.383,0,33.108,.148,45.633,0x99988c);
+   // A curved stair enclosure projects into each court.
+   const g=setAxis(s,0,0,a*PI/2),b=detail(g);
+   const edge=x=>-40.214-Math.pow(x/15.8,2)*3.911;
+   const curve=Array.from({length:21},(_,i)=>{
+    const x=15.8*(i/10-1);
+    return [x,edge(x)]
+   });
+   g.mass([[-15.8,-46.776],[15.8,-46.776],...curve.reverse()],9.436,18.566,0,pale,0xc2c0b4);
+   for(let i=1;i<curve.length;i++){
+    const [[x,z],[X,Z]]=[curve[i-1],curve[i]],u=(x+X)*.5,v=(z+Z)*.5,
+     L=Math.hypot(x-X,z-Z),a=Math.atan2(z-Z,x-X);
+    b(u,28.337,v,L+.09,.714,.28,stone,a);
+    b(u,28.738,v,L+.117,.103,.437,white,a)
+   }
+   for(let q of signs){
+    b(q*.566,18.878,-40.163,.457,18.208,.212,0x324951);
+    for(let j=0;j<4;j++)b(q*.566,13.93+4.413*j,-40.024,.496,.129,.117,lead);
+    b(q*15.804,19.057,-45.347,.177,18.997,2.505,stone);
+   }
   }
-  s.block(0,0,26.89,gap*2,9.45,18.55,4,0xccdbdb,0xbdb7aa,2);
-  for(let t of signs)s.block(31.913*t,0,36.976,gap*2,9.446,1.216,0,0xcccec4,0xbeb6a6)
  }
+ // Flat concrete roofs, narrow service walks and low, framed roof panels.
+ // Their finish varies with lighting. Do not assume a specific use.
  function roof(s,b){
-  const seal=0xc1b4a4,trim=0xe3dcd0,col=0x676e70,sill=0xd9d6c9;
-  function parapet(x,z,w,d){
-   b(x,28.386,z,w,.802,d,seal);b(x,28.81,z,w+.107,.123,d+.107,trim)
-  }
   const plants=[];
-  for(let t of signs){
-   // The vertical reveals read as two deep wells from the library lawn.
-   for(let k of [-1,1]){
-    parapet(t*31.88,k*22.32,37.53,.294);
-    for(let n=0;n<5;n++){
-     let y=10.764+n*4.245;
-     b(t*31.91,y,k*21.863,36.954,.474,.667,trim);
-     if(n===4)continue;
-     for(let j=0;j<13;j++){
-      const x=t*(13.653+j*3.035);
-      b(x,y+2.142,k*21.941,.333,3.981,.416,0xc1bbb1);
-      b(x+.262,y+2.142,k*21.832,.103,3.981,.123,col)
-     }
-    }
-    for(let j=0;j<8;j++){
-     const x=t*(15.829+4.534*j);
-     b(x,28.045,k*34.606,.052,.056,23.476,0xa69d90)
-    }
-    for(let j=0;j<8;j++)b(0,28.045,k*(23.315+j*2.952),128.423,.038,.047,0xb8a997);
-    b(t*54.9,28.23,k*30.1,7.13,.502,8.071,0xa5a199);
-    for(let j=0;j<5;j++)b(t*54.9,28.636,k*(27+j*1.514),6.851,.351,.887,j%2?sill:0xc4c6bf)
+  for(const a of signs)for(let i=0;i<5;i++){
+   const x=a*(17.93+i*5.366);
+   for(const j of signs){
+    const z=14.11*j;
+    b(x,9.659,z,4.21,.48,2.551,stone);
+    let [u,y,v]=s.v(x,10.233,z);
+    plants.push([u,y,v,2.069,.554,1.236,i%2?0x638142:0x456634,-s.angle])
    }
-   for(let x of [13.32,50.49]){
-    parapet(t*x,0,.296,44.96);
-    for(let j=-7;j<=7;j++){
-     let z=2.913*j;
-     b(t*(x+(x<14?.29:-.29)),19.21,z,.591,17.39,.281,0xc9c9bf);
-     if(j%3===1)b(t*(x+(x<14?.585:-.585)),20.7,z,.072,4.21,.23,col)
-    }
-    for(let k=0;k<5;k++)b(t*(x+(x<14?.39:-.39)),10.86+k*4.21,0,.856,.518,44.411,sill)
-   }
-   // Tall curved reading-room bay within each courtyard.
-   let arc=[];
-   for(let j=-9;j<=9;j++){let z=j*1.443;arc.push([t*(50.39-3.713*Math.sqrt(Math.max(0,1-(z/13.12)**2))),z])}
-   arc.push([t*50.421,13.04],[t*50.421,-13.04]);
-   s.mass(arc,10.67,13.543,3,0xc5ced2,0xf3f2ee,2);
-   for(let j=0;j<19;j++)b(arc[j][0],17.381,arc[j][1],.164,13.381,.146,0xab9781);
-   for(let j=0;j<5;j++){
-    const x=t*(19.63+j*5.41);
-    for(let z of [-14.11,14.11]){
-     b(x,10.92,z,4.21,.48,2.551,trim);
-     let [u,y,v]=s.v(x,11.339,z);
-     plants.push([u,y,v,2.069,.554,1.236,j%2?0x638142:0x456634,-s.angle])
-    }
-    b(x,10.692,0,.089,.047,42.45,0x958778)
-   }
-   parapet(t*63.968,0,.366,75.05);
-   b(0,28.108,t*44.354,111.43,.244,1.309,seal);
-   for(let u of [22.8,30.1,38.2,45.1]){
-    b(u*t,28.352,37.582,4.942,.692,1.732,0x9a9d94);
-    for(let j=-1;j<2;j++)b((u+j*1.47)*t,28.77,37.582,1.03,.328,1.176,0xb0b0a8)
-   }
+   b(x,9.47,0,.089,.047,42.45,0x827a70)
   }
-  for(let j=-3;j<=3;j++)for(let i=-5;i<=5;i++){
-   b(j*3.124,28.096,i*3.655,3.067,.179,3.585,(i+j)%3?0xc5b9a6:0xcfc4b0)
+  Understory.row(plants,{max:247});
+  const panel=(x,z,w,d,n,m,y=28.409)=>{
+   b(x,y-.139,z,w,.328,d,0x777871);
+   b(x,y+.089,z,w-.328,.151,d-.317,0x8d8e87);
+   for(let i=0;i<=n;i++){
+    const u=x+w*(i/n-.5);
+    b(u,y+.227,z,.173,.192,d+.213,i%3?0x6c706a:pale)
+   }
+   for(let j=0;j<=m;j++){
+    const v=z+d*(j/m-.5);
+    b(x,y+.237,v,w,.216,.177,j%3?0x686c68:stone)
+   }
+  };
+  for(let a of signs){
+   for(let j of signs){
+    // Horizontal bands sit inside the courtyard reveals.
+    const x=30.04*a;
+    for(let i=0;i<=4;i++){
+     const y=9.728+4.472*i;
+     b(x,y,22.528*j,33.201,.451,.641,pale);
+     b(x,y+.337,22.559*j,33.219,.218,.572,stone)
+    }
+    for(let i=-2;i<=2;i++)b(x+6.158*i,18.678,j*22.617,.527,18.624,.524,stone);
+    b(x,28.512,22.743*j,33.381,.98,.437,stone);
+    b(x,29.069,22.737*j,33.451,.169,.56,white)
+   }
+   for(let i=0;i<4;i++){
+    const y=10.171+4.443*i;
+    b(13.65*a,y,0,.648,1.06,45.631,stone);
+    b(13.797*a,y+.679,0,.711,.329,45.426,pale)
+   }
+   for(let i=-2;i<=2;i++)b(13.638*a,18.829,5.571*i,.49,18.674,.439,pale);
+   s.box(0,29.651,16.838*a,27.996,3.522,11.442,stone);
+   b(0,31.483,16.838*a,28.203,.175,11.713,white);
+   b(0,31.622,16.838*a,26.597,.174,10.074,sill);
+   b(0,29.751,22.61*a,19.712,.828,.23,0x9a9689);
+   panel(0,16.831*a,25.966,9.816,6,3,31.663);
+   for(let q of signs){
+    b(13.807*q,29.57,16.832*a,.499,3.48,11.854,white);
+    b(13.968*q,28.832,16.827*a,.358,2.294,8.329,lead);
+    for(let i=-1;i<=1;i++)b(14.166*q,28.811,16.832*a+i*2.743,.103,2.48,.128,sill)
+   }
+   // Long panels cover the parapet strip, not the openings.
+   panel(55.623*a,.103,15.026,28.322,4,7);
+   panel(26.392*a,30.944,51.392,13.737,10,4);
+   panel(26.208*a,40.676,51.108,5.13,10,2);
+   panel(27.426*a,-42.347,53.88,4.986,10,2);
+   if(a>0){
+    panel(31.646,-30.327,34.323,12.654,7,3);
+    panel(7.169,-30.327,12.726,12.654,3,3)
+   }else{
+    panel(-10.449,-30.411,18.475,12.769,5,3);
+    for(let j=0;j<5;j++){
+     const u=-24.198-j*6.721;
+     s.box(u,28.968,-30.835,4.106,1.819,12.468,0xbcb6a6);
+     b(u,29.988,-30.835,4.307,.245,12.86,pale);
+     for(let k=-1;k<=1;k++)b(u,30.13,-30.84+k*4.028,3.637,.091,3.529,0x6d7774)
+    }
+   }
+   b(a*64.476,28.654,0,.352,1.151,74.887,stone);
+   b(a*64.483,29.299,0,.558,.175,74.788,white);
+   for(let i of signs)b(i*13.406,28.507,a*5.482,.379,.897,11.189,white)
   }
-  for(let j of [-1,1]){
-   b(j*12.056,28.224,0,1.711,.382,41.662,0x607d84);
-   for(let n=-10;n<=10;n++)b(j*12.058,28.464,2.011*n,1.839,.128,.101,stone)
+  panel(0,.018,24.974,19.736,6,6);
+  s.box(0,28.857,0,4.575,.903,19.832,0x7b8381);
+  b(0,29.375,0,4.179,.161,19.573,0x849ea0);
+  for(let j=-4;j<=4;j++)b(0,29.49,j*2.133,4.407,.104,.149,white)
+ }
+ // Door photographs show two distinct breaks of slope. Count the
+ // treads to fit the model's south threshold, about 6 m above the apron.
+ function runs(s,draw){
+  const run=.335,levels=[[13,26.5,0],[16,28.17,1.369],[7,30.743,1.598]];
+  let start=56.849,n=0;
+  const bottom=height(...s.pt(0,71.876))+.077-s.base;
+  const level=i=>lerp(4.7,bottom,i/36);
+  for(const [count,w,d]of levels){
+   const z=start+d,end=z+count*run;
+   draw({z,end,index:n,count,w,d,run,lo:level(n+count),hi:level(n)});
+   n+=count;start=end
   }
-  // Skylight over the central reading stair. Keep the lower rooms playable.
-  b(0,28.391,-6.21,7.083,.66,10.631,0xadb0a5);
-  b(0,28.812,-6.21,6.5,.319,10.12,0x718c92);
-  for(let j=-2;j<=2;j++)b(j*1.52,28.98,-6.21,.162,.171,10.221,sill);
-  for(let j=-4;j<=4;j++)b(0,28.98,-6.21+1.199*j,6.51,.174,.135,trim);
-  Understory.row(plants,{max:247})
  }
  function stair(s,b){
   s.box(0,1.878,51.925,45,5.644,9.85,pale);
-  const low=s.stairs(0,57,40,4.7,27,.42,10);
+  // The stair is inset between the two flower beds. Its landing
+  // remains full-width under both pairs of pillars.
   for(const a of signs){
+   s.box(a*17.934,4.962,56.704,6.747,1.054,.588,stone);
+   b(a*17.928,5.549,56.704,6.798,.138,.629,white);
    s.box(a*21.25,4.97,51.985,2.47,1.071,9.892,stone);
    b(a*21.25,5.555,51.985,2.612,.14,9.907,white);
-   // The inclined side walls are planar, not stacks of vertical bars.
-   const piece=(x,z,y)=>s.v(x*a,y,z);
-   for(let j=0;j<9;j++){
-    const z=56.795+j*1.26,Z=z+1.26,y=.816+lerp(4.7,low,j/9),Y=.816+lerp(4.7,low,(j+1)/9);
-    const mid=20.641;
-    // Collision stays back from the unobstructed width of the steps.
-    recordPrism(s,[[19.956*a,z],[21.34*a,z],[21.34*a,Z],[19.956*a,Z]],low-.51,y+.16);
-    for(const [l,r,h1,h2,color] of [[19.95,21.33,null,0,stone],[19.889,21.395,0,.133,white],[20.007,20.082,-.128,-.059,0x928c7b]]){
-     const v=(X,d,k)=>piece(X,d?Z:z,k===null?low-.56:(d?Y:y)+k);
-     const A=v(l,0,h1),B=v(r,0,h1),C=v(r,1,h1),D=v(l,1,h1),
-      E=v(l,0,h2),F=v(r,0,h2),G=v(r,1,h2),H=v(l,1,h2);
-     for(const p of [[A,D,H,E],[B,F,G,C],[E,H,G,F],[D,C,G,H],[A,E,F,B]])
-      s.tops.quad(...(a>0?p:p.reverse()),j%3===1&&h1===null?0xe1dbcc:color,1,1,s.i)
-    }
-    b(a*mid,(y+low-.56)*.5,z,1.391,y-low+.772,.024,0xb8b1a0)
-   }
-   for(let j=0;j<27;j++){
-    const y=lerp(4.7,low,j/27),z=57+j*.42;
-    b(a*19.392,y-.067,z,1.149,.152,.421,0xbcb5a4);
-    for(let x of [2.9,11.406])b(x*a,y+.004,z,.37,.009,.417,0xd4ccba)
-   }
    for(let x of [4.46,6.831]){
     const X=a*x;
     s.post(X,4.99,54.987,.366,.576,0x726653);
@@ -360,6 +477,63 @@ const Wenzheng=(()=>{
     b(X,5.361,54.987,.725,.038,.725,0x493b2a)
    }
   }
+  const stoneColors=[0xd5cfbf,0xd8d1bf,0xd3cab8,0xddd6c6,0xdad2bd,0xd5cdbb,0xcfc7b8,0xd4cfbf,0xd3cdbd];
+  const previous=[];
+  runs(s,({z,end,index,count,w,d,run,lo,hi})=>{
+   recordStairs(s,0,z+run/2,w,hi,count,run,d||10,lo);
+   const base=-2.485,half=w*.5;
+   if(d){
+    b(0,(hi+base)/2,z-d*.5,w,hi-base,d+.005,0xc9c2b2);
+    for(let j=0;j<16;j++)b(w*((j+.5)/16-.5),hi+.006,z-d*.5,w/16-.016,.012,d-.018,stoneColors[(index+j*5)%9])
+   }
+   const tiles=w>29?18:16;
+   for(let j=0;j<count;j++){
+    const y=lerp(hi,lo,j/count),Z=z+run*(j+.5);
+    b(0,(y+base)/2,Z,w,y-base,run+.002,0xada596);
+    for(let i=0;i<tiles;i++){
+     const x=w*((i+.5)/tiles-.5),a=i<tiles/2?-1:1,n=(j*17+i*7+index+(a+1)*3)%9;
+     b(x,y+.006,Z,w/tiles-.015,.012,run-.009,stoneColors[n]);
+     b(x,y-.059,Z+run*.5,w/tiles-.008,.076,.027,n%3?0xb9af9c:0xb0a690)
+    }
+   }
+   for(const a of signs){
+    const piece=(x,t,y)=>s.v(x*a,y,t),metal=0x636465;
+    const segment=(l,r,H,Y)=>{
+     const X=half+.62;
+     recordPrism(s,[[(half-.039)*a,l],[(half+1.192)*a,l],[(half+1.192)*a,r],[(half-.039)*a,r]],base,H+1.251);
+     for(const [u,v,y1,y2,color]of [[-.048,1.191,null,1.174,stone],[-.104,1.247,1.174,1.273,white],[-.062,.029,1.043,1.103,sill]]){
+      const P=(x,f,y)=>piece(half+x,f?r:l,y===null?base:(f?Y:H)+y);
+      const A=P(u,0,y1),B=P(v,0,y1),C=P(v,1,y1),D=P(u,1,y1),E=P(u,0,y2),F=P(v,0,y2),G=P(v,1,y2),J=P(u,1,y2);
+      for(const p of [[A,D,J,E],[B,F,G,C],[E,J,G,F],[D,C,G,J],[A,E,F,B]])s.tops.quad(...(a>0?p:p.reverse()),color,1,1,s.i)
+     }
+     b(X*a,(H+1.172+base)*.5,l,1.259,H+1.172-base,.023,0xaea699)
+    };
+    if(d)segment(z-d,z,hi,hi);
+    const m=Math.ceil(count/3);
+    for(let j=0;j<m;j++)segment(lerp(z,end,j/m),lerp(z,end,(j+1)/m),lerp(hi,lo,j/m),lerp(hi,lo,(j+1)/m));
+    // Stainless handrail with a short return at each landing and
+    // rectangular recessed lights set below the joint in the coping.
+    const rail=(u,y,v)=>[a*(half-.211+u),y+.858,v];
+    const i=a>0?1:0;
+    if(previous[i]){
+     const p=previous[i],m=[p[0],p[1],z-.838];
+     brace(s,p,m,.048,metal);brace(s,m,rail(0,hi,z-.446),.048,metal)
+    }
+    brace(s,rail(0,hi,z-.446),rail(0,hi,z),.048,metal);
+    brace(s,rail(0,hi,z),rail(0,lo,end),.051,metal);
+    if(count===7){
+     brace(s,rail(0,lo,end),rail(0,lo,end+.317),.048,metal);
+     brace(s,rail(0,lo,end+.317),rail(.173,lo,end+.317),.048,metal)
+    }
+    previous[i]=rail(0,lo,end);
+    for(let j=1;j<count;j+=3){
+     const Z=z+run*(j+.5),y=lerp(hi,lo,(j+.5)/count),x=half-.079;
+     b(a*x,y+.335,Z,.104,.196,.264,0x716e68);
+     b(a*(x-.064),y+.343,Z,.044,.11,.176,0xfff1c5);
+     brace(s,rail(-.002,y,Z),rail(.176,y-.112,Z),.026,metal,5)
+    }
+   }
+  })
  }
  function clad(s){
   const b=detail(s);
@@ -373,7 +547,6 @@ const Wenzheng=(()=>{
  function garden(k){
   const anchor=Venues.library.site,s=k.site(anchor.x,anchor.z,anchor.angle);
   s.base=anchor.base;
-  const low=Math.min(4.52,k.y(s,0,57+26.5*.42));
   for(let a of signs){
    for(let x of [4.46,6.831]){
     const [u,y,v]=s.v(a*x,5.353,54.987);
@@ -387,10 +560,12 @@ const Wenzheng=(()=>{
    }
    k.strip(s,0,27.77,52.485*a,112.961,.053,0xffdfb3);
    k.strip(s,0,14.06,55.578*a,33.791,.038,0xffedd0);
-   for(let i=2;i<27;i+=4){
-    const z=57+i*.42+.249,y=lerp(4.7,low,i/27)-.048;
-    k.strip(s,19.395*a,y,z,.53,.044,0xffda9d)
-   }
+   runs(s,({z,count,w,run,lo,hi})=>{
+    for(let i=1;i<count;i+=3){
+     const Z=z+run*(i+.5),y=lerp(hi,lo,(i+.5)/count);
+     k.strip(s,(w/2-.164)*a,y+.337,Z,.147,.044,0xffda9d,.19)
+    }
+   })
   }
  }
  return {clad,garden,upper}

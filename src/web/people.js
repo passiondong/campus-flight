@@ -119,7 +119,7 @@ function limb(name,c,x,y,z,X,Y){
 function figure(t,x,y,z,c,s,walkTime){
  const bike=t.bike,wet=!!rainAmount.value,cold=!!snowAmount.value;
  const shade=wet&&!bike&&t.cap>.14&&canOpenUmbrella(x,y,z);
- const pitch=bike?Math.atan2(height(x+c*.58,z+s*.58)-height(x-c*.58,z-s*.58),1.16):0;
+ const pitch=bike?Math.atan2(pathElevation(x+c*.58,z+s*.58)-pathElevation(x-c*.58,z-s*.58),1.16):0;
  const root=rootPerson;
  root.position.set(x,y,z);root.rotation.set(0,-Math.atan2(s,c),pitch,'YZX');root.scale.setScalar(t.s);root.updateMatrix();
  garment('shadow',0xffffff,0,0,0,0,bike?.39:.228,.72,bike?.29:.32);
@@ -148,7 +148,7 @@ function figure(t,x,y,z,c,s,walkTime){
    footY=.086+.361*Math.sin(PI*p1)*(.937+.278*Math.cos(PI*p1));
   }
   const legZ=side*(bike?.131:.093);
-  if(!bike)footY+=clamp((height(x+c*t.s*footX-s*legZ,z+s*t.s*footX+c*legZ)-height(x,z))/t.s,-.089,.089);
+  if(!bike)footY+=clamp((pathElevation(x+c*t.s*footX-s*legZ,z+s*t.s*footX+c*legZ)-pathElevation(x,z))/t.s,-.089,.089);
   const dx=footX-hipX,dy=footY-hipY;
   const dist=Math.max(.12,Math.hypot(dx,dy)),perp=Math.sqrt(Math.max(.0003,.438**2-dist*dist*.25))/dist;
   const kneeX=hipX+dx*.5-perp*dy,kneeY=hipY+dy*.5+perp*dx;
@@ -165,7 +165,7 @@ function figure(t,x,y,z,c,s,walkTime){
  }
 }
 function setPeople(){
- people={};groupsOfPeople=[];footPaths();personParts();if(!activity)for(let [o] of trafficGroups)o.visible=false;stroll(0)
+ people={};groupsOfPeople=[];footPaths();personParts();if(D.k==='seu')GardenHalls.parked();if(!activity)for(let [o] of trafficGroups)o.visible=false;stroll(0)
 }
 // A conservative frustum around the player admits both shoulder views.
 // The main actor simulation still runs outside it for traffic and dialogue.
@@ -188,7 +188,7 @@ function stroll(dt){
   const path=t.route,d=t.offset+ambientTime*t.pace,D0=d%path.total;
   const [x,z]=path.point(D0);
   if((p.x-x)**2+(p.z-z)**2>far)continue;
-  let y=height(x,z)+.043,r2=(p.x-x)**2+(p.z-z)**2+(p.y-y)**2;
+  let y=pathElevation(x,z)+.043,r2=(p.x-x)**2+(p.z-z)**2+(p.y-y)**2;
   if(r2>far||r2<.73&&!window.CampusAction?.crowd?.states.has(t))continue;
   let k=t.bike?.67:.38;
   const [u,v]=path.point(D0-k),[a,b]=path.point(D0+k);

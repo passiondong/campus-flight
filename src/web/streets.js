@@ -35,7 +35,7 @@ function mark(f,x,z,angle,t){
 }
 function bridges(f){
  streetPlates=[];wayboard=null;
- paths=[];lamps=[];traffic=[];trafficGroups=[];streetSeason=[];
+ paths=[];lamps=D.valley?ValleyLayout.fixtures.slice():[];traffic=[];trafficGroups=[];streetSeason=[];
  const lane=new Batch(),lightGrid=new Set(),foot=new Batch();
  function barSlope(p,q,y,v,w,h,col){
   let l=Math.hypot(q[0]-p[0],q[1]-p[1]);
@@ -61,11 +61,13 @@ function bridges(f){
   if(road&&length>3)paths.push(path);
   if(SeaDrive.has(pts)||BusinessSchool.cover(pts)||HonBuilding.cover(pts)||BizTwo.cover(pts)||ComputingTwo.cover(pts)||ShawHouse.cover(pts)||ArtsFour.cover(pts)||Tahir.cover(pts)||MedLibrary.cover(pts)||Frontier.cover(pts)||CollegeSouth.cover(pts)||CollegeNorth.cover(pts))continue;
   if(flag===1||walk&&flag===2||fence){
-   let count=Math.ceil(length/6.5),span=length/count;
+   const smallBridge=flag===1&&walk&&SEUStream.crossing(index);
+   let count=Math.ceil(length/(smallBridge?2.67:6.5)),span=length/count;
    const over=flag===2,rail=flag===1,lake=road&&rail&&northLakeBridge(pts);
-   if(lake){count=34;span=length/count}
+   if(road&&rail&&D.k==='seu'&&viaduct&&SEUBypass.deck(f,foot,index))continue;
+   if(road&&rail&&SEUAvenues.structure(f,foot,index))continue;
+   if(lake){Liangjiang.build(f,foot);continue}
    const raised=(d,x,z)=>height(x,z)+(over?3.3:viaduct?WirelessValley.lift(d,length,viaduct):rail?roadLift(d,length,lake):mode==='fence'?1.5:1.27);
-   if(lake)archSpan(f,foot,path,raised,w);
    for(let i=0;i<count;i++){
     let d=i*span,n=d+span,p=at(d),q=at(n),y=raised(d,p[0],p[1]),v=raised(n,q[0],q[1]);
     if(walk&&(over||rail)&&KentLink.onDeck((p[0]+q[0])*.5,(p[1]+q[1])*.5))continue;
@@ -87,25 +89,66 @@ function bridges(f){
       const u=at(d,w*.49*sign),t=at(n,w*.49*sign);
       if(over)f.post(u[0],y-1.85,u[1],.106,3.7,0xd8d8ce);
       else{
+       if(smallBridge)SEUStream.rail(u,t,y,v);
        barSlope(u,t,y+1.15,v+1.15,.2,.18,pearl);barSlope(u,t,y+.45,v+.45,.16,.12,stone);
-       for(let j=0;j<3;j++)f.post(lerp(u[0],t[0],j/3),lerp(y,v,j/3)+.56,lerp(u[1],t[1],j/3),.099,1.14,pearl)
+       const posts=smallBridge?1:3;
+       for(let j=0;j<posts+(smallBridge&&i===count-1?1:0);j++)f.post(lerp(u[0],t[0],j/posts),lerp(y,v,j/posts)+.56,lerp(u[1],t[1],j/posts),.099,1.14,pearl)
       }
      }
     }
    }
   }
-  if(road&&w>=4&&!flag&&length>22){
+  if(road&&w>=4&&!flag&&length>22&&!SEUWays.road(pts)?.lotLane){
    const n=Math.max(1,Math.floor(length/34));
+   // Move along this kerb, never across the street. At a tight bend,
+   // checking only *other* streets misses a second arm of the same road.
+   function position(t,side){
+    const offset=(w*.5+(D.k==='seu'&&name==='南工路'?1.961:D.k==='seu'&&index===35?5.766:1.16))*side;
+    if(!roadsideClear)return at(t,offset);
+    for(const shift of [0,2.154,-2.154,4.366,-4.366,6.876,-6.876]){
+     if(t+shift<2||t+shift>length-2)continue;
+     let [x,z,a]=at(t+shift,offset);
+     if(index===97)[x,z]=SEUWest.lamp(x,z);
+     // The pull-in opens at the gap in the parked row on Yanhu.
+     if(D.k==='seu'&&index===35&&Math.abs(x-1101.42)<11.307&&Math.abs(z+31.21)<4.97)
+      [x,z,a]=at(t+shift+13.637,offset);
+     if(roadsideClear([x,z],.328))return [x,z,a]
+    }
+   }
    for(let i=0;i<n;i++){
-    let [x,z,a]=at((i+.48)*length/n,(w*.5+(D.k==='seu'&&name==='南工路'?1.961:1.16))*(i%2?1:-1));
+    const dist=(i+.48)*length/n,side=i%2?1:-1,pole=position(dist,side);
+    if(!pole)continue;
+    const [x,z,a]=pole;
+    if(D.k==='seu'&&name==='中心楼前路'&&x>65&&x<127)continue;
     let key=Math.floor(x/17)+':'+Math.floor(z/17);
-    if(ComputingOne.clear(x,z)||BizLecture.beside(x,z)||BusinessSchool.clear(x,z)||HonBuilding.clear(x,z)||BizTwo.clear(x,z)||ShawHouse.clear(x,z)||KentGuild.clear(x,z)||ArtsFour.clear(x,z)||MedLibrary.clear(x,z)||Tahir.clear(x,z)||Frontier.clear(x,z)||CollegeSouth.clear(x,z)||CollegeNorth.clear(x,z)||D.k==='nus'&&Math.abs(x+383.9)<12.7&&Math.abs(z+713.4)<9.88||JlhSouth.onApron(x,z)||(Math.max(Math.abs(x),Math.abs(z))>1200&&!(D.valley&&x>-570&&x<1020&&z<2090&&z>1000&&category!=='motorway_link'))||lightGrid.has(key)||motorRoad(x,z,pts,.53))continue;
-    lightGrid.add(key);mark(f,x,z,a,'street');queueStreetSign(x,z,a,name)
+    if(ComputingOne.clear(x,z)||BizLecture.beside(x,z)||BusinessSchool.clear(x,z)||HonBuilding.clear(x,z)||BizTwo.clear(x,z)||ShawHouse.clear(x,z)||KentGuild.clear(x,z)||ArtsFour.clear(x,z)||MedLibrary.clear(x,z)||Tahir.clear(x,z)||Frontier.clear(x,z)||CollegeSouth.clear(x,z)||CollegeNorth.clear(x,z)||D.k==='nus'&&Math.abs(x+383.9)<12.7&&Math.abs(z+713.4)<9.88||(Math.max(Math.abs(x),Math.abs(z))>1200&&!(D.valley&&x>-570&&x<1020&&z<2090&&z>1000&&category!=='motorway_link'))||lightGrid.has(key)||motorRoad(x,z,pts,.53))continue;
+    if(SEUAvenues.reserve(x,z)||SEURim.noLamp(x,z)||SEULoop.insideIsland(x,z,1.1)||SEULoop.reserve(x,z,.45)||Liangjiang.near(x,z,1.571)||SEUSouth.noLamp(x,z)||SEUWays.gateZone(x,z)||SEUWays.road(pts)?.gate||D.valley&&ValleyLayout.covered(x,z))continue;
+    lightGrid.add(key);
+    if(SEUWays.lamp(f,foot,x,z,a,name)){
+     for(const dx of [2.723,-2.723,4.946,-4.946]){
+      const u=x+Math.cos(a)*dx,v=z-Math.sin(a)*dx;
+      if(roadsideClear&&!roadsideClear([u,v],.241))continue;
+      if(!SEULoop.reserve(u,v,.58)&&!motorRoad(u,v,pts,.87)&&!SEUWays.gateZone(u,v))queueStreetSign(u,v,a,name);
+      break
+     }
+     if(w>=6.5&&length>82){
+      const opposite=position(dist,-side);
+      if(!opposite)continue;
+      const [A,B,azimuth]=opposite;
+      const k=Math.floor(A/17)+':'+Math.floor(B/17);
+      if(!SEUAvenues.reserve(A,B)&&!SEURim.noLamp(A,B)&&!SEULoop.insideIsland(A,B,1.1)&&!SEULoop.reserve(A,B,.45)&&!lightGrid.has(k)&&!motorRoad(A,B,pts,.53)&&!SEUWays.gateZone(A,B)&&!D.b.some(b=>Math.abs(b.x-A)<128&&Math.abs(b.z-B)<128&&inside(A,B,b.p))){
+       SEUWays.lamp(f,foot,A,B,azimuth,name);lightGrid.add(k)
+      }
+     }
+    }else{
+     if(!SEUAvenues.lamp(f,foot,x,z,a,i%2?1:-1,pts))mark(f,x,z,a,'street');
+     queueStreetSign(x,z,a,name)
+    }
    }
   }
  }
  for(let [j,[t,x,z,name]] of D.markers.entries()){
-  if(t!=='bus'&&t!=='cross')continue;
+  if(t!=='bus'&&t!=='cross'||SEULoop.station(D.markers[j]))continue;
   if(D.k==='nus'&&j===208&&t==='cross')continue;
   let best=24,angle=0,ox=0,oz=0;
   for(let path of paths)for(let p of path.out){
@@ -117,6 +160,7 @@ function bridges(f){
    // AS8 includes a continuous glass shelter on the mapped CLB stop.
    if(D.k==='nus'&&Math.abs(x+366.7)<.14&&Math.abs(z-190.7)<.14)continue;
    if(D.k==='nus'&&Math.abs(x+54.4)<.2&&Math.abs(z-340.6)<.2){x+=2.45;z-=1.12}
+   if(D.k==='seu'&&SEUAvenues.platform(f,D.markers[j]))continue;
    const canopy=D.b[D.busShelters?.[j]];
    if(canopy){
     const edge=outlineAzimuth(canopy),sides=edge?.l>4.6;
@@ -151,6 +195,7 @@ function bridges(f){
   let [[x,z],[a,b],[u,v]]=rect,w=Math.hypot(x-a,z-b),d=Math.hypot(a-u,b-v),r=Math.atan2(b-z,a-x);
   if(d>w){[w,d]=[d,w];r+=PI/2}
   let X=(x+u)*.5,Z=(z+v)*.5,pt=(j,k)=>[X+Math.cos(r)*j-Math.sin(r)*k,Z+Math.sin(r)*j+Math.cos(r)*k];
+  if(D.k==='seu'&&Math.hypot(X-828.7,Z-358.6)<12)continue;
   if(s==='soccer'&&w>50){
    for(let sign of [-1,1]){
     let o=pt(sign*w*.465,0),y=height(...o);
@@ -159,6 +204,7 @@ function bridges(f){
    }
   }
  }
+ if(D.k==='seu'){SEULoop.furniture(f);SEUWays.build(f)}
  paintStreetNames(f);equipCourts(f);
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  foot.build(mat);

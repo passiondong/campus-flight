@@ -225,7 +225,7 @@ const MealProps={
   }
  },
  // Both shoulder/elbow chains are solved from the same tray transform.
- carry(a){
+ carry(a,tray=this.tray){
   const root=a.root,t=a.elapsed;
   root.updateMatrixWorld(true);
   const sway=.004*Math.cos(t*6.56),up=1.066+.009*Math.sin(t*2.12);
@@ -238,12 +238,12 @@ const MealProps={
    }
   };
   for(const i of [-1,1])hand(i,i>0?'L':'R');
-  this.tray.position.copy(root.localToWorld(new V(0,up,.421+sway)));
-  this.tray.quaternion.copy(root.getWorldQuaternion(new T.Quaternion()))
+  tray.position.copy(root.localToWorld(new V(0,up,.421+sway)));
+  tray.quaternion.copy(root.getWorldQuaternion(new T.Quaternion()))
  },
- bite(a){
-  const root=a.root,s=Mealtime;
-  const t=1-clamp((s.eating||0)/1.31,0,1);
+ bite(a,eating=Mealtime.eating,spoon=this.spoon){
+  const root=a.root;
+  const t=1-clamp((eating||0)/1.31,0,1);
   const f=Math.pow(Math.max(0,Math.sin(PI*t)),2.26);
   a.offset('spine1',.107+.112*f,0,0);a.offset('neck',.075+.16*f,0,0);
   a.root.updateMatrixWorld(true);
@@ -257,11 +257,10 @@ const MealProps={
   wrist.x-=.009;wrist.y+=.014;
   Posture.arm(a,root,-1,wrist,new V(-.64,-1,.31),dir.clone());
   Posture.arm(a,root,1,new V(.235,.848,.434),new V(.76,-1,-.39),new V(-.63,-.163,.74));
-  const spoon=this.spoon;
   spoon.visible=true;
   spoon.quaternion.copy(q).multiply(new T.Quaternion().setFromUnitVectors(new V(0,0,1),dir));
   spoon.position.copy(root.localToWorld(end).sub(new V(.009,.004,.141).applyQuaternion(spoon.quaternion)));
-  if(a.mood&&s.eating>0){
+  if(a.mood&&eating>0){
    const m=a.mood.value;
    m.y=clamp((f-.59)*2.23,0,.984);
    if(t>.611)m.y=.13+.118*Math.cos(16*t*PI);

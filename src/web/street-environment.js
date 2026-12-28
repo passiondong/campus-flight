@@ -83,7 +83,11 @@ window.StreetFX=(()=>{
    float sideline=step(.453,edge)*(1.-smoothstep(.462,.478,edge));
    float worn=smoothstep(.1,.58,grain)*(.76+.24*clamp(noise2(asphaltPos*5.),0.,1.));
    vec3 line=mix(vec3(.70,.70,.63),vec3(.98,.81,.41),stripe);
-   tar=mix(tar,line,max(stripe,sideline*stripeMask)*worn);
+   if(stripeMask>1.5){
+    float paint=smoothstep(.208,.535,oldColor.r);
+    vec3 markings=mix(vec3(.813,.799,.758),vec3(.983,.604,.089),stripe);
+    tar=mix(tar,markings,paint*worn);
+   }else tar=mix(tar,line,max(stripe,sideline*stripeMask)*worn);
    float wetness=rainfall*exposed(vPlace);
    vec3 ice=texture2D(frozen,asphaltPos*.23).rgb;
    float frozenDust=snowfall*exposed(vPlace)*(.11+.23*traces+.55*smoothstep(.37,.5,edge))*(.65+.34*scuff);
@@ -98,18 +102,21 @@ window.StreetFX=(()=>{
    float wh=1.-smoothstep(82.,263.,distance(vPlace,cameraPosition));
    vec3 flagstone=paver*vec3(1.64,1.76,1.83);
    vec3 frosted=texture2D(frozen,cp*.26).rgb*1.67;
+   if(stripeMask< -1.5)flagstone=mix(diffuseColor.rgb,diffuseColor.rgb*paver*2.04,.34);
+   else if(stripeMask<0.)flagstone=mix(diffuseColor.rgb,flagstone*vec3(.97,.776,.67),.44);
    flagstone=mix(flagstone,frosted,dampness*snowfall*.74);
    diffuseColor.rgb=mix(diffuseColor.rgb,flagstone*(1.-rainfall*.36*dampness),wh*.85);
  `;
  function patchEarth(m){
   const old=m.onBeforeCompile;
-  m.customProgramCacheKey=()=> 'meadow01';
+  const entrances=D.k==='seu'?SEUMetro.openings():'';
+  m.customProgramCacheKey=()=>entrances?'meadow-SEU-02':'meadow01';
   m.onBeforeCompile=(s,r)=>{
    old(s,r);
    Object.assign(s.uniforms,{serrated:{value:maps.lawn},plazaStone:{value:maps.tile}});
    const hall=Venues.pool,f=hall?.pt(12.3,0)||[9304,9304];
    s.uniforms.openPool={value:new T.Vector4(...f,hall?.site.c??1,hall?.site.s??0)};
-   s.fragmentShader='uniform vec4 openPool;uniform sampler2D serrated,plazaStone;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',groundDetail+'\n#include <alphamap_fragment>')
+   s.fragmentShader='uniform vec4 openPool;uniform sampler2D serrated,plazaStone;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',entrances+groundDetail+'\n#include <alphamap_fragment>')
   }
  }
  function patchRoad(m,k){
@@ -120,7 +127,7 @@ window.StreetFX=(()=>{
    const scale=street?.17:.374;
    const grain=street?'vPlace.xz*.17':'vPlace.xz*.374';
    Object.assign(s.uniforms,{
-    frozen:{value:maps.frost},stripeMask:{value:k==='lane'?1:0},
+    frozen:{value:maps.frost},stripeMask:{value:m.userData.seuPaint??(k==='lane'?1:0)},
     walkStone:{value:k==='sidewalk'?maps.brick:maps.pavers},roadStone:{value:maps.bitumen},oldTar:{value:maps.seams},
     rutNormal:{value:street?maps['bitumen-normal']:maps['pavers-normal']}
    });

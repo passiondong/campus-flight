@@ -14,3 +14,9 @@
 ## 角色与载具
 
 四位成人角色的面部贴图源于项目方提供的图像。仓库包含这些衍生纹理和角色渲染，原始照片未随包分发。其他角色、球队阵容和室内活动为游戏创作。学校、车型和球队名称仅用于描述地点与设计参考。本项目由独立作者制作，未经这些机构、品牌或联盟背书。载具为程序化近似模型。公开分发前请检查素材、商标与署名要求。
+
+## 九龙湖与无线谷
+
+[实景参考与推定范围](references/jiulonghu/REFERENCES.md) · [影像与位置复核](references/jiulonghu/ALIGNMENT.md) · [模型记录](docs/data/jiulong-models.tsv) · [变更清单](references/jiulonghu/CHANGES.tsv)
+
+导览对照图均为本项目的游戏渲染。外部照片用于比对，未收录原图。位置复核使用了哥白尼哨兵卫星数据。Contains modified Copernicus Sentinel data (2026).

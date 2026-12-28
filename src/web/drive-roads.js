@@ -21,8 +21,12 @@ class StreetCourse {
   };
   const lim=D.r-63;
   for(const [index,[mode,w,line,flag,name,kind]] of D.roads.entries()){
-   const [one,minor,extra]=StreetJunctions[D.k][index]||D.valley?.junctions[index]||[0,0,null],ps=extra||line;
+   const [one,minor,extra]=SEUWays.route(D,index)||StreetJunctions[D.k][index]||D.valley?.junctions[index]||[0,0,null],ps=extra||line;
    if(D.valley?.decks[index]||mode!=='road'||w<2.95||ps.length<2)continue;
+   // Leave space for the offset of the outer lane at the two short SEU
+   // streets that end at the south map limit. Otherwise a route can end
+   // outside obstacle()'s valid region even though its centreline is inside.
+   const bound=D.valley&&(index===637||index===639)?D.r-64-w*.5:lim;
    let roadway=segments(ps);
    const lake=flag===1&&northLakeBridge(ps);
    for(const v of roadway.out){
@@ -31,7 +35,7 @@ class StreetCourse {
     let many=Math.ceil(l/8),length=l/many;
     for(let j=0;j<many;j++){
      let start=j*length,ax=x+start*c,az=z+start*s,bx=x+(j+1)*length*c,bz=z+(j+1)*length*s;
-     if(Math.max(Math.abs(ax),Math.abs(az),Math.abs(bx),Math.abs(bz))>lim)continue;
+     if(Math.max(Math.abs(ax),Math.abs(az),Math.abs(bx),Math.abs(bz))>bound)continue;
      const a=node(ax,az),b=node(bx,bz);
      if(a===b)continue;
      const e={a,b,w,c,s,name,kind,one,index,minor,r:w*.5,l:length,t:t+start,length:roadway.length,bridge:flag===1,lake};
@@ -91,6 +95,8 @@ class StreetCourse {
  surface(x,z,edge=null,heading){
   const deck=SeaDrive.level(x,z,heading);
   if(deck!==null)return deck;
+  const grade=Liangjiang.grade(x,z)??SEUAvenues.grade(x,z);
+  if(grade!==null)return grade;
   const g=height(x,z),p=edge||this.near(x,z);
   if(!p||p.d>p.e.r+1.5)return g+.012;
   const {t,d,e}=p;
@@ -118,13 +124,14 @@ class StreetCourse {
    const u=q<3?len:q<6?-len:0,v=(q%3-1)*w;
    const X=x+u*s+v*c,Z=z-u*c+v*s,deck=SeaDrive.level(X,Z,h),base=deck??height(X,Z);
    const y=solidHeight(X,Z,base+spec.view+.42);
-   if(y>base+.37){
+   const grade=Liangjiang.grade(X,Z);
+   if(y>base+.37&&(grade===null||y>grade+.231)){
     const p=this.near(X,Z);
     if(!p||!p.e.bridge||p.d>p.e.r-.18||y>this.surface(X,Z,p)+.27)return '建筑或台阶'
    }
    const cell=surfaceCells.get(cellAt(X,Z));
    if(deck===null&&cell)for(let lake of cell.water){
-    if(!inside(X,Z,lake))continue;
+    if(grade!==null||!inside(X,Z,lake))continue;
     const p=this.near(X,Z);
     if(!p||p.d>p.e.r-.12)return '水岸'
    }
@@ -157,6 +164,13 @@ class StreetCourse {
   return slot
  }
  offset(e){
+  // Separate one-way links can each carry two lanes. Keep the trip
+  // line off the dashed divider on the approaches and on the bridges.
+  if(D.k==='seu'&&e.one===1){
+   if(e.name==='吉印大道'&&e.w===8.236||e.name==='东南大学路'&&e.w===7.697||
+    e.name==='秣周东路'&&e.w===9.8)return e.w*.226;
+   if(e.name==='苏源大道'&&e.w===12.704)return -e.w*.065
+  }
   return e.one?.12:Math.min(1.66,Math.max(.33,e.r-.99),e.r*.43)
  }
  // Blend adjacent lane offsets and round corners with a quadratic fillet.

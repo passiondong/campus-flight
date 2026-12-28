@@ -79,6 +79,7 @@ function drawMap(){
  if(walking&&!mapOpen&&Venues.library&&Venues.current===Venues.library)return LibraryGame.floorMap(c,w,h);
  if(walking&&!mapOpen&&Venues.pool&&Venues.current===Venues.pool)return Aquatics.floorMap(c,w,h);
  if(walking&&!mapOpen&&Venues.arena&&Venues.current===Venues.arena)return Hoops.floorMap(c,w,h);
+ if(walking&&!mapOpen&&Venues.current instanceof JuYuanHall)return Venues.current.floorMap(c,w,h);
  if(walking&&!mapOpen&&Venues.canteen&&Venues.current===Venues.canteen)return Mealtime.floorMap(c,w,h);
  let x=mapOpen?atlas.x:pos.x,z=mapOpen?atlas.z:pos.z;
  if(mapOpen){
@@ -93,7 +94,7 @@ function drawMap(){
   c.drawImage(mapImg,-D.r,-D.r,D.r*2,D.r*2);
   if(mapOpen&&!metric&&s>.75){
    const pad=w*.5/s+250;
-   for(let b of D.b)if(Math.abs(x-b.x)<pad&&Math.abs(z-b.z)<pad)poly(c,b.p,'#f9f4e6','#747f74',.91/s)
+   for(let b of D.b)if(!b.retired&&Math.abs(x-b.x)<pad&&Math.abs(z-b.z)<pad)poly(c,b.p,'#f9f4e6','#747f74',.91/s)
   }
  }
  if(mapOpen&&metric)drawMetric(c,w,h,x,z,s);

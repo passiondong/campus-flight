@@ -1,5 +1,5 @@
 'use strict';
-// Names are taken from the bundled OSM extracts. The sign hardware and pole
+// Names use OSM and the published SEU shuttle list. The sign hardware and pole
 // choices are decorative. Bus stops correspond to mapped locations, not service times.
 let streetPlates=[],wayboard=null;
 const addresses=new Map();
@@ -20,9 +20,12 @@ function streetIndex(k){
    if(!before||before.priority<priority)roads.set(name,{name,k,kind:'road',x,z,priority,a});
   }
  }
- for(const [type,x,z,name] of data.markers){
-  if(type!=='bus'||!name||!near(x,z))continue;
-  stops.push({name:name.replaceAll(';',' / '),k,kind:'bus',x,z})
+ for(const marker of data.markers){
+  const [type,x,z,name]=marker;
+  if(type!=='bus'||!name)continue;
+  const direction=k==='seu'?SEUAvenues.direction(data,marker):'';
+  if(!direction&&!near(x,z))continue;
+  stops.push({name:name.replaceAll(';',' / '),k,kind:'bus',x,z,direction,shuttle:k==='seu'&&SEULoop.platforms(data).some(p=>p.board&&p.name===name)})
  }
  const all=[...[...roads.values()].sort((a,b)=>b.priority-a.priority),...stops];
  addresses.set(k,all);return all
@@ -43,7 +46,8 @@ function queueStreetSign(x,z,angle,name,isStop=false,atY=null){
  streetPlates.push({x,z,y:atY??(height(x,z)+(isStop?2.8:3.66)),angle,name:name.replaceAll(';',' / '),isStop,width})
 }
 function paintStreetNames(f){
- const list=streetPlates;if(!list.length)return;
+ if(D.k==='seu')SEUWays.boards(f);
+ const list=streetPlates.filter(s=>!s.seu);if(!list.length)return;
  const atlasNames=new Map();
  for(let s of list){
   const key=Number(s.isStop)+'/'+s.name;
@@ -85,7 +89,7 @@ function paintStreetNames(f){
    }
    c.restore()
   }
-  const h=stop?.506:.55,offset=stop?.194:.139,co=Math.cos(a),si=Math.sin(a);
+  const small=s.shuttle||s.compact,h=small?.373:stop?.506:.55,offset=small?.078:stop?.194:.139,co=Math.cos(a),si=Math.sin(a);
   if(!stop){
    f.box(x,y,z,w+.042,h+.036,.262,0xd2dcda,a);
    f.box(x,y-.385,z,.28,.14,.24,0x4e676c,a);
@@ -126,7 +130,7 @@ function openStreet(entry){
  }
  select(name,near?.x??x,near?.z??z);
  const note=document.createElement('div');note.className='origin';
- note.textContent=bus?'地图站点 · 车辆和站牌外观为示意':'地图道路 · 点下方按钮到路牌旁';
+ note.textContent=entry.direction?'公交站 · '+entry.direction+' · 站台位置和样式为示意，未模拟班次':near?.shuttle?'校内接驳车 · 校方常规线路，点位及站牌示意':bus?'地图站点 · 车辆和站牌外观为示意':'地图道路 · 点下方按钮到路牌旁';
  const actions=$('info').querySelector('.actions');
  if(!near||Math.hypot(near.x-x,near.z-z)>(bus?12:360)){
   note.textContent=bus?'地图站点 · 班次未模拟':'地图道路 · 代表位置';
@@ -149,7 +153,11 @@ function streetView(s){
     if(ground===null||!validLanding(X,Z))continue;
     const Y=ground+1.79;
     if(!freePoint(X,Y,Z))continue;
+    if(s.city&&motorRoad(X,Z,null,.502))continue;
+    // Board from the walk. Prefer an oblique view of the benches over
+    // a camera in traffic or behind the shelter.
     let score=Math.abs(shift)*5+Math.abs(r-8.5)*.44+(motorRoad(X,Z)?10:0);
+    if(s.city)score+=side>0?8.72:Math.abs(r-6.2)*.57;
     if(best&&best.score<score)continue;
     for(let t=.05;t<.947;t+=.045){
      let px=lerp(X,x,t),pz=lerp(Z,z,t),py=lerp(Y,y,t);

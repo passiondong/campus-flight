@@ -125,9 +125,10 @@ function crescent(k){
     place(.538,.49+r()*.52,1.74,1.03,r()>.6?0x90ac56:0x598742)
    }
    if(!landing&&!near&&!bridge&&j%9===4){
-    const [x1,z1]=center(t,-sign*.672);
+    // Seat the lights on top of the coping, clear of both walks.
+    const [x1,z1]=center(t,-sign*.107);
     if(motorRoad(x1,z1,null,2.4))continue;
-    const b=height(x1,z1);
+    const b=height(x1,z1)+.199;
     f.post(x1,b+.288,z1,.103,.64,0x3b4543);
     f.post(x1,b+.596,z1,.116,.096,0xffe1ac);
     f.post(x1,b+.674,z1,.132,.071,0x2f4043);
@@ -143,7 +144,7 @@ function crescent(k){
 function moonLanding(k,pts){
  const anchor=Venues.library.site,s=k.site(anchor.x,anchor.z,anchor.angle);
  const p=pts.slice(14,21).reverse().map(([x,z])=>[(x-s.x)*s.c+(z-s.z)*s.s,(z-s.z)*s.c-(x-s.x)*s.s]);
- const deck=1.112,back=141.18,foot=131.36,n=48,count=6,step=.144;
+ const deck=1.112,back=141.18,n=48,count=6,step=.144;
  const at=(i,j)=>{
   const h=Math.min(5,Math.floor(i/8)),t=i/8-h;
   const X=p[h][0],Z=p[h][1],A=p[h+1][0],B=p[h+1][1];
@@ -161,9 +162,9 @@ function moonLanding(k,pts){
   const len=Math.hypot(a[0]-b[0],a[1]-b[1]);
   face(world(b,y),world(b,Y),world(a,Y),world(a,y),c,(y-Y)/1.36,len/4.7)
  };
- const top=(a,b,c,d,y,h,color,rise=null)=>{
+ const top=(a,b,c,d,y,h,color)=>{
   const areas=[a,b,c,d].map(([x,z])=>s.pt(x,z));
-  addShape(areas,-.49,Math.max(y,h),rise??(()=>y));
+  addShape(areas,-.49,Math.max(y,h),()=>y);
   face(world(a,y),world(b,y),world(c,h),world(d,h),color,Math.hypot(a[0]-b[0],a[1]-b[1])/4.5,Math.hypot(a[0]-d[0],a[1]-d[1])/4.5)
  };
  for(let i=0;i<n;i++){
@@ -178,18 +179,11 @@ function moonLanding(k,pts){
    if(i===n-1)up(c,b,y,-.32,0xb7b1a5)
   }
   const c=at(i+1,count),d=at(i,count);
-  const a=[d[0],back],b=[c[0],back],u=[a[0],foot],v=[b[0],foot];
-  const edge=i<2||i>=n-2;
-  top(a,b,c,d,deck,deck,edge?0xbdbab3:0xe6e0d3);
-  const grade=(x,z)=>lerp(.161,deck,clamp((-(x-s.x)*s.s+(z-s.z)*s.c-foot)/(back-foot),0,1));
-  top(u,v,b,a,.161,deck,edge?0xbdbab3:0xeae6dd,grade);
-  if(!i||i===n-1){
-   const [X,Y,Z]=!i?[u,a,d]:[v,b,c];
-   const q=[world(X,.161),world(Y,deck),world(Y,-.31),world(X,-.31)];
-   face(...(i?q:q.reverse()),0xbeb6a6,2.14,.268);
-   up(!i?Y:Z,!i?Z:Y,deck,-.31,0xb4afa4)
-  }
+  const a=[d[0],back],b=[c[0],back];
+  addShape([a,b,c,d].map(p=>s.pt(...p)),-.49,deck,()=>deck);
  }
+ const ends=[0,n].map(i=>Array.from({length:count+1},(_,j)=>at(i,count-j)));
+ WenzhengCourt.build(k,s,ends,Array.from({length:n+1},(_,j)=>at(j,count)))
 }
 function crescentView(x,z){
  if(D.k!=='seu'||Math.abs(x+132)>36||z<57||z>175)return false;

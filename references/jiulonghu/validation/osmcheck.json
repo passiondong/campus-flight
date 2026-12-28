@@ -1,0 +1,42 @@
+{
+ "299961611": {
+  "url": "https://api.openstreetmap.org/api/0.6/way/299961611/full.json",
+  "stamp": "2018-10-05T11:26:13Z",
+  "vertices": 11,
+  "remote_nodes": 11,
+  "max_to_nearest": 0.05998777781166029,
+  "mean_to_nearest": 0.03578320930931014
+ },
+ "300020032": {
+  "url": "https://api.openstreetmap.org/api/0.6/way/300020032/full.json",
+  "stamp": "2022-05-03T17:46:32Z",
+  "vertices": 6,
+  "remote_nodes": 7,
+  "max_to_nearest": 0.05057759519586541,
+  "mean_to_nearest": 0.029513022998498995
+ },
+ "300020037": {
+  "url": "https://api.openstreetmap.org/api/0.6/way/300020037/full.json",
+  "stamp": "2022-05-03T17:46:32Z",
+  "vertices": 6,
+  "remote_nodes": 7,
+  "max_to_nearest": 0.06811880160630747,
+  "mean_to_nearest": 0.04224627694691565
+ },
+ "300030310": {
+  "url": "https://api.openstreetmap.org/api/0.6/way/300030310/full.json",
+  "stamp": "2018-10-03T04:19:24Z",
+  "vertices": 12,
+  "remote_nodes": 14,
+  "max_to_nearest": 0.061955632555135136,
+  "mean_to_nearest": 0.04521339114622975
+ },
+ "327007784": {
+  "url": "https://api.openstreetmap.org/api/0.6/way/327007784/full.json",
+  "stamp": "2026-12-03T06:33:24Z",
+  "vertices": 8,
+  "remote_nodes": 8,
+  "max_to_nearest": 0.050988845690604724,
+  "mean_to_nearest": 0.0320156721644168
+ }
+}

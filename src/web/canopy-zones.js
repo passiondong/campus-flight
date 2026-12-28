@@ -10,6 +10,8 @@ const Planting=(()=>{
    if(Math.abs(x+270)<130&&Math.abs(z+770)<120)return r<.78?'rain':'angsa';
    return r>.426?'angsa':'rain'
   }
+  if(D.k==='seu'&&x>=-12&&x<=65&&z<12&&z> -142&&form===1&&
+    (x===45.294||x===63.143||x===11.429||x===51.517||x===28.327||x===-9.185))return 'willow';
   if(z>59&&z<119&&x>-204&&x<-81){
    if(x< -150||x>-120)return 'willow';
    return x<-136?'plane':'camphor'
@@ -45,9 +47,26 @@ const Planting=(()=>{
   const phase=angle+.031*tilt;
   const group=rows[kind]??={leaves:[],limbs:[]};
   group.leaves.push([x,y+tall*level,z,radius,width,radius*aspect,col,phase]);
-  group.limbs.push([x,y+tall*level,z,radius,width,radius*aspect,kind==='plane'?0x725f4c:0x614c3c,phase]);
+  const white=D.k==='seu'&&form===1&&((Math.abs(x)<905&&z>-744&&z<734&&motorRoad(x,z,null,8.1))||
+   (z>1882&&z<1972&&x>51&&x<143));
+  group.limbs.push([x,y+tall*level,z,radius,width,radius*aspect,white?0x685412:kind==='plane'?0x725f4c:0x614c3c,phase]);
   const high=tall*level+width*Arbor.size[Arbor.names.indexOf(kind)][2];
   visibleTrees.push([x,z,size*scale,deck,0,radius,kind,high,Math.max(1,aspect)*radius*1.38])
+ }
+ // Use the same bark on the upper trunk. The per-instance low blue
+ // component marks avenue trees, without splitting the tile batches.
+ function wash(mat,kind,detail){
+  if(D.k!=='seu')return;
+  const [level,factor]=Arbor.frame(kind),prev=mat.onBeforeCompile;
+  mat.customProgramCacheKey=()=>'seu-lime-'+kind+(detail?'-detail':'-street');
+  mat.onBeforeCompile=(shader,renderer)=>{
+   prev.call(mat,shader,renderer);
+   shader.vertexShader='varying float vLime;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nvLime=instanceColor.b<.011?(position.y+'+(level/factor).toFixed(7)+')*length(instanceMatrix[1].xyz):5.;');
+   shader.fragmentShader='varying float vLime;\n'+shader.fragmentShader.replace('#include <color_fragment>',
+    '#include <color_fragment>\nfloat coat=1.-smoothstep(1.165,1.201,vLime);'+
+    'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.519,.496,.452)+.365*diffuseColor.rgb,coat);')
+  }
  }
  function bind(rows){
   for(const [kind,row] of Object.entries(rows)){
@@ -62,6 +81,7 @@ const Planting=(()=>{
    foliage??={material:mat};
    if(!tropic&&kind!=='camphor')weatherLayers.push(o);
    const sticks=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true});
+   wash(tree.limbs.mat,kind,true);wash(sticks,kind,false);
    tileRows(row.limbs,tree.sticks,sticks,{cast:true,max:517,far:tree.stick,threshold:136,detail:tree.limbs,
     span:188,lowDetail:true,type:'limbs',species:kind});
    if(tree.hanging){

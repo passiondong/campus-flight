@@ -145,6 +145,7 @@ class CourtKit{
   if(g.p.length){
    const m=seasonal(new T.MeshLambertMaterial({vertexColors:true,map:this.stone(),polygonOffset:true,
     polygonOffsetFactor:-.6,polygonOffsetUnits:-1}),'paving');
+   Deyue.wash(m);
    m.name='Courts · flamed granite';
    const o=g.build(m,false,false);o.name='Courts';
    if(g.p.length>66000)partition(o,135,475)
@@ -157,7 +158,7 @@ function dressCampus(forms){
  if(!['seu','nus','xdu'].includes(D.k))return;
  const old=seed,k=new CourtKit(forms);
  if(D.k==='xdu'){invengoCourt(k);Changan.garden(k);XidianLibrary.ground(k)}
- if(D.k==='seu'){JiulongAxis.gardens(k);libraryGarden(k);crescent(k);jiaoPlaza(k);arenaForecourt(k);swimPorch(k)}
+ if(D.k==='seu'){libraryGarden(k);crescent(k);jiaoPlaza(k);JuYuanHall.gardens(k);engineeringWalk(k);lanStones(k);SEUServices.paving(k);NorthCampus.paving(k);SEUFacilities.paving(k);SEUStream.planting(k);PlumGarden.paving(k);Deyue.build(k);GardenHalls.paths(k);SuqianGarden.garden(k);CollegeWings.courtPlanting(k);SEUEntries.court(k)}
  if(D.k==='nus'){TownGreen.grounds(k);Riady.grounds(k);sdeGarden(k);DesignCourt.greenery(k)}
  k.build();
  groundTex.needsUpdate=true;

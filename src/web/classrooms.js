@@ -47,23 +47,67 @@ function classroomSEU(s){
  const n=s.b.l,white=0xf1eee5,h=top-1.12;
  lectureElevation(t,w,d,h,n,-sign);
  greyHip(t,w+.16,d+.2,h+.13,3.73,4.21);
- for(let side of [-1,1]){
-  let front=setAxis(t,w*.5*side,0,-side*PI/2);
-  front.box(0,h*.5,.34,d,h+.28,.72,cream);
-  front.box(0,h*.49,.73,6.43,h-.31,.32,slate);
-  for(let l=0;l<n;l++)front.box(0,h*l/n+.52,.91,6.66,.69,.42,0xb0b1ae);
-  for(let j of [-1,1]){
-   front.box(j*3.91,h*.5,.76,.86,h+.15,1.13,white);
-   front.box(j*1.07,h*.5,.99,.24,h+.15,.45,pale)
+ const ivory=0xe5e0d5,cap=0xd2cfc5,grey=0x969387,rail=0x535e61;
+ s.b.sourceLabel='九龙湖教学楼 · 东南大学基本建设处';
+ s.b.sourceUrl='https://jbjsc.seu.edu.cn/2012/0530/c7402a68831/page.htm';
+ for(const side of [-1,1]){
+  const f=setAxis(t,w*.5*side,0,-side*PI/2),main=side===-sign,dy=h/n;
+  const ledge=(x,y,z,W,H,D,c)=>f.f.box(...f.v(x,y,z),W,H,D,c,-f.angle);
+  const width=d-3.44,attic=h-dy;
+  f.block(0,.318,d,.769,-2.11,h+2.11,0,cream,cream);
+  f.box(0,.594,.671,d+.141,4.502,.28,0x9a968d);
+  // Flank the stair lights with a perforated return and a tall window.
+  for(let q of [-1,1]){
+   const x=q*(d*.5-1.437);
+   f.block(x,.752,1.984,.539,.716,h-.879,n,0xd9e4ef,slate,2);
+   for(let k=0;k<n;k++){
+    ledge(x,dy*(k+.674),1.057,1.998,.075,.156,rail);
+    ledge(x,dy*(k+.228),1.054,1.981,.07,.137,rail)
+   }
+   ledge(x,h*.52,1.074,.073,h-.672,.135,rail);
+   for(const v of [-1,1])ledge(x+v*.996,h*.51,.84,.274,h+.313,.733,pale);
+   const u=q*(d*.25+1.303);
+   const dx=Math.min(.701,(d*.5-7.118)/3.23);
+   for(let j=1;j<n-1;j++){
+    for(let a=0;a<2;a++)for(let c=-1;c<=1;c++){
+     const X=u+dx*c,Y=dy*(j+.328+a*.312);
+     elevationPanel(f,X,Y,.726,.561*dx,.524,0x56636a);
+     ledge(X,Y-.016,.778,.82*dx,.068,.223,0xc7bdb0)
+    }
+   }
   }
-  front.box(0,h+.12,.65,10.15,1.15,1.72,pale);
-  if(side===-sign){
-   front.box(0,4.02,2.31,10.64,.48,5.84,slate);
-   front.box(0,5.24,1.89,8.35,2.11,1.09,0x8a4133);
-   front.sign('教　'+['一','二','三','四','五','六','七','八'][i-1],0,5.29,2.51,6.73,1.89);
-   const y=height(...front.pt(0,2.14))-front.base;
-   lobby(front,0,1.12,y+.16,7.88,3,cream,0x3d586b,3.62-y);
-   deckSlab(front,0,2.62,11.12,4.03,y+.16,.84,stone)
+  const sill=main?4.368:.66;
+  f.block(0,.859,6.758,.436,sill,h-sill,n-(main?1:0),0xa0b5cc,slate,2);
+  for(const q of [-1,1]){
+   f.box(q*3.635,h*.5,.863,.643,h+.201,1.096,pale);
+   ledge(q*1.053,(h+sill)/2,1.179,.149,h-sill,.291,cap)
+  }
+  for(let l=main?1:0;l<n;l++){
+   ledge(0,l*dy+.71,1.084,6.729,.66,.454,0xb7b6b0);
+   ledge(0,l*dy+dy*.747,1.147,6.73,.091,.194,rail)
+  }
+  ledge(0,h*.5,1.168,.069,h,.133,rail);
+  // Windows around the attic turn the corner below the dark hip tiles.
+  for(let q of [-1,1]){
+   const W=(width-8.11)*.5,X=q*(width-W)*.5;
+   f.block(X,.758,W,.32,attic+.35,dy-.807,1,0xbbc7d3,slate,2);
+   for(let l=-1;l<=1;l++)ledge(X+l*W*.336,h-dy*.51,1.004,.131,dy-.24,.272,rail)
+  }
+  for(const [y,H,z,W,D,col] of [[attic+.273,.33,.847,d+.417,.701,cap],[attic+.051,.19,.87,d+.438,.892,0xb6b1a6],
+   [h-.544,.174,.861,d+.654,1.267,rail],[h-.248,.494,.878,d+1.398,1.383,cream],[h+.093,.194,.886,d+1.775,1.53,pale]])
+   ledge(0,y,z,W,H,D,col);
+  if(main){
+   const y=height(...f.pt(0,2.14))-f.base,roof=y+3.77;
+   lobby(f,0,1.324,y+.16,7.262,3,cream,0x38586b,3.46);
+   deckSlab(f,0,2.731,10.813,3.97,y+.16,.87,stone);
+   f.box(0,roof,2.817,10.544,.405,4.986,slate);
+   f.box(0,roof+.236,2.814,10.637,.144,5.071,cap);
+   for(let q of [-1,1]){
+    f.box(q*4.786,y+1.699,4.786,.536,4.137,.533,ivory);
+    f.box(q*4.786,y+.314,4.786,.647,.92,.631,grey)
+   }
+   f.box(0,roof+.359,5.197,5.488,1.342,.356,0x815244);
+   f.sign('教　'+['一','二','三','四','五','六','七','八'][i-1],0,roof+.362,5.396,3.785,1.359,'#ffe6ad')
   }
  }
  if(ax!=null)hallSpan(setAxis(s,ax,0),start,end+.38,5.53,14.93);
@@ -130,20 +174,35 @@ function lectureElevation(t,w,d,h,n,side){
    const x=(j-5)*bay;
    wall(x,attic*.5,bay*.255,attic,ivory);
    if(j<10)wall(x+bay*.5,attic*.5,bay*.105,attic,pale);
-   wall(x,h-dy*.41,.493,dy*.89,cream,.751,.078)
+   wall(x,h-dy*.41,.521,dy*.89,cream,.814,.078);
+   if(j===10)continue;
+   for(const q of [.232,.768]){
+    const u=x+bay*q;
+    wall(u,h*.5,.089,h-.105,0x566269,.126,-.106);
+    wall(u,h-dy*.47,.164,dy*.673,0xa8a89c,.272,.016)
+   }
+   wall(x+bay*.5,h-dy*.478,.188,dy*.719,rail,.191,-.083);
+   for(const q of [.062,.938])wall(x+bay*q,h-dy*.457,.101,dy*.774,rail,.162,-.106)
   }
   for(let j=0;j<n-1;j++){
    const y=j*dy;
    wall(0,y+dy*.117,span+.21,dy*.238,j?ivory:0xaaa494);
    wall(0,y+dy*.924,span+.21,dy*.163,ivory);
-   wall(0,y+dy*.222,span+.2,.081,0xc5bfb2,.459,-.072);
+   wall(0,y+dy*.234,span+.2,.136,0xc5bfb2,.652,-.018);
+   wall(0,y+dy*.824,span+.2,.084,0xada89f,.389,-.114);
    wall(0,y+dy*.674,span+.2,.087,0x718083,.172,-.175)
   }
   for(const [y,H,D,c] of [[attic-.41,.169,.814,sill],[attic-.19,.39,.76,pale],
    [attic+.23,.48,.925,cream],[attic+.49,.132,1.072,pale],
    [h-.63,.093,2.06,rail],[h-.344,.55,2.19,cream],[h+.029,.238,2.34,pale]])
    wall(0,y,w+D-.15,H,c,D);
-  for(let j=-3;j<=3;j++)wall(j*3.671+side*12.88,h-dy*.404,.171,dy*.7,rail,.064,-.144)
+  wall(0,h-dy*.328,span+.84,.089,rail,.155,-.128);
+  wall(0,2.981,w+.38,.231,sill,.794,.063);
+  for(const sign of [-1,1]){
+   const x=sign*(w*.5-7.06);
+   wall(x,h-dy*.497,5.326,dy*.559,0x485969,.201,-.16);
+   for(let v=-1;v<=1;v++)wall(x+v*1.354,h-dy*.492,.106,dy*.659,0xb5b2a8,.291,-.013)
+  }
  }
  // A lantern above the stair block has a second hipped roof and open sides.
  const X=side*(w/2-4.057),p=setAxis(t,X,0),H=h+2.176;
@@ -164,7 +223,12 @@ function lectureElevation(t,w,d,h,n,side){
   p.box(q*4.12,H+1.39,j*(d+.02)/4,.411,1.68,.416,ivory);
   if(Math.abs(j)<2)p.box(j*2.071,H+1.39,q*d/2,.403,1.68,.419,ivory)
  }
- p.box(0,H+1.36,0,5.615,1.589,d-4.391,0x737f84);
+ p.box(0,H+1.36,0,5.615,1.589,d-4.391,0x536270);
+ for(let q of [-1,1]){
+  p.box(0,H+.773,q*(d*.5+.088),8.39,.22,.34,0xc3bbaf);
+  p.box(q*4.123,H+.776,0,.31,.224,d+.372,0xc3bbaf);
+  for(let k=1;k<=3;k++)p.box(q*4.088,H+.853+k*.243,0,.068,.056,d+.12,rail)
+ }
  p.box(0,H+2.228,0,10.11,.354,d+1.448,pale);
  p.box(0,H+2.504,0,10.282,.262,d+1.661,cream);
  const r=rectangle(0,0,10.449,d+1.918),R=rectangle(0,0,1.319,d-6.142);

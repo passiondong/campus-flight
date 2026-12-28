@@ -79,7 +79,7 @@ const PedestrianSpace={
    if(Math.abs(bias)<.004)bias=0
   }
   t.biasWalk=bias;t.x=x-s*bias;t.z=z+c*bias;
-  t.y=Math.abs(bias)>.003?height(t.x,t.z)+.043:y;
+  t.y=Math.abs(bias)>.003?pathElevation(t.x,t.z)+.043:y;
   if(dt>.0001&&!t.wait)t.h+=clamp(Math.atan((bias-left)/dt/stride),-.66,.66);
   if(t.wait)t.offset-=dt*stride;
   if(t.greeting>0)t.greeting=Math.max(0,t.greeting-dt)

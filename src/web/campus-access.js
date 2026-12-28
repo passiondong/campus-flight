@@ -29,8 +29,17 @@ const CampusAccess={
   if((this.timer-=dt)>0)return;
   this.timer=.11;
   const [x,z]=RotorZone.sites[D.k];
-  if(!RotorFlight.model&&Math.hypot(camera.position.x-x,camera.position.z-z)<88)RotorFlight.park();
+  const natural=D.k==='seu'&&!CourtPark.always;
+  const range=Math.hypot(camera.position.x-x,camera.position.z-z);
+  if(!RotorFlight.model&&!natural&&range<88)RotorFlight.park();
   const near=this.nearby();
+  // Leave the football pitch visible until the visitor requests a flight.
+  if(!near&&natural&&!RotorFlight.model&&range<6.68){
+   this.hint.hidden=false;
+   const label='F / Enter　呼叫直升机';
+   if(this.hint.textContent!==label)this.hint.textContent=label;
+   return
+  }
   this.hint.hidden=!near;
   const find=$('findCar');
   if(find){
@@ -65,6 +74,15 @@ const CampusAccess={
   }
   const pick=this.nearby();
   if(pick){this.begin(pick.kind,true);return}
+  if(walking&&D.k==='seu'&&!RotorFlight.model&&!CourtPark.always){
+   const [x,z]=RotorZone.sites.seu;
+   if(Math.hypot(camera.position.x-x,camera.position.z-z)<6.68){
+    RotorFlight.park();
+    if(this.nearby()?.kind==='air')this.begin('air',true);
+    else RotorFlight.enter();
+    return
+   }
+  }
   if(!Journey.car&&walking){
    const spot=Journey.roads.park(camera.position.x,camera.position.z,yaw,Motor.profiles[Journey.selected]);
    if(spot){

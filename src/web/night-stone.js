@@ -102,23 +102,64 @@ const NightStone=(()=>{
      light+=amber*(.306+.836*deflect(place.y-3.43,1.76))*deflect(z-149.1,6.55)*deflect(x,6.68);
     }
    }
-   if(libraryOrigin.x<0.){
-    vec2 u=place.xz+vec2(162.7,384.);
-    if(abs(u.x)<14.&&abs(u.y)<14.){
-     vec2 a=abs(vec2(dot(u,vec2(.9992,-.04)),dot(u,vec2(.04,.9992))));
-     float x=min(a.x,a.y),z=max(a.x,a.y),y=place.y+.2;
-     float splash=(.23+.87*deflect(x-3.15,.65+y*.262))*deflect(z-4.61,2.15);
-     float roof=deflect(z,4.77)*(.324+deflect(y-8.64,6.46)*.38);
-     float stepglow=.463*deflect(x-3.423,3.573)*deflect(z-7.635,4.115);
-     light+=vec3(1.07,.677,.342)*(splash+.632*roof+stepglow);
+   // Retain the existing campus lighting pass. The west gate photograph
+   // shows two uplights on the piers and a luminous recessed beam.
+   if(libraryOrigin.x<9000. && place.y<15.){
+    vec2 pav=place.xz-vec2(-162.7,-384.);
+    if(abs(pav.x)<9. && abs(pav.y)<9.){
+     vec2 d=abs(vec2(dot(pav,vec2(.99854,-.05397)),dot(pav,vec2(.05397,.99854))));
+     float arc=max(d.x,d.y), pier=min(d.x,d.y),h=max(place.y-.7,0.);
+     float graz=deflect(pier-3.28,.96+.119*h)*deflect(arc-4.8,1.54);
+     float crest=deflect(h-10.69,2.88)*deflect(pier,2.39);
+     float well=deflect(arc,3.19)*(.69*deflect(h-9.98,2.84)+.36*deflect(h,2.2));
+     light+=vec3(1.9,1.46,.91)*(.87*graz+.89*crest+well+.35*deflect(arc-5.5,2.52)*deflect(h,1.4));
     }
-    if(abs(place.x-564.6)<85.&&abs(place.z-12.4)<34.){
-     vec2 a=place.xz-vec2(564.6,12.4);
-     float z=abs(dot(a,vec2(.99795,-.06396))),x=abs(dot(a,vec2(.06396,.99795)));
-     float pane=deflect(z-43.5,1.12)*deflect(x-10.5,4.24)*deflect(place.y-7.4,3.64);
-     float overhang=deflect(place.y-8.84,3.95)*deflect(z-44.64,5.2);
-     float treads=deflect(x-10.57,8.24)*deflect(z-65.,21.);
-     light+=vec3(1.21,.702,.31)*(pane*2.78+overhang*.72+treads*.336);
+    vec2 w=place.xz-vec2(-838.4,98.4);
+    if(abs(w.x)<8. && abs(w.y)<29.){
+     float x=abs(dot(w,vec2(.06134,.99812)));
+     float z=abs(dot(w,vec2(-.99812,.06134)));
+     float h=place.y-1.11;
+     float mask=1.-smoothstep(2.1,3.82,z);
+     float beam=deflect(x-7.22,1.73+.138*max(h,.0))*(1.-smoothstep(.14,9.71,h));
+     float inner=1.-smoothstep(6.14,7.14,x);
+     float column=max(deflect(x-2.5,.99),deflect(x-5.64,.857))*deflect(h-4.2,4.08);
+     float lintel=inner*(deflect(h-7.962,.468)*1.62+.87*deflect(h-6.88,2.86));
+     light+=mask*vec3(1.91,1.76,1.48)*(beam+column*.86+lintel+.079);
+    }
+    vec2 v=place.xz-vec2(-99.1,659.9);
+    if(abs(v.x)<49. && abs(v.y)<11.){
+     float x=dot(v,vec2(.99808,-.06196));
+     float z=dot(v,vec2(.06196,.99808));
+     float tower=min(abs(x-23.247),abs(x+26.278));
+     float rim=deflect(tower-2.51,1.31+.093*level);
+     float wall=deflect(abs(x)-9.871,2.94)*deflect(level-1.42,4.42);
+     float gate=deflect(x,11.2)*deflect(z-3.3,2.764)*deflect(level-1.49,2.34);
+     light+=vec3(1.84,1.51,1.08)*(.739*gate+.688*wall+.846*rim*deflect(level-6.,8.71)+.78*deflect(tower,5.42)*deflect(level-13.27,2.364));
+    }
+    vec2 e=place.xz-vec2(880.03,-9.76);
+    if(abs(e.x)<8. && abs(e.y)<32.){
+     float x=abs(e.y+.05297*e.x);
+     light+=vec3(1.58,1.44,1.26)*(.99*deflect(x,6.11)*deflect(place.y-1.,1.72)+
+       .76*deflect(abs(mod(x-12.99,3.44)-1.72),1.35)*deflect(x-20.,11.6)*deflect(place.y-1.6,4.49));
+    }
+    vec2 f=place.xz-vec2(240.26,-714.58);
+    if(abs(f.y)<6. && abs(f.x)<22.)light+=vec3(.72,.68,.51)*deflect(abs(f.x)-12.49,7.389)*deflect(place.y-1.49,2.9);
+   }
+
+   if(libraryOrigin.x<9000. && place.y<34.){
+    vec2 gym=place.xz-vec2(564.6,12.4);
+    if(abs(gym.x)<133. && abs(gym.y)<93.){
+     float x=abs(dot(gym,vec2(.997953,-.063956)));
+     float z=dot(gym,vec2(.063956,.997953));
+     float h=place.y+.94;
+     float a=atan((z+1.3)/.881,max(x,.001));
+     float r=length(vec2(x,(z+1.3)/.881));
+     float panel=deflect(r-50.,8.71)*smoothstep(8.93,12.,h)*(1.-smoothstep(22.77,28.27,h));
+     float uplight=deflect(h-14.41,14.335)*(.281+.69*pow(abs(cos(a*12.)),2.));
+     float ent=deflect(x-44.,5.07)*deflect(h-8.21,3.076)*deflect(z,15.27);
+     ent+=.187*deflect(x-65.,18.)*deflect(z,28.81)*deflect(h-3.3,6.63);
+     float lamps=deflect(abs(z)-12.42,4.61)*deflect(mod(x-3.49+3.91,7.82)-3.91,5.2)*smoothstep(76.,82.,x)*(1.-smoothstep(123.,129.,x));
+     light+=vec3(2.13,1.44,.879)*(panel*uplight+.97*ent+.413*lamps*deflect(h,6.6));
     }
    }
    if(libraryOrigin.x<0. && abs(place.x+113.)<159.&&abs(place.z-373.)<69.){
@@ -159,9 +200,11 @@ const NightStone=(()=>{
       float landing=deflect(z-51.77,7.59)*deflect(p.y-4.69,1.48);
       warm+=landing*(.43+.247*deflect(mod(x+1.5,3.)-1.5,1.5));
       if(p.z>0. && z>56.3 && p.y<5.2){
-       float stair=deflect(z-62.,8.25);
-       float rails=.916*deflect(x-19.8,4.22);
-       float tread=deflect(mod(z-57.+.842,1.68)-.842,.934);
+       float stair=deflect(z-64.4,9.39);
+       float rail=mix(13.146,14.,smoothstep(61.2,62.57,z))+1.286*smoothstep(67.93,69.53,z);
+       float rails=.916*deflect(x-rail,3.22);
+       float start=z<62.?56.849:(z<69.?62.573:69.531);
+       float tread=deflect(mod(z-start,1.005)-.5025,.607);
        warm+=stair*(.123+.562*rails*(.615+.386*tread));
       }
      }

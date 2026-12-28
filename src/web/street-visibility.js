@@ -47,6 +47,12 @@ const StreetView=(()=>{
     cols[j*2+1]=bank.form?Math.max(105,Math.min(1040,max*68+Math.sqrt(Math.min(w,h,d))*112)):1
    }
   }
+  // A source group contains only unanimated, identity-transform tiles.
+  // The GPU proxies replace it for colour passes, including the mirror.
+  // When visible (shadow pass or export) it still updates as usual.
+  if(D.k==='seu')parent.updateMatrixWorld=function(force){
+   if(this.visible)T.Group.prototype.updateMatrixWorld.call(this,force)
+  };
   banks.push(bank)
  }
  function make(bank,view){
@@ -89,7 +95,19 @@ const StreetView=(()=>{
   }
   return true
  }
- function filter(bank,entry,pos,view){
+ function filter(bank,entry,pos,view,cam){
+  // Reuse immutable instance buffers across slow head turns. Extra margins
+  // below cover .9 m translation and a .032 rad rotation, also at the sides
+  // of the viewport. Never share proxies across cameras or oblique mirrors.
+  const cache=D.k==='seu'&&!view;
+  if(cache){
+   const q=entry.pose??={p:new V(),look:new T.Quaternion()};
+   if(q.camera===cam&&q.quality===quality&&q.fov===cam.fov&&q.aspect===cam.aspect&&
+      q.zoom===cam.zoom&&q.snow===!!snowAmount.value&&q.p.distanceToSquared(pos)<.81&&
+      1-Math.abs(q.look.dot(cam.quaternion))<.000125)return;
+   q.camera=cam;q.quality=quality;q.fov=cam.fov;q.aspect=cam.aspect;q.zoom=cam.zoom;
+   q.snow=!!snowAmount.value;q.p.copy(pos);q.look.copy(cam.quaternion)
+  }
   const {a,b,c,mid}=entry;
   const id=RoomDepth.stamp;
   if(id&&entry.id===id&&entry.quality===quality&&entry.snow===snowAmount.value)return;
@@ -125,13 +143,13 @@ const StreetView=(()=>{
   for(const t of bank.items){
    if((t.x-pos.x)**2+(t.z-pos.z)**2>reach)continue;
    const mesh=t.near,s=mesh.boundingSphere;
-   if(s&&!inFrustum(s.center.x,s.center.y,s.center.z,s.radius+26))continue;
+   if(s&&!inFrustum(s.center.x,s.center.y,s.center.z,s.radius+26+(cache?max*.034:0)))continue;
    const m=mesh.instanceMatrix.array,col=mesh.instanceColor.array,project=t.projection;
    for(let j=0;j<mesh.count;j++){
     const x=m[16*j+12],y=m[16*j+13],z=m[16*j+14],r=project[2*j];
     const d=(x-pos.x)**2+(y-pos.y)**2+(z-pos.z)**2;
     if(d>(max+r)**2||bank.form&&d>(project[j*2+1]*forms+r+46)**2||stems&&d>twigRange*twigRange)continue;
-    if(!inFrustum(x,y,z,r+1.28)||RoomDepth.hidden(x,y,z,r+1.28))continue;
+    if(!inFrustum(x,y,z,r+1.28+(cache?.034*Math.sqrt(d):0))||RoomDepth.hidden(x,y,z,r+1.28))continue;
     if(type==='tassel'&&d>(view?19:[42,76,125][quality])**2)continue;
     const dst=c&&d<detail*detail?c:
      mid&&d<spriteRange*spriteRange&&(specimen||d>alt*alt*1.76)?mid:
@@ -343,7 +361,7 @@ const StreetView=(()=>{
     hide(bank.parent);
     const entry=bank.cache[view]||make(bank,view);
     entry.root.visible=true;
-    filter(bank,entry,at,view)
+    filter(bank,entry,at,view,cam)
    }
    for(const p of StreetLife.people){
     if(p.rig&&(follow&&atLens(p,at)||!inFrustum(p.x,p.y+.92,p.z,1.9)||RoomDepth.hidden(p.x,p.y+.92,p.z,2.16)||view&&(p.x-at.x)**2+(p.z-at.z)**2>(view===3?13:23)**2))hide(p.rig.root)

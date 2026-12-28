@@ -10,6 +10,12 @@
 
 [玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [实机短片，约 57 秒](docs/CampusFlight.mp4)
 
+## 九龙湖与无线谷
+
+[打开实景导览](https://passiondong.github.io/campus-flight/jiulong.html) · [在位置图上选起点](https://passiondong.github.io/campus-flight/jiulong-map.html) · [查看实景资料](https://passiondong.github.io/campus-flight/jiulong-sources.html)
+
+从[橘园食堂](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=juyuan&avatar=1#seu)东门进楼，上二楼找窗口，按 **X** 取餐、找座、还盘。也可以前往[无线谷](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=valley&avatar=1#seu)，沿水岸看中心楼、双塔和架空连廊。导览收录 216 个步行起点、23 条自动漫游和 43 组同机位对照。北门可以切换平峰和晚高峰两种车流。
+
 ## 肯特岗的一天
 
 [打开 NUS 漫游地图](https://passiondong.github.io/campus-flight/kent.html) · [看 56 组 NUS 前后对照](https://passiondong.github.io/campus-flight/walkthrough.html#nus-rc4fair) · [对照四位角色的脸部](https://passiondong.github.io/campus-flight/portraits.html#fei)
@@ -79,7 +85,7 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 | 场景 | 可以试试 |
 | --- | --- |
-| 东南大学九龙湖校区 | 李文正图书馆、东门、湖畔、室内体育馆、游泳馆、梅园食堂，三处室外篮球场各有两场 5 对 5 比赛。沿道路可到江宁无线谷示意街区 |
+| 东南大学九龙湖校区 | 李文正图书馆、东门、湖畔、室内体育馆、游泳馆、梅园食堂，三处室外篮球场各有两场 5 对 5 比赛。沿道路可到江宁无线谷的中心楼与双塔 |
 | 新加坡国立大学肯特岗校区 | 工程四号楼 E4 七层可进办公室。大学城 Town Green、教育资源中心、露天自习桌、CREATE、University Hall。中央图书馆西侧台阶通往可入座的阅览室 |
 | 西安电子科技大学南校区 | 从钟塔前的广场漫步，沿教学楼中轴飞行，比较夏季与冬季 |
 | 南洋理工大学云南园校区 | 沿南大牌坊进入花园，走进 The Hive 天井或 Gaia 的连廊 |
@@ -101,6 +107,6 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 
 [建筑表](docs/data/buildings.csv) · [地标](docs/data/stops.geojson) · [校界](docs/data/boundary.geojson) · [地理来源](docs/SOURCES.md) · [街景与角色素材](docs/STREET-ASSETS.md) · [许可说明](NOTICE.md)
 
-数据库包含 1,144 条建筑记录，其中 29 条是东大校外的无线谷街区示意。图鉴包括 87 处地标与 27 条预设航线。地形、楼高、室内和比赛位置有估算。场景用于娱乐，不适合作为测绘或现实导航依据。
+数据库包含 1,144 条建筑记录，其中 29 条是东大校外无线谷的原始记录。图鉴包括 87 处地标与 27 条预设航线。地形、楼高、室内和比赛位置有估算。场景用于娱乐，不适合作为测绘或现实导航依据。
 
 底图与派生数据包含 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的资料，遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。地形、影像、模型和依赖各自保留署名与使用条款。角色与故事为虚构创作，校名、球队名和车型名称仅用于识别。项目独立制作，与校方、联盟、车企和设备制造商无隶属关系。

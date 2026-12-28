@@ -80,9 +80,9 @@ const EastGarden={
    const a=tau*j/68,[u,v]=at(4.498+rand()*.078,a);
    bush(u,v,.4,.475,.42,j%4?0x709136:0x8eaa3d,.18)
   }
-  // Offset the walks slightly from the compass axes as at the real circle.
+  // Paths leave the centre diagonally, between the road axes.
   for(let n=0;n<4;n++){
-   const a0=PI*.5*n-.073,lo=a0+.115,hi=a0+PI*.5-.115;
+   const a0=PI*.5*n+PI*.25-.073,lo=a0+.115,hi=a0+PI*.5-.115;
    edge(8.37,.263,.274,[lo,hi],31);edge(15.35,.267,.313,[lo,hi],44);
    bed(8.61,15.42,.201,.204,0x574630,[lo,hi],42);
    hedge(8.61,9.52,lo,hi,.711,0x6b8741,29);
@@ -115,10 +115,12 @@ const EastGarden={
   // A few clipped shrubs along the two pedestrian approaches.
   for(let sign of [-1,1]){
    for(let j=0;j<16;j++){
-    const u=764+j*4.67,v=-.96-(u-764)*.053+sign*(6.46+rand()*.72);
-    bush(u,v,.68+rand()*.57,.51+rand()*.363,.773,pick([0x42764a,0x73883b,0x4e7332]))
+    const u=764+j*5.774,v=-.96-(u-764)*.053+sign*(11.926+rand()*.72);
+    const w=.637+rand()*.312,h=.445+rand()*.268,col=pick([0x42764a,0x73883b,0x4e7332]);
+    if(Math.abs(u-819.21)>3.928)bush(u,v,w,h,.706,col)
    }
   }
+  SEULoop.gardens(f,gravel,shrubs,round);
   const groundMat=seasonal(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'roof');
   const blocks=gravel.build(groundMat);blocks.name='Roundabout / stone';this.surface(blocks,656);
   const tile=this.hedgeMap();
@@ -197,11 +199,25 @@ EastGarden.markings=function(){
   };
   return {crossing,arrow,grate,rect,v}
  };
- let first=lane(761.33,-.747,-1.62377);
+ // Wider eastern approach. Dashed dividers either side of the
+ // double centre line and low curb drains at the outside edges.
+ let first=lane(761.33,-.747,-1.62377,16.226);
  first.crossing();first.arrow(1.65,-12.5,1);first.arrow(-1.65,-10.34,-1);
- const next=lane(799.6,-2.786,-1.62377);
+ const next=lane(799.6,-2.786,-1.62377,16.226);
  next.crossing();
- for(let d=-41;d<=27;d+=22)for(let side of [-1,1])next.grate(side*3.175,d+side*2.2);
+ const approach=lane(752.9,-.3,-1.623519,16.226);
+ for(const q of [-1,1]){
+  for(let k=0;k<37;k++){
+   const d=2+k*2.941;
+   if(Math.abs(d-8.443)<2.7||Math.abs(d-46.767)<2.7)continue;
+   approach.rect(q*.154,-d,.123,2.949,ochre);
+   approach.rect(q*7.217,-d,.137,2.951);
+   if(k%2)approach.rect(q*3.592,-d,.139,2.844)
+  }
+  approach.arrow(q*5.441,-20.1,q);
+  for(let r of [1.79,5.398])approach.arrow(q*r,-91.623,q);
+  for(let d=-47;d<=34;d+=22)next.grate(q*7.967,d+q*2.2)
+ }
  for(let d of [-36.3,-35.8,-35.3]){
   for(let j=0;j<6;j++)next.rect(.481+j*.516,d,.434,.157,ochre)
  }
@@ -288,7 +304,7 @@ EastGarden.signs=function(f){
   c.moveTo(258,238);c.lineTo(274,274);c.lineTo(313,293);c.stroke();
   for(let j=0;j<7;j++)c.fillRect(115+j*42,386,23,27)
  };
- for(let [x,z,a] of [[804.34,-8.52,1.692],[766.29,-6.59,1.745],[734.62,-37.02,.024],[723.32,-58.41,3.2],[725.7,36.64,3.27]])plate(x,z,.803,.803,2.65,a,walk);
+ for(let [x,z,a] of [[804.34,-13.248,1.692],[766.29,-11.26,1.745],[734.62,-37.02,.024],[723.32,-58.41,3.2],[725.7,36.64,3.27]])plate(x,z,.803,.803,2.65,a,walk);
  const guide=(c,H)=>{
   c.fillStyle='#084f5a';c.fillRect(0,0,512,H);c.fillStyle='#10373c';c.fillRect(0,0,512,71);
   c.fillStyle='#eddfa5';c.font='600 33px Microsoft YaHei UI';c.fillText('九龙湖校区    /    东门',36,48);

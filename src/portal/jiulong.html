@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>东南大学 · 九龙湖与无线谷 | 实景精修导览</title>
+<style>
+:root{--ink:#15372e;--deep:#103e34;--green:#0b6251;--orange:#b8481e;--accent:#ffbc80;--line:#d4dcd4;--soft:#e8ede7;--paper:#f7f7f1;--white:#fffffb;--mute:#516a61}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+svg{display:block}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #de6a30;outline-offset:4px}
+.wrap{width:min(1320px,93vw);margin:auto}
+.header{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
+.brand,.links,.top,.btns,.chips,.actions,.tally,.figbar,.flex,.move,.foot,.tabs{display:flex;align-items:center}
+.brand{gap:12px}
+.brand b{font-size:17px;letter-spacing:.09em}
+.small{display:block;font:600 10px/1.45 "Segoe UI",sans-serif;letter-spacing:.18em;color:var(--green)}
+.logo{width:52px;height:40px;flex:none}
+.links{gap:24px;font-size:14px}
+.links a:hover,.reference:hover,.info a:hover{text-decoration:underline;text-underline-offset:4px}
+.links a:last-child{color:var(--green);font-weight:bold}
+.top{justify-content:space-between;gap:18px;margin:22px 0 20px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:"Source Han Serif SC","STZhongsong","Songti SC","Noto Serif CJK SC",serif;font-weight:700}
+h1{font-size:clamp(29px,2.65vw,42px);line-height:1.34;letter-spacing:.02em}
+h1 span{color:var(--orange)}
+.sub{color:var(--mute);font-size:14px;margin-top:5px;line-height:1.7}
+.btns{gap:10px;flex-shrink:0}
+.button,.play{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 17px;border:1px solid var(--deep);border-radius:7px;font-size:14px;font-weight:600;line-height:1.5;transition:background .14s}
+.play{background:var(--deep);color:#fff}
+.play:hover{background:var(--green)}
+.button:hover{background:#e3ebe1}
+.btns .time{opacity:.78;font-weight:400;font-size:12px}
+.arrow{font-size:18px;line-height:1}
+.tri{width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor}
+.tabs{gap:20px;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:14px}
+.chips{gap:25px;overflow-x:auto;scrollbar-width:thin;min-width:0;padding:3px 0 0;}
+.chips button{flex:none;line-height:34px;padding-bottom:5px;color:var(--mute);border-bottom:3px solid transparent}
+.chips button:hover{color:var(--ink)}
+.chips button[aria-pressed=true]{color:var(--green);border-color:var(--green);font-weight:bold}
+.tally{font-size:13px;color:var(--mute);gap:14px;white-space:nowrap}
+.chooser{display:none}.tally select{border:1px solid var(--line);background:var(--white);padding:5px 9px;max-width:215px;border-radius:5px;font-size:13px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(278px,25vw,347px);background:var(--deep);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px #0b30220d}
+.preview{position:relative;isolation:isolate;display:grid;align-items:center;background:#15281e;min-width:0}
+.photo{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;user-select:none;--cut:24%}
+.photo img{display:block;position:absolute;width:100%;height:100%;object-fit:contain;pointer-events:none;inset:0;background:#122c25;z-index:-1}
+.photo #orig{clip-path:inset(0 calc(100% - var(--cut)) 0 0);z-index:0}
+.flag{position:absolute;top:16px;padding:5px 12px;color:white;font-size:12px;letter-spacing:.1em;font-weight:600;border-radius:5px;background:#182b26da;pointer-events:none;z-index:1;box-shadow:0 1px 5px #0002}
+.flag.a{left:16px}.flag.b{right:16px;background:#124c3edb}
+input[type=range]{width:100%;height:100%;margin:0;cursor:ew-resize;position:absolute;inset:0;opacity:0;z-index:3;touch-action:pan-y}
+.photo:focus-within{outline:4px solid var(--accent);outline-offset:-4px}
+.grip{display:grid;place-items:center;height:100%;position:absolute;top:0;left:var(--cut);width:2px;background:#fff;transform:translateX(-50%);box-shadow:0 0 6px #081f1e88;pointer-events:none;z-index:1}
+.grip i{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:white;box-shadow:0 3px 20px #152c2440;border:1px solid #fff8;position:absolute;left:50%;transform:translateX(-50%)}
+.details{display:flex;flex-direction:column;color:#fffff7;padding:clamp(21px,2vw,31px);min-width:0;position:relative;justify-content:center}
+.index{font:600 12px/1.5 "Segoe UI",sans-serif;letter-spacing:.12em;color:#a9d1c6;text-transform:uppercase}
+.index b{color:var(--accent);font-weight:600}
+.details h2{font-size:clamp(21px,1.78vw,29px);line-height:1.38;margin:14px 0 13px;letter-spacing:.02em}
+.details p{font-size:14px;line-height:1.85;color:#f3f8f4;overflow-wrap:anywhere}
+.details p.tip{font-size:13px;color:#ffcd9d;margin-top:10px}
+.reference{display:inline-flex;gap:6px;align-items:center;font-size:12px;line-height:1.6;letter-spacing:.01em;margin-top:14px;color:#bdd7cf;align-self:flex-start}
+.actions{gap:8px;margin-top:26px}
+#launch{flex:1;display:flex;justify-content:space-between;align-items:center;background:#f7f9f2;color:var(--deep);padding:12px 15px;border-radius:6px;font-weight:700;font-size:14px}
+#launch:hover{background:#ffdfc2}
+.move{gap:6px}
+.move button{width:42px;height:44px;display:grid;place-items:center;border:1px solid #ffffff60;border-radius:6px}
+.move button:hover{background:#ffffff20}
+.figbar{gap:14px;justify-content:space-between;margin:12px 0}
+.figbar .sub{font-size:13px;margin:0}
+.flex{gap:12px}
+.segments{display:flex;border-radius:6px;background:#e6ece5;border:1px solid #d8e0d6;padding:2px;gap:2px}
+.segments button{font-size:13px;border-radius:4px;padding:4px 14px}
+.segments button[aria-pressed=true]{background:var(--white);box-shadow:0 1px 3px #18372926;color:#0a624e;font-weight:bold}
+#large{font-size:13px;flex:none}
+#large:hover{text-decoration:underline}
+.rail{display:grid;grid-auto-flow:column;gap:12px;grid-auto-columns:calc((100% - 72px)/7);overflow:auto;scrollbar-width:thin;padding:3px 1px 10px;scroll-snap-type:x proximity;scroll-margin-top:50px}
+.rail button{display:grid;text-align:left;gap:5px;align-content:start;scroll-snap-align:start;min-width:0;color:var(--mute)}
+.rail button[aria-current=true]{color:var(--green);font-weight:700}
+.rail button img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;padding:2px;border:2px solid transparent}
+.rail button[aria-current=true] img{border-color:var(--green)}
+.rail button:hover img{border-color:#82aea1}
+.rail button span{line-height:1.65;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:0 4px;font-size:13px;display:block;max-width:100%}
+[hidden]{display:none!important}
+
+.section{border-top:1px solid var(--line);margin-top:28px;padding-top:28px}
+.section h2{font-size:26px;line-height:1.36;letter-spacing:.04em}
+.index-head{display:flex;justify-content:space-between;gap:22px;align-items:flex-start;margin-bottom:21px}
+.index-head .small{margin-bottom:7px}
+.tools{display:flex;align-items:center;gap:8px}
+.tools select,.tools input{font-size:14px;padding:10px 12px;border:1px solid var(--line);background-color:var(--white);border-radius:6px;min-width:0}
+.tools select{max-width:210px}
+.tools input{width:205px}
+.tools input:focus{outline:2px solid var(--green)}
+#places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px 22px}
+.place{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:11px 4px;border-bottom:1px solid #e0e6dc}
+.place b{font-weight:500;font-size:14px}
+.place .arrow{color:#528173;flex-shrink:0}
+.place:hover{color:var(--green);background:#e6ede3}
+#nomatch{font-size:14px;padding-top:12px}
+details{border:1px solid var(--line);border-radius:10px}
+summary{font-weight:600;font-size:15px;padding:14px 18px;cursor:pointer}
+#guide{border:0;padding:0;margin:23px 0 0}
+#guide>div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:25px;margin-top:14px}
+.note{border-left:2px solid #689588;padding:0 15px;font-size:14px;color:var(--mute)}
+.note b{display:block;color:var(--ink);margin-bottom:4px;font-size:16px}
+kbd{background:#e9ece4;padding:1px 5px;border:1px solid #d6dcd3;border-radius:4px;font:600 12px/1.45 monospace;color:var(--ink);white-space:nowrap}
+.info{margin:28px 0 16px;padding:22px;background:#e7eee7;border:none;border-radius:10px}
+.info a{text-decoration:underline;text-underline-offset:4px;color:var(--green);font-size:14px}
+.info h2{font-size:22px}
+.info ul{padding-left:18px;margin:10px auto}
+.info p,.info li{font-size:14px}
+.info details{border:0;background:transparent;margin-top:14px}
+.info summary{padding:5px 0;color:var(--green);font-size:14px}
+.info table{border-collapse:collapse;font-size:13px;text-align:left;margin:11px 0;width:100%;max-width:750px}
+.info th,.info td{padding:7px 6px 7px 0;border-bottom:1px solid #c7d2c6}
+.foot{gap:14px;justify-content:space-between;align-items:flex-start;font-size:12px;line-height:1.8;color:var(--mute);padding:10px 2px 35px}
+.foot a:hover{text-decoration:underline}
+.foot a:last-child{flex-shrink:0}
+@media(min-width:1100px) and (max-height:840px){
+ .wrap{max-width:1190px}.header{padding:10px 0}.top{margin:15px 0 13px}.tabs{margin-bottom:11px}.details{padding:22px}.details h2{margin:9px 0 8px}.actions{margin-top:19px}
+}
+@media(max-width:1140px){
+ .chips{gap:18px}.tally span{display:none}.details{padding:21px}.actions{margin-top:18px}
+ .rail{grid-auto-columns:calc((100% - 60px)/6)}#places{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:1000px){
+ .stage{display:block}.details{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 22px;align-items:center;padding:18px 21px}
+ .details h2{margin:6px 0 8px}.details .copy{grid-column:1;grid-row:1/3}
+ .actions{flex-direction:column;margin:0;grid-column:2;grid-row:1/3}
+ .actions a{gap:16px}.move{justify-content:space-between;width:100%}.move button{width:48%}.top{align-items:flex-start;flex-wrap:wrap}
+ .rail{grid-auto-columns:calc((100% - 48px)/5)}.chips{gap:21px}.tally{display:none}
+ .index-head{flex-direction:column;gap:15px}
+ #guide>div{grid-template-columns:1fr;gap:16px}
+}
+@media(max-width:680px){
+ body{font-size:14px}.wrap{width:calc(100% - 28px)}.header{padding:13px 0;gap:4px}.logo{width:40px;height:34px}.brand{gap:7px}.brand b{font-size:15px}.brand .small{font-size:9px}.links{gap:13px;font-size:12px}.links a:nth-child(2){display:none}
+ .top{margin:18px 0 10px;gap:13px}h1{font-size:clamp(24px,6.9vw,32px)}.sub{font-size:13px;margin:4px 0}.btns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ .button,.play{padding:10px 5px;gap:6px;font-size:13px}.btns .time{font-size:11px}
+ .tabs{margin-bottom:10px}.chips{font-size:14px;gap:20px;scrollbar-width:none}
+ .details{padding:15px 16px;display:block}.details p{font-size:13px;line-height:1.7}.details p.tip{margin-top:7px;font-size:12px}.details h2{font-size:22px}
+ .reference{margin-top:9px;font-size:12px}.actions{flex-direction:row;margin-top:15px}.move{width:auto}.move button{width:44px;height:44px}
+ .figbar{align-items:flex-start;gap:7px;flex-wrap:wrap;margin:9px 0 7px}.figbar .flex{justify-content:space-between;width:100%}.figbar .sub{font-size:12px}
+ .segments button{padding:5px 14px}.rail{grid-auto-columns:37%;gap:8px;padding-bottom:6px}
+ .flag{top:9px;padding:3px 8px;font-size:11px}.flag.a{left:9px}.flag.b{right:9px}
+ .grip i{width:34px;height:34px}
+ .section{padding-top:18px;margin-top:21px}.section h2{font-size:22px}.tools{width:100%;flex-wrap:wrap}.tools input{flex:1;min-width:105px}.tools select{max-width:47%}#places{grid-template-columns:1fr 1fr;gap:1px 14px}
+ .place b{font-size:13px}.place{padding:10px 0}.index-head{margin-bottom:10px}.note{font-size:13px;padding-right:2px}
+ .info{padding:15px}.info p,.info li{font-size:13px}.info table{font-size:12px}.foot{font-size:11px}
+}
+@media(max-width:365px){.links a:first-child,.btns .time{display:none}.figbar #large{font-size:12px}.segments button{padding:5px 9px}}
+
+#record{font-size:12px;color:#ffcc96;margin-top:5px}
+.reference{overflow-wrap:anywhere}#photoSource{color:#fff;margin-right:14px;font-weight:bold}#photoSource[hidden]{display:none}#photoRefs{display:flex;flex-wrap:wrap;gap:0 5px;align-items:baseline}#photoRefs .aside{font-size:13px;color:var(--mute)}.chips{overflow-x:auto;scrollbar-color:#9cb7aa transparent}
+.chips button{white-space:nowrap}
+.sourcebox{border:0;border-top:1px solid #c6d2c7;border-radius:0;margin:7px 0}
+.sourcebox summary{padding:13px 0;font-size:14px}
+#from{font-size:13px;color:var(--mute);font-weight:400}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;font-size:14px}
+.fields p{color:var(--mute);margin-top:5px}
+.sourcebox a,.stages a{display:inline-block;font-weight:600;color:var(--green);font-size:14px;margin:12px 22px 9px 0}
+.sourcebox a:hover,.stages a:hover,.film:hover strong{text-decoration:underline;text-underline-offset:4px}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px}
+.film{border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;font-size:14px;padding:11px 4px}
+.film .tri{color:#287260;flex-shrink:0}
+.film strong{font-weight:500}
+.film small{white-space:nowrap;margin-left:auto;color:var(--mute)}
+#eras{margin:18px 0 0;background:#eef1e8}
+.stages{font-size:14px;padding:0 18px 7px}
+@media(max-width:1020px){.routes{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:1fr;gap:11px}}
+@media(max-width:680px){
+ .tabs{margin:0 0 11px;display:flex;gap:9px}
+ .chips{gap:15px;scroll-snap-type:x proximity}.chips button{font-size:14px;scroll-snap-align:start;padding:0 1px 4px}
+ .tally{position:relative;display:grid;place-items:center;justify-content:center;min-width:68px;height:36px;background:#e5ebe3;border-radius:5px}
+ .tally .chooser{display:block;pointer-events:none;color:var(--green);font-weight:bold}
+ .tally select{display:block;position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;opacity:0;z-index:2;font-size:16px}
+ .tally:focus-within{outline:2px solid #cb6639}.top{margin:13px 0}.top .sub{font-size:12px}
+ .routes{grid-template-columns:1fr}.film{padding:10px 2px}.sourcebox summary{font-size:13px}
+ .links{gap:10px}.links a:nth-child(1){display:none}.links a:nth-child(2){display:block}
+ .details .copy br{display:none}#record{margin-left:10px}.figbar .sub{font-size:12px}
+ #eras summary{font-size:13px}.stages p,.fields p{font-size:13px}
+ .brand b{font-size:14px}.header{gap:5px}.links{white-space:nowrap}
+}
+@media(max-width:360px){.links a:nth-child(2){display:none}.logo{width:32px}.btns .time{display:none}.tabs{gap:4px}.tally .chooser{font-size:12px}.brand .small{font-size:8px}}
+.movies{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;border-radius:7px;margin:12px 0 5px;padding:13px 18px;background:#e6ede4;font-size:14px}
+.movies span{font-size:12px;color:var(--mute)}
+.movies a{font-weight:600;color:var(--green);padding:3px 0}
+.movies a:hover{text-decoration:underline;text-underline-offset:4px}
+.movies a:first-of-type{margin-left:auto}
+@media(max-width:680px){.movies{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;padding:11px 12px;font-size:13px}.movies span{font-size:11px}.movies a:first-of-type{margin-left:0}.movies a:last-child{grid-column:1/-1}}
+</style>
+<body id="top"><div class="wrap">
+<header class="header">
+<a class="brand" aria-label="返回云游校园四校首页" href="index.html">
+<svg class="logo" viewBox="0 0 62 48" aria-hidden="true">
+<path d="M2 41H60M6 35V14Q31 3 56 14V35M6 23Q31 13 56 23M16 11V35M46 11V35M26 9V35M36 9V35M6 35H56" fill="none" stroke="currentColor" stroke-width="3.3"/>
+<circle cx="31" cy="5" r="4" fill="#c85622"/></svg>
+<span><b>东南大学</b><span class="small">← 四校首页</span></span></a>
+<nav class="links"><a href="#walks">步行起点</a><a href="#films">漫游</a><a href="jiulong-sources.html">实景资料</a><a id="here" href="jiulong-map.html">位置图 ↗</a></nav></header>
+<main>
+<div class="top"><div><h1>从<span>九龙湖</span>到无线谷</h1>
+<p class="sub">43 组同机位对照　·　4 张实机细节　·　23 条漫游</p></div>
+<div class="btns">
+<a class="play" id="sflight" href="CampusFlight.html?flight=11&amp;q=1&amp;avatar=0#seu"><span class="tri"></span>西门到东门 <span class="time">41 秒</span></a>
+<a class="button" id="vflight" href="CampusFlight.html?flight=9&amp;q=1&amp;avatar=0#seu"><span class="tri"></span>飞越无线谷 <span class="time">37 秒</span></a>
+</div></div>
+<div class="tabs">
+<nav class="chips" id="groups" aria-label="场景分组"></nav>
+<div class="tally"><span>切换机位</span><select id="all" aria-label="选择任意机位"></select><span class="chooser" aria-hidden="true">选机位⌄</span></div>
+</div>
+<section class="stage" aria-label="实机图片和步行入口">
+<div class="preview">
+<div class="photo" id="photo">
+<img alt="" id="revised" fetchpriority="high" src="gallery/jiulong/b-taoMatch.avif">
+<img alt="" id="orig" src="gallery/jiulong/a-taoMatch.avif">
+<span id="a" class="flag a">原版</span><span id="b" class="flag b">精修</span>
+<span class="grip" id="grip"><i><svg viewBox="0 0 25 16" width="24" aria-hidden="true"><path d="M8 3L3 8L8 13M17 3L22 8L17 13" stroke="#15372e" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg></i></span>
+<input id="compare" type="range" min="0" max="100" step="1" value="24" aria-label="原版画面占比，向左显示更多精修画面">
+</div></div>
+<div class="details"><div class="copy" aria-live="polite">
+<div class="index"><b id="count">01 / 47</b>　<span id="type"></span></div>
+<h2 id="title">桃园 · 西看台</h2><p id="look"></p><p class="tip" id="tip"></p>
+<a id="source" class="reference" rel="noreferrer noopener" target="_blank"></a><br><a id="photoSource" class="reference" target="_blank" rel="noreferrer noopener">查看原图 ↗</a><a id="record" class="reference" href="jiulong-sources.html">核对资料与推定范围 ↗</a></div>
+<div class="actions"><a id="launch" href="CampusFlight.html?walk=taostand&amp;q=1&amp;avatar=0#seu">到这里走走 <span class="arrow">→</span></a>
+<div class="move">
+<button id="prev" aria-label="上一张"><svg width="19" height="19" viewBox="0 0 20 20"><path d="M13 4L7 10L13 16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+<button id="next" aria-label="下一张"><svg width="19" height="19" viewBox="0 0 20 20"><path d="M7 4L13 10L7 16" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+</div></div></div>
+</section>
+<div class="figbar"><div class="flex">
+<div id="choose" class="segments" aria-label="显示模式">
+<button data-pos="100">原版</button><button data-pos="50">对照</button><button data-pos="0">精修</button></div>
+<a id="large" target="_blank" rel="noopener">查看大图 ↗</a>
+</div><span class="sub" id="hint">左右拖动白线，比较同一机位的游戏画面。</span></div>
+<div id="rail" class="rail" aria-label="本组机位"></div>
+<noscript><p>打开脚本功能可使用图片对照。也可以直接使用上方两个漫游入口，或下方步行入口。</p></noscript>
+<details id="reference" class="sourcebox"><summary>本机位依据　<span id="from"></span></summary>
+<div class="fields"><div><b>公开资料能确认</b><p id="obs"></p></div><div><b>模型如何处理</b><p id="applied"></p></div><div><b>推定和限制</b><p id="limits"></p></div></div>
+<div id="photoRefs"></div><a href="jiulong-sources.html">搜索全部 512 条记录 ↗</a></details>
+<div class="movies"><b>北门通行</b><a href="CampusFlight.html?walk=northgate&amp;q=1&amp;avatar=0#seu">平峰 · 两进两出 ↗</a><a href="CampusFlight.html?walk=northgate&amp;seuTraffic=peak&amp;light=gold&amp;q=1&amp;avatar=0#seu">晚高峰 · 一进三出 ↗</a><a href="gallery/jiulong/s-north-peak.avif">看晚高峰车道 ↗</a></div>
+<section id="films" class="section"><div class="index-head"><div>
+<span class="small">AUTOMATIC TOURS</span><h2>选条路线，跟镜头逛一圈</h2><p class="sub">点击路线可在游戏里自动漫游。拖动进度条快进，按 <kbd>Tab</kbd> 隐藏或恢复界面。</p></div><a class="button" href="jiulong-map.html">打开位置图 ↗</a></div>
+<div class="routes"><a class="film" data-trip="11" href="CampusFlight.html?flight=11&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>沿南工路从西门到东门</strong><small>41 秒</small></a>
+<a class="film" data-trip="22" href="CampusFlight.html?flight=22&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>从橘园经苏源大道到无线谷</strong><small>91 秒</small></a>
+<a class="film" data-trip="23" href="CampusFlight.html?flight=23&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>东门经梅园操场和双龙大道到悠湖</strong><small>85 秒</small></a>
+<a class="film" data-trip="10" href="CampusFlight.html?flight=10&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>从桃园看台到梅园跑道</strong><small>34 秒</small></a>
+<a class="film" data-trip="19" href="CampusFlight.html?flight=19&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>地铁 2 号口经东北门到桃园操场</strong><small>42 秒</small></a>
+<a class="film" data-trip="15" href="CampusFlight.html?flight=15&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>从北门沿两江东路南行</strong><small>29 秒</small></a>
+<a class="film" data-trip="14" href="CampusFlight.html?flight=14&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>橘园田径场与南门外街景</strong><small>31 秒</small></a>
+<a class="film" data-trip="12" href="CampusFlight.html?flight=12&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>从九曲桥穿过至善亭</strong><small>30 秒</small></a>
+<a class="film" data-trip="17" href="CampusFlight.html?flight=17&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>从钟山书院穿桥到得月台</strong><small>39 秒</small></a>
+<a class="film" data-trip="18" href="CampusFlight.html?flight=18&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>沿图书馆东侧水廊过三桥</strong><small>34 秒</small></a>
+<a class="film" data-trip="16" href="CampusFlight.html?flight=16&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>从芳馨穿过梅园宜两亭</strong><small>36 秒</small></a>
+<a class="film" data-trip="9" href="CampusFlight.html?flight=9&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>从无线谷到紫金山实验室</strong><small>37 秒</small></a>
+<a class="film" data-trip="13" href="CampusFlight.html?flight=13&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>无线谷西区与架空连廊</strong><small>36 秒</small></a>
+<a class="film" data-trip="20" href="CampusFlight.html?flight=20&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>从无线谷门前沿秣周东路向东</strong><small>42 秒</small></a>
+<a class="film" data-trip="21" href="CampusFlight.html?flight=21&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>过街连桥、悠湖跑道与小火车</strong><small>44 秒</small></a>
+<a class="film" data-trip="8" href="CampusFlight.html?flight=8&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>走进橘园食堂</strong><small>32 秒</small></a>
+<a class="film" data-trip="1" href="CampusFlight.html?flight=1&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>南门与国旗广场</strong><small>30 秒</small></a>
+<a class="film" data-trip="3" href="CampusFlight.html?flight=3&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>掠过月牙湾</strong><small>14 秒</small></a>
+<a class="film" data-trip="2" href="CampusFlight.html?flight=2&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>穿过书院松庭</strong><small>14 秒</small></a>
+<a class="film" data-trip="4" href="CampusFlight.html?flight=4&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>从湖面穿入人文楼</strong><small>18 秒</small></a>
+<a class="film" data-trip="5" href="CampusFlight.html?flight=5&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>穿过双庭院</strong><small>20 秒</small></a>
+<a class="film" data-trip="7" href="CampusFlight.html?flight=7&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>跨越体育馆屋顶</strong><small>11 秒</small></a>
+<a class="film" data-trip="6" href="CampusFlight.html?flight=6&amp;q=1&amp;avatar=0#seu"><span class="tri"></span><strong>飞进游泳馆</strong><small>14 秒</small></a></div></section>
+<details id="eras"><summary>查看工科楼设计方案与梅园施工前的布局</summary>
+<div class="stages"><p>默认外观依据校方 2026 年 11 月的航拍。工科楼仍有未封闭的楼层，梅园宿舍工地有围挡和塔吊。另保留两个对照场景。</p>
+<a href="CampusFlight.html?walk=engfront&amp;seuStage=design&amp;q=1&amp;avatar=0#seu">工科楼设计方案 ↗</a>
+<a href="CampusFlight.html?walk=eastpost&amp;seuMei=early&amp;q=1&amp;avatar=0#seu">旧东门快递点一带 ↗</a></div></details>
+<section id="walks" class="section">
+<div class="index-head"><div><span class="small">EXPLORE ON FOOT</span>
+<h2>选一个起点，自己走走</h2><p class="sub"><span id="found" aria-live="polite">216 个起点可直接进入游戏。</span>也可<a style="text-decoration:underline;color:var(--green)" href="jiulong-map.html">在图上选起点</a>。</p></div>
+<div class="tools"><select id="area" aria-label="筛选区域"><option value="">全部区域</option><option>五座校门</option><option>三园操场和球场</option><option>主干道与周边</option><option>中轴与湖岸</option><option>教学与科研</option><option>院系与宾馆</option><option>东大梅园</option><option>宿舍与生活服务</option><option>橘园食堂</option><option>无线谷</option><option>秣周东路与悠湖</option><option>校区至无线谷</option></select><input type="search" id="query" placeholder="搜索楼名或地点" aria-label="搜索楼名或地点"></div></div>
+<div id="places"><a class="place" href="CampusFlight.html?walk=south&amp;q=1&amp;avatar=0#seu" data-key="south 南大门 九龙湖校区南门 校门 南门" data-area="五座校门"><b>南大门</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=southstone&amp;q=1&amp;avatar=0#seu" data-key="southstone 南大门 九龙湖校区南门  南门校名墙 南大门 South Gate" data-area="五座校门"><b>南门 · 校名墙</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=badge&amp;q=1&amp;avatar=0#seu" data-key="badge 南大门 九龙湖校区南门  地徽 校徽 南门广场" data-area="五座校门"><b>南门 · 地面校徽</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=seustone&amp;q=1&amp;avatar=0#seu" data-key="seustone 南大门 九龙湖校区南门  南门校名墙 双塔 石墙 南大门" data-area="五座校门"><b>南大门 · 校名墙</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=seuseal&amp;q=1&amp;avatar=0#seu" data-key="seuseal 南大门 九龙湖校区南门  南门石刻校徽 圆章 石盘" data-area="五座校门"><b>南门 · 石刻校徽</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=gatewalk&amp;q=1&amp;avatar=0#seu" data-key="gatewalk 南大门 九龙湖校区南门  景观大道 中央大道 南门" data-area="五座校门"><b>南门 · 景观大道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=westgate&amp;q=1&amp;avatar=0#seu" data-key="westgate 西门 九龙湖西门  西门 西门楼 West Gate" data-area="五座校门"><b>九龙湖西门</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=westin&amp;q=1&amp;avatar=0#seu" data-key="westin 西门 九龙湖西门  西门内侧" data-area="五座校门"><b>西门 · 通向南工路</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=eastgate&amp;q=1&amp;avatar=0#seu" data-key="eastgate 东门 九龙湖东门  东门 东门校名石 East Gate" data-area="五座校门"><b>九龙湖东门</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=gate&amp;q=1&amp;avatar=0#seu" data-key="gate 东门 九龙湖东门 东大门" data-area="五座校门"><b>东门林荫道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=northgate&amp;q=1&amp;avatar=0#seu" data-key="northgate 北门 九龙湖北门  北门 North Gate" data-area="五座校门"><b>九龙湖北门</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=northlane&amp;q=1&amp;avatar=0#seu" data-key="northlane 北门 九龙湖北门  北门人行通道 非机动车道" data-area="五座校门"><b>北门 · 人行与非机动车道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=northeast&amp;q=1&amp;avatar=0#seu" data-key="northeast 东北门 东北门与门前小桥  东北门 东北门内 地铁三号线" data-area="五座校门"><b>东北门 · 步行通道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=nebridge&amp;q=1&amp;avatar=0#seu" data-key="nebridge 东北门 东北门与门前小桥  东北门外 东北门桥 地铁接驳" data-area="五座校门"><b>东北门 · 校门外小桥</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taostand&amp;q=1&amp;avatar=0#seu" data-key="taostand 桃园操场 桃园田径场与西看台 桃园看台 七跨座位 桃园操场 桃园田径场 桃园体育场 桃园看台" data-area="三园操场和球场"><b>桃园操场 · 西看台</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taosteps&amp;q=1&amp;avatar=0#seu" data-key="taosteps 桃园操场 桃园田径场与西看台  看台台阶 看台入口" data-area="三园操场和球场"><b>桃园操场 · 看台台阶</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taoseat&amp;q=1&amp;avatar=0#seu" data-key="taoseat 桃园操场 桃园田径场与西看台  看台上层 桃园主席台" data-area="三园操场和球场"><b>桃园操场 · 看台上层</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taorun&amp;q=1&amp;avatar=0#seu" data-key="taorun 桃园操场 桃园田径场与西看台 跑步 桃园跑道 桃园运动场" data-area="三园操场和球场"><b>桃园操场 · 百米直道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taohall&amp;q=1&amp;avatar=0#seu" data-key="taohall 桃园操场 桃园田径场与西看台  桃园操场 桃园室内跑道 桃园体育场 看台下 室内田径场 体测 80米直道 六道" data-area="三园操场和球场"><b>桃园操场 · 看台下室内跑道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taosand&amp;q=1&amp;avatar=0#seu" data-key="taosand 桃园操场 桃园田径场与西看台  桃园沙坑 桃园跳远" data-area="三园操场和球场"><b>桃园操场 · 东侧沙坑</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=meirun&amp;q=1&amp;avatar=0#seu" data-key="meirun 梅园操场 梅园田径场  梅园田径场 梅园操场 梅园运动场 梅园跑道" data-area="三园操场和球场"><b>梅园操场 · 西侧直道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=meisand&amp;q=1&amp;avatar=0#seu" data-key="meisand 梅园操场 梅园田径场  梅园沙坑 梅园跳远" data-area="三园操场和球场"><b>梅园操场 · 南弯沙坑</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jurun&amp;q=1&amp;avatar=0#seu" data-key="jurun 橘园操场 橘园田径场  橘园田径场 橘园操场 桔园操场 橘园运动场 橘园跑道" data-area="三园操场和球场"><b>橘园操场 · 跑道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jusand&amp;q=1&amp;avatar=0#seu" data-key="jusand 橘园操场 橘园田径场  跳远 沙坑" data-area="三园操场和球场"><b>橘园操场 · 跳远沙坑</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taoroof&amp;q=1&amp;avatar=0#seu" data-key="taoroof 桃园篮球场 桃园篮球场与南高东路  桃园篮球场 篮球棚 北侧拱棚 桃园球场 篮球场雨棚 篮球场" data-area="三园操场和球场"><b>桃园篮球场 · 北侧拱棚</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taoopen&amp;q=1&amp;avatar=0#seu" data-key="taoopen 桃园篮球场 桃园篮球场与南高东路  桃园篮球场 桃园球场 桃园露天篮球场 露天篮球场" data-area="三园操场和球场"><b>桃园篮球场 · 南侧露天区</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taobench&amp;q=1&amp;avatar=0#seu" data-key="taobench 桃园篮球场 桃园篮球场与南高东路  南高东路 桃园篮球场东侧 篮球场步道 球场围网" data-area="三园操场和球场"><b>南高东路 · 篮球场东步道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=tennis&amp;q=1&amp;avatar=0#seu" data-key="tennis 网球场 梅园网球场  网球场 梅园网球" data-area="三园操场和球场"><b>梅园网球场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=handball&amp;q=1&amp;avatar=0#seu" data-key="handball 手球场 桃园手球、轮滑与射箭场  手球 手球场" data-area="三园操场和球场"><b>桃园手球场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taoskate&amp;q=1&amp;avatar=0#seu" data-key="taoskate 手球场 桃园手球、轮滑与射箭场  轮滑 轮滑场" data-area="三园操场和球场"><b>桃园轮滑场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taoarch&amp;q=1&amp;avatar=0#seu" data-key="taoarch 手球场 桃园手球、轮滑与射箭场  射箭 射箭教学场地" data-area="三园操场和球场"><b>桃园射箭场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taovb&amp;q=1&amp;avatar=0#seu" data-key="taovb 排球场 桃园排球场和沙排场  桃园排球 桃园排球场" data-area="三园操场和球场"><b>桃园排球场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taobeach&amp;q=1&amp;avatar=0#seu" data-key="taobeach 排球场 桃园排球场和沙排场  沙排 沙滩排球 沙排场" data-area="三园操场和球场"><b>桃园沙滩排球场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=volley&amp;q=1&amp;avatar=0#seu" data-key="volley 橘园球场 橘园东侧球场  排球 排球场" data-area="三园操场和球场"><b>橘园排球场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jutennis&amp;q=1&amp;avatar=0#seu" data-key="jutennis 橘园球场 橘园东侧球场  橘园网球 橘园室外网球场" data-area="三园操场和球场"><b>橘园网球场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=sporthall&amp;q=1&amp;avatar=0#seu" data-key="sporthall 体育馆 九龙湖体育馆  体育馆西门 体育馆台阶" data-area="三园操场和球场"><b>九龙湖体育馆 · 西入口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=arena&amp;q=1&amp;avatar=0#seu" data-key="arena 体育馆 九龙湖体育馆 " data-area="三园操场和球场"><b>九龙湖体育馆</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=lantern&amp;q=1&amp;avatar=0#seu" data-key="lantern 体育馆 九龙湖体育馆  九龙湖体育馆 东广场" data-area="三园操场和球场"><b>九龙湖体育馆 · 东广场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=basketentry&amp;q=1&amp;avatar=0#seu" data-key="basketentry 体育馆 九龙湖体育馆  主馆入口 篮球馆" data-area="三园操场和球场"><b>体育馆 · 主馆入口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=gflag&amp;q=1&amp;avatar=0#seu" data-key="gflag 体育馆 九龙湖体育馆  体育馆旗台 体育馆东广场 九龙湖体育馆 灯笼" data-area="三园操场和球场"><b>体育馆 · 东广场旗台</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=archpool&amp;q=1&amp;avatar=0#seu" data-key="archpool 游泳馆 九龙湖游泳馆  游泳馆南门 红陶拱 泳池" data-area="三园操场和球场"><b>九龙湖游泳馆 · 南侧</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=poolfront&amp;q=1&amp;avatar=0#seu" data-key="poolfront 游泳馆 九龙湖游泳馆  游泳馆 南门 七拱" data-area="三园操场和球场"><b>游泳馆 · 南门七拱</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=roadname&amp;q=1&amp;avatar=0#seu" data-key="roadname 南工路 南工路与路牌  蓝白路牌 南工路牌 指路牌" data-area="主干道与周边"><b>南工路 · 方向牌</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=nangong&amp;q=1&amp;avatar=0#seu" data-key="nangong 南工路 南工路与路牌  南工路 校内公路 林荫大道 Nangong Road" data-area="主干道与周边"><b>南工路 · 纪忠楼前</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=ngbay&amp;q=1&amp;avatar=0#seu" data-key="ngbay 南工路 南工路与路牌  南工路西段 路边停车 南工路停车带 纪忠楼西段" data-area="主干道与周边"><b>南工路 · 纪忠楼西段</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=westroad&amp;q=1&amp;avatar=0#seu" data-key="westroad 西侧路口 南工路与两江西路路口  两江西路 西门路口" data-area="主干道与周边"><b>两江西路 · 南工路口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=westbridge&amp;q=1&amp;avatar=0#seu" data-key="westbridge 西门水桥 西门广场水桥与河岸  西门桥 南工路桥 西门南池" data-area="主干道与周边"><b>南工路 · 西门水桥</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=westbank&amp;q=1&amp;avatar=0#seu" data-key="westbank 西门水桥 西门广场水桥与河岸  北水道 西门水岸" data-area="主干道与周边"><b>西门广场 · 水岸小径</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=sanjiang&amp;q=1&amp;avatar=0#seu" data-key="sanjiang 三江西路 三江西路与大草坪  三江路 三江西路 环路" data-area="主干道与周边"><b>三江西路 · 大草坪</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=shuttle&amp;q=1&amp;avatar=0#seu" data-key="shuttle 行政楼站 校内接驳行政楼站  接驳车 港湾式站台 二环路" data-area="主干道与周边"><b>两江南路 · 行政楼站</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=meicircle&amp;q=1&amp;avatar=0#seu" data-key="meicircle 梅园转盘 两江东路梅园转盘  梅园环岛 两江东路转盘" data-area="主干道与周边"><b>两江东路 · 梅园转盘</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=northcircle&amp;q=1&amp;avatar=0#seu" data-key="northcircle 北门转盘 两江北路北门转盘  北门环岛 北门转盘" data-area="主干道与周边"><b>两江北路 · 北门转盘</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=moat&amp;q=1&amp;avatar=0#seu" data-key="moat 南护校河 橘园南侧护校河  护校河 护校河步道 南高南路步道" data-area="主干道与周边"><b>护校河 · 橘园南侧</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=meibank&amp;q=1&amp;avatar=0#seu" data-key="meibank 东护校河 梅园东侧护校河  梅园护校河 南高东路步道" data-area="主干道与周边"><b>护校河 · 梅园操场东侧</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=metro2&amp;q=1&amp;avatar=0#seu" data-key="metro2 地铁 2 号口 东大九龙湖校区站 2 号口  地铁站 东大九龙湖校区地铁站 地铁2号口 东大九龙湖校区站" data-area="主干道与周边"><b>地铁 3 号线 · 东大九龙湖校区站 2 号口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=metrogate&amp;q=1&amp;avatar=0#seu" data-key="metrogate 地铁 2 号口 东大九龙湖校区站 2 号口  地铁口到东北门 东北门步行 吉印大道斑马线" data-area="主干道与周边"><b>从地铁口步行去东北门</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jiyin&amp;q=1&amp;avatar=0#seu" data-key="jiyin 吉印大道 吉印大道湖上步道  吉印大道 吉印大道跨湖桥 双幅桥" data-area="主干道与周边"><b>吉印大道 · 湖上步道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jicanal&amp;q=1&amp;avatar=0#seu" data-key="jicanal 渠上小桥 吉印大道中间的水渠  吉印大道中段 渠上小桥" data-area="主干道与周边"><b>吉印大道 · 渠上小桥</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=library&amp;q=1&amp;avatar=0#seu" data-key="library 图书馆 李文正图书馆 " data-area="中轴与湖岸"><b>李文正图书馆</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=landing&amp;q=1&amp;avatar=0#seu" data-key="landing 图书馆 李文正图书馆 " data-area="中轴与湖岸"><b>图书馆南门</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=plaque&amp;q=1&amp;avatar=0#seu" data-key="plaque 图书馆 李文正图书馆 " data-area="中轴与湖岸"><b>李文正图书馆 · 门廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=parterre&amp;q=1&amp;avatar=0#seu" data-key="parterre 图书馆 李文正图书馆  图书馆 西花园" data-area="中轴与湖岸"><b>图书馆 · 西花园</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=bookwall&amp;q=1&amp;avatar=0#seu" data-key="bookwall 图书馆 李文正图书馆  李文正图书馆 挑空书墙 书架" data-area="中轴与湖岸"><b>李文正图书馆 · 挑空书墙</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=lakeside&amp;q=1&amp;avatar=0#seu" data-key="lakeside 月牙湾 月牙湾和湖岸步道 " data-area="中轴与湖岸"><b>月牙湾</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=reflection&amp;q=1&amp;avatar=0#seu" data-key="reflection 月牙湾 月牙湾和湖岸步道 " data-area="中轴与湖岸"><b>月牙湾 · 图书馆倒影</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=shore&amp;q=1&amp;avatar=0#seu" data-key="shore 月牙湾 月牙湾和湖岸步道 " data-area="中轴与湖岸"><b>湖岸步道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=flag&amp;q=1&amp;avatar=0#seu" data-key="flag 国旗广场 国旗广场  国旗台 升旗广场 旗杆" data-area="中轴与湖岸"><b>国旗广场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=lawn&amp;q=1&amp;avatar=0#seu" data-key="lawn 大草坪 李文正图书馆前大草坪  大草坪 图书馆草坪 中央草坪" data-area="中轴与湖岸"><b>李文正图书馆前大草坪</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=pavilion&amp;q=1&amp;avatar=0#seu" data-key="pavilion 至善亭 至善亭  至善亭 止于至善 Zhishan" data-area="中轴与湖岸"><b>至善亭 · 南侧</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=bronze&amp;q=1&amp;avatar=0#seu" data-key="bronze 至善亭 至善亭  至善亭记 至善亭北面" data-area="中轴与湖岸"><b>至善亭 · 亭记</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=zhishan&amp;q=1&amp;avatar=0#seu" data-key="zhishan 至善亭 至善亭  至善亭 北草坪" data-area="中轴与湖岸"><b>至善亭 · 北草坪</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=oculus&amp;q=1&amp;avatar=0#seu" data-key="oculus 至善亭 至善亭  八角穹顶 至善亭 天窗" data-area="中轴与湖岸"><b>至善亭 · 八角穹顶</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=ninebridge&amp;q=1&amp;avatar=0#seu" data-key="ninebridge 九曲桥 九龙湖九曲桥  九曲桥北 桥头" data-area="中轴与湖岸"><b>九曲桥 · 桥头</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=bridge&amp;q=1&amp;avatar=0#seu" data-key="bridge 九曲桥 九龙湖九曲桥 " data-area="中轴与湖岸"><b>九曲桥</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=riverbend&amp;q=1&amp;avatar=0#seu" data-key="riverbend 九曲桥 九龙湖九曲桥 " data-area="中轴与湖岸"><b>九曲桥 · 观景座</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=lakewalk&amp;q=1&amp;avatar=0#seu" data-key="lakewalk 滨湖步道 九龙湖滨水步道  环湖跑道 湖边步道 九龙湖跑步" data-area="中轴与湖岸"><b>九龙湖 · 滨水步道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=waterhall&amp;q=1&amp;avatar=0#seu" data-key="waterhall 水廊 图书馆东侧水廊和小桥  图书馆东侧水廊 水廊 临水走廊 灰砖廊" data-area="中轴与湖岸"><b>图书馆东侧水廊 · 临水走廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=circles&amp;q=1&amp;avatar=0#seu" data-key="circles 水廊 图书馆东侧水廊和小桥  圆窗 漏窗 图书馆东岸" data-area="中轴与湖岸"><b>图书馆东侧 · 圆窗</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=eastcreek&amp;q=1&amp;avatar=0#seu" data-key="eastcreek 水廊 图书馆东侧水廊和小桥  溪上小桥 图书馆东侧水系" data-area="中轴与湖岸"><b>图书馆东侧 · 溪上小桥</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=liangbridge&amp;q=1&amp;avatar=0#seu" data-key="liangbridge 三孔桥 两江北路三孔桥  两江北路三孔桥 三孔桥 北湖桥" data-area="中轴与湖岸"><b>两江北路 · 三孔桥</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=deyue&amp;q=1&amp;avatar=0#seu" data-key="deyue 得月台 得月台  湖边剧场 得月台广场 水边剧场" data-area="中轴与湖岸"><b>得月台</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=dytiers&amp;q=1&amp;avatar=0#seu" data-key="dytiers 得月台 得月台  得月台座阶 得月台阶梯 临湖看台" data-area="中轴与湖岸"><b>得月台 · 弧形座阶</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=administration&amp;q=1&amp;avatar=0#seu" data-key="administration 行政楼 行政办公楼  行政楼 行政楼门口 办公楼" data-area="中轴与湖岸"><b>行政办公楼 · 南侧</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jinzhi&amp;q=1&amp;avatar=0#seu" data-key="jinzhi 金智楼 金智楼北楼  金智楼 Jinzhi" data-area="中轴与湖岸"><b>金智楼 · 北侧</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=goldwisdom&amp;q=1&amp;avatar=0#seu" data-key="goldwisdom 金智楼 金智楼北楼  金智楼北楼 蓝顶角塔" data-area="中轴与湖岸"><b>金智楼 · 蓝顶角塔</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jincourt&amp;q=1&amp;avatar=0#seu" data-key="jincourt 金智楼 金智楼北楼  金智楼中庭 金智楼内庭" data-area="中轴与湖岸"><b>金智楼 · 内庭</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jinzhilab&amp;q=1&amp;avatar=0#seu" data-key="jinzhilab 金智楼南楼 金智楼南楼 · 电工电子实验楼  金智楼南楼 电工电子实验中心 电子电工实验楼 金智楼" data-area="中轴与湖岸"><b>金智楼南楼 · 电工电子实验楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=southpark&amp;q=1&amp;avatar=0#seu" data-key="southpark 科技园 国家大学科技园 · 江宁园区  国家大学科技园 东大科技园 科技园 江宁园区" data-area="中轴与湖岸"><b>东南大学国家大学科技园 · 江宁园区</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=parkcourt&amp;q=1&amp;avatar=0#seu" data-key="parkcourt 科技园 国家大学科技园 · 江宁园区  创新中心 科技园内院" data-area="中轴与湖岸"><b>科技园 · 庭院入口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jizhong&amp;q=1&amp;avatar=0#seu" data-key="jizhong 纪忠楼 纪忠楼 " data-area="教学与科研"><b>纪忠楼 · 西南角</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=teachwalk&amp;q=1&amp;avatar=0#seu" data-key="teachwalk 教学区 综合教学区 " data-area="教学与科研"><b>教学区 · 中轴</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=lecture&amp;q=1&amp;avatar=0#seu" data-key="lecture 教学区 综合教学区 " data-area="教学与科研"><b>教学区</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=tjb&amp;q=1&amp;avatar=0#seu" data-key="tjb 田家炳楼 田家炳楼 物理学院" data-area="教学与科研"><b>田家炳楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=infotech&amp;q=1&amp;avatar=0#seu" data-key="infotech 信息电子楼 信息电子教学综合楼 信息学院 电子学院" data-area="教学与科研"><b>信息电子教学综合楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=biomed&amp;q=1&amp;avatar=0#seu" data-key="biomed 生医楼 生医科研综合楼 " data-area="教学与科研"><b>生医科研综合楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=keyuan&amp;q=1&amp;avatar=0#seu" data-key="keyuan 科远楼 能环科研综合楼 " data-area="教学与科研"><b>能环科研综合楼 · 科远楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=civilhall&amp;q=1&amp;avatar=0#seu" data-key="civilhall 土木交通楼 土木交通办公楼 土木学院" data-area="教学与科研"><b>土木交通楼 · 东广场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=civilgate&amp;q=1&amp;avatar=0#seu" data-key="civilgate 土木交通楼 土木交通办公楼 " data-area="教学与科研"><b>交通学院 · 南塔</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=trialhall&amp;q=1&amp;avatar=0#seu" data-key="trialhall 试验大厅 四联跨试验大厅 " data-area="教学与科研"><b>土木交通 · 四联跨试验大厅</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=engfront&amp;q=1&amp;avatar=0#seu" data-key="engfront 工科楼 工科综合科研楼 · 在建 " data-area="教学与科研"><b>工科综合科研楼 · 施工外观（2026 年 11 月）</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=engcourt&amp;q=1&amp;avatar=0#seu" data-key="engcourt 工科楼 工科综合科研楼 · 在建 工科综合科研大楼" data-area="教学与科研"><b>工科综合科研楼 · 施工中庭（2026 年 11 月）</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=future&amp;q=1&amp;avatar=0#seu" data-key="future 未来技术楼 未来技术楼  P13 未来技术学院 未来技术楼门前" data-area="教学与科研"><b>未来技术楼南侧</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=futurewest&amp;q=1&amp;avatar=0#seu" data-key="futurewest 未来技术楼 未来技术楼  未来技术楼西侧 P13西门" data-area="教学与科研"><b>未来技术楼西门廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=academy&amp;q=1&amp;avatar=0#seu" data-key="academy 钟山书院 钟山书院  钟山书院入口 书院大门 钟山书院" data-area="教学与科研"><b>钟山书院 · 南门厅</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=pines&amp;q=1&amp;avatar=0#seu" data-key="pines 钟山书院 钟山书院  双松 松氲苑 东大论坛" data-area="教学与科研"><b>钟山书院 · 松氲苑</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=hmcourt&amp;q=1&amp;avatar=0#seu" data-key="hmcourt 人文楼 人文社科科研楼  人文楼中庭 人文社科楼梯 人文庭院" data-area="教学与科研"><b>人文社科综合楼 · 庭院</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=hmtop&amp;q=1&amp;avatar=0#seu" data-key="hmtop 人文楼 人文社科科研楼  人文连廊 人文楼平台" data-area="教学与科研"><b>人文社科综合楼 · 连廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=humanities&amp;q=1&amp;avatar=0#seu" data-key="humanities 人文楼 人文社科科研楼 " data-area="教学与科研"><b>人文社科综合楼 · 湖畔</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=rooftop&amp;q=1&amp;avatar=0#seu" data-key="rooftop 人文楼 人文社科科研楼  人文社科楼 屋顶花园" data-area="教学与科研"><b>人文社科楼 · 屋顶花园</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=salon&amp;q=1&amp;avatar=0#seu" data-key="salon 人文楼 人文社科科研楼  人文展廊 水岸展廊" data-area="教学与科研"><b>人文社科楼 · 水岸展廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=quay&amp;q=1&amp;avatar=0#seu" data-key="quay 临湖平台 人文楼临湖平台  人文楼西平台 人文社科楼西侧 接桥台阶" data-area="教学与科研"><b>人文楼临湖平台</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=hqlake&amp;q=1&amp;avatar=0#seu" data-key="hqlake 临湖平台 人文楼临湖平台  报告厅西侧 人文楼临水端" data-area="教学与科研"><b>人文楼 · 临水玻璃厅</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jwest&amp;q=1&amp;avatar=0#seu" data-key="jwest 焦廷标馆 焦廷标馆与大学生活动中心  焦廷标馆西侧 圆形报告厅 大活广场" data-area="教学与科研"><b>焦廷标馆 · 西南广场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jiao&amp;q=1&amp;avatar=0#seu" data-key="jiao 焦廷标馆 焦廷标馆与大学生活动中心 焦廷标馆" data-area="教学与科研"><b>焦廷标馆</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=foyer&amp;q=1&amp;avatar=0#seu" data-key="foyer 焦廷标馆 焦廷标馆与大学生活动中心 " data-area="教学与科研"><b>大学生活动中心</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=chemhall&amp;q=1&amp;avatar=0#seu" data-key="chemhall 化工楼 化学化工楼 化学楼" data-area="院系与宾馆"><b>化学化工楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=mat&amp;q=1&amp;avatar=0#seu" data-key="mat 材料楼 材料楼 " data-area="院系与宾馆"><b>材料楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=artsview&amp;q=1&amp;avatar=0#seu" data-key="artsview 文科楼 文科楼 " data-area="院系与宾馆"><b>文科楼 A 座</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=schoolm&amp;q=1&amp;avatar=0#seu" data-key="schoolm 经管楼 经管楼 " data-area="院系与宾馆"><b>经管楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=csview&amp;q=1&amp;avatar=0#seu" data-key="csview 计算机楼 计算机楼 " data-area="院系与宾馆"><b>计算机楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=computing&amp;q=1&amp;avatar=0#seu" data-key="computing 计算机楼 计算机楼  计算机楼 玻璃连廊 软件楼" data-area="院系与宾馆"><b>计算机楼 · 玻璃连廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=gpc&amp;q=1&amp;avatar=0#seu" data-key="gpc 工培中心 工程训练中心 工程训练中心" data-area="院系与宾馆"><b>工培中心</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=mech&amp;q=1&amp;avatar=0#seu" data-key="mech 机械楼 机械工程学院 " data-area="院系与宾馆"><b>机械工程学院</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=mechdoor&amp;q=1&amp;avatar=0#seu" data-key="mechdoor 机械楼 机械工程学院  机械楼东门 机械楼入口 机械楼雨棚" data-area="院系与宾馆"><b>机械楼 · 东门廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=transport&amp;q=1&amp;avatar=0#seu" data-key="transport 实验楼 土木交通实验楼 " data-area="院系与宾馆"><b>土木交通实验楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=guest&amp;q=1&amp;avatar=0#seu" data-key="guest 九龙湖宾馆 九龙湖宾馆 酒店" data-area="院系与宾馆"><b>九龙湖宾馆</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=plumgate&amp;q=1&amp;avatar=0#seu" data-key="plumgate 芳馨 东大梅园西口 · 芳馨  芳馨 无锡梅园 梅园题石 芳馨天下" data-area="东大梅园"><b>东大梅园 · 芳馨</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=plumpool&amp;q=1&amp;avatar=0#seu" data-key="plumpool 梅园水池 梅园池畔与曲廊  东大梅园 梅园池畔 九龙湖梅园 梅园水池 梅园倒影" data-area="东大梅园"><b>梅园 · 池北岸</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=plumview&amp;q=1&amp;avatar=0#seu" data-key="plumview 梅园水池 梅园池畔与曲廊  梅园长廊 香海堂廊下 宜两亭远眺" data-area="东大梅园"><b>梅园 · 临水廊下</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=xianghall&amp;q=1&amp;avatar=0#seu" data-key="xianghall 香海堂 香海堂  香海堂 香海堂平台 梅园正堂" data-area="东大梅园"><b>梅园 · 香海堂</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=xiangxue&amp;q=1&amp;avatar=0#seu" data-key="xiangxue 香雪轩 香雪轩  香雪轩 梅园内院" data-area="东大梅园"><b>梅园 · 香雪轩</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=qingfen&amp;q=1&amp;avatar=0#seu" data-key="qingfen 清芬轩 清芬轩  清芬轩 梅园水榭 梅园草坪" data-area="东大梅园"><b>梅园 · 清芬轩</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=yiliang&amp;q=1&amp;avatar=0#seu" data-key="yiliang 宜两亭 宜两亭  宜两亭 梅园六角亭 梅亭" data-area="东大梅园"><b>梅园 · 宜两亭</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taobei&amp;q=1&amp;avatar=0#seu" data-key="taobei 桃园北食堂 桃园北食堂 " data-area="宿舍与生活服务"><b>桃园北食堂 · 外廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taoting&amp;q=1&amp;avatar=0#seu" data-key="taoting 桃园餐厅 桃园餐厅 " data-area="宿舍与生活服务"><b>桃园餐厅 · 北广场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taomarket&amp;q=1&amp;avatar=0#seu" data-key="taomarket 桃园商铺 桃园商业网点  桃园超市 四季领鲜 苏果便利 桃园水果店" data-area="宿舍与生活服务"><b>桃园商业网点</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=lanapt&amp;q=1&amp;avatar=0#seu" data-key="lanapt 兰园 兰园宿舍 " data-area="宿舍与生活服务"><b>兰园宿舍 · 南广场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=laninner&amp;q=1&amp;avatar=0#seu" data-key="laninner 兰园 兰园宿舍 " data-area="宿舍与生活服务"><b>兰园宿舍 · 庭院</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=juapt&amp;q=1&amp;avatar=0#seu" data-key="juapt 橘园宿舍 橘园宿舍 " data-area="宿舍与生活服务"><b>橘园宿舍 · 林荫道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=meiapt&amp;q=1&amp;avatar=0#seu" data-key="meiapt 梅园宿舍 梅园宿舍 梅园宿舍 梅园食堂" data-area="宿舍与生活服务"><b>梅园宿舍 · 门廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taoapt&amp;q=1&amp;avatar=0#seu" data-key="taoapt 桃园宿舍 桃园宿舍 " data-area="宿舍与生活服务"><b>桃园宿舍 · 林荫路</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taolane&amp;q=1&amp;avatar=0#seu" data-key="taolane 桃园宿舍 桃园宿舍 " data-area="宿舍与生活服务"><b>桃园宿舍 · 单车道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=taonew&amp;q=1&amp;avatar=0#seu" data-key="taonew 桃园 9–10 舍 桃园 9–10 舍 " data-area="宿舍与生活服务"><b>桃园 9–10 舍</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=meisite&amp;q=1&amp;avatar=0#seu" data-key="meisite 梅园工地 梅园宿舍工地  梅园宿舍综合体 梅园新宿舍 梅园宿舍工地" data-area="宿舍与生活服务"><b>梅园宿舍施工现场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=meinew&amp;q=1&amp;avatar=0#seu" data-key="meinew 新食堂 梅园新食堂工地  在建食堂 新食堂 梅园新食堂 梅园宿舍施工食堂" data-area="宿舍与生活服务"><b>梅园新食堂工地</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=rose&amp;q=1&amp;avatar=0#seu" data-key="rose 玫瑰园 宿迁玫瑰园  玫瑰园 梅园玫瑰 宿迁园" data-area="宿舍与生活服务"><b>宿迁玫瑰园花径</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=westpost&amp;q=1&amp;avatar=0#seu" data-key="westpost 快递中心 西门快递服务中心  西门快递服务中心 西门快递 西门站点 收寄快递" data-area="宿舍与生活服务"><b>西门快递中心</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=eastpost&amp;q=1&amp;avatar=0#seu" data-key="eastpost 旧快递点 东门快递点原图位置  东门快递服务中心 梅园快递 快递站 东门站点" data-area="宿舍与生活服务"><b>东门快递点原图位置</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=qingjiao&amp;q=1&amp;avatar=0#seu" data-key="qingjiao 青教公寓 青教公寓  青教公寓 青年教师公寓" data-area="宿舍与生活服务"><b>兰园东侧 · 青教公寓</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=hospital&amp;q=1&amp;avatar=0#seu" data-key="hospital 校医院 九龙湖校医院  东南大学医院 校医院 卫生所 医务室" data-area="宿舍与生活服务"><b>九龙湖校医院</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=clinicwalk&amp;q=1&amp;avatar=0#seu" data-key="clinicwalk 校医院 九龙湖校医院  校医院连廊 医院走廊" data-area="宿舍与生活服务"><b>校医院 · 连廊下</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=northcourt&amp;q=1&amp;avatar=0#seu" data-key="northcourt 总务处 总务处  总务处 总务处院落" data-area="宿舍与生活服务"><b>北门西侧 · 总务处</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=juyuan&amp;q=1&amp;avatar=0#seu" data-key="juyuan 橘园食堂 橘园食堂 " data-area="橘园食堂"><b>橘园食堂 · 东广场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=juplaza&amp;q=1&amp;avatar=0#seu" data-key="juplaza 橘园食堂 橘园食堂 东广场" data-area="橘园食堂"><b>橘园食堂 · 花坛</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=juref&amp;q=1&amp;avatar=0#seu" data-key="juref 橘园食堂 橘园食堂 " data-area="橘园食堂"><b>橘园食堂 · 弧廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jusouth&amp;q=1&amp;avatar=0#seu" data-key="jusouth 橘园食堂 橘园食堂 " data-area="橘园食堂"><b>橘园食堂 · 南门</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jucanteen&amp;q=1&amp;avatar=0#seu" data-key="jucanteen 橘园食堂 橘园食堂 一层 大厅 座位" data-area="橘园食堂"><b>橘园食堂 · 一楼大厅</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jumeal&amp;q=1&amp;avatar=0#seu" data-key="jumeal 橘园食堂 橘园食堂 套餐 2 元爱心套餐 大伙 取餐" data-area="橘园食堂"><b>橘园食堂 · 大伙窗口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jubread&amp;q=1&amp;avatar=0#seu" data-key="jubread 橘园食堂 橘园食堂 " data-area="橘园食堂"><b>橘园食堂 · 烘焙坊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=justair&amp;q=1&amp;avatar=0#seu" data-key="justair 橘园食堂 橘园食堂 " data-area="橘园食堂"><b>橘园食堂 · 楼梯</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=juflavour&amp;q=1&amp;avatar=0#seu" data-key="juflavour 橘园食堂 橘园食堂 二楼 二层 风味餐厅" data-area="橘园食堂"><b>橘园食堂 · 二楼风味</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=jubooth&amp;q=1&amp;avatar=0#seu" data-key="jubooth 橘园食堂 橘园食堂 " data-area="橘园食堂"><b>橘园食堂 · 二楼卡座</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=juroom&amp;q=1&amp;avatar=0#seu" data-key="juroom 橘园食堂 橘园食堂 " data-area="橘园食堂"><b>橘园食堂 · 二楼圆桌</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=valley&amp;q=1&amp;avatar=0#seu" data-key="valley 无线谷 无线谷 · 紫金山实验室 镜池 水池 中国无线谷" data-area="无线谷"><b>江宁无线谷 · 南广场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=purple&amp;q=1&amp;avatar=0#seu" data-key="purple 无线谷 无线谷 · 紫金山实验室 紫金山实验室 主楼 中心楼" data-area="无线谷"><b>紫金山实验室 · 入口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvsign&amp;q=1&amp;avatar=0#seu" data-key="wvsign 无线谷 无线谷 · 紫金山实验室 CNV 园名石" data-area="无线谷"><b>无线谷 · 入口名石</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvsouth&amp;q=1&amp;avatar=0#seu" data-key="wvsouth 无线谷 无线谷 · 紫金山实验室  中国无线谷 无线谷南门 未来网络谷" data-area="无线谷"><b>无线谷 · 南侧入口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvnorth&amp;q=1&amp;avatar=0#seu" data-key="wvnorth 北广场 无线谷 · 北侧研发楼 " data-area="无线谷"><b>紫金山实验室 · 北广场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvnotch&amp;q=1&amp;avatar=0#seu" data-key="wvnotch 北侧联合楼 无线谷 · 北侧联合楼  联合楼南院 无线谷联合楼" data-area="无线谷"><b>无线谷 · 联合楼南院</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvcourt&amp;q=1&amp;avatar=0#seu" data-key="wvcourt 科研连廊 无线谷 · 东区科研楼 连廊 廊桥" data-area="无线谷"><b>无线谷 · 科研连廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvwing&amp;q=1&amp;avatar=0#seu" data-key="wvwing 科研连廊 无线谷 · 东区科研楼 " data-area="无线谷"><b>无线谷 · 科研楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvlab&amp;q=1&amp;avatar=0#seu" data-key="wvlab 科研连廊 无线谷 · 东区科研楼  科研楼间步道 无线谷内院" data-area="无线谷"><b>无线谷 · 科研楼间花园</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvcross&amp;q=1&amp;avatar=0#seu" data-key="wvcross 科研连廊 无线谷 · 东区科研楼  无线谷东区 东区架空通道 科研楼架空 无线谷连廊 科研连廊" data-area="无线谷"><b>无线谷 · 东区架空通道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvnwalk&amp;q=1&amp;avatar=0#seu" data-key="wvnwalk 科研连廊 无线谷 · 东区科研楼  东区北排 东区科研楼 无线谷北排 科研楼花园" data-area="无线谷"><b>无线谷 · 东区北排</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvswalk&amp;q=1&amp;avatar=0#seu" data-key="wvswalk 科研连廊 无线谷 · 东区科研楼  东区南排 无线谷南排 东区内院 无线谷步道" data-area="无线谷"><b>无线谷 · 东区南排</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvtwin&amp;q=1&amp;avatar=0#seu" data-key="wvtwin 临湖双塔 无线谷 · 临湖双塔 双塔楼" data-area="无线谷"><b>无线谷 · 双塔</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvplaza&amp;q=1&amp;avatar=0#seu" data-key="wvplaza 临湖双塔 无线谷 · 临湖双塔  无线谷裙楼 双塔入口" data-area="无线谷"><b>无线谷 · 双塔裙楼</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvrib&amp;q=1&amp;avatar=0#seu" data-key="wvrib 银色长厅 无线谷 · 西区园路与长厅  无线谷长厅 银色长厅" data-area="无线谷"><b>无线谷 · 银色长厅</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvpark&amp;q=1&amp;avatar=0#seu" data-key="wvpark 银色长厅 无线谷 · 西区园路与长厅  无线谷西区 无线谷花园 无线谷西园" data-area="无线谷"><b>无线谷 · 西侧花园</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvceni&amp;q=1&amp;avatar=0#seu" data-key="wvceni CENI 大厦 CENI 大厦  CENI 未来网络试验设施 无线谷西楼" data-area="无线谷"><b>无线谷 · CENI</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=wvroof&amp;q=1&amp;avatar=0#seu" data-key="wvroof 屋顶球场 无线谷 · 屋顶球场  屋顶球场 无线谷球场" data-area="无线谷"><b>无线谷 · 屋顶球场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=netsouth&amp;q=1&amp;avatar=0#seu" data-key="netsouth 未来网络 未来网络科技中心  悠谷二期 紫金山金融街区 未来网络产业创新综合体" data-area="秣周东路与悠湖"><b>未来网络科技中心</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=netdome&amp;q=1&amp;avatar=0#seu" data-key="netdome 未来网络 未来网络科技中心  悠谷二期广场" data-area="秣周东路与悠湖"><b>科技中心弧形雨棚</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=yougu&amp;q=1&amp;avatar=0#seu" data-key="yougu 悠谷 悠谷未来网络中心  悠谷孵化器 未来网络小镇" data-area="秣周东路与悠湖"><b>悠谷未来网络中心</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=youstreet&amp;q=1&amp;avatar=0#seu" data-key="youstreet 悠湖街 悠湖街北口  悠湖街" data-area="秣周东路与悠湖"><b>悠湖街北口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=bayview&amp;q=1&amp;avatar=0#seu" data-key="bayview 购物公园 悠湖湾购物公园  悠湖湾 悠湖湾购物公园" data-area="秣周东路与悠湖"><b>悠湖湾街角</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=uarch&amp;q=1&amp;avatar=0#seu" data-key="uarch 砂之船 砂之船北拱廊  砂之船 砂之船奥莱" data-area="秣周东路与悠湖"><b>秣周东路南侧拱廊</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=hubridge&amp;q=1&amp;avatar=0#seu" data-key="hubridge 过街连桥 悠湖过街连桥  悠湖连桥 秣周东路天桥" data-area="秣周东路与悠湖"><b>悠湖过街连桥北梯</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=youhu&amp;q=1&amp;avatar=0#seu" data-key="youhu 人才公寓 悠湖人才公寓  人才公寓 悠湖人才公寓 悠湖公寓" data-area="秣周东路与悠湖"><b>悠湖人才公寓 · 沿街立面</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=yucourt&amp;q=1&amp;avatar=0#seu" data-key="yucourt 人才公寓 悠湖人才公寓  公寓花园 悠湖屋顶花园" data-area="秣周东路与悠湖"><b>悠湖人才公寓 · 屋顶花园</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=yupavilion&amp;q=1&amp;avatar=0#seu" data-key="yupavilion 人才公寓 悠湖人才公寓  公寓格栅亭" data-area="秣周东路与悠湖"><b>悠湖人才公寓 · 格栅亭</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=yustair&amp;q=1&amp;avatar=0#seu" data-key="yustair 悠湖西岸 悠湖西岸与环湖步道  悠湖西岸 悠湖台阶" data-area="秣周东路与悠湖"><b>悠湖 · 西岸台阶</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=yulake&amp;q=1&amp;avatar=0#seu" data-key="yulake 悠湖西岸 悠湖西岸与环湖步道  悠湖环湖步道 悠湖跑道" data-area="秣周东路与悠湖"><b>悠湖 · 环湖步道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=youju&amp;q=1&amp;avatar=0#seu" data-key="youju 悠居酒店 悠居酒店与水榭  悠湖酒店 U HOUSE 南京未来网络科技交流中心" data-area="秣周东路与悠湖"><b>悠居酒店</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=youdeck&amp;q=1&amp;avatar=0#seu" data-key="youdeck 悠居酒店 悠居酒店与水榭  悠居水榭 悠居酒店木栈道" data-area="秣周东路与悠湖"><b>悠湖水榭</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=train&amp;q=1&amp;avatar=0#seu" data-key="train 小火车 小火车人才专列  青春小店 未来号 绿皮火车" data-area="秣周东路与悠湖"><b>小火车人才专列</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=ucafe&amp;q=1&amp;avatar=0#seu" data-key="ucafe 小火车 小火车人才专列  悠湖咖啡 机车咖啡" data-area="秣周东路与悠湖"><b>绿皮车厢木站台</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=ucourt&amp;q=1&amp;avatar=0#seu" data-key="ucourt 零碳球场 悠湖公园篮球场  星光篮球场 零碳公园" data-area="秣周东路与悠湖"><b>悠湖公园零碳篮球场</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=ugrass&amp;q=1&amp;avatar=0#seu" data-key="ugrass 悠湖公园 悠湖公园 · 半岛  悠湖草坪 悠湖半岛" data-area="秣周东路与悠湖"><b>悠湖半岛草坪</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=holake&amp;q=1&amp;avatar=0#seu" data-key="holake 假日酒店 南京上秦淮假日酒店  假日酒店 上秦淮假日酒店 酒店门厅" data-area="秣周东路与悠湖"><b>悠湖东岸假日酒店</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=metrohy&amp;q=1&amp;avatar=0#seu" data-key="metrohy 秣周东路站 秣周东路站 2 号口  秣周东路站 无线谷地铁站" data-area="秣周东路与悠湖"><b>秣周东路站 2 号口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=qingkou&amp;q=1&amp;avatar=0#seu" data-key="qingkou 清水西苑 清水西苑 · 苏源公寓  清水西苑 苏源公寓 苏源研究生公寓 B1 清水西苑入口" data-area="校区至无线谷"><b>清水西苑 · 苏源公寓入口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=syturn&amp;q=1&amp;avatar=0#seu" data-key="syturn 清水西苑 清水西苑 · 苏源公寓  苏源大道 苏源路口 清水西苑路口 南京公路" data-area="校区至无线谷"><b>苏源大道 · 清水西苑路口</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=sybus&amp;q=1&amp;avatar=0#seu" data-key="sybus 苏源站 苏源 · 接驳站  接驳车 苏源站 苏源校车 苏源接驳车 苏源研究生公寓 校车" data-area="校区至无线谷"><b>苏源 · 接驳车候车处</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=sycoach&amp;q=1&amp;avatar=0#seu" data-key="sycoach 苏源站 苏源 · 接驳站  校车 橘园校车 白色校车 苏源公交站" data-area="校区至无线谷"><b>苏源 · 东大校车</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=syunder&amp;q=1&amp;avatar=0#seu" data-key="syunder 高速桥下 苏源大道 · 绕城高速桥下  绕越高速 苏源大道高架 苏源大道桥下 绕城高速 苏源大道" data-area="校区至无线谷"><b>苏源大道 · 绕城高速桥下</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=suybridge&amp;q=1&amp;avatar=0#seu" data-key="suybridge 苏源大道桥 苏源大道 · 跨河桥  苏源大道桥 苏源大道跨河桥 苏源大道 苏源桥 跨河桥" data-area="校区至无线谷"><b>苏源大道 · 跨河桥</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=symoz&amp;q=1&amp;avatar=0#seu" data-key="symoz 秣周东路口 苏源大道与秣周东路  秣周东路 苏源大道与秣周东路交叉口 秣周东路西口 苏源大道" data-area="校区至无线谷"><b>苏源大道与秣周东路</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=xinggate&amp;q=1&amp;avatar=0#seu" data-key="xinggate 杏花村入口 东南大学路 · 秣陵杏花村  杏花村入口 杏花村 秣陵杏花村 东南大学路" data-area="校区至无线谷"><b>东南大学路 · 秣陵杏花村</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=xingcross&amp;q=1&amp;avatar=0#seu" data-key="xingcross 杏花村入口 东南大学路 · 秣陵杏花村  东南大学路 梅园南门外 东南大学路斑马线" data-area="校区至无线谷"><b>东南大学路 · 梅园南侧</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=xinglotus&amp;q=1&amp;avatar=0#seu" data-key="xinglotus 杏花村荷塘 秣陵杏花村 · 西侧荷塘  荷花 杏花村荷塘 杏花村 荷塘 荷叶" data-area="校区至无线谷"><b>杏花村 · 西侧荷塘</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=xinglake&amp;q=1&amp;avatar=0#seu" data-key="xinglake 临水步道 秣陵杏花村 · 临水步道  杏花村水塘 弯湖 杏花村 杏花村步道" data-area="校区至无线谷"><b>杏花村 · 临水步道</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=yinx&amp;q=1&amp;avatar=0#seu" data-key="yinx 殷巷互通 殷巷互通 · 收费棚  殷巷互通 殷巷收费站 绕城高速 绕越高速 殷巷" data-area="校区至无线谷"><b>殷巷互通 · 收费棚西侧</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=slunder&amp;q=1&amp;avatar=0#seu" data-key="slunder 双龙大道立交 双龙大道 · 立交桥下  双龙大道 殷巷互通 双龙大道高架 双龙大道桥下" data-area="校区至无线谷"><b>双龙大道 · 立交桥下</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=slbridge&amp;q=1&amp;avatar=0#seu" data-key="slbridge 双龙大道桥 双龙大道 · 主辅路跨河桥  双龙大道桥 双龙大道跨河桥 双龙大道 跨河桥" data-area="校区至无线谷"><b>双龙大道 · 跨河桥</b><span class="arrow" aria-hidden="true">↗</span></a>
+<a class="place" href="CampusFlight.html?walk=slspur&amp;q=1&amp;avatar=0#seu" data-key="slspur 双龙大道桥 双龙大道 · 主辅路跨河桥  辅路桥 双龙大道辅路 双龙大道 双龙大道桥" data-area="校区至无线谷"><b>双龙大道 · 西侧辅路桥</b><span class="arrow" aria-hidden="true">↗</span></a></div>
+<p id="nomatch" hidden>没有匹配的起点。<button id="reset" style="text-decoration:underline">显示全部</button></p>
+</section>
+<section class="section" id="guide"><h2>漫游提示</h2>
+<div>
+<div class="note"><b>进校、跑步、上看台</b>用 <kbd>W A S D</kbd> 移动，拖动画面转身。桃园看台有台阶，靠近座位按 <kbd>X</kbd> 坐下。在九曲桥的座椅旁也能休息。</div>
+<div class="note"><b>走进橘园食堂</b>东门上台阶后自动开门，向左上二楼。按 <kbd>N</kbd> 找到楼层导览，靠近窗口按 <kbd>X</kbd>，跟随圆点找座、吃饭和还盘。</div>
+<div class="note"><b>用手机游览</b>轻推左下角摇杆移动，拖动转向。点互动按钮入座。看导览时，左右滑动分类或缩略图，也可以直接选机位。</div>
+</div></section>
+
+<section id="alignment" class="info">
+<h2>位置与还原范围</h2>
+<p><a href="jiulong-map.html">场景位置图 ↗</a>　<a href="jiulong-map.html#lot-300020032">逐栋查资料 ↗</a>　<a href="https://github.com/passiondong/campus-flight/blob/main/references/jiulonghu/ALIGNMENT.md">读取影像比对记录 ↗</a></p>
+<ul>
+<li>可以在位置图中高亮道路，点选建筑轮廓查看相关资料。共 306 条记录，含连廊、配套设施、庭院和一处旧址。部分照片仅能核对同组建筑的共同特征。</li>
+<li>沿用游戏坐标。先对照 OpenStreetMap 的校门、图书馆和食堂等轮廓，再用三期 Sentinel-2 影像比对校区和园区。未按谷歌地图的标注整体平移。</li>
+<li>单看一座操场，几公里外也有相似跑道。三座合在一起，最吻合的位置在原点以南约 10 米。把无线谷、周边楼群、道路和湖面放在一起，结果就在原位。</li>
+<li>梅园操场以南默认显示林地。切换到比赛或直升机玩法时，游戏会临时布置对应场地。</li>
+<li>建筑以可辨认的外观为主。橘园食堂呈现两层和主要分区，设 228 个互动座位。尺寸、背立面、室内隔墙、家具和植物位置有推定。</li>
+<li>本页对照图和漫游均由游戏渲染。要离线游玩，请在<a href="index.html#files">四校首页下载离线版</a>。实景资料链接需联网。场景仅供游览，不适合实地导航。</li>
+</ul>
+<details><summary>查看位置核对结果与资料</summary>
+<table><thead><tr><th>11 月 21 日独立影像</th><th>最佳相对位置</th><th>采用范围</th></tr></thead>
+<tbody><tr><td>校园及周边楼群</td><td>原位</td><td>200 条轮廓</td></tr>
+<tr><td>三座操场</td><td>向南 10 米</td><td>桃园、梅园和橘园</td></tr>
+<tr><td>校园综合</td><td>向南 10 米</td><td>楼群、路网、跑道与水面</td></tr>
+<tr><td>无线谷与周边综合</td><td>原位</td><td>楼群、路网与悠湖</td></tr></tbody></table>
+<p>另两景摄于 2026 年 10 月 7 日和 11 月 26 日。独立景的搜索范围为东西、南北各 5 公里，采样间隔 10 米，只用来核查整体位置。狭窄水面有较大偏差。单栋楼和门口没有测量级坐标。</p>
+<p class="sub"><a href="https://github.com/passiondong/campus-flight/blob/main/references/jiulonghu/ALIGNMENT.md">复核方法</a>　<a href="jiulong-sources.html">实景资料</a>　<a href="manual.html">玩法手册</a>　<a href="https://github.com/passiondong/campus-flight/blob/main/references/jiulonghu/CHECKS.md">验收记录</a></p>
+</details></section>
+</main><footer class="foot"><span>云游校园　·　九龙湖与无线谷实机导览　·　九龙湖实景更新　·　对照原图来自 26f1f71 版<br>
+© <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ESA WorldCover · Mapzen · Contains modified Copernicus Sentinel data (2026).　<a href="https://github.com/passiondong/campus-flight/blob/main/NOTICE.md">完整署名</a></span>
+<a href="#top">返回顶部 ↑</a></footer></div>
+<script>
+'use strict';
+const cards=[{"g":"三园操场","id":"taoMatch","title":"桃园西看台","look":"橙黄座席上方是七跨弧形棚顶。沿跑道走到看台侧边，能从楼梯上去。","walk":"taostand","ref":"stadium","note":"","imgs":["gallery/jiulong/a-taoMatch.avif","gallery/jiulong/b-taoMatch.avif"]},{"g":"三园操场","id":"taoLanes7c","title":"看台下的六道直道","look":"看台内侧的直跑道长约 80 米，外侧高窗和屋架沿跑道排列。","walk":"taohall","ref":"taoStraight","note":"","imgs":["gallery/jiulong/s-taoLanes7c.avif"]},{"g":"三园操场","id":"tbAisle8","title":"桃园篮球场边道","look":"从拱棚内侧向场边看，步道沿着球场围网延伸。","walk":"taoroof","ref":"tbKit8","note":"","imgs":["gallery/jiulong/a-tbAisle8.avif","gallery/jiulong/b-tbAisle8.avif"]},{"g":"三园操场","id":"tbRoof8","title":"桃园篮球场全貌","look":"五排六列，北侧两排覆盖白色拱棚，东侧有沿路长棚。棚跨按照片推定。","walk":"taoopen","ref":"tbSite8","note":"","imgs":["gallery/jiulong/a-tbRoof8.avif","gallery/jiulong/b-tbRoof8.avif"]},{"g":"三园操场","id":"tbFirst8","title":"从篮下看白色拱棚","look":"交错的钢桁架、拉索和浅色顶面连成一片。场地保留绿色底面和红色罚球区。","walk":"taoroof","ref":"tbMeet8","note":"","imgs":["gallery/jiulong/a-tbFirst8.avif","gallery/jiulong/b-tbFirst8.avif"]},{"g":"三园操场","id":"mGrove8","title":"梅园操场南侧","look":"田径场与路口之间保留林地。游戏观赛设施按需出现。","walk":"meirun","ref":"meiSouth8","note":"","imgs":["gallery/jiulong/a-mGrove8.avif","gallery/jiulong/b-mGrove8.avif"]},{"g":"三园操场","id":"mTrackPlan8","title":"梅园田径场","look":"按跑道长轴布置足球场，场地两端留出弯道和缓冲区。","walk":"meisand","ref":"meiTrack8","note":"","imgs":["gallery/jiulong/a-mTrackPlan8.avif","gallery/jiulong/b-mTrackPlan8.avif"]},{"g":"三园操场","id":"meiTrack7","title":"梅园球场边的步道","look":"树列、围网与带顶场边座椅沿通道排列。","walk":"tennis","ref":"meiGreen8","note":"","imgs":["gallery/jiulong/s-meiTrack7.avif"]},{"g":"三园操场","id":"juTrack","title":"橘园田径场","look":"深浅相间的草带和球门后的围网。东侧紧邻其他球场。","walk":"jurun","ref":"jufield","note":"","imgs":["gallery/jiulong/a-juTrack.avif","gallery/jiulong/b-juTrack.avif"]},{"g":"三园操场","id":"gAerial8","title":"体育馆东广场","look":"旗台和灯杆位于台阶前，主馆和角部副馆以连廊相接。","walk":"gflag","ref":"gEast8","note":"","imgs":["gallery/jiulong/a-gAerial8.avif","gallery/jiulong/b-gAerial8.avif"]},{"g":"三园操场","id":"gWest8","title":"体育馆西面","look":"主馆曲面分成竖向条带，台阶接入西广场。","walk":"sporthall","ref":"gAerial8","note":"","imgs":["gallery/jiulong/a-gWest8.avif","gallery/jiulong/b-gWest8.avif"]},{"g":"三园操场","id":"gCars8","title":"体育馆和车棚","look":"沿副馆一侧设置光伏车棚，车位数和停放车辆为场景估算。","walk":"arena","ref":"gPv8","note":"","imgs":["gallery/jiulong/a-gCars8.avif","gallery/jiulong/b-gCars8.avif"]},{"g":"五座校门","id":"sgExact2","title":"南门中轴","look":"从校门看向校内，石柱、校名墙、地徽与草坪相互对正。","walk":"south","ref":"sface","note":"","imgs":["gallery/jiulong/a-sgExact2.avif","gallery/jiulong/b-sgExact2.avif"]},{"g":"五座校门","id":"gate7Aerial","title":"南门转弯区","look":"两侧道路绕过校名墙后接入内侧广场。","walk":"southstone","ref":"southgate","note":"","imgs":["gallery/jiulong/a-gate7Aerial.avif","gallery/jiulong/b-gate7Aerial.avif"]},{"g":"五座校门","id":"westMatch","title":"西门门楼","look":"四根立柱分出三道门洞。两侧廊檐较低，接到门卫室。","walk":"westgate","ref":"westflower","note":"","imgs":["gallery/jiulong/a-westMatch.avif","gallery/jiulong/b-westMatch.avif"]},{"g":"五座校门","id":"ePhoto","title":"东门入口","look":"黄网格后有灰色校名石和两侧带转角玻璃的岗亭。","walk":"eastgate","ref":"evertical","note":"","imgs":["gallery/jiulong/a-ePhoto.avif","gallery/jiulong/b-ePhoto.avif"]},{"g":"五座校门","id":"nePhoto","title":"东北门人行桥","look":"从桥上看向旋转闸，单车分列两侧。","walk":"northeast","ref":"nephoto","note":"","imgs":["gallery/jiulong/a-nePhoto.avif","gallery/jiulong/b-nePhoto.avif"]},{"g":"五座校门","id":"gNMatch8","title":"北门人行通道","look":"沿白色门卫室进入蓝牌下方的弧形罩棚，两条人行通道均可通过。","walk":"northlane","ref":"ngScreen8","note":"","imgs":["gallery/jiulong/a-gNMatch8.avif","gallery/jiulong/b-gNMatch8.avif"]},{"g":"五座校门","id":"gNCurrent8","title":"北门平峰","look":"机动车双进双出。晚高峰入口见下方，西侧第二股改为出校。","walk":"northgate","ref":"northFlex8","note":"","imgs":["gallery/jiulong/a-gNCurrent8.avif","gallery/jiulong/b-gNCurrent8.avif"]},{"g":"五座校门","id":"gNAir8","title":"北门水道与桥面","look":"水渠分在桥面两边。跨过水渠后，车辆沿两江东路进校。","walk":"northgate","ref":"ngRoad8","note":"","imgs":["gallery/jiulong/a-gNAir8.avif","gallery/jiulong/b-gNAir8.avif"]},{"g":"道路与接驳","id":"ngBay7a","title":"南工路停车带","look":"停车带沿路缘延伸，保留人行道和树池。","walk":"ngbay","ref":"ngParking7","note":"","imgs":["gallery/jiulong/a-ngBay7a.avif","gallery/jiulong/b-ngBay7a.avif"]},{"g":"道路与接驳","id":"ngAir1","title":"南工路俯视","look":"从路口看两侧停车位、人行铺装和连续的树阵。","walk":"nangong","ref":"ngWest7","note":"","imgs":["gallery/jiulong/a-ngAir1.avif","gallery/jiulong/b-ngAir1.avif"]},{"g":"道路与接驳","id":"slBus7a","title":"双龙大道站台","look":"站台与树列沿车道排列。步行入口设在附近地铁站。","walk":"metro2","ref":"cityEast7","note":"","imgs":["gallery/jiulong/a-slBus7a.avif","gallery/jiulong/b-slBus7a.avif"]},{"g":"道路与接驳","id":"erGround7a","title":"双龙大道东渠","look":"车道和水面之间保留林带，渠道在过路位置中断。入口设在地铁站侧。","walk":"metrogate","ref":"erLine7","note":"","imgs":["gallery/jiulong/a-erGround7a.avif","gallery/jiulong/b-erGround7a.avif"]},{"g":"道路与接驳","id":"sySky","title":"清水西苑","look":"住宅塔楼、窄院和临街配套沿道路排开。","walk":"qingkou","ref":"suFullBack","note":"","imgs":["gallery/jiulong/a-sySky.avif","gallery/jiulong/b-sySky.avif"]},{"g":"道路与接驳","id":"syHead","title":"苏源公寓入口","look":"街角转入公寓一侧，院内建筑按可见轮廓推定。","walk":"syturn","ref":"syNames","note":"","imgs":["gallery/jiulong/a-syHead.avif","gallery/jiulong/b-syHead.avif"]},{"g":"道路与接驳","id":"yStationE","title":"殷巷互通","look":"在收费棚前观察车道展开。车道数量按游戏通行需要简化。","walk":"yinx","ref":"yxStation5","note":"","imgs":["gallery/jiulong/a-yStationE.avif","gallery/jiulong/b-yStationE.avif"]},{"g":"无线谷","id":"wvWestLong8","title":"科研楼西立面","look":"浅色横带绕过转角，竖向分隔和窗间墙沿长立面排列。","walk":"wvnwalk","ref":"wvFin8","note":"","imgs":["gallery/jiulong/a-wvWestLong8.avif","gallery/jiulong/b-wvWestLong8.avif"]},{"g":"无线谷","id":"wvPhotoWest8","title":"从西侧看无线谷","look":"科研楼在前，临湖双塔位于后方。用楼顶轮廓核对相对位置。","walk":"wvcourt","ref":"wvwest8","note":"","imgs":["gallery/jiulong/a-wvPhotoWest8.avif","gallery/jiulong/b-wvPhotoWest8.avif"]},{"g":"无线谷","id":"wvCrossRoof8","title":"六处架空连接","look":"三列科研楼之间有短连廊。下方的步道和车行路保持贯通。","walk":"wvcross","ref":"wvRows8","note":"","imgs":["gallery/jiulong/a-wvCrossRoof8.avif","gallery/jiulong/b-wvCrossRoof8.avif"]},{"g":"无线谷","id":"wvStreet8","title":"架空连廊下","look":"沿窄巷穿过连廊，走到尽端绿地。廊下净高按通行尺度推定。","walk":"wvswalk","ref":"wvLabStreet8","note":"","imgs":["gallery/jiulong/a-wvStreet8.avif","gallery/jiulong/b-wvStreet8.avif"]},{"g":"无线谷","id":"wvPhotoSouth8","title":"从南侧看园区","look":"核对南北两组条楼的错位、路网和屋顶。","walk":"wvsouth","ref":"wvOffset8","note":"","imgs":["gallery/jiulong/a-wvPhotoSouth8.avif","gallery/jiulong/b-wvPhotoSouth8.avif"]},{"g":"无线谷","id":"wvTwinFrame8","title":"临湖双塔","look":"以照片中的横向窗带和两楼间隙估计高度及体量。","walk":"wvtwin","ref":"wvTwin7","note":"","imgs":["gallery/jiulong/a-wvTwinFrame8.avif","gallery/jiulong/b-wvTwinFrame8.avif"]},{"g":"无线谷","id":"wvHallRoof8","title":"紫金山实验室屋顶","look":"入口位于院落南侧。空庭、屋顶设备和成排光伏板按航拍估计。","walk":"purple","ref":"wvcourt8","note":"","imgs":["gallery/jiulong/a-wvHallRoof8.avif","gallery/jiulong/b-wvHallRoof8.avif"]},{"g":"无线谷","id":"wvDishClose8","title":"科研楼天线","look":"用屋顶天线和支架核对楼顶轮廓。天线细部按比例近似。","walk":"wvlab","ref":"wvFin8","note":"","imgs":["gallery/jiulong/a-wvDishClose8.avif","gallery/jiulong/b-wvDishClose8.avif"]},{"g":"无线谷","id":"wvHallWalk8","title":"实验室院内","look":"沿草地一侧看连廊和入口，窗间墙由深浅条带分隔。","walk":"valley","ref":"wvcourt8","note":"","imgs":["gallery/jiulong/a-wvHallWalk8.avif","gallery/jiulong/b-wvHallWalk8.avif"]},{"g":"无线谷","id":"wvSouthBank8","title":"南侧沿路全景","look":"从秣周东路一侧辨认中心楼和三列科研楼。","walk":"wvsign","ref":"wvSky7","note":"","imgs":["gallery/jiulong/a-wvSouthBank8.avif","gallery/jiulong/b-wvSouthBank8.avif"]},{"g":"无线谷","id":"netMedia7c","title":"未来网络科技中心","look":"园区南侧的楼群面向道路展开。","walk":"netsouth","ref":"nw3","note":"","imgs":["gallery/jiulong/a-netMedia7c.avif","gallery/jiulong/b-netMedia7c.avif"]},{"g":"教学与生活","id":"wenPlaza","title":"李文正图书馆前广场","look":"花坛、过水小桥和广场铺装沿主轴对称展开。","walk":"parterre","ref":"libdn","note":"","imgs":["gallery/jiulong/a-wenPlaza.avif","gallery/jiulong/b-wenPlaza.avif"]},{"g":"教学与生活","id":"wenPlan","title":"图书馆天井","look":"从上方看两处天井、采光顶和中部连接。","walk":"library","ref":"wenTop","note":"","imgs":["gallery/jiulong/a-wenPlan.avif","gallery/jiulong/b-wenPlan.avif"]},{"g":"教学与生活","id":"jzCourt7","title":"纪忠楼内院","look":"两侧教学楼由跨过院路的玻璃连廊连接。","walk":"jizhong","ref":"ji2","note":"","imgs":["gallery/jiulong/a-jzCourt7.avif","gallery/jiulong/b-jzCourt7.avif"]},{"g":"教学与生活","id":"csLens3","title":"计算机楼","look":"立面玻璃转角和入口竖向体量面对草地。","walk":"csview","ref":"csFace7","note":"","imgs":["gallery/jiulong/a-csLens3.avif","gallery/jiulong/b-csLens3.avif"]},{"g":"教学与生活","id":"tnStair7","title":"桃园北食堂","look":"楼梯沿橙色外墙上行，转过平台通向二楼。","walk":"taobei","ref":"taoNorth77","note":"","imgs":["gallery/jiulong/a-tnStair7.avif","gallery/jiulong/b-tnStair7.avif"]},{"g":"教学与生活","id":"juplaque","title":"橘园食堂","look":"从东侧广场沿台阶进入一楼大厅。","walk":"juyuan","ref":"food","note":"","imgs":["gallery/jiulong/a-juplaque.avif","gallery/jiulong/b-juplaque.avif"]},{"g":"教学与生活","id":"juinside","title":"橘园入口","look":"隔着自动门看向大厅，入口旁有沿街商铺。","walk":"jucanteen","ref":"door","note":"","imgs":["gallery/jiulong/a-juinside.avif","gallery/jiulong/b-juinside.avif"]},{"g":"教学与生活","id":"jumeal","title":"橘园一楼","look":"在窗口附近按 X 体验用餐，座位和室内隔断位置为估计。","walk":"jumeal","ref":"door","note":"","imgs":["gallery/jiulong/s-jumeal.avif"]},{"g":"教学与生活","id":"juflavour","title":"橘园二楼","look":"二楼设置风味餐厅，通往楼下的楼梯可步行通过。","walk":"juflavour","ref":"food","note":"","imgs":["gallery/jiulong/s-juflavour.avif"]}],refs={"food":{"key":"food","title":"楼层与业态","publisher":"东南大学总务处","when":"页面未注明日期","url":"https://zwc.seu.edu.cn/cyfw_61983/list.htm","pictures":[{"url":"https://zwc.seu.edu.cn/_upload/article/images/31/c3/a021b5ef4d0d98f7c3f3b1231044/0fc0081a-82ce-4e73-96c0-c24fb90d3062.png","w":1267,"h":713}],"observation":"校方介绍约 7000 平方米、两层、约 1700 个餐位。照片中红字下是玻璃门，外廊平面有弧度，上层有横栏与通透的顶棚。","transfer":"重做两层楼体和弧廊，安排一楼大伙、烘焙、饮品、汉堡店及二楼风味餐、教工区、卡座和圆桌。","limits":"游戏内只布置 228 个可交互座位。内部隔墙、档口顺序和楼梯位置按操作空间推定。"},"door":{"key":"door","title":"入口与爱心套餐窗口","publisher":"新华社陈席元，东南大学转载","when":"2023-09-09","url":"https://www.seu.edu.cn/2023/0909/c124a464037/page.htm","pictures":[],"observation":"广场红字与树阵、白色立柱、红色招牌。近照可见木色墙面、圆形灯饰、金黄色大伙窗口、价签和不锈钢菜盘。","transfer":"增加庭前标语与绿化，窗口分格、餐牌、黄色小贴和分格餐盘。","limits":"照片中标语采用当期版本。游戏菜品、菜单与价格仅用于互动。"},"ji2":{"key":"ji2","title":"纪忠楼连廊","publisher":"东南大学海外教育学院","when":"页面未注明日期","url":"https://oic.seu.edu.cn/18949/list.htm","pictures":[{"url":"https://oic.seu.edu.cn/_upload/article/images/76/f0/32a7575244febe753913be6f76ce/8008c099-97bb-4a07-8a4e-817b4126edee.jpg","w":1269,"h":952}],"observation":"侧翼能看见架高的横向连廊及地面通道。","transfer":"开放架空层，用独立楼板及柱网衔接各翼。","limits":""},"stadium":{"key":"stadium","title":"桃园田径场与看台全景","publisher":"东南大学新闻网","when":"2026-11-05","url":"https://news.seu.edu.cn/2026/1105/c55946a588746/page.htm","pictures":[{"url":"https://news.seu.edu.cn/_upload/article/images/0e/0e/a75d29f54b1fbb081334ea8192d4/654106b1-1e4c-4333-9935-951bdf579e03_d.jpg","w":1200,"h":800}],"observation":"第六十八届田径运动会开幕现场，成列的白色波浪棚、桁架下的分区彩座、深色出入口、中央平台和看台两端的宿舍。","transfer":"依田径场原位和朝向搭建看台，按照片排七段白棚、多层坐席、通道口、楼梯和后排小房间。","limits":"座位阶数和棚高按比例估算，没有把开幕式横幅、临时舞台和人群留在常态场景。"},"jufield":{"key":"jufield","title":"橘园足球场","publisher":"东南大学新闻网","when":"2026-10-16","url":"https://news.seu.edu.cn/2026/1016/c5541a586244/page.htm","pictures":[{"url":"https://news.seu.edu.cn/_upload/article/images/e9/24/2e00acae4a1b919605be442cecb9/7fd01dc1-a1d1-4862-b93d-f3c1114c0843_d.jpg","w":1200,"h":800}],"observation":"两色交替草坪、深绿网架与近旁建筑。","transfer":"橘园使用交替场带和高围网，区分桃园的低反差草面。","limits":""},"southgate":{"key":"southgate","title":"南门石墙与广场","publisher":"东南大学新一代人工智能技术与交叉应用教育部重点实验室","when":"2023-10","url":"https://aiia.seu.edu.cn/2023/1013/c50236a468246/page.htm","pictures":[{"url":"https://aiia.seu.edu.cn/_upload/article/images/57/b2/ce7bd80f4e5cae030c90dfd13378/6e73aef5-e092-4b7b-88ea-2996be5b67c2.png","w":1378,"h":569}],"observation":"可见石刻校名、两端方塔、环绕车道、入口圆章与两色矮篱。","transfer":"按墙面重排中英文校名，清理被树冠遮住的轴线。红绿植带和地面校徽围出进校后的第一处广场。","limits":""},"libdn":{"key":"libdn","title":"李文正图书馆 · 正立面、斜侧和门头","publisher":"东南大学教育基金会","when":"未注明","url":"https://seuef.seu.edu.cn/1012/","pictures":[{"url":"https://seuef.seu.edu.cn/_upload/article/e1/be/dbb117df4696ac9a2ce13849d158/e037ab8c-962a-4018-91f7-2ded45804edd.jpg","w":656,"h":428},{"url":"https://seuef.seu.edu.cn/_upload/article/e1/be/dbb117df4696ac9a2ce13849d158/9ce3cfdb-93fd-44a1-99bb-754b3a1f1e07.jpg","w":632,"h":437},{"url":"https://seuef.seu.edu.cn/_upload/article/e1/be/dbb117df4696ac9a2ce13849d158/5b67cf9a-e34b-4168-b520-d4626227dd02.jpg","w":656,"h":437}],"observation":"南向主楼两端出挑，石柱内能看到深色竖窗和楼层线。门口三跨平顶，中央牌匾下有玻璃门。","transfer":"保留原馆内通行和借阅，重做外窗分格、柱面石缝、局部栏杆及台阶。","limits":""},"nephoto":{"key":"nephoto","title":"东北门启用时的旋转闸与校名","publisher":"东南大学，澎湃转载","when":"2024-08","url":"https://www.thepaper.cn/newsDetail_forward_28489733","pictures":[{"url":"https://imagepphcloud.thepaper.cn/pph/image/319/31/73.jpg","w":520,"h":853}],"observation":"迎新报道标明地铁 3 号线方向，照片里是两组全高转闸、上部罩棚和两侧栏杆。","transfer":"保留原东北门定位，补全校名门头、闸机及可通行步道，近身经过时旋臂转动。","limits":"转闸动作与放行方式面向游戏通行，未模拟实际门禁。"},"westflower":{"key":"westflower","title":"西门正面近景","publisher":"东南大学材料科学与工程学院","when":"校园风光","url":"https://smse.seu.edu.cn/_t637/xyfg/listm.htm","pictures":[{"url":"https://smse.seu.edu.cn/_upload/article/images/25/71/be5d4f6e4649be7029f086fdb153/3a3981fa-a6e9-4bb4-aff3-e79710b1ed02.jpg","w":399,"h":232}],"observation":"灰色门楼前右侧有细树干、绿叶和粉红色花序，左侧从低门廊上方也可见开花树冠。","transfer":"以程序化枝条与花簇做两列花树。冬季落叶，树池避让两侧车辆转弯。","limits":"树种、株数和间距未核定。"},"sface":{"key":"sface","title":"九龙湖校区南门正面","publisher":"Wikimedia Commons，Panoramio 馆藏","when":"2013-10-03","url":"https://commons.wikimedia.org/wiki/File%3ASouth_Gate%2C_Jiulonghu_Campus_of_Southeast_University_%28P97335617%29.jpg","pictures":[{"url":"https://upload.wikimedia.org/wikipedia/commons/6/68/South_Gate%2C_Jiulonghu_Campus_of_Southeast_University_%28P97335617%29.jpg","w":4912,"h":3264}],"observation":"正面长焦细部可见上部外挑压檐、转角窄石材分格、圆形浅浮雕、底层蓝灰窗框及校名石墙下方的支座。","transfer":"按照片比例重排两侧塔身、校徽、横向窗带和塔檐，缩回伸缩门，石墙下缘留缝。","limits":"早期照片用于比对固定构件。校名位置、广场景观仍参考较新的校方照片。"},"nw3":{"key":"nw3","title":"未来网络科技中心项目介绍及近照","publisher":"址南针 · 搜狐","when":"2026-02","url":"https://www.sohu.com/a/984466045_120379089","pictures":[{"url":"https://q0.itc.cn/images01/20260206/38344de306a44f9a9e2c72ec3e4e6a3d.jpeg","w":1079,"h":607}],"observation":"标准层 4.2 米、大堂 5.7 米。实拍可辨五层裙房、深蓝玻璃、浅色竖肋、楼顶百叶、玻璃雨篷和西楼题字。","transfer":"用 19 层换算主楼 81.3 米，入口设三级分段广场和两侧玻璃弧棚。采用该页实景照片，排除首图中的生成画面。","limits":"车库口封在地面，不制作地下空间。看不清的标志仅保留形状。"},"evertical":{"key":"evertical","title":"东门的对称门卫室","publisher":"东南大学保卫处","when":"2014-03-05","url":"https://bwc.seu.edu.cn/2014/0305/c3036a31971/page.htm","pictures":[{"url":"https://bwc.seu.edu.cn/_upload/article/38/4d/991e9e564d64a0291a0cfe5bac94/92f95140-7114-4afa-9878-3cd6b5fc9136.jpg","w":700,"h":466}],"observation":"两侧屋檐在画面中高度接近，内侧门房玻璃转角和浅色腰线独立于分段石墙。","transfer":"统一门檐标高，基座适应两侧高差，补转角反光玻璃并调整校名字高。","limits":"依据启用时的照片。后续临时设施不详。"},"syNames":{"key":"syNames","title":"苏源研究生公寓及乘车点","publisher":"东南大学总务处","when":"2023-09-13","url":"https://zwc.seu.edu.cn/_t3170/2023/0913/c4297a464371/pagem.psp","pictures":[],"observation":"大循环经橘园、苏源研究生公寓（清水西苑）到无线谷，回程在公寓对面停靠。","transfer":"将苏源公寓和接驳站纳入检索。","limits":"不据此推断整片住宅都归学校使用。"},"suFullBack":{"key":"suFullBack","title":"清水西苑组团","publisher":"Esri World Imagery","when":"影像年份未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8017626,31.8757579,118.8118135,31.8805376&bboxSR=4326&size=1166,651&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"苏源大道西侧的高层分排布置，北面可见多个围合低院，东侧接一段折角裙楼。","transfer":"以院落和道路为锚点分开画三排公寓、北侧四组低院和沿街商铺。","limits":"用楼底和道路比对。未把塔楼屋顶的影像偏移当成地面位置。"},"yxStation5":{"key":"yxStation5","title":"殷巷互通的收费棚","publisher":"Esri World Imagery","when":"影像年份未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8201505,31.8759744,118.8250491,31.8786347&bboxSR=4326&size=1448,923&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"浅色长棚横跨匝道，前后路面展开，岛头有多处浅色楔形标线。","transfer":"按影像估算棚宽，分出八个开口，接入地图中原有的双向道路。","limits":"岛数与通道数近似，保留两条可通行车道。不作收费模拟。"},"wenTop":{"key":"wenTop","title":"图书馆两个开敞天井","publisher":"Esri World Imagery","when":"影像拍摄日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8126388,31.8890328,118.8155165,31.8906560&bboxSR=4326&size=669,443&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"天井近似对称，外侧墙面弯曲。屋顶可辨出板格和窄天窗，东北与西北部分的排列不同。东配楼上是三角形平台。","transfer":"比对东大法学院和图书馆的斜视照片，分出板格屋面、内庭栏沿、中间抬高的体量及东西配楼露台。","limits":"不确定板格具体用途。内庭地面绿化沿用游戏示意。"},"csFace7":{"key":"csFace7","title":"计算机楼 · 窗墙和入口","publisher":"东南大学计算机科学与工程学院","when":"页面未标拍摄日期","url":"https://cse.seu.edu.cn/rczp/list.htm","pictures":[{"url":"https://cse.seu.edu.cn/_upload/article/images/d4/3f/44047b8b4578b3f739627e9affd7/a7611518-2762-4199-921a-55201d3ef3d5_d.png","w":1086,"h":638}],"observation":"从侧前方能看见左侧竖排楼名、楼梯折线、深色塔冠、入口玻璃幕墙、右侧六个大开间及端部窄窗。","transfer":"将楼名、内部楼梯和玻璃入口分开建模。压暗底层，挑出浅色檐边。","limits":"对照基建处刊载的同一外观和俯视图。楼层净高、楼梯细节及相机方向为估计。"},"taoNorth77":{"key":"taoNorth77","title":"桃园北食堂东面和转角","publisher":"东南大学基本建设处","when":"2017-11-03","url":"https://jbjsc.seu.edu.cn/2017/1103/c18536a202308/page.htm","pictures":[{"url":"https://jbjsc.seu.edu.cn/_upload/article/images/33/be/ff9aac1747ddb74e7868e27bd6fe/58ddd9d4-eeab-4626-b393-f3e7ebccf03d.jpg","w":640,"h":426},{"url":"https://jbjsc.seu.edu.cn/_upload/article/images/33/be/ff9aac1747ddb74e7868e27bd6fe/0dbfa5ec-008a-44ff-87a4-55dc8a081d8a.jpg","w":640,"h":426}],"observation":"两片大开口在转角相接，红柱撑住外廊，沿街有室外楼梯和浅色的门前铺地。背面为小窗和深色墙。","transfer":"按两个方向保留食堂沿街转角，接通东侧广场和外部楼梯。","limits":"使用施工结束前后的照片，对照另一张带食堂名称的照片复核。"},"wvSky7":{"key":"wvSky7","title":"南入口上空看三列实验楼","publisher":"新华日报交汇点，澎湃新闻转载","when":"2023-05-18","url":"https://www.thepaper.cn/newsDetail_forward_23140146","pictures":[{"url":"https://imagepphcloud.thepaper.cn/pph/image/252/656/883.jpg","w":643,"h":488}],"observation":"从南面看，科研楼沿横廊延伸为三列。前排中间的楼顶能看见两块白色碟盘，东侧窄院南半段可以看见一个低于条楼的深色矩形屋顶。","transfer":"用西侧广场和北侧楼群判断南北。保留三列，补靠南的低连接段。两面天线仅留在中楼。","limits":"楼栋关系结合其他方向的公开照片复核。柱距和层高是估计。"},"wvTwin7":{"key":"wvTwin7","title":"无线谷东侧 · 两座高楼和沿街小楼","publisher":"Esri World Imagery","when":"影像时间未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8189021,31.8713841,118.8209758,31.8738010&bboxSR=4326&size=762,1043&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"对街两座高楼的屋顶都接近方形，设圆形浅色面。两座楼之间有比高楼低的连接体，东南转角另有一座小楼。","transfer":"配合东向斜拍核对两楼的遮挡关系、正立面朝向和色带，调整局部玻璃亮度和连接体分格。","limits":"塔楼高度为估计，楼顶文字按拍摄时情况表现。"},"taoStraight":{"key":"taoStraight","title":"看台下的 80 米直道","publisher":"东南大学维修改造工程中标公告，十环招标网转录","when":"2018-07-25","url":"https://bid.10huan.com/2018/zhb/201807/25/bid_889e8310dfb7594832c32ef943faade9.html","pictures":[],"observation":"项目 JSZC-JYC20180608 列出室外 400 米田径场及室内看台下的六道 80 米直道。","transfer":"在原来的西看台内留出连续直道，按模型米制标线。起点、终点外都留有缓冲区。","limits":"公告没有给出跑道两端如何开门。单道宽度、缓冲区长度和白线样式按现场尺度估算。"},"ngWest7":{"key":"ngWest7","title":"南工路、两江西路与纪忠楼前支路","publisher":"Esri World Imagery","when":"影像拍摄时间未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8079783,31.8877567,118.8117130,31.8891004&bboxSR=4326&size=1330,561&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"西边是两条双向道路形成的八角形路口。向东经过教学楼前人行道，路中段南侧接一条较窄的支路，北侧为步行院口。","transfer":"两江西路口留空。加宽西段路面，保留南北方向人行过街，重做纪忠楼前铺地和南侧路口。","limits":"图像有楼影与树荫，路缘约 11 至 12 米。采用原路轴，不用影像中单个物体的像素位置挪动建筑。"},"ngParking7":{"key":"ngParking7","title":"南工路西段的停车带","publisher":"Esri World Imagery","when":"影像拍摄时间未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8090416,31.8880498,118.8111153,31.8888253&bboxSR=4326&size=763,335&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"路南成行的车辆在中间入口断开，两侧能看到窄的白色过街线。入口路对面为大块浅色铺地。","transfer":"停车带分两段，留横道和转弯空间。车流继续走原校内路线。","limits":"车位和停放车辆的数量、朝向、空位分布均为模拟。"},"cityEast7":{"key":"cityEast7","title":"东门以北的双龙大道","publisher":"Esri World Imagery","when":"影像日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8249856,31.8897136,118.8262129,31.8909311&bboxSR=4326&size=448,521&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"右侧水渠和中间绿带彼此分开，车道旁留有步行空间。","transfer":"东西各一处候车点，树列与顶棚错开。","limits":"不能从航片判定顶棚细节。"},"erLine7":{"key":"erLine7","title":"双龙大道东侧水渠与校园水道","publisher":"Esri World Imagery","when":"影像日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8242027,31.8852090,118.8271862,31.8968967&bboxSR=4326&size=345,1588&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"北起吉印大道向南有两条水道。校园一侧贴着网球场，另一侧在公路以东，隔水有三处铺地。","transfer":"对照地图河线 146，大部分河段加宽到约 7 至 8 米，保留三处入口，补连续石岸和东侧较密的两层树列。","limits":"分隔的水面由地形采样，不模拟流速、暗涵或水文连通。"},"wvwest8":{"key":"wvwest8","title":"西边上空的双塔、前排楼顶和入口","publisher":"凤凰网江苏","when":"2025-04-10","url":"https://js.ifeng.com/c/8iRGkMIe3CY","pictures":[{"url":"https://x0.ifengimg.com/ucms/2025_15/2E10B4F3D4A5F545A44BB90025E316B952FEC253_size1185_w1080_h810.png","w":1080,"h":810}],"observation":"西侧两座绿色玻璃塔楼的横带在上部变密。较低的科研楼朝院子伸出几条横翼，路边可见树冠和浅色车顶。","transfer":"采用同方向透视，对齐屋角、楼间隙与路缘共 25 处，调整塔楼进深、高度、幕墙分格和绿化。","limits":"对齐只反映画面比例，不能替代测量。"},"wvcourt8":{"key":"wvcourt8","title":"无线谷中心楼 · 院落和屋顶排列","publisher":"Esri World Imagery","when":"影像日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8158815,31.8721867,118.8175003,31.8738100&bboxSR=4326&size=597,702&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"院落东、西和北侧屋面有连续的深色条排。南面有一段横向深色覆盖，朝广场的低屋面有检修设施与浅色小框。","transfer":"沿院落分行建模，留出浅色采光面和检修区。院中横跨的低顶留出底层通道。","limits":"条排与遮顶材质、梁下净高为目视推断。"},"gAerial8":{"key":"gAerial8","title":"3 号副馆及西广场","publisher":"来斤小仓鼠吧，Wikimedia Commons","when":"2020-09-27","url":"https://commons.wikimedia.org/wiki/File%3AAerial_view_of_the_Stadium_of_Southeast_University_Jiulonghu_Campus.jpg","pictures":[{"url":"https://upload.wikimedia.org/wikipedia/commons/9/9a/Aerial_view_of_the_Stadium_of_Southeast_University_Jiulonghu_Campus.jpg","w":3774,"h":2830}],"observation":"3 号副馆能看到五组高窗、墙上的数字、大门和屋顶上短的一组板阵。银色主馆下方有环形露台。","transfer":"恢复外廊金属栏杆、三组门的浅色框、偏暗的上亮窗和 3 号馆墙面编号。","limits":"现场早于全校光伏工程，屋顶和车棚另参照近期资料。"},"gEast8":{"key":"gEast8","title":"东门方向看广场与游泳馆","publisher":"灵感实验室刊载","when":"未注明拍摄日期","url":"https://lingganlb.com/index/index/detail.html?code=A7877664678073835627","pictures":[{"url":"https://s.lingganlb.com/40/0a4b231606e6c968ba41e170fecf94.jpg","w":1700,"h":821}],"observation":"游泳馆的橙色拱顶紧靠训练馆的北侧，南工路环岛和主馆台阶同轴，副馆之间留有窄通道。","transfer":"对照广场前缘、环岛与泳池的关系，东、西侧石带都延至宽台阶。","limits":""},"gPv8":{"key":"gPv8","title":"九龙湖校区光伏工程并网","publisher":"中国能建集团，中国储能网转载","when":"2022-09-11","url":"https://www.escn.com.cn/news/show-1463717.html","pictures":[],"observation":"报道介绍九龙湖多栋屋顶和新建车棚的光伏工程。","transfer":"把俯视图可见的分片深色顶做成带支架的板阵。","limits":"报道给出全校工程总量，不能确认每栋的发电容量。"},"meiTrack8":{"key":"meiTrack8","title":"梅园田径场 · 足球划线与跳远","publisher":"Esri World Imagery","when":"影像日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8235097,31.8849610,118.8251707,31.8868639&bboxSR=4326&size=589,791&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"两端各有一个禁区，中线中央有圆。相间草带横跨球场，南弯内有浅色矩形。","transfer":"沿南北长轴重画一片足球场，南移草面中心约 3.2 米，球门转到两端。跳远区设在南弯靠东。","limits":"草带按影像明暗间隔分成 27 条，球门宽度、罚球点和禁区深度按通用比赛规格估算。"},"meiSouth8":{"key":"meiSouth8","title":"梅园操场以南 · 林中空地","publisher":"Esri World Imagery","when":"影像日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8232452,31.8834279,118.8252871,31.8852406&bboxSR=4326&size=735,766&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"林中浅土色斑块南北略长，西侧有树荫。没有看清篮球架或对称的两个硬地场。","transfer":"普通漫游显示林地、透光树冠和空地。使用观赛功能才显示游戏球场。","limits":"只按树冠范围补植。树种、单株位置与草地边缘有近似。"},"meiGreen8":{"key":"meiGreen8","title":"梅园操场、护校河与林地","publisher":"Esri World Imagery","when":"影像日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8223829,31.8832927,118.8255358,31.8864400&bboxSR=4326&size=805,942&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"操场南端与东南大学路之间是连片绿地，东侧弯曲水岸与路肩相随。","transfer":"将林地接到跑道和水渠之间，保留两岸通行。用三期 Sentinel-2 植被指数复核林地与开口的差异。","limits":"10 米像元只用于复核大范围地表。影像不能证明空地具体用途。"},"wvFin8":{"key":"wvFin8","title":"西面短廊、天线、窗间墙","publisher":"凤凰网江苏","when":"2025 年报道","url":"https://js.ifeng.com/c/8iRGkMIe3CY","pictures":[{"url":"https://x0.ifengimg.com/ucms/2025_15/2E10B4F3D4A5F545A44BB90025E316B952FEC253_size1185_w1080_h810.png","w":1080,"h":810}],"observation":"带两面白色天线的浅色屋顶下，靠上一层有一长一短两条挑廊。下面一层开着小窗，下方又有几段短廊。近南端有一组竖向小窗。","transfer":"按两端距离折算长短，做出外挑白梁、蓝灰窗、暖色竖板和紧贴墙体的深浅竖缝，楼顶南端增加细栏。","limits":"树冠以下和背面无法由这一角度确认。楼角小牌保留色块，没有杜撰楼号。"},"wvOffset8":{"key":"wvOffset8","title":"沿南侧向北看科研楼和天桥","publisher":"新华日报交汇点，澎湃新闻转载","when":"2023-05-18","url":"https://www.thepaper.cn/newsDetail_forward_23140146","pictures":[{"url":"https://imagepphcloud.thepaper.cn/pph/image/252/656/883.jpg","w":643,"h":488}],"observation":"同一高度的南北屋面可以相互对照。北排中楼稍向东偏，横廊与各段楼之间有缩口。","transfer":"用两外列的楼距作尺，分别在两排屋顶上取中线。结合俯视图调整中楼、缩短内端并补六条架空连接。","limits":"航拍有透视，偏移按约 9 米估计。架空层、连接高度和柱位均非实测。"},"wvRows8":{"key":"wvRows8","title":"三列科研楼 · 屋面相对位置","publisher":"Esri World Imagery","when":"影像日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8169554,31.8716727,118.8196427,31.8742699&bboxSR=4326&size=997,1130&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"北排中楼相对两外列居中偏东。两排内端留有较宽空隙，横廊比空隙窄，露出两侧的短连接和两组框架的影子。","transfer":"按同一画面中两外列的距离归一化。只调整手工估算的楼体、屋面和院内布置，保持外端入口、道路和穿楼步道相连。","limits":"仅使用屋面相对间距，不把单张卫星图上的投影当作地面坐标。"},"wvLabStreet8":{"key":"wvLabStreet8","title":"校方参观照里的园区路面","publisher":"东南大学信息科学与工程学院","when":"2014-05-11","url":"https://radio.seu.edu.cn/2014/0511/c19240a222907/page.htm","pictures":[{"url":"https://radio.seu.edu.cn/_upload/article/images/ff/c4/afc8929348a3800011e4b35607dc/b5327aa4-b600-4c0b-9998-a6e45ea67c2f.jpg","w":600,"h":400}],"observation":"路面靠路缘处有一条白线，路缘后是灰色小块铺装，植株高低不同。","transfer":"校对园区支路的边线、窄路缘和路边树木。","limits":"老照片用于核对铺装，不据此认定路段或当前树位。"},"tbMeet8":{"key":"tbMeet8","title":"从罚球线看桃园篮球场北棚","publisher":"东南大学法学院","when":"2026-11-08","url":"https://law.seu.edu.cn/2026/1108/c9375a588887/page.htm","pictures":[{"url":"https://law.seu.edu.cn/_upload/article/images/6b/2e/05e7b48446fdb88668688f75dd78/6dd08263-50a4-4fcc-82ad-ccef5a8b661b_d.jpg","w":1080,"h":721},{"url":"https://law.seu.edu.cn/_upload/article/images/6b/2e/05e7b48446fdb88668688f75dd78/8bbd0f91-203c-4cee-ae68-4b00ad92f4fe_d.jpg","w":1080,"h":719},{"url":"https://law.seu.edu.cn/_upload/article/images/6b/2e/05e7b48446fdb88668688f75dd78/6adb3229-ecb8-4e9c-9d08-7f626330a35c_d.jpg","w":1080,"h":721}],"observation":"柱头能辨出两层弧形弦杆，杆间有斜腹杆，织物呈暖白色。地面有矩形红色罚球区和红色中圈。","transfer":"从场线和六个远侧柱头试算拍摄方向，估计纵向柱距常见值约 9.2 米，柱顶下弦约高 6.6 米。按双场一跨建三跨棚。","limits":"高程、跨数、柱距为照片拟合结果，西侧边界难看清。北端一格和两侧外柱为让出环场步道略放宽。"},"tbKit8":{"key":"tbKit8","title":"白色小棚、透明篮板与蓝色护垫","publisher":"东南大学法学院","when":"2026-11-08","url":"https://law.seu.edu.cn/2026/1108/c9375a588887/page.htm","pictures":[{"url":"https://law.seu.edu.cn/_upload/article/images/6b/2e/05e7b48446fdb88668688f75dd78/8a3b26f0-4196-4e99-86c5-f3edbce1dbe0_d.jpg","w":1080,"h":720},{"url":"https://law.seu.edu.cn/_upload/article/images/6b/2e/05e7b48446fdb88668688f75dd78/e21643e9-6a4b-4c05-9510-d60f72cf8eda_d.jpg","w":1080,"h":720}],"observation":"透过篮板可见后侧斜撑，柱脚包蓝色护垫，正面印有校名和校标。沿网边设几组弧顶座椅，外围有树。","transfer":"采用透明浅灰面、深色框和蓝色方柱，普通球架增加竖排校名与简化圆章。东边留出白顶座椅和步道。","limits":"小棚进深与数量为估算。近景印字是游戏重绘。观赛及比赛时保留原有游戏队标和计分设施。"},"tbSite8":{"key":"tbSite8","title":"场边小棚和沿路长顶","publisher":"Esri World Imagery","when":"影像日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8231288,31.8892627,118.8255939,31.8917247&bboxSR=4326&size=878,1029&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"从桃园操场南弯向南可数出五排六列。东侧有长条深色顶，中线偏亮，道路侧有几段短铺地。","transfer":"按道路和弯道量取约 150 米长的顶，分两坡、两列柱，沿边接到南高东路。西侧两入口与南侧入口对准步道。","limits":"这张底图中还没有白棚，仅据此确认场地和东侧长条顶。未查明两坡长顶的具体用途和材质。"},"northFlex8":{"key":"northFlex8","title":"关于优化九龙湖校区北门交通组织的公告","publisher":"东南大学党委保卫部","when":"2025-10-09","url":"https://bwc.seu.edu.cn/2025/1015/c30496a542140/page.htm","pictures":[],"observation":"附件落款为 10 月 9 日。平峰双进双出。16 时 30 分至 18 时，西侧第二股由进校改为出校。","transfer":"按四条机动车道布设路网、箭头和道闸。由导览中的北门入口选择平峰或晚高峰。","limits":"方向在载入时确定。具体宽度、导流线、设备位置按游戏需要推定，不提供实时交通指引。"},"ngScreen8":{"key":"ngScreen8","title":"北门人行入口与东侧门卫室","publisher":"东大新闻网，摄影杭添","when":"2026-02-16","url":"https://news.seu.edu.cn/2026/0216/c5515a555944/page.htm","pictures":[{"url":"https://news.seu.edu.cn/_upload/article/images/bf/da/0662159c4dc8b37cfe51f3432495/deaae931-fca0-490b-8ec5-dec32ebee957_d.jpg","w":1920,"h":1280}],"observation":"蓝色行人非机动车通道进校标志，深色横肋、弧形檐口与侧屏。浅色门卫室有窄上悬窗。","transfer":"按照片细化拱棚、入口牌、分隔闸机与门卫室窗墙。补足水渠南岸地面。","limits":"雨棚净高、侧窗和不可见的背面按行人及门洞比例推定。"},"ngRoad8":{"key":"ngRoad8","title":"北门两侧的水道和门房","publisher":"Esri World Imagery","when":"影像日期未核定","url":"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=118.8174897,31.8951561,118.8187487,31.8960489&bboxSR=4326&size=459,382&imageSR=3857&format=jpg&f=image","pictures":[],"observation":"两侧水道在门房北面断开，进校后向两江东路收窄。","transfer":"核对路口、门卫室与桥面连接关系。","limits":"仅核对相对位置，现行车道按较新的校方公告。"}};
+const $=id=>document.getElementById(id);
+const groupNames=Array.from(new Set(cards.map(c=>c.g)));
+const groupOf=n=>cards.filter(c=>c.g===n);
+const insert=(parent,tag,txt)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;parent.appendChild(e);return e};
+const chips={},thumbs={};
+let current=-1,group='',smooth=false,compareMode=null;
+function reveal(root,elem){
+ if(!root.clientWidth)return;
+ if(root.scrollWidth<=root.clientWidth)return;
+ const u=root.getBoundingClientRect(),v=elem.getBoundingClientRect();
+ let d=0;if(v.left<u.left+6)d=v.left-u.left-12;if(v.right>u.right-6)d=v.right-u.right+12;
+ if(d)root.scrollBy({left:d,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'})
+}
+function cut(n){
+ const v=Math.min(100,Math.max(0,n));
+ $('photo').style.setProperty('--cut',v+'%');$('compare').value=v;
+ $('a').hidden=v<18;$('b').hidden=v>82;
+ $('grip').hidden=v===0||v===100;
+ $('compare').setAttribute('aria-valuetext','左侧原版 '+v+'%，右侧精修 '+(100-v)+'%');
+ document.querySelectorAll('#choose button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.pos==='50'?v>0&&v<100:+t.dataset.pos===v));
+ const card=cards[current];
+ $('large').href=card.imgs[v===100?0:card.imgs.length-1];
+ $('large').textContent=(card.imgs.length===1?'查看大图':v===100?'原版大图':'精修大图')+' ↗'
+}
+function select(i,remember=true){
+ current=(i+cards.length)%cards.length;
+ const c=cards[current],source=refs[c.ref],pair=c.imgs.length===2;
+ if(c.g!==group){
+  group=c.g;
+  Object.keys(chips).forEach(g=>chips[g].setAttribute('aria-pressed',g===group));
+  reveal($('groups'),chips[group]);
+  $('rail').replaceChildren();
+  for(const item of groupOf(group)){
+   const b=thumbs[item.id]=insert($('rail'),'button');
+   b.title=item.title;b.type='button';
+   const im=insert(b,'img');im.alt='';im.loading='lazy';im.decoding='async';im.src=item.imgs.at(-1);
+   insert(b,'span',item.title);b.addEventListener('click',()=>select(cards.indexOf(item)))
+  }
+ }
+ groupOf(group).forEach(item=>thumbs[item.id].setAttribute('aria-current',c===item));
+ reveal($('rail'),thumbs[c.id]);
+ $('all').value=c.id;
+ $('count').textContent=String(current+1).padStart(2,'0')+' / '+cards.length;
+ $('type').textContent=pair?'同机位对照':'实机画面';
+ $('title').textContent=c.title;$('look').textContent=c.look;
+ $('tip').textContent=c.note;$('tip').hidden=!c.note;
+ $('source').textContent='参考 · '+source.publisher+' ↗';$('source').href=source.url;$('source').title=source.when+'　'+source.observation;
+ $('record').href='jiulong-sources.html#r-'+c.ref;$('record').textContent='看依据和推定范围 ↗';
+ $('from').textContent=source.title+' · '+source.when;
+ $('obs').textContent=source.observation;$('applied').textContent=source.transfer;
+ $('limits').textContent=source.limits||'细部以能查到的视角为准，尺寸仍有估计。';
+ $('photoRefs').replaceChildren();
+ const pics=source.pictures||[];
+ $('photoSource').hidden=!pics.length;
+ if(pics.length){
+  $('photoSource').href=pics[0].url;
+  $('photoSource').textContent=(pics.length>1?'原图之一':'看原图')+' ↗';
+  $('photoSource').title=source.publisher+' · '+source.title;
+  for(const [k,v] of pics.entries()){
+   const a=insert($('photoRefs'),'a','配图 '+(k+1)+'　'+v.w+'×'+v.h+' ↗');
+   a.href=v.url;a.target='_blank';a.rel='noreferrer noopener'
+  }
+  insert($('photoRefs'),'span','图片来自原网站。打不开时可点上方参考来源。').className='aside'
+ }else $('photoSource').removeAttribute('href');
+ $('here').href='jiulong-map.html#'+c.walk;
+ $('launch').href='CampusFlight.html?walk='+c.walk+'&q='+(c.id.startsWith('low-')?0:1)+'&avatar=0#seu';
+ $('launch').setAttribute('aria-label','开始步行 · '+c.title);
+ $('revised').src=c.imgs.at(-1);$('revised').alt=c.title+' · '+(pair?'精修版':'游戏实拍');
+ for(const it of ['compare','orig','choose'])$(it).hidden=!pair;
+ if(pair){$('orig').src=c.imgs[0];$('orig').alt=c.title+' · 原版';}
+ $('b').textContent=pair?'精修':'实机';
+ $('hint').textContent=pair?'左右拖动白线，比较同一机位的游戏画面。':'当前为游戏实拍，可通过“到这里走走”体验。';
+ cut(pair?(compareMode??24):0);
+ if(remember){
+  try{history.replaceState(null,'','#view-'+c.id)}catch(e){/* local pages can block history writes */}
+ }
+ smooth=true
+}
+for(const name of groupNames){
+ const chip=chips[name]=insert($('groups'),'button',name);
+ const og=insert($('all'),'optgroup');og.label=name;
+ for(const item of groupOf(name)){insert(og,'option',item.title).value=item.id}
+ chip.addEventListener('click',()=>select(cards.findIndex(c=>c.g===name)))
+}
+$('all').addEventListener('change',e=>select(cards.findIndex(c=>c.id===e.target.value)));
+$('compare').addEventListener('input',e=>cut(compareMode=e.target.valueAsNumber));
+document.querySelectorAll('#choose button').forEach(b=>b.addEventListener('click',()=>cut(compareMode=+b.dataset.pos)));
+$('prev').addEventListener('click',()=>select(current-1));$('next').addEventListener('click',()=>select(current+1));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,select,textarea,summary'))return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(current+(e.key==='ArrowLeft'?-1:1))}
+});
+function filter(){
+ let total=0;
+ const q=$('query').value.trim().toLowerCase().replace(/橙园|桔园/g,'橘园').replace(/\s+/g,'');
+ document.querySelectorAll('.place').forEach(a=>{
+  const ok=(!$('area').value||a.dataset.area===$('area').value)&&(a.dataset.key+a.textContent+a.dataset.area).toLowerCase().replace(/\s+/g,'').includes(q);
+  a.hidden=!ok;if(ok)total++
+ });
+ $('nomatch').hidden=total!==0;$('found').textContent=total+' 个起点可直接进入游戏。'
+}
+$('area').addEventListener('change',filter);$('query').addEventListener('input',filter);
+$('reset').addEventListener('click',()=>{$('query').value='';$('area').value='';filter()});
+function byUrl(){const n=cards.findIndex(t=>'#view-'+t.id===location.hash);if(n!==-1||current<0)select(Math.max(0,n),false)}
+window.addEventListener('hashchange',byUrl);byUrl();filter()
+</script></body></html>

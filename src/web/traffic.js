@@ -1,9 +1,10 @@
 'use strict';
 const paints=[0xe8eceb,0xe1e3df,0x526778,0x95999c,0x293640,0x2b4a66,0xf8f2e8,0x94989c,0xddd2bf,0xb54233,0x426868];
-const shuttleLivery={xdu:0x326c9e,seu:0x186650,ntu:0x943137,nus:0xe77c46};
+const shuttleLivery={xdu:0x326c9e,seu:0xffffff,ntu:0x943137,nus:0xe77c46};
 function laneLevel(x,z,hint){
  const high=SeaDrive.level(x,z,hint);
  if(high!==null)return high-.057;
+ const h0=Liangjiang.grade(x,z)??SEUAvenues.grade(x,z);if(h0!==null)return h0;
  let h=height(x,z),grid=surfaceCells.get(cellAt(x,z));
  if(!grid)return h;
  for(let e of grid.paths){
@@ -24,7 +25,7 @@ function vehiclePose(m,x,z,dx,dz,y,size=1){
 let fleet=[],runningLights=[],garageRows=[];
 function parkedCars(data){
  const lines=new Batch(),rows=[];
- for(let [x,z,a,occupied] of data.parking){
+ for(let [x,z,a,occupied,lot] of data.parking){
   let c=Math.cos(a),s=Math.sin(a);
   const at=(u,v)=>{
    const X=x+u*c-v*s,Z=z+u*s+v*c;
@@ -33,7 +34,9 @@ function parkedCars(data){
   for(let v of [-1.36,1.36])lines.quad(at(-2.42,v-.05),at(2.42,v-.05),at(2.42,v+.05),at(-2.42,v+.05),0xe6e2cc);
   lines.quad(at(-2.42,-1.36),at(-2.42,1.36),at(-2.32,1.36),at(-2.32,-1.36),0xe6e2cc);
   if(!occupied)continue;
-  let shade=pick(paints),A=a+(rand()<.43?PI:0)+(rand()-.5)*.065,h=height(x,z)+.066;
+  const added=D.k==='seu'&&(lot==='xinghua'||lot==='nangong'||lot==='no23'||lot==='yanhu'||lot==='wv-lab'||lot==='east-bank'||lot==='hall-solar');
+  let shade=added?paints[Math.abs(Math.round(x*17+z))%paints.length]:pick(paints);
+  let A=a+(added?(Math.cos(x)>.1?PI:0):(rand()<.43?PI:0)+(rand()-.5)*.065),h=height(x,z)+.066;
   const row=[x,h,z,1,1,1,shade,-A];
   row.detail={x,y:h,z,color:shade,id:garageRows.length,parked:true,parts:[]};
   garageRows.push(row.detail);rows.push(row)
@@ -98,17 +101,27 @@ function cars(){
  for(let shuttle of [false,true]){
   const rows=traffic.filter(v=>v.shuttle===shuttle);
   if(!rows.length)continue;
-  const geo=vehicleModel(shuttle);
+  const coach=shuttle&&D.k==='seu',copies=coach?rows.concat({color:0xffffff}):rows;
+  const geo=coach?SEUCoach.model():vehicleModel(shuttle);
   const layer=[];
   for(let key of ['body','trim','light']){
    let mat=key==='light'?new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}):new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-   let o=instances(rows.map(v=>[0,0,0,1,1,1,key==='body'?v.color:0xffffff,0]),geo[key],mat,false);
+   let o=instances(copies.map(v=>[0,0,0,1,1,1,key==='body'?v.color:0xffffff,0]),geo[key],mat,false);
+   if(coach)SEUCoach.parked(o,rows.length);
    o.instanceMatrix.setUsage(T.DynamicDrawUsage);
    o.frustumCulled=false;trafficGroups.push([o]);layer.push(o)
   }
+  if(coach){
+   const panel=SEUCoach.panel();
+   const o=instances(copies.map(()=>[0,0,0,1,1,1,0xffffff,0]),panel.geo,panel.mat,false);
+   SEUCoach.parked(o,rows.length);
+   o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;
+   trafficGroups.push([o]);layer.push(o)
+  }
   for(let beam of [false,true]){
    const {geo,mat}=lightPatch(shuttle,beam);
-   const o=instances(rows.map(v=>[0,0,0,1,1,1,0xffffff,0]),geo,mat,false);
+   const o=instances((coach&&!beam?copies:rows).map(v=>[0,0,0,1,1,1,0xffffff,0]),geo,mat,false);
+   if(coach&&!beam)SEUCoach.parked(o,rows.length);
    o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;
    trafficGroups.push([o]);layer.push(o);
    if(beam)runningLights.push(o)

@@ -1,9 +1,27 @@
 'use strict';
+// Glass panels and the printing on the blue post pads share one geometry
+// per material. Keep the light furniture instanced, including the away end.
+function peachPads(rows){
+ const c=canvas(192,808);
+ c.fillStyle='#2a4789';c.fillRect(0,0,192,808);
+ c.drawImage(SEUWays.crest(false,true).canvas,18,22,156,156);
+ c.fillStyle='#ebe7cb';c.textAlign='center';c.textBaseline='middle';
+ c.font='bold 124px KaiTi,STKaiti,SimSun,serif';
+ for(let i=0;i<4;i++)c.fillText('东南大学'[i],96,275+i*141);
+ const pad=new T.PlaneGeometry(.314,1.342);
+ pad.rotateY(-PI*.5);pad.translate(2.522,1.245,0);
+ tileRows(rows,pad,new T.MeshLambertMaterial({map:texture(c)}),{span:117,max:144,cast:false});
+ const board=new T.PlaneGeometry(1.773,1.053);
+ board.rotateY(-PI*.5);board.translate(.389,3.454,0);
+ const glass=new T.MeshStandardMaterial({color:0xc6d7dd,roughness:.247,metalness:.081,side:T.DoubleSide,transparent:true,opacity:.473,forceSinglePass:true,depthWrite:false});
+ tileRows(rows,board,glass,{span:116,max:645,cast:false})
+}
 function equipCourts(f){
  const buckets={},hoops=[],nets=new Batch(),snow=0xf2f3e9,metal=0x346260;
+ let mei=null;
  CourtPark.equip(f);
- for(let {s,x,z,w,d,c,t,angle,match} of playAreas){
-  if(match!==undefined)continue;
+ for(let {s,x,z,w,d,c,t,angle,match,temporaryCourt} of playAreas){
+  if(match!==undefined||temporaryCourt)continue;
   const pt=(u,v)=>[x+u*c-v*t,z+u*t+v*c];
   const pos=(u,v,h)=>{const [X,Z]=pt(u,v);return [X,height(X,Z)+h,Z]};
   if(s==='table_tennis'){
@@ -15,7 +33,14 @@ function equipCourts(f){
    }
    continue
   }
-  const bucket=buckets[s]??=new Batch();
+  const tao=D.k==='seu'&&x>736&&x<878&&z< -460&&z> -533;
+  const club=D.k==='seu'&&s==='tennis'&&Math.abs(x-824)<62&&Math.abs(z-184)<83;
+  if(club&&!mei)mei={w,d};
+  const covered=D.k==='seu'&&s==='basketball'&&x>750&&x<866&&z< -177&&z> -238;
+  const k=covered?'taoBasket':club?'meiTennis':tao&&s==='volleyball'?'taoVolley':tao&&s==='beachvolleyball'?'taoSand':
+   D.k==='seu'&&x< -360&&x> -480&&z>640&&z<730&&s==='tennis'?'juTennis':
+   D.k==='seu'&&s==='volleyball'&&x<0&&z>630?'juVolley':s;
+  const bucket=buckets[k]??=new Batch();
   groundPatch(bucket,x,z,w,d,angle);
   if(s==='basketball'){
    for(let sign of [-1,1]){
@@ -49,14 +74,22 @@ function equipCourts(f){
   }
  }
  for(let [kind,batch] of Object.entries(buckets)){
-  const mat=new T.MeshLambertMaterial({map:courtLines(kind),side:T.DoubleSide});
-  seasonal(mat,'roof');
+  const map=kind==='taoBasket'?courtLines('basketball'):kind==='meiTennis'?courtLines('tennis',false,false,false,false,mei):
+   kind==='taoVolley'||kind==='taoSand'?courtLines(kind==='taoSand'?'beachvolleyball':'volleyball',false,false,false,true):
+   kind==='juTennis'||kind==='juVolley'?courtLines(kind==='juTennis'?'tennis':'volleyball',false,true):courtLines(kind);
+  const mat=new T.MeshLambertMaterial({map,side:T.DoubleSide});
+  if(kind==='taoBasket'){
+   mat.color.setRGB(1.385,1.306,1.22);
+   seasonal(mat,'paving')
+  }else seasonal(mat,'roof');
   const o=batch.build(mat,false,false);
   if(o)o.name='Sport · '+kind
  }
  if(hoops.length){
   const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  tileRows(hoops,hoopModel(false),mat,{max:730,detail:{geo:hoopModel(true),mat,distance:52}})
+  const field=D.k==='seu';
+  if(field)peachPads(hoops);
+  tileRows(hoops,hoopModel(false,field),mat,{max:730,detail:{geo:hoopModel(true,field),mat,distance:52}})
  }
  if(nets.p.length){
   const n=canvas(64);n.fillStyle='#1b3436';n.fillRect(0,0,64,5);n.fillRect(0,0,5,64);

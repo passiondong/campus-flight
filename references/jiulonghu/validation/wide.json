@@ -1,0 +1,462 @@
+{
+  "satellite": "S2C_50SPA_20261121_0_L2A",
+  "resolution_m": 10,
+  "epsg": 32650,
+  "search_halfwidth_m": 5000,
+  "columns": [
+    "grid east (m)",
+    "grid south (m)",
+    "contrast score"
+  ],
+  "groups": {
+    "campus": [
+      "campus"
+    ],
+    "orange": [
+      "orange"
+    ],
+    "valley": [
+      "valley"
+    ],
+    "northwater": [
+      "northwater"
+    ],
+    "valleywater": [
+      "valleywater"
+    ],
+    "roads": [
+      "roads"
+    ],
+    "campus_render": [
+      "campus_render"
+    ],
+    "park_render": [
+      "park_render"
+    ],
+    "running_tao": [
+      "running_tao"
+    ],
+    "running_mei": [
+      "running_mei"
+    ],
+    "running_ju": [
+      "running_ju"
+    ],
+    "running": [
+      "running"
+    ],
+    "perimeter": [
+      "perimeter"
+    ],
+    "campus_roads": [
+      "campus_roads"
+    ],
+    "park_roads": [
+      "park_roads"
+    ],
+    "valley_noroads": [
+      "valley",
+      "valleywater"
+    ],
+    "valley_context": [
+      "valley",
+      "valleywater",
+      "roads"
+    ],
+    "landmarks": [
+      "campus",
+      "valley",
+      "northwater",
+      "valleywater",
+      "roads"
+    ],
+    "campus_render_full": [
+      "campus_render",
+      "campus_roads",
+      "running",
+      "northwater",
+      "perimeter"
+    ],
+    "park_render_full": [
+      "park_render",
+      "park_roads",
+      "valleywater"
+    ]
+  },
+  "counts": {
+    "campus": 194,
+    "orange": 27,
+    "valley": 25,
+    "northwater": 2,
+    "valleywater": 1,
+    "road_segments": 65,
+    "campus_roads": 710,
+    "park_roads": 144,
+    "campus_render": 200,
+    "park_render": 40,
+    "perimeter": 7,
+    "running": 3
+  },
+  "scores": {
+    "campus": {
+      "best": [
+        0,
+        0,
+        0.7893
+      ],
+      "local": [
+        0,
+        0,
+        0.7893
+      ],
+      "far": [
+        -340,
+        2180,
+        0.2125
+      ],
+      "origin": 0.7893
+    },
+    "orange": {
+      "best": [
+        0,
+        0,
+        0.8589
+      ],
+      "local": [
+        0,
+        0,
+        0.8589
+      ],
+      "far": [
+        -2460,
+        -3070,
+        0.6497
+      ],
+      "origin": 0.8589
+    },
+    "valley": {
+      "best": [
+        0,
+        0,
+        0.7553
+      ],
+      "local": [
+        0,
+        0,
+        0.7553
+      ],
+      "far": [
+        -4670,
+        4140,
+        0.6372
+      ],
+      "origin": 0.7553
+    },
+    "northwater": {
+      "best": [
+        0,
+        10,
+        1.2613
+      ],
+      "local": [
+        0,
+        10,
+        1.2613
+      ],
+      "far": [
+        1010,
+        510,
+        0.4068
+      ],
+      "origin": 1.1557
+    },
+    "valleywater": {
+      "best": [
+        10,
+        0,
+        1.3493
+      ],
+      "local": [
+        10,
+        0,
+        1.3493
+      ],
+      "far": [
+        -1490,
+        -3920,
+        0.8202
+      ],
+      "origin": 1.3038
+    },
+    "roads": {
+      "best": [
+        -4860,
+        -540,
+        0.5119
+      ],
+      "local": [
+        30,
+        -170,
+        0.4422
+      ],
+      "far": [
+        -4860,
+        -540,
+        0.5119
+      ],
+      "origin": -0.0629
+    },
+    "campus_render": {
+      "best": [
+        0,
+        0,
+        0.7874
+      ],
+      "local": [
+        0,
+        0,
+        0.7874
+      ],
+      "far": [
+        -410,
+        -3540,
+        0.2115
+      ],
+      "origin": 0.7874
+    },
+    "park_render": {
+      "best": [
+        0,
+        -10,
+        0.6577
+      ],
+      "local": [
+        0,
+        -10,
+        0.6577
+      ],
+      "far": [
+        -4210,
+        1230,
+        0.4021
+      ],
+      "origin": 0.5874
+    },
+    "running_tao": {
+      "best": [
+        3900,
+        -3030,
+        2.4481
+      ],
+      "local": [
+        0,
+        10,
+        1.64
+      ],
+      "far": [
+        3900,
+        -3030,
+        2.4481
+      ],
+      "origin": 1.4098
+    },
+    "running_mei": {
+      "best": [
+        -3870,
+        -3350,
+        2.7463
+      ],
+      "local": [
+        0,
+        10,
+        2.6285
+      ],
+      "far": [
+        -3870,
+        -3350,
+        2.7463
+      ],
+      "origin": 2.3766
+    },
+    "running_ju": {
+      "best": [
+        -3480,
+        -2560,
+        2.6114
+      ],
+      "local": [
+        0,
+        10,
+        2.3643
+      ],
+      "far": [
+        -3480,
+        -2560,
+        2.6114
+      ],
+      "origin": 2.215
+    },
+    "running": {
+      "best": [
+        0,
+        10,
+        2.2047
+      ],
+      "local": [
+        0,
+        10,
+        2.2047
+      ],
+      "far": [
+        3900,
+        -3030,
+        1.0416
+      ],
+      "origin": 1.9929
+    },
+    "perimeter": {
+      "best": [
+        40,
+        -70,
+        0.7372
+      ],
+      "local": [
+        40,
+        -70,
+        0.7372
+      ],
+      "far": [
+        1630,
+        -1570,
+        0.5676
+      ],
+      "origin": -0.4956
+    },
+    "campus_roads": {
+      "best": [
+        0,
+        10,
+        0.6405
+      ],
+      "local": [
+        0,
+        10,
+        0.6405
+      ],
+      "far": [
+        40,
+        1240,
+        0.2164
+      ],
+      "origin": 0.4367
+    },
+    "park_roads": {
+      "best": [
+        -3330,
+        -3800,
+        0.5758
+      ],
+      "local": [
+        10,
+        10,
+        0.4391
+      ],
+      "far": [
+        -3330,
+        -3800,
+        0.5758
+      ],
+      "origin": 0.346
+    },
+    "valley_noroads": {
+      "best": [
+        0,
+        0,
+        1.0295
+      ],
+      "local": [
+        0,
+        0,
+        1.0295
+      ],
+      "far": [
+        4510,
+        4360,
+        0.435
+      ],
+      "origin": 1.0295
+    },
+    "valley_context": {
+      "best": [
+        0,
+        10,
+        0.7138
+      ],
+      "local": [
+        0,
+        10,
+        0.7138
+      ],
+      "far": [
+        -1710,
+        -3720,
+        0.3166
+      ],
+      "origin": 0.6654
+    },
+    "landmarks": {
+      "best": [
+        0,
+        10,
+        0.809
+      ],
+      "local": [
+        0,
+        10,
+        0.809
+      ],
+      "far": [
+        -2450,
+        -970,
+        0.2327
+      ],
+      "origin": 0.7882
+    },
+    "campus_render_full": {
+      "best": [
+        0,
+        10,
+        0.9328
+      ],
+      "local": [
+        0,
+        10,
+        0.9328
+      ],
+      "far": [
+        3900,
+        -3030,
+        0.1961
+      ],
+      "origin": 0.7754
+    },
+    "park_render_full": {
+      "best": [
+        0,
+        0,
+        0.7457
+      ],
+      "local": [
+        0,
+        0,
+        0.7457
+      ],
+      "far": [
+        -2350,
+        2810,
+        0.2802
+      ],
+      "origin": 0.7457
+    }
+  }
+}

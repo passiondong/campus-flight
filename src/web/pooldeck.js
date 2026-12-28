@@ -91,10 +91,10 @@ function poolDeck(s,r){
    if(side>0)r.box(xs,3.858,z,.2,.26,4.04,ink)
   }
  }
- r.door(0,base,19.738,4.016,2.621,1,'游泳馆  ·  南门','SOUTH  ENTRANCE');
- r.box(0,4.063,19.79,6.9,.29,.174,0x415460);
- s.stairs(0,20,7.5,.42,4,.52,1);
- for(let side of [-1,1])r.box(side*3.461,2.18,19.75,.18,3.68,.27,ink);
+ r.door(natSouth,base,19.738,1.442,2.422,1,'南  门','SOUTH');
+ r.box(natSouth,3.838,19.79,2.526,.179,.174,0x748288);
+ s.stairs(natSouth,20,2.825,.42,4,.52,1);
+ for(let side of [-1,1])r.box(natSouth+side*1.239,2.131,19.75,.127,3.424,.237,ink);
  for(let j=0;j<11;j++){
   const z=j*2.5-12.5,shade=j===3||j===7?0xe9ce44:j%2?0x285e9f:0x163872;
   // Floats are tinted by sector, with red terminal sections.

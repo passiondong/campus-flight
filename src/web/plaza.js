@@ -45,6 +45,9 @@ function mast(s,x,z){
  const y=height(...s.pt(x,z))-s.base;
  for(let j=0;j<3;j++)deckSlab(s,x,z,11.4-j*1.34,6.24-j*1.11,y+.145*(j+1),1,0x938d86);
  s.post(x,y+10.72,z,.158,20.74,0xb3b6b6);s.post(x,y+21.16,z,.196,.39,0xe3cb83);
+ plazaFlag(s,x,y+19.08,z)
+}
+function plazaFlag(s,x,y,z,scale=1,turn=.21){
  const ctx=canvas(768,512);
  ctx.scale(25.6,25.6);ctx.fillStyle='#e32218';ctx.fillRect(0,0,30,20);
  ctx.fillStyle='#ffde00';
@@ -59,7 +62,7 @@ function mast(s,x,z){
  }
  const g=new T.PlaneGeometry(4.8,3.2,39,13);
  const flap=mesh(g,new T.MeshLambertMaterial({map:texture(ctx),side:T.DoubleSide}),false,false);
- flap.position.set(...s.v(x,y+19.08,z));flap.rotation.y=-s.angle-PI+.21;
+ flap.position.set(...s.v(x,y,z));flap.rotation.y=-s.angle-PI+turn;flap.scale.setScalar(scale);
  const attr=g.attributes.position,uv=g.attributes.uv;
  let stamp=-200;
  function update(t){
@@ -72,7 +75,8 @@ function mast(s,x,z){
  }
  update(0);
  flap.onBeforeRender=()=>{if(phase.value-stamp>.026){stamp=phase.value;update(stamp)}};
- flap.name=D.k==='seu'?'Jiulonghu flag plaza':'Liyi Square flag'
+ flap.name=D.k==='seu'?'Jiulonghu flag plaza':'Liyi Square flag';
+ return flap
 }
 // The nine radial bays are split between broad limestone seating and
 // stair aisles. Use precisely the same radial transfer for the walking

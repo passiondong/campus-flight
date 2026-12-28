@@ -22,7 +22,7 @@ class Handler(SimpleHTTPRequestHandler):
         except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):
             # Rapid view changes cancel superseded media requests in Chrome.
             # The active preview and the decoded video are checked below.
-            if not urllib.parse.urlsplit(self.path).path.endswith((".mp4",".webp",".jpg")):
+            if not urllib.parse.urlsplit(self.path).path.endswith((".mp4",".webp",".jpg",".avif")):
                 raise
 
 def run():
@@ -187,7 +187,19 @@ def run():
                             dest=urllib.parse.parse_qs(urllib.parse.urlsplit(href).query)['walk']
                             assert dest==[['hive'],['hivecourt'],['gaia'],['gaiaeast'],['garden']][i]
                 print('Four schools, 20 scene pairs and their links OK')
-                for name in ("","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html","kent.html","portraits.html","walkthrough.html"):
+                tab.goto(origin+"jiulong.html")
+                assert tab.locator("a.place").count()==216
+                assert tab.locator("a.film").count()==23
+                assert tab.locator("#all option").count()==47
+                tab.wait_for_function("document.getElementById('revised').naturalWidth===1440")
+                starts=tab.eval_on_selector_all("a.place","items=>items.map(a=>new URL(a.href).searchParams.get('walk'))")
+                tab.goto(origin+"jiulong-map.html#valley")
+                assert "walk=valley&" in tab.locator("#launch").get_attribute("href")
+                assert sorted(starts)==sorted(tab.evaluate("sites.flatMap(s=>s.starts.map(p=>p.key))"))
+                tab.goto(origin+"jiulong-sources.html#r-food")
+                assert tab.locator("article").count()==512
+                print("Jiulonghu guide, walking entry points, map and source index OK")
+                for name in ("","jiulong.html","jiulong-map.html","jiulong-sources.html","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html","kent.html","portraits.html","walkthrough.html"):
                     tab.goto(origin+name)
                     urls=tab.evaluate("""()=>Array.from(document.querySelectorAll('a[href],img[src],video[src]'),x=>x.href||x.src)""")
                     for url in urls:

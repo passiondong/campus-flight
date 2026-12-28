@@ -44,7 +44,8 @@ function select(n,x,z,b){
  if(b?.zh&&![title,b.n===title?'':b.n].includes(b.zh))row(b.zh,'alias');
  if(b){
   const source=b.sourceLabel|| (b.design?'设计复原 · 公开主体高度':b.manual?'航拍图定位 · 外形与高度估算':['体量估算','按标注楼层换算','地图标高','遥感辅助估算','按公开资料楼层换算','公开建筑高度'][b.s]||'估算');
-  row(b.tower?'主体 '+b.h+' m　·　构架顶 '+b.tower+' m':'约 '+b.h+' m　·　轮廓 '+b.a.toLocaleString()+' m²','measure');
+  if(b.retired)row('原图位置 · 当前不作站点导航','measure');
+  else row(b.tower?'主体 '+b.h+' m　·　构架顶 '+b.tower+' m':'约 '+b.h+' m　·　轮廓 '+b.a.toLocaleString()+' m²','measure');
   if(b.roofRGB)row('屋顶色调参考卫星像元','origin');
   let text=row(source+([1,4].includes(b.s)?'　'+b.l+' 层':'')+(b.parts?'　·　'+b.parts.length+' 个分部':''),'origin');
   if(b.sourceUrl){const a=document.createElement('a');a.rel='noopener noreferrer';a.target='_blank';a.href=b.sourceUrl;a.textContent=' 资料 ↗';text.append(a)}
@@ -54,6 +55,61 @@ function select(n,x,z,b){
   const code=document.createElement('span');code.className='sceneCode';code.textContent=buildingCode(b);code.title='建筑表编号 · 按 / 可搜索';posRow.prepend(code)
  }
  if(stop?.[7])row(stop[7],'caption');
+ if(D.k==='seu'&&(b?.id==='seu-engineering'||stop?.[0]==='工科综合科研大楼')){
+  button(info,InstituteSite.active?'重新载入 · 看建成设计':'重新载入 · 看 2026 年 11 月施工外观',InstituteSite.switchStage,'flyby').insertAdjacentHTML('afterbegin',icon('arrow'))
+ }
+ if(D.k==='seu'&&(b?.meiSite||b?.id===630142838||stop?.[0]==='梅园宿舍综合体')){
+  button(info,MeiSite.active?'重新载入 · 看施工前地块':'重新载入 · 看 2026 年 11 月施工外观',MeiSite.switchStage,'flyby').insertAdjacentHTML('afterbegin',icon('arrow'))
+ }
+ if(D.k==='seu'&&stop){
+  const views={
+   '梅园宿舍综合体':MeiSite.active?['meisite','到围挡外看两组宿舍']:['eastpost','到原图快递点外廊'],
+   '宿迁玫瑰园':['rose','沿花径走向庭石'],
+   '小火车人才专列':['train','走到车头看湖畔木站台'],
+   '悠湖公园零碳篮球场':['ucourt','到红网球场外的广场'],
+   '悠居酒店':['youju','穿过门厅到湖边水榭'],
+   '悠谷未来网络中心':['yougu','到街口看铜色圆厅'],
+   '悠湖街':['youstreet','沿街向南走'],
+   '悠湖湾购物公园':['bayview','看弧形玻璃带'],
+   '南京上秦淮假日酒店':['holake','站在临湖门厅前'],
+   '秣周东路站 · 2 号口':['metrohy','到地铁站入口'],
+   '悠湖过街连桥':['hubridge','走上北侧楼梯'],
+   '秣周东路南侧拱廊':['uarch','从临街广场看红砖拱廊'],
+   '未来网络科技中心':['netsouth','到秣周东路南侧广场'],
+   '未来技术楼':['future','到南侧前庭看立面'],
+   '东北门':['northeast','到拱形门柱前'],
+   '图书馆东侧水廊':['waterhall','从廊内看水面'],'桃园商业网点':['taomarket','到食堂之间的小巷'],
+   '焦廷标馆':['jwest','到西南广场'],'九龙湖校医院':['hospital','从停车场看门厅'],
+   '东大梅园':['plumpool','到池边看香海堂'],
+   '两江北路三孔桥':['liangbridge','沿便道走过桥'],'得月台':['deyue','到水边看台前'],
+   '西门':['westgate','从门楼正面看'],'北门':['northlane','走人行通道'],'东门':['eastgate','到校名石前'],
+   '南门':['badge','到校徽旁'],'国旗广场':['flag','看升旗台'],'大草坪':['lawn','沿弧道走走'],
+   '桃园田径场':['taoseat','登上桃园看台'],'梅园田径场':['meirun','到梅园跑道'],'橘园田径场':['jurun','到橘园跑道'],
+   '九龙湖体育馆':['sporthall','看西广场和入口'],'九龙湖游泳馆':['archpool','沿弧顶南侧漫步'],
+   '钟山书院':['pines','到双松之间'],'人文社科综合楼':['hmcourt','从庭院上楼梯'],'至善亭':['pavilion','到亭前台阶'],
+   '行政办公楼':['administration','看行政楼门廊'],'金智楼':['jinzhi','到北侧广场'],'九曲桥':['riverbend','到桥上的木椅旁'],
+   '无线谷北广场':['wvnorth','到北广场喷泉旁'],'无线谷西区':['wvpark','沿西区花园漫步'],'悠湖双塔':['wvtwin','看双塔与裙楼']
+  };
+  const v=views[stop[0]];
+  if(v)button(info,v[1],()=>WalkIn.go(v[0]),'flyby').insertAdjacentHTML('afterbegin',icon('walk'))
+ }
+ if(D.k==='seu'&&(b?.id===1056927538||stop?.[0]==='两江北路三孔桥'||stop?.[0]==='人文社科综合楼')){
+  button(info,'到人文楼临湖平台',()=>WalkIn.go('quay'),'flyby').insertAdjacentHTML('afterbegin',icon('walk'))
+ }
+ if(D.k==='seu'&&(b?.plum||stop?.[0]==='东大梅园')){
+  const spot={portal:'plumgate',xiang:'xianghall',snow:'xiangxue',both:'yiliang',clear:'qingfen'}[b?.plum];
+  button(info,spot?'走近'+b.n:'走到芳馨门廊前',()=>WalkIn.go(spot||'plumgate'),'flyby').insertAdjacentHTML('afterbegin',icon('walk'));
+  if(spot!=='yiliang')button(info,'穿过宜两亭',()=>WalkIn.go('yiliang'),'flyby').insertAdjacentHTML('afterbegin',icon('walk'))
+ }
+ if(D.k==='seu'&&(b?.id===299961611||stop?.[0]==='橘园食堂')){
+  for(const [code,label] of [['juyuan','从东广场进楼'],['jucanteen','一楼大厅 · 取餐'],['juflavour','二楼风味餐厅']])
+   button(info,label,()=>WalkIn.go(code),'flyby').insertAdjacentHTML('afterbegin',icon('walk'))
+ }
+ if(D.k==='seu'&&(b?.valley==='hall'||stop?.[0]==='江宁无线谷')){
+  button(info,'沿水池走近实验室',()=>WalkIn.go('valley'),'flyby').insertAdjacentHTML('afterbegin',icon('walk'));
+  button(info,'看北广场与研发楼',()=>WalkIn.go('wvnorth'),'flyby').insertAdjacentHTML('afterbegin',icon('walk'));
+  button(info,'到科研连廊下',()=>WalkIn.go('wvcourt'),'flyby').insertAdjacentHTML('afterbegin',icon('walk'))
+ }
  if(D.k==='nus'&&b?.id===139970613){
   button(info,'从 E4 庭院进楼',()=>WalkIn.go('e4'),'flyby').insertAdjacentHTML('afterbegin',icon('walk'));
   button(info,'直达七层 · E4-07-06',()=>WalkIn.go('e40706'),'flyby').insertAdjacentHTML('afterbegin',icon('arrow'))

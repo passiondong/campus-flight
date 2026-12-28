@@ -1,6 +1,7 @@
 'use strict';
 // Ambient people follow a pair of narrow tracks on mapped pedestrian paths.
 // Trim the tracks at driveways, obstacles, water edges, abrupt grades and stairways.
+function pathElevation(x,z){const y=height(x,z);return D.k==='seu'?WenzhengCourt.level(x,z,y):y}
 let trails=[],residents=[],ambientTime=0,activity=true;
 function canOpenUmbrella(x,y,z){
  if(solidHeight(x,z)>y+1)return false;
@@ -18,21 +19,16 @@ function clearTrack(route){
  for(let d=0;d<route.total;d+=.175){
   const [x,z]=route.point(d);
   if(!partsIndex.has(partCell(x,z))&&!nearby(x,z).length)continue;
-  let y=height(x,z);
+  let y=pathElevation(x,z);
   if(solidHeight(x,z,y+1.84)>y+.19)return false
  }
  return true
 }
 function trailClear(x,z){
- // Wenzheng's flower beds are decorative, too low to count as walls.
- // Respect their stone edges when seeding walks and placing local groups.
- if(D.k==='seu'&&Math.abs(x+135)<26&&z>6&&z<45){
-  const u=Math.abs(.9979527*(x+142)-.0639563*(z+77)),v=.0639563*(x+142)+.9979527*(z+77);
-  if((Math.abs(u-9.42)<3.89||Math.abs(u-19.16)<3.89)&&
-     (Math.abs(v-88.12)<2.894||Math.abs(v-101.45)<3.46||Math.abs(v-114.67)<3.46))return false
- }
+ // Follow the parterres on both library terraces.
+ if(D.k==='seu'&&WenzhengCourt.reserved(x,z))return false;
  if(motorRoad(x,z,null,.42))return false;
- const ground=height(x,z),h=pedestrianY(x,z,true,ground+1.72);
+ const ground=pathElevation(x,z),h=pedestrianY(x,z,true,ground+1.72);
  if(h===null||Math.abs(h-ground)>.31||solidHeight(x,z,h+1.84)>h+.17)return false;
  const grid=surfaceCells.get(cellAt(x,z));
  if(grid?.wood.some(([u,v])=>(x-u)**2+(z-v)**2<.48))return false;
@@ -101,7 +97,7 @@ function footPaths(){
   for(let d=1.6;d<source.length-1.4;d+=1.17){
    const [x,z]=source.at(d),[u,v]=source.at(d-1.11),[X,Z]=source.at(d+1.11);
    const a=Math.atan2(Z-v,X-u),dx=-Math.sin(a)*(spacing+.11),dz=Math.cos(a)*(spacing+.11);
-   let g=Math.abs(height(X,Z)-height(u,v))*.45;
+   let g=Math.abs(pathElevation(X,Z)-pathElevation(u,v))*.45;
    let good=g<.167&&Math.hypot(X-u,Z-v)>2&&trailClear(x,z)&&trailClear(x+dx,z+dz)&&trailClear(x-dx,z-dz);
    if(good){run.push([x,z,a]);grade=Math.max(grade,g)}
    if(!good||run.length===185){commit();run=[];grade=0}

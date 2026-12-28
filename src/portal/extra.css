@@ -254,7 +254,7 @@ nav a{white-space:nowrap}
 }
 @media(max-width:1240px){header nav a[href="#files"]{display:none}}
 @media(max-width:1190px){header nav a[href="#utown"]{display:none}}
-@media(max-width:950px){header nav a[href="#courts"]{display:none}}
+@media(max-width:950px){header nav a[href="jiulong.html"]{display:inline-flex}}
 header .trailer{white-space:nowrap;flex-shrink:0}
 @media(max-width:535px){
  .lookSet{gap:6px;margin:2px 0 14px;font-size:clamp(11.5px,3.3vw,14px)}
@@ -271,6 +271,7 @@ header .trailer{white-space:nowrap;flex-shrink:0}
  header .trailer{width:44px;height:44px;justify-content:center;gap:0;padding:0 0 0 2px;font-size:0}
  header .trailer svg{width:19px;height:19px}
 }
+@media(max-width:530px){header nav a#landmarkNav{display:none}}
 @media(max-width:380px){header nav #jumpCast{display:none}}
 @media(min-width:771px) and (max-width:839px){header nav a[href^="manual.html"]{display:none}}
 .heading .toPortrait{display:inline-block;color:var(--mint);font-weight:600}

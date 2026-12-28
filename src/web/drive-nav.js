@@ -12,9 +12,17 @@ Object.assign(Journey,{
    ['东门环岛',816,-4,'南工路 · 体育馆东侧'],
    ['南门',-115,616,'中央大道南段'],
    ['人文社科综合楼',-393,-357,'湖边的空中连廊'],
-   ['橘园食堂',-706,448,'橘园生活区'],
+   ['橘园食堂',-644.228,447.642,'东侧下车 · 沿弧廊进入两层餐厅'],
    ['江宁无线谷',96,1926,'东大南侧 · 秣周东路 9 号 · 南广场'],
-   ['悠湖公园',550,1968,'无线谷东侧 · 沿湖步道']
+   ['悠湖公园',550,1968,'无线谷东侧 · 沿湖步道'],
+   ['西门内侧',-816,97,'南工路西端 · 沿步道到门楼'],
+   ['北门人行廊',243.51,-728.178,'门卫室旁 · 行人通道'],
+   ['桃园看台',775.58,-357.41,'田径场西侧 · 步行上看台'],
+   ['梅园跑道',788.361,400.299,'田径场 · 西侧直道'],
+   ['橘园跑道',-554.446,678.939,'田径场 · 西侧直道'],
+   ['钟山书院',-719.79,-288.384,'由南侧步行过门厅'],
+   ['至善亭',-161.493,-361.666,'南侧台阶旁'],
+   ['西区花园',-142,1734.261,'无线谷 · 柱廊与交错步道']
   ]:[]
  },
  choices(){
@@ -30,6 +38,7 @@ Object.assign(Journey,{
   if(D.k==='seu'&&walking){
    if(Venues.current===Venues.pool)button(panel,'游泳馆 · 楼层导览',()=>Aquatics.info(),'row streetActive','第五泳道、教练、看台和出口');
    if(Venues.current===Venues.arena)button(panel,'体育馆 · 馆内导览',()=>Hoops.info(),'row streetActive','十球训练、教练、场边座席和出口');
+   if(Venues.current instanceof JuYuanHall)button(panel,'橘园食堂 · 楼层导览',()=>Venues.current?.info?.(),'row streetActive','两层餐厅、楼梯、窗口、座位和回收台');
    if(Venues.current===Venues.canteen)button(panel,'梅园食堂 · 楼层导览',()=>Mealtime.info(),'row streetActive','点餐、入座、回收餐具和出口');
    if(Venues.current===Venues.library)button(panel,'图书馆 · 楼层导览',()=>LibraryGame.info(),'row streetActive','自习、借还、服务台和出口');
    button(panel,'我的借阅卡',()=>LibraryGame.pocket(),'row','借阅记录与校园故事')
@@ -53,6 +62,7 @@ Object.assign(Journey,{
  navigate(name,x,z,silent=false){
   if(mapOpen)toggleMap();closePanel();hideInfo();this.auto=false;
   this.objective={name,x,z};
+  if(D.k==='seu'&&name==='橘园食堂')this.objective={name,x:-644.228,z:447.642};
   if(D.k==='seu'&&name==='梅园食堂'&&Venues.canteen){
    const r=Venues.canteen,q=Venues.local(r.site,this.pos);
    const east=this.driving||q.x>19.19;
@@ -66,7 +76,7 @@ Object.assign(Journey,{
    this.objective={name,x:target.x,z:target.z,stop:{x:709.08,z:3.8},courtGoal:'throws',dir,stage:0}
   }
   if(D.k==='seu'&&name==='九龙湖游泳馆'&&Venues.pool){
-   const p=Venues.pool.v(0,.42,18.23);this.objective={name,x:p.x,z:p.z,stop:{x,z},poolGoal:'lane'}
+   const p=Venues.pool.v(natSouth,.42,18.23);this.objective={name,x:p.x,z:p.z,stop:{x,z},poolGoal:'lane'}
   }
   if(D.k==='seu'&&Math.hypot(x+145,z+128)<6)this.objective.stop={x:-143.9,z:-202.8};
   if(D.k==='seu'&&Math.hypot(x+138,z+10)<8)this.objective.stop={x:120,z:64};

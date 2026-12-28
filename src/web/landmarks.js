@@ -8,8 +8,24 @@ function liWenzheng(s){
 function heritage(s){Nantah.house(s)}
 function museum(s){NaturalHistory.build(s)}
 function specialBuildings(b,site){
- if(D.k==='seu'&&AxisSchools.defs[b.id])return AxisSchools.build(site(-.062));
+ if(D.k==='seu'&&b.id==='seu-xh-hut')return SEUXinghua.build(site(0));
+ if(D.k==='seu'&&b.id==='seu-yinxiang')return SEUBypass.station(site(.06671));
+ if(D.k==='seu'&&b.suyuan)return SEUSuyuan.build(site(b.az||0));
+ if(D.k==='seu'&&b.yougu)return Yougu.build(site(0));
+ if(D.k==='seu'&&b.eastLake)return EastLake.build(site(b.az||0));
+ if(D.k==='seu'&&b.id==='seu-youth-train')return LakePark.build(site(LakePark.angle));
+ if(D.k==='seu'&&b.id==='seu-youju')return Youju.build(site(Youju.angle));
+ if(D.k==='seu'&&b.id==='seu-future')return FutureLab.build(site(FutureLab.angle));
+ if(D.k==='seu'&&b.meiSite)return MeiSite.build(site(MeiSite.angle));
+ if(D.k==='seu'&&b.retired)return true;
+ if(D.k==='seu'&&b.metro)return SEUMetro.entry(site(b.metro.az));
+ if(D.k==='seu'&&b.id==='seu-ne')return NortheastGate.build(site(NortheastGate.angle));
+ if(D.k==='seu'&&b.stream)return SEUStream.gallery(site(SEUStream.angle));
+ if(D.k==='seu'&&b.facility)return SEUFacilities.build(site(b.siteAngle));
+ if(D.k==='seu'&&b.north)return NorthCampus.build(site(b.northAngle));
+ if(D.k==='seu'&&b.plum)return PlumGarden.build(site(PlumGarden.angle));
  if(dormitorySEU(b,site))return true;
+ if(D.k==='seu'&&CollegeWings.build(b,site))return true;
  if(teachingSEU[b.id]){classroomSEU(site(-.064));return true}
  if(b.id===1056927550){lanYuan(site(-.097));return true}
  if(canteens[b.id]){const [a,w,d,k]=canteens[b.id];canteen(site(a),w,d,k);return true}
@@ -57,20 +73,32 @@ function specialBuildings(b,site){
   case 1056927537:biomed(site(-.076));return true;
   case 1056927534:keyuan(site(-.063));return true;
   case 1056927536:electronics(site(-.056));return true;
-  case 300030302:civilWing(site(-.057),59.22,16.2);return true;
-  case 300030321:civilWing(site(-.064),55,17.9);return true;
-  case 300030306:civilWing(site(-.05),56.5,16.2);return true;
-  case 300030319:civilWing(site(-.067),0,0,true);return true;
+  case 300030302:CollegeWings.arts(site(-.057),59.22,16.2);return true;
+  case 300030321:CollegeWings.arts(site(-.064),55,17.9);return true;
+  case 300030306:CollegeWings.arts(site(-.05),56.5,16.2);return true;
+  case 300030319:CollegeWings.arts(site(-.067),0,0,true);return true;
   case 1056927538:humanities(site(-.07));return true;
   case 300020024:auditoriumComplex(site(-.04),0);return true;
   case 300020023:auditoriumComplex(site(-.04),1);return true;
   case 300020030:auditoriumComplex(site(-.896),2);return true;
+  case 1301015351:return SEUSouth.park(site(0));
+  case 'seu-road-23':case 'seu-road-east':return SEUSouthRoad.roadBuilding(site(0));
+  case 1301015352:case 1301015353:case 1301015354:case 1301015355:case 1301015356:
+  case 1301015357:case 1301015358:case 1301015359:case 1301015360:return SEUSouthRoad.former(site(0));
+  case 'seu-kindergarten':return SEUSouth.nursery(site(0));
   case 300020042:administration(site(-.0615));return true;
   case 300020032:case 300020037:southPavilion(site(-.062),b.id===300020032?-1:1);return true;
-  case 300162243:case 300162244:eastPavilion(site(1.524));return true;
+  case 300165432:case 300165442:SEUWays.northLodge(site(PI-.082));return true;
+  case 300162243:case 300162244:eastPavilion(site(-PI/2-.05297));return true;
   case 300030325:jizhongHall(site(-.055));return true;
-  case 1315047648:JiulongAxis.pavilion(site(-.04));return true;
+  case 1315047648:Zhishan.build(site(-.054));return true;
   case 300030310:liWenzheng(site(-.064));return true;
+  case 630686661:TaoYuanHalls.north(site(-PI/2-.2554));return true;
+  case 300020021:TaoYuanHalls.old(site(PI-.065));return true;
+  case 299961611:JuYuanHall.make(site(-PI/2-.0525));return true;
+  case 'seu-westpost':return SEUServices.station(site(SEUServices.angle(0)),0);
+  case 630142838:return SEUServices.station(site(SEUServices.angle(1)),1);
+  case 171400094:meiNorthHall(site(-.04779));return true;
   case 171399649:meiyuan(site(-.0354));return true;
   case 630686644:arena(site(-.064));return true;
   case 389084380:hive(site(hiveAngle));return true;
