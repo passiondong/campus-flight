@@ -4,13 +4,13 @@
 
 ## 从照片到可走的校园
 
-[四校 78 组同机位对照](walkthrough.html#nus-engsign) 的左右两张均由游戏渲染。照片、校园导览和设计单位的项目介绍用于判断建筑比例、材料、楼体关系和光线。下表按机位列出主要参考，点最右一列可去原网站查看。照片年代不同，树木、店面、路牌与施工状态可能和今天有差异。照片里看不到的尺寸、楼层关系和内部活动会按游戏需要补全。
+[四校 92 组同机位对照](walkthrough.html#nus-engsign) 的左右两张均由游戏渲染。照片、校园导览和设计单位的项目介绍用于判断建筑比例、材料、楼体关系和光线。下表按机位列出主要参考，点最右一列可去原网站查看。照片年代不同，树木、店面、路牌与施工状态可能和今天有差异。照片里看不到的尺寸、楼层关系和内部活动会按游戏需要补全。
 
 [新国大漫游](kent.html) 的地图由当前游戏中的道路和建筑轮廓简化生成，按片区选点。工程四号楼的七层走廊、办公室和互动家具属于游戏创作。对照 [工学院导览](https://nus.edu.sg/oam/virtual-tour/cde/)、[文社学院无障碍路线图](https://osa.nus.edu.sg/wp-content/uploads/2025/03/250224-FASS-Access-Route-Faculty-Map.pdf)、[计算机学院场地照片](https://www.comp.nus.edu.sg/about/venues/)、[校园参访图集](https://www.sohu.com/a/589334802_121124015)和[商学院自助参观手册](https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/05/NUS-BIZ-School-Self-Guided-Walking-Tour-2025.pdf)安排楼间连接、公共区域和教室。游戏内的走线、开放范围和人物不表示现实情况。
 
 南洋理工的华裔馆参考旧南洋大学行政楼翻新前的外观。云南园附近的华裔馆和另一处中医诊所分别建模。
 
-### 肯特岗 · 42 组
+### 肯特岗 · 56 组
 
 | 游戏画面 | 建模变化 | 参考照片与说明 |
 | --- | --- | --- |
@@ -56,6 +56,29 @@
 | [Lim Seng Tjoe 讲堂](walkthrough.html#nus-lt27) | 从室外双跑梯可以直接到最后一排。留意瓷砖墙上的黑体字、金属压顶和球形灯。 | [commons.wikimedia.org](https://commons.wikimedia.org/wiki/File:NUS_SoC_LT27.JPG) |
 | [蓝柱连廊与欢迎横幅](walkthrough.html#nus-fosbanner) | 从 LT27 站台沿黄顶走到理学院门厅，在长桌旁转往讲堂或食堂。 | [stat.nus.edu.sg](https://www.stat.nus.edu.sg/directions-to-lt-27-28-29/) |
 | [Lower Kent Ridge Road](walkthrough.html#nus-lt28road) | 从车行道看 LT28 的弧形屋顶和蓝色纪念牌，往前是两排雨树间的 LT27 站台。 | [snasforum.org.sg](https://www.snasforum.org.sg/venue) |
+| [Tembusu · 临街一楼](walkthrough.html#nus-tembusu) | 看白柱如何撑起车道边的门廊。沿着门厅穿过塔楼，能走到和邻院共用的餐厅。 | [tembusu.nus.edu.sg](https://tembusu.nus.edu.sg/college-life/) |
+| [Tembusu 与 Acacia](walkthrough.html#nus-hallwalk) | 沿 College Avenue East 看两座塔楼的窗檐、端墙和中间采光槽。落地后可以沿箭头穿过南餐厅。 | [www.dpa.com.sg](https://www.dpa.com.sg/projects/nus-university-town/) |
+| [Tembusu · 露天舞台](walkthrough.html#nus-stagewalk) | 从放映室出来，走到下沉的木平台。近处是话筒，两侧有树池，台阶向着舞台收拢。 | [tembusu.nus.edu.sg](https://tembusu.nus.edu.sg/college-life/student-spaces/) |
+| [Tembusu · 论坛](walkthrough.html#nus-forumwalk) | 从入口向里看，白色横幅和院旗分列两侧。沿着蓝色座椅中间的过道走到第一排。 | [tembusu.nus.edu.sg](https://tembusu.nus.edu.sg/wp-content/uploads/2022/04/TembusuCollege_Brochure-2022.pdf#page=12) |
+| [南餐厅 · 木顶和长桌](walkthrough.html#nus-southdining) | 两端的台阶接上了塔楼不同高度的门厅。沿中央过道穿过餐桌，可以去档口取一份饭。 | [tembusu3.nus.edu.sg](https://tembusu3.nus.edu.sg/treehouse/2017/11/a-day-in-the-life-of-christine-the-dining-hall-supervisor/) |
+| [Acacia · 书院入口](walkthrough.html#nus-acacia) | 学院沿用原 Cinnamon Wing 的一部分空间。沿街的白檐下可以穿过门厅去工作坊。 | [news.nus.edu.sg](https://news.nus.edu.sg/acacia-college/) |
+| [Acacia · 弧形庭院](walkthrough.html#nus-grovewalk) | 站在扇形木台上向上看。坡上的连桥、阶梯和花池把两座教学翼连到一起。 | [www.dpa.com.sg](https://www.dpa.com.sg/projects/nus-university-town/) |
+| [CAPT · 庭院红伞](walkthrough.html#nus-captcourt) | 沿木平台穿过红伞、树池和小圆桌，可以转身走下楼梯，去 B1 的三间主题活动室。 | [capt.nus.edu.sg](https://capt.nus.edu.sg/the-capt-experience/living-capt/living-capt-details__trashed/facilities-rooms) |
+| [CAPT · 俯看多功能馆](walkthrough.html#nus-captlift) | 观察住宿层错落的褐色窗檐和临街的体育馆。走到门厅可以乘电梯去高层自习室。 | [capt.nus.edu.sg](https://capt.nus.edu.sg/wp-content/uploads/rb_nus_capt_bro22_v2.pdf#page=5) |
+| [书院之间的北餐厅](walkthrough.html#nus-pinewalk) | 两座高楼沿不同方向展开，中间是餐厅天窗。进场后可以从 CAPT 球馆出发，穿过这片建筑群。 | [www.guanho.com](https://www.guanho.com/ka-ut) |
+| [北餐厅 · 大天窗](walkthrough.html#nus-northhall) | 站在取餐区前看木格栅、天窗和吊扇。开放麦的小舞台设在窗边过道一侧。 | [capt.nus.edu.sg](https://capt.nus.edu.sg/wp-content/uploads/rb_nus_capt_bro22_v2.pdf#page=8) |
+| [北餐厅 · 外廊](walkthrough.html#nus-northdeck) | 顺着木色天花和一列餐桌向前走，街道一侧是低矮栏杆和树荫。 | [www.guanho.com](https://www.guanho.com/ka-ut) |
+| [RC4 · 迎新会](walkthrough.html#nus-rc4fair) | 体育馆两侧换成蓝白拼色的墙面。五面旗按实景次序排列，摊位和同学是游戏里的迎新布置。 | [rc4.nus.edu.sg](https://rc4.nus.edu.sg/college-facilities/) |
+| [RC4 · 一楼公共客厅](walkthrough.html#nus-rc4colo) | 大窗边是木色墙板和照片角，走廊上另有一间粉墙的 Oasis。相册用原创色块表达。 | [rc4.nus.edu.sg](https://rc4.nus.edu.sg/2026/04/08/inside-rc4-a-y1s-guide-to-the-spaces-youll-actually-use/) |
+
+#### 大学城南北书院
+
+- [大学城地图](https://map.nus.edu.sg/download/University-Town-Map.pdf)用于定位塔楼、连桥和 College Avenue 两侧的步行空间。外墙遮阳构件、木顶外廊与庭院也参考 [DP Architects 项目图](https://www.dpa.com.sg/projects/nus-university-town/)和[承建方照片](https://www.guanho.com/ka-ut)。
+- **Tembusu**　对照[学生空间照片](https://tembusu.nus.edu.sg/college-life/student-spaces/)调整放映室的条纹墙、紫色阅览角、乐队室和下沉式剧场。论坛的蓝色座椅与红墙参考[书院手册第 12 页](https://tembusu.nus.edu.sg/wp-content/uploads/2022/04/TembusuCollege_Brochure-2022.pdf#page=12)。共享食堂的木梁和取餐柜参考[工作人员访谈中的餐厅照片](https://tembusu3.nus.edu.sg/treehouse/2017/11/a-day-in-the-life-of-christine-the-dining-hall-supervisor/)。
+- **Acacia**　[校方介绍](https://news.nus.edu.sg/acacia-college/)说明了 Acacia 与原 Cinnamon Wing 的关系。公共空间参考[书院问答](https://acacia.nus.edu.sg/discover-acacia-faq/)和[教学翼实景](https://usp.nus.edu.sg/blog/highlights/a-lobe-of-ideas-usp-learning-resources/)。靠近工作坊的沙盘、教学活动和阅读内容为游戏设计。
+- **CAPT**　[设施图集](https://capt.nus.edu.sg/the-capt-experience/living-capt/living-capt-details__trashed/facilities-rooms)与[书院手册](https://capt.nus.edu.sg/wp-content/uploads/rb_nus_capt_bro22_v2.pdf#page=5)用于核对塔楼、红伞、活动室和北餐厅。[学生指南第 19 页起](https://captlife.com/wp-content/uploads/2021/04/FINAL14-Oct-CAPT-Compass-AY2021-Sem-1.pdf#page=19)提供部分楼层与活动室用途。
+- **RC4**　对照[设施照片](https://rc4.nus.edu.sg/college-facilities/)、[学生导览](https://rc4.nus.edu.sg/2026/04/08/inside-rc4-a-y1s-guide-to-the-spaces-youll-actually-use/)和[开放日手册](https://rc4.nus.edu.sg/wp-content/uploads/2025/08/RC4-Open-House-Brochure-2025-Web.pdf.pdf#page=9)调整公共客厅、活动室、粉墙与球馆的院旗。迎新会与开放麦是游戏场景。
+- 游戏开放选定楼层的公共空间。私人的宿舍房间没有建模。电梯停靠、出入口、室内隔墙和家具位置经过简化，照片中的人物与相册没有搬进游戏。
 
 #### 医学与科学图书馆
 

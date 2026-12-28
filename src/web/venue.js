@@ -4,6 +4,7 @@ const Venues={
  rooms:[],night:{value:0},gold:{value:0},
  get lift(){return this.galleryLift||this.engineering?.lift||this.hive?.lift},
  clear(){
+  CampusPrint.reset();
   for(const room of this.rooms)room.beforeRemove?.();
   this.rooms=[];this.hive=this.engineering=this.library=this.lapPool=this.pool=this.arena=this.canteen=this.current=this.seat=null
  },
@@ -13,6 +14,7 @@ const Venues={
   return {x:x*s.c+z*s.s,y:p.y-s.base,z:z*s.c-x*s.s}
  },
  step(dt){
+  if(D.k==='nus')CampusPrint.sweep();
   this.night.value=lights==='night'?1:0;this.gold.value=lights==='gold'?1:0;
   this.current=null;
   for(const room of this.rooms){
@@ -105,6 +107,26 @@ const Venues={
  }
 };
 
+// Room shaders only sample .r. Preserve every 8-bit shadow sample but
+// discard the 3 unused channels and release the backing canvas. Invert
+// rows here, once, to match the default orientation of CanvasTexture.
+function roomContactTexture(ctx){
+ const src=ctx.canvas,w=src.width,h=src.height;
+ const rgba=ctx.getImageData(0,0,w,h).data,red=new Uint8Array(w*h);
+ let light=255;
+ for(let y=0;y<h;y++){
+  const t=(h-y-1)*w;
+  let j=y*w*4;
+  for(let x=0;x<w;x++,j+=4){const v=rgba[j];red[t+x]=v;light&=v}
+ }
+ src.width=1;src.height=1;
+ const map=light===255?new T.DataTexture(new Uint8Array([255]),1,1,T.RedFormat):
+  new T.DataTexture(red,w,h,T.RedFormat);
+ map.flipY=false;map.unpackAlignment=1;map.anisotropy=4;
+ map.colorSpace=T.NoColorSpace;map.generateMipmaps=true;
+ map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true;
+ return map
+}
 class RoomKit{
  constructor(s,name,bound=120){
   this.site={x:s.x,z:s.z,base:s.base,c:s.c,s:s.s,angle:s.angle};
@@ -112,7 +134,8 @@ class RoomKit{
   this.root.position.set(s.x,s.base,s.z);this.root.rotation.y=-s.angle;
   this.bound=bound;this.layers=new Map();this.actions=[];this.doors=[];
   this.maps={terrazzo:{value:null},birch:{value:null},render:{value:null}};
-  this.shades=[canvas(512,1024),canvas(512,1024)];
+  const field=()=>D?.k==='nus'?Object.assign(document.createElement('canvas'),{width:512,height:1024}).getContext('2d',{willReadFrequently:true}):canvas(512,1024);
+  this.shades=[field(),field()];
   for(const ctx of this.shades){ctx.fillStyle='white';ctx.fillRect(0,0,512,1024);ctx.translate(256,512);ctx.scale(10,10)}
   this.uid=710;this.npc=[];this.collision=[];this.doors=[];this.markers=[];
   world.add(this.root);Venues.rooms.push(this)
@@ -164,8 +187,9 @@ class RoomKit{
   c.font='bold '+Math.round(H*(sub?.43:.65))+'px "'+family+'", sans-serif';
   c.fillText(text,W/2,H*(sub?.376:.52),W*.925);
   if(sub){c.font='500 '+Math.round(H*.18)+'px Arial,sans-serif';c.fillText(sub,W/2,H*.763,W*.9)}
-  const m=new T.MeshBasicMaterial({map:texture(c),transparent:!bg,depthWrite:!!bg});
+  const m=new T.MeshBasicMaterial({map:CampusPrint.make(c),transparent:!bg,depthWrite:!!bg});
   const obj=new T.Mesh(new T.PlaneGeometry(w,h),m);
+  CampusPrint.bind(obj);
   obj.name=text;obj.position.set(x,y,z);obj.rotation.y=rot;this.root.add(obj);
   return obj
  }
@@ -263,7 +287,7 @@ class RoomKit{
   ].join('\n')
  }
  finish(){
-  this.ao=this.shades.map(c=>{const map=texture(c);map.colorSpace=T.NoColorSpace;return map});
+  this.ao=this.shades.map(D?.k==='nus'?roomContactTexture:c=>{const map=texture(c);map.colorSpace=T.NoColorSpace;return map});
   const v=new V(),size=new V(),q=new T.Quaternion(),rot=new T.Euler(),mat=new T.Matrix4(),col=new T.Color();
   for(const [kind,items] of this.layers){
    if(!items.length)continue;

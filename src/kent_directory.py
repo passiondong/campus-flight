@@ -14,7 +14,7 @@ def payload(name):
 
 def inset():
  d=payload('nus.js')
- def inmap(p):return -985<p[0]<962 and -1100<p[1]<950
+ def inmap(p):return -985<p[0]<962 and -1375<p[1]<950
  def path(r,closed=True):
   if len(r)<2 or not any(inmap(p)for p in r):return ''
   pts=[]
@@ -54,6 +54,18 @@ def roster():
 # @ reuses a scene from the before/after slider. All files show game
 # renders. Ordinary keys resolve to their own image in gallery/kent/.
 images={
+ "tembusu": "@tembusu",
+ "hallwalk": "@hallwalk",
+ "stagewalk": "@stagewalk",
+ "forumwalk": "@forumwalk",
+ "southdining": "@southdining",
+ "acacia": "@acacia",
+ "grovewalk": "@grovewalk",
+ "captcourt": "@captcourt",
+ "captlift": "@captlift",
+ "pinewalk": "@pinewalk",
+ "northhall": "@northhall",
+ "rc4fair": "@rc4fair",
  "engsign": "@engsign",
  "msl": "@msl",
  "md1": "@md1",

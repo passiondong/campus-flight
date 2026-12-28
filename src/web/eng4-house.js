@@ -65,8 +65,8 @@ class E4Letters{
   }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(this.mesh.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(q,2));
-  const mat=new T.MeshBasicMaterial({map:texture(this.c),alphaTest:this.cutLetters?.36:0});
-  const o=new T.Mesh(g,mat);o.name=this.root.name+' · gallery signs';this.root.add(o);this.mesh=this.c=this.tiles=null
+  const mat=new T.MeshBasicMaterial({map:CampusPrint.make(this.c),alphaTest:this.cutLetters?.36:0});
+  const o=new T.Mesh(g,mat);CampusPrint.bind(o);o.name=this.root.name+' · gallery signs';this.root.add(o);this.mesh=this.c=this.tiles=null
  }
 }
 class EngineeringHouse extends RoomKit{

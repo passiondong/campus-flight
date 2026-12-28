@@ -44,13 +44,13 @@ aside{min-width:0;align-self:start}
 .mapHead,.index,.sectionHead #english{color:var(--muted)}
 .mapHead{border-top:1px solid var(--line);letter-spacing:.06em}
 .mapToggle{display:none}
-#drawing{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;border:1px solid #345650;background:#132627;aspect-ratio:176/188}
+#drawing{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;border:1px solid #345650;background:#132627;aspect-ratio:176/217}
 .inset,#pins{position:absolute;inset:0;width:100%;height:100%}
 .inset{fill-rule:evenodd}.grounds{fill:#1a3332}.campus{fill:#193837;stroke:#4f7770;stroke-width:3;stroke-dasharray:10 12}
 .field{fill:#24483d}.water{fill:#235261}.halls{fill:#37605a}
 .roads,.artery{fill:none;stroke-linejoin:round;stroke-linecap:round;stroke:#426360;stroke-width:5.4}.artery{stroke-width:9.5;stroke:#56716b}
 #drawing:before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 47% 48%,transparent 58%,#0c2125a6)}
-.pin{position:absolute;z-index:2;display:grid;place-items:center;width:43px;height:43px;transform:translate(-50%,-50%);font:680 12px/1 "Segoe UI",system-ui,sans-serif;touch-action:manipulation}
+.pin{border-radius:50%;position:absolute;z-index:2;display:grid;place-items:center;width:43px;height:43px;transform:translate(-50%,-50%);font:680 12px/1 "Segoe UI",system-ui,sans-serif;touch-action:manipulation}
 .pin span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0a2124;color:#d6f4e3;border:1px solid #a5d1c3;box-shadow:0 4px 9px #0005}
 .pin:hover span,.pin[aria-pressed=true] span{background:var(--accent);color:#072828;border-color:#c9ffe3;box-shadow:0 0 0 6px #a3ffd336,0 6px 16px #0527208c}
 .pin[aria-pressed=true]{z-index:3}
@@ -181,7 +181,9 @@ footer a{white-space:nowrap}
  footer a{display:inline-block;margin-top:9px}
 }
 @media(max-width:374px){
- .brand,.sectionHead #english,.stepArrow{display:none}
+ .brand,.sectionHead #english,.stepArrow,.over span{display:none}
+ .over{font-size:10px;white-space:nowrap;letter-spacing:0;gap:0}
+ .over b{display:none}
  .welcome{grid-template-columns:minmax(0,1fr) 43px auto}
  .pov{font-size:11px;gap:3px}
  .pov i{width:32px}

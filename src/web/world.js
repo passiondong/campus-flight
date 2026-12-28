@@ -223,7 +223,33 @@ function surroundings(){
 function makeWorld(img){
  resetContact();setupTiles();treeParts=[];seasonNodes=[];targets=[];directTargets=[];dial=null;seed=12345;tropic=['ntu','nus'].includes(D.k);
  world=new T.Group();scene.add(world);
- GardenLamps.reset();Nantah.prepare(D);AdmCourt.prepare(D);JiulongAxis.prepare(D);TownGreen.level(D);Riady.level(D);CreateCampus.level(D);KentGallery.level(D);ArtsForum.level(D);DeckHouse.prepare(D);ComputingOne.prepare(D);ComputingTwo.prepare(D);BusinessSchool.prepare(D);HonBuilding.prepare(D);BizTwo.prepare(D);ShawHouse.prepare(D);KentGuild.prepare(D);ArtsFour.prepare(D);MedLibrary.prepare(D);Tahir.prepare(D);Frontier.prepare(D);DesignFour.level(D);DesignCourt.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();RainTree.finish();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
+ GardenLamps.reset();Nantah.prepare(D);AdmCourt.prepare(D);JiulongAxis.prepare(D);TownGreen.level(D);Riady.level(D);CreateCampus.level(D);KentGallery.level(D);ArtsForum.level(D);DeckHouse.prepare(D);ComputingOne.prepare(D);ComputingTwo.prepare(D);BusinessSchool.prepare(D);HonBuilding.prepare(D);BizTwo.prepare(D);ShawHouse.prepare(D);KentGuild.prepare(D);ArtsFour.prepare(D);MedLibrary.prepare(D);Tahir.prepare(D);Frontier.prepare(D);CollegeSouth.prepare(D);CollegeNorth.prepare(D);DesignFour.level(D);DesignCourt.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);CollegeGarden.finish();SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();RainTree.finish();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
+}
+// Retire renderer handles before context restoration. Three will build
+// fresh buffers and maps from the same scene graph. Only GPU-side state
+// is released here, so route, floor and active interactions are preserved.
+function retireLostContext(){
+ clearOptics();
+ CampusPrint.reset(true);ContactLight.reset();CampusLight.retire();
+ lampAtlas?.dispose();shelterMap.value?.dispose();
+ const pending=new Set(),maps=new Set();
+ const material=m=>{
+  if(!m||pending.has(m))return;
+  pending.add(m);
+  for(const t of Object.values(m))if(t?.isTexture)maps.add(t);
+  if(m.uniforms)for(const u of Object.values(m.uniforms))if(u?.value?.isTexture)maps.add(u.value)
+ };
+ scene.traverse(o=>{
+  if(o.geometry)pending.add(o.geometry);
+  if(o.isInstancedMesh)pending.add(o);
+  if(Array.isArray(o.material))o.material.forEach(material);
+  else material(o.material);
+  if(o.skeleton?.boneTexture)maps.add(o.skeleton.boneTexture);
+  if(o.shadow?.map)pending.add(o.shadow.map)
+ });
+ if(reflectionTarget)pending.add(reflectionTarget);
+ for(const handle of pending)handle.dispose();
+ for(const map of maps)if(!map.isRenderTargetTexture)map.dispose()
 }
 function destroyWorld(){
  clearShelter();CampusLight.dispose();

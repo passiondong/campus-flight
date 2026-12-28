@@ -33,7 +33,46 @@ const SeatedCast=(()=>{
   spoon.quaternion.copy(q);spoon.updateMatrixWorld(true);
   root.updateMatrixWorld(true)
  }
- function bake(i,sampling,near){
+ // Seated listeners reuse the same face textures and two rendering
+ // distances. Their three poses keep both hands away from the face.
+ function listen(a,n,i){
+  const side=i%2?-1:1,tilt=n===1,aside=n===2;
+  a.offset('spine',tilt?.078:-.021,(aside?.067:.028)*side);
+  a.offset('spine1',tilt?.071:-.054,aside?.091*side:0);
+  a.offset('neck',-.242+(tilt?.063:.007),(aside?.216:.043)*side,.024*side);
+  a.offset('head',-.091+(tilt?.125:-.011),aside?.132*side:0);
+  a.root.updateMatrixWorld(true);
+  for(let j of [-1,1]){
+   const lr=j===1?'L':'R',changed=tilt?.023:0;
+   let goal,dir,pole=new V(j*.372,-1,-.826);
+   if(i===0){
+    // Right wrist tucked into the crook of the other arm.
+    goal=new V(-j*.14,j>0?.873:.796,j>0?.214:.197);
+    dir=new V(-j,.244,-.616);
+    pole.set(j*.332,-1,-.517)
+   }else if(i===2&&j>0){
+    // Knuckles supporting the jaw as the neck turns.
+    goal=a.root.worldToLocal(SocialView.eye(a));
+    goal.add(new V(.084,-.169,.032));
+    dir=new V(-.79,.572,-.085);
+    pole.set(.638,-1,.316)
+   }else if(i===2||i===3){
+    goal=new V(j*.083,(j>0?.661:.609)+changed,.276+changed);
+    dir=new V(-j*.774,j>0?-.085:-.336,.39);
+    pole.set(j*.414,-1,-.891)
+   }else{
+    goal=new V(j*.154,.605+changed,.309+.048*j+changed);
+    dir=new V(-j*.384,-.196,.834)
+   }
+   Posture.arm(a,a.root,j,goal,pole,dir);
+   for(let k of ['index','middle','ring','pinky']){
+    a.aim(k+'_01_'+lr,k+'_02_'+lr,new V(-j*.442,-.31,.764),.672,false);
+    a.aim(k+'_02_'+lr,k+'_03_'+lr,new V(-j*.279,-.46,.443),.64,false)
+   }
+  }
+  a.root.updateMatrixWorld(true)
+ }
+ function bake(i,sampling,near,listener){
   const lod=new WeakMap();
   const p={id:'campus-diner',face:actors[i],model:i%2?'hiker':'walker',x:0,y:0,z:0,h:PI,pose:'reading',seated:true,indoor:true,shadow:false,step:i*1.311+.49};
   const a=ActorArt.get(p.model,p);
@@ -105,9 +144,10 @@ const SeatedCast=(()=>{
    };
    parts.push({m,sample})
   };
-  a.body.traverseVisible(collect);collect(spoon);
+  a.body.traverseVisible(collect);if(!listener)collect(spoon);
   for(let k=0;k<3;k++){
-   reset();pose(a,k,i,spoon);for(const part of parts)part.sample(k)
+   reset();if(listener)listen(a,k,i);else pose(a,k,i,spoon);
+   for(const part of parts)part.sample(k)
   }
   reset();ActorArt.release(a);
   const merged=CFLoad.BufferGeometryUtils.mergeGeometries(parts.map(q=>q.m));
@@ -115,7 +155,7 @@ const SeatedCast=(()=>{
   merged.computeVertexNormals();merged.computeBoundingSphere();merged.boundingSphere.radius+=.34;
   return merged
  }
- function add(room){
+ function add(room,listener=false){
   const sampling=new WeakMap();
   const clock=room.dinerTime={value:0};
   function makeMaterial(index){
@@ -149,9 +189,9 @@ const SeatedCast=(()=>{
    if(!places.length)continue;
    const fabric=makeMaterial(f);
    const levels=[false,true].map(near=>{
-    const geo=cache[2*f+Number(near)]??=bake(f,sampling,near);
+    const geo=cache[(listener?8:0)+2*f+Number(near)]??=bake(f,sampling,near,listener);
     const group=new T.InstancedMesh(geo,fabric,places.length);
-    group.name='The Frontier · 午间 '+(near?'近':'远');group.userData.live=true;
+    group.name=(listener?'Forum · 观众 ':room.diningName+' · 同学 ')+(near?'近':'远');group.userData.live=true;
     group.setColorAt(0,new T.Color());group.count=0;
     room.root.add(group);(room.liveItems??=[]).push(group);return group
    });
@@ -160,7 +200,7 @@ const SeatedCast=(()=>{
     const m=new T.Matrix4().makeRotationY((d>0?PI:0)+.116*Math.cos(b));
     m.scale(new V(1+.066*Math.cos(i*1.916),1+.024*Math.sin(b),1));
     const color=new T.Color(palette[(i*3+f*5)%palette.length]);
-    return {x,z,m:m.setPosition(x,y,z),color,tier:-1}
+    return {x,z,y,m:m.setPosition(x,y,z),color,tier:-1}
    });
    rows.push({levels,positions})
   }
@@ -169,7 +209,7 @@ const SeatedCast=(()=>{
    for(const {levels,positions}of rows){
     let changed=false;
     for(const item of positions){
-     const dist=(p.x-item.x)**2+(p.z-item.z)**2+(p.y-1.313)**2;
+     const dist=(p.x-item.x)**2+(p.z-item.z)**2+(p.y-item.y-1.313)**2;
      const tier=Number(dist<(reach+(item.tier===1?.598:0))**2);
      if(item.tier!==tier){item.tier=tier;changed=true}
     }

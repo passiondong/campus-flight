@@ -762,5 +762,5 @@ const CampusLight=(()=>{
   };
   return m
  }
- return {setup,refresh,dispose,ground,coat,panel,address,theatre}
+ return {setup,refresh,dispose,retire(){field.value?.dispose();rooms.value?.dispose()},ground,coat,panel,address,theatre}
 })();

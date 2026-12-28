@@ -25,7 +25,7 @@ function indexSurfaces(){
  }
  for(let [index,[type,w,p,flag]] of D.roads.entries()){
   if(type!=='road'&&type!=='walk'||NanyangCascade.has(p)||NanyangLake.has(p)||Jiuqu.matches(D.roads[index][4]))continue;
-  if(SeaDrive.has(p)||BusinessSchool.cover(p)||HonBuilding.cover(p)||BizTwo.cover(p)||ComputingTwo.cover(p)||ShawHouse.cover(p)||ArtsFour.cover(p)||MedLibrary.cover(p)||Tahir.cover(p)||Frontier.cover(p))continue;
+  if(SeaDrive.has(p)||BusinessSchool.cover(p)||HonBuilding.cover(p)||BizTwo.cover(p)||ComputingTwo.cover(p)||ShawHouse.cover(p)||ArtsFour.cover(p)||MedLibrary.cover(p)||Tahir.cover(p)||Frontier.cover(p)||CollegeSouth.cover(p)||CollegeNorth.cover(p))continue;
   if(flag&&D.k==='nus'&&KentLink.onDeck((p[0][0]+p.at(-1)[0])*.5,(p[0][1]+p.at(-1)[1])*.5))continue;
   const path=segments(p),r=Math.max(.76,w*.5);
   for(let segment of path.out){

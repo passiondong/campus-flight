@@ -156,7 +156,7 @@ const MealProps={
  // Sample the rig in a seated pose once for the background tables. Nearby
  // diners have a proper skeleton and can talk to the visitor.
  diners(room){
-  if(room.frontier)return SeatedCast.add(room);
+  if(room.frontier||room.servingHall)return SeatedCast.add(room);
   this.casts??=new Map();
   const sampling=new WeakMap();
   for(let f=0;f<2;f++){

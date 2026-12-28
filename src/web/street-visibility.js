@@ -330,6 +330,11 @@ const StreetView=(()=>{
     if(dist>(view?36:[47,65,102][quality])||overhead>38)hide(r.root);
     if(dist>(view?22:[32,51,79][quality]))for(const d of r.doors)for(const [,o] of d.parts)hide(o)
    }
+   if(view!==3&&D.k==='nus'){
+    for(const r of Venues.rooms)if(r.outlineLOD&&!r.root.visible){
+     temporary.push(r.outlineLOD);r.outlineLOD.visible=true
+    }
+   }
    RoomDepth.begin(cam,view);
    StreetIndex.draw(cam,view,hide,inFrustum);
    for(const r of Venues.rooms)if(r.root.visible&&(r.viewBounds||RoomDepth.active&&r===Venues.engineering))sliceRoom(r,at,view);

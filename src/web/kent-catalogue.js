@@ -23,6 +23,34 @@ const KentCatalogue=[
   ["tpwater","CREATE 与 Town Plaza","沿树荫和浅水池穿过研究楼群，到广场的木顶露台歇一会。","tpwater create skycreate plaza royals finefood tplounge tpsr tplift tpudon tphwang tpsapore"],
   ["riady","李棕中心","从草坪走到圆形天窗下。顺着环廊找食堂、健身房和楼上的泳池。","riady oculus riadygallery riadydrop riadycafe flavours riadygym riadypool"]
  ]],
+ ["colleges","大学城南书院","UTown South",[
+  ["hallwalk","步行 · 穿过书院餐厅","从 Tembusu 临街门厅出发，穿过木顶的南餐厅，走进 Acacia 工作坊看书院沙盘。","hallwalk hallback"],
+  ["tembusu","Tembusu · 书院大厅","从白色双翼下走进门厅，到服务台和同学聊天，在公共休息室找米色扶手椅。","tembusu tctower tcfoyer tclounge tcsofa"],
+  ["tcgame","放映室 · 桌上足球","经过深红色靠枕和壁画，走到球桌前与 Theo 对战。键盘或触屏都能移动球杆、射门。","tcgame tcbox"],
+  ["stagewalk","步行 · 登上露天舞台","从放映室出发，沿连廊下到花池边的台阶。走上木舞台，在话筒前转身望向看台。","stagewalk stageback tcstage tccourt tcmic tcaudience tcwest tcunder"],
+  ["tclib","西翼 · 阅览室和天台","在紫色书架之间读两篇书院小记，沿楼梯登上屋顶露台。","tclib tclibdoor tcnote tcroof tcbench tcwll"],
+  ["tcabbey","The Abbey 与 Oasis","走进排练室，在架子鼓或电子琴前坐下。隔壁是有山景壁画的安静角。","tcabbey tcdrum tckeys tcoasis"],
+  ["forumwalk","步行 · Tembusu 论坛","从厅外的长阶梯到第一排。越过蓝椅和两侧的学院旗，看看主讲席和投影。","forumwalk forumback tcmph tcentry tcforum tcflags tctalk tclectern"],
+  ["southdining","南餐厅 · 一起吃饭","两座书院共用的餐厅。任选一份游戏套餐，在长桌入座，吃好后去绿色回收台还餐盘。","southdining southhall southline southfood southnoodle southvege southseat southtray southstairs"],
+  ["acacia","Acacia · 沙盘和休息区","这里以前叫 Cinnamon Wing。看看工作坊的双塔沙盘，或去对面的沙发和靠窗书角坐一会。","acacia acdesk aclab acmodel aclounge acmovie acnook"],
+  ["grovewalk","步行 · 庭院与两翼","从树下一路走过下沉庭院，看看按旧 USP 资料布置的写作中心和旁边的多媒体教室。","grovewalk groveback acav acwalk acfront accourt acarc acwrite acqr acpc"],
+  ["acread","Acacia · 两座教学楼","走过两座连桥，去南翼找主题书架和懒人沙发，然后转到西翼的研讨教室。","acread acbooks acbean acpass acwest acseminar acproject"],
+  ["ctph","Chua Thian Poh Hall","从玻璃门走进多用途厅，绕过球网，在场边的木看台上坐下。这里模拟了羽毛球活动的布场。","ctph ctpham ctphbench"]
+ ]],
+ ["north","大学城北书院","UTown North",[
+  ["pinewalk","步行 · 两座体育馆之间","从 CAPT 体育馆走进书院门厅，上台阶穿过北餐厅，再到 RC4 看迎新会。反向走也有指引。","pinewalk pineback"],
+  ["captcourt","CAPT · 红伞与庭院","从 College Avenue East 的檐下走进门厅，经过自动售货机和木平台，选张圆桌坐下。","captcourt captparasol capteast captgate captbermuda"],
+  ["captseed","CAPT · The Flying Seed","找一找学生客厅里的打印角，再去信箱和一楼阅读室看看。","captseed captprint captmail captread"],
+  ["seedwalk","步行 · 三间主题活动室","从学生客厅走到露天楼梯，去 B1 烘焙间。还可以坐在键盘前，或者到隔壁打桌上足球。","seedwalk seedback captstair captbake captblack captpiano captarena cappool capkick"],
+  ["captlift","CAPT · 乘电梯上楼","二楼有茶会客厅。去六楼和十二楼看自习室，再去十七楼看窗外的肯特岗。","captlift capttea captsix capttwelve captview"],
+  ["capthall","CAPT · 羽毛球场与研讨室","绕过篮架到球网旁，在木看台坐下。球馆后面还有两间小班讨论室。","capthall captpass captbench capsr1 capsr2"],
+  ["northhall","北餐厅 · 天窗与吊扇","这座餐厅连接 CAPT 与 RC4。经过户外木廊，入内看天窗，走上开放麦舞台。","northhall northglass northstage northmic northdeck"],
+  ["chefwalk","步行 · 去北餐厅吃饭","从 RC4 楼下跟随箭头走到餐台，挑一份游戏套餐，找个空座，吃好后把餐盘送去回收区。","chefwalk chefback northfood northnoodle northvege northcurry northmalay northseat northtray"],
+  ["rc4fair","RC4 · 迎新会","五面旗悬在场馆尽头。穿过两排迎新摊位，和同学聊聊，在场边坐下。","rc4fair rc4court rc4flags rc4booth rc4stand"],
+  ["rc4oasis","RC4 · 公共客厅与 Oasis","从一楼活动室走到粉色休息室。橙色懒人沙发在灯牌下，还可以在书院客厅打一局台球。","rc4oasis rc4bean rc4main rc4sign rc4lobby rc4colo rc4sing rc4green rc4study rc4work"],
+  ["orchidwalk","步行 · 蓝呢台球桌","从 RC4 门厅下楼，沿着海浪墙绘去游戏室。点球桌瞄准，拖动滑杆调力度，再出杆。","orchidwalk orchidback rc4stairs rc4games rc4pool rc4kicker rc4music rc4drum rc4fitness rc4bakes"],
+  ["rc4lift","RC4 · 高层公共客厅","坐电梯到不同楼层，经过彩色相册墙和木饰面客厅。走到十七楼朝东的落地窗旁看看。","rc4lift rc4read rc4aquila rc4noctua rc4draco rc4view"]
+ ]],
  ["library","图书馆与文社","Libraries & Arts",[
   ["clfoyer","中央图书馆","从 Forum 正门入馆，走上木构书桥，再去楼上找张安静的书桌。","clfoyer central clguide books bookbridge cllift clforumlift clstudy cldigital clstack clquiet clpark clp3 cltech"],
   ["chlib","雲茂潮中文图书馆","在中文阅览区坐下，或沿着有盖连廊往返工程学院。","chlib chlreading chlcase librarywalk e4return lunchwalk bookwalk"],

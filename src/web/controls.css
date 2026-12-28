@@ -71,3 +71,15 @@
  .right{gap:3px}
 }
 
+
+/* Keep the tabletop, score and both exits together on small screens. */
+#panel:has(#collegeTable){top:max(11px,env(safe-area-inset-top));max-height:calc(100% - 22px - env(safe-area-inset-bottom));padding:11px 14px}
+#panel:has(#collegeTable) p{margin:4px 0;line-height:1.4}
+#panel:has(#collegeTable) header{font-size:15px;margin:0 0 4px}
+#panel:has(#collegeTable) button.row{display:inline-flex;vertical-align:middle;width:calc(50% - 3px);min-height:41px;text-align:center;justify-content:center;padding:5px 4px;font-size:13px}
+#panel:has(#collegeTable) button.row+button.row{margin-left:6px}
+@media (max-height:570px) and (min-width:470px) {
+ #panel.end:has(#collegeTable){width:min(570px,calc(100% - 28px));padding:10px;display:grid;grid-template-columns:min(54vh,235px) 1fr;align-items:center;gap:1px 12px}
+ #collegeTable{grid-column:1;grid-row:1 / span 7;width:min(55vh,229px)!important}
+ #panel:has(#collegeTable) button.row{width:100%;margin:2px 0!important}
+}

@@ -5,8 +5,9 @@ const KentTalk=(()=>{
  const visit=k=>['去 '+WalkIn.points.nus[k][0],()=>WalkIn.go(k)];
  function place(p){
   const id=p.id||'';
-  if(id==='cbclassSophie')return guided('下节课还早。我想去楼下找个位置，和大家核对一遍明天的演示。','cblook','cbstudy','cbclass');
-  if(/^cbclass/.test(id))return guided('今天学的是怎么用曲线画三维图形。屏幕上的线看起来像海浪，等会儿打算去机房试试。','cbstudio1','cbplone','cbcerebro');
+  if(id==='capt-guide'||id==='cappool'||id==='acuOwen')return 'UTown · CAPT';
+  if(/^rc4|^rcfair/.test(id)||id==='acuMaxine')return 'UTown · RC4';
+  if(/^un(chef|dine)/.test(id))return 'UTown · 北餐厅';
   if(id==='bbclubguest')return 'BIZ2 · Bizad Club';
   if(id==='bbpulse')return 'BIZ2 · The Pulse';
   if(id==='bbtoeast')return 'BIZ2 · 巴士站';
@@ -53,6 +54,38 @@ const KentTalk=(()=>{
    const v=spots.filter(k=>WalkIn.points.nus[k]).map(visit);
    say(line,[...v,photo,bye])
   };
+  if(id==='cbclassSophie')return guided('下节课还早。我想去楼下找个位置，和大家核对一遍明天的演示。','cblook','cbstudy','cbclass');
+  if(/^cbclass/.test(id))return guided('今天学的是怎么用曲线画三维图形。屏幕上的线看起来像海浪，等会儿打算去机房试试。','cbstudio1','cbplone','cbcerebro');
+  if(id==='capt-guide')return guided('我们从这边上几级台阶就到北餐厅。想去琴房的话，搭旁边的电梯去 B1。西侧庭院还有几把红伞，雨停了可以去那儿坐坐。','captlift','captblack','captcourt');
+  if(id==='rc4-guide')return guided('我正准备去迎新会。顺着一楼长廊一直往西，进体育馆就能看到五面旗。想找个安静的地方，可以去 Oasis 那几张懒人沙发。','rc4fair','rc4oasis','chefwalk');
+  if(id==='acuOwen')return guided('一楼这间阅读室离球馆很近。我下午还要去六楼温习，那里有一整面白板。','captsix','capsr1','capttea');
+  if(id==='acuMaxine')return guided('这里和 Oasis 不一样，可以一起看书。要是觉得累，跟我去客厅看看今天有什么活动？','rc4colo','rc4oasis');
+  if(id==='rc4pool'||id==='cappool'){
+   const r=id==='rc4pool';
+   return guided('点桌面就能瞄准，黄线是目标球大概会走的方向。一次六颗，看你几杆能清台。旁边的桌上足球也能玩。',r?'rc4pool':'cappool',r?'rc4kicker':'capkick')
+  }
+  if(/^rcfair/.test(id)){
+   if(['rcfair1','rcfair3','rcfair4'].includes(id))return guided('等活动结束我想去吃饭。我们和 CAPT 共用一个餐厅，顺着指引就能找到取餐台。','chefwalk','northfood','northseat');
+   if(['rcfair2','rcfair6'].includes(id))return guided('看到蓝旗了吗？那是 Draco。十七楼的窗户能望到书院外面。要是想看整排旗帜，往场地中间退几步就行。','rc4flags','rc4lift','rc4view');
+   return guided('欢迎来迎新会，想去活动室看看吗？B1 的游戏室有两张球桌，旁边是琴房。要去找朋友的话，也可以从这里走到 CAPT。','orchidwalk','rc4music','pineback')
+  }
+  if(/^undine/.test(id))return guided('我喜欢天窗底下这几排长桌。你看那边还搭了一个小舞台，到了开放麦的晚上就热闹了。','northmic','northfood','northtray');
+  if(id==='tcdesk')return guided('欢迎来 Tembusu。餐厅在两座书院中间，顺着蓝牌子上台阶就到。想去吹风，穿过门厅到花池那边，往下看就是舞台。','hallwalk','stagewalk','tcgame');
+  if(id==='tcroom')return guided('我在改社团的海报。旁边那张沙发可以看到屏幕，放映室在走廊对面，你去过吗？','tcsofa','tcbox','tcabbey');
+  if(id==='tcfoos')return guided('来一局桌上足球吧，先得三分就赢了。想一起看球的话，旁边沙发还有空位。','tcgame','tclounge');
+  if(/^tcWest/.test(id))return guided('从书架上抽了一本薄薄的小册子，里面写的是住在这儿的同学过的一天。在天台等雨停的时候读正好。','tcnote','tcbench','tcoasis');
+  if(/^tcaud/.test(id))return guided('今天的节目还没开始。上台试试站在话筒前是什么感觉？抬头还能看见白色连廊。','tcmic','tcwest','stageback');
+  if(/^tcf\d/.test(id))return guided('第一次来这里听论坛吗？前排能看到嘉宾席的名牌。结束后我准备去书院餐厅。','tctalk','tclectern','southfood');
+  if(/^awcourt/.test(id))return guided('树荫底下能看见两座桥。沿下面走，穿过写作中心就能去多媒体教室。上到连桥，还能到阅览室。','acwrite','acread','acseminar');
+  if(/^acu/.test(id))return guided('我们做的那对小楼放在工作坊里了。从塔楼进门，看到玻璃隔间就是。','acmodel','accourt','acav');
+  if(/^utdine/.test(id))return guided('今晚这里两边都有空位。餐台尽头有绿色回收台，吃好把托盘放上去就行。','southseat','southtray');
+  if(/^u[nt]chef/.test(id)){
+   const hall=Venues.rooms.find(v=>v.servingHall&&!!v.north===(id[1]==='n'));
+   const [type,...menu]=CollegeDining.menu[Number(id.slice(6))];
+   if(Mealtime.busy)say(Mealtime.status==='empty'?'绿色回收台在取餐区两头，托盘放上去就行。':'餐桌都在窗边，找个位置慢慢吃吧。',[bye]);
+   else say('今天这边有'+menu.slice(2).join('、')+'。你想尝哪一种？',[['选份餐点',()=>DeckKitchen.order(hall,type,menu)],bye]);
+   return
+  }
   if(id==='bbclubguest')return guided('正在给迎新活动画路线图呢。要找同伴的话，到门外右边那座木楼梯上五楼，The Pulse 里有几张长沙发，常有人在那儿讨论。','bbpulseup','bbsofa','bizwalk');
   if(id==='bbpulse')return guided('这里是 The Pulse，隔着走廊就是本科办公室。我们刚开完会，还空着两个位子，一起坐会儿吧。','bbseat','bboffice','bbclub');
   if(id==='bbtoeast')return guided('你看马路从楼底下穿过去了。上头有座长长的走廊。从车站旁边的门上二楼，走到尽头再右转，就能去图书馆。','bbdoor','bbalift','bb2');

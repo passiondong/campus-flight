@@ -150,10 +150,19 @@ function specialBuildings(b,site){
    const j=westProfiles.findIndex(row=>row[0]===b.id);
    collegeWest(site(westProfiles[j][1]),j);return true
   }
-  case 124230878:collegeHill(site(-.432),0);return true;
-  case 124542228:collegeHill(site(-.415),1);return true;
-  case 124543527:collegeHill(site(.18),2);return true;
-  case 124543999:collegeHill(site(.394),3);return true;
+  case 124236990:return CollegeDining.build(site(CollegeSouth.A));
+  case 124230875:return CollegeHalls.build(site(-.88-PI/2));
+  case 124549211:return AcaciaWing.build(site(-.254),true);
+  case 124543531:return AcaciaWing.build(site(-.703),false);
+  case 124543532:return CollegeHalls.build(site(-.144),true);
+  case 124411297:return TembusuWest.build(site(.003));
+  case 124230878:return CollegeTower.build(site(CollegeSouth.A),false);
+  case 124542228:return CollegeTower.build(site(-.415),true);
+  case 124543527:return NorthFacade.build(site(.18),false);
+  case 124543999:return NorthFacade.build(site(.394),true);
+  case 124543528:return NorthSport.build(site(-.11),false);
+  case 124543998:return NorthSport.build(site(.4-PI/2),true);
+  case 124543529:return NorthDining.build(site(.187));
   case -7765113:utrWing(site(-.346),true);return true;
   case -7765114:utrWing(site(-.234),false);return true;
   case 124550688:TownGreen.auditorium(site(-.147));return true;

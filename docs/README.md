@@ -20,6 +20,25 @@
 
 游戏中再打开搜索，留空搜索框即可按片区选择。门牌、活动、店内陈设和楼层安排为游戏设计，不能用于实地找路。要和旧版画面对比，打开[同机位对照](walkthrough.html#nus-engsign)。想对照人物的正面、侧转和服装，打开[角色近景](portraits.html#fei)。
 
+## 大学城的四所书院
+
+[北片区](kent.html#pinewalk)和[南片区](kent.html#hallwalk)各有四条往返路线。点击左列出发，跟随青色箭头前进。想在路上探索，随时可以离开路线。靠近座位、游戏桌或电梯时按 **X**，也可以点屏幕上的动作按钮。
+
+| 从哪里出发 | 沿途看点 | 反方向 |
+| --- | --- | --- |
+| [从 CAPT 去 RC4 迎新会](CampusFlight.html?walk=pinewalk&avatar=1#nus) | 沿北餐厅中间的过道前进，走过天窗下的长桌，在蓝白墙的球馆里认识新同学。 | [返程](CampusFlight.html?walk=pineback&avatar=1#nus) |
+| [RC4 门厅到台球桌](CampusFlight.html?walk=orchidwalk&avatar=1#nus) | 沿指引下到游戏室，找海浪壁画旁的蓝呢桌。 | [返程](CampusFlight.html?walk=orchidback&avatar=1#nus) |
+| [从 RC4 去北餐厅](CampusFlight.html?walk=chefwalk&avatar=1#nus) | 在北餐厅选一份饭，找张空桌坐下吃完，再去还盘。 | [返程](CampusFlight.html?walk=chefback&avatar=1#nus) |
+| [从 The Flying Seed 到烘焙间](CampusFlight.html?walk=seedwalk&avatar=1#nus) | 经过信箱和楼梯。从 B1 活动室也能去乐队室和游戏室。 | [返程](CampusFlight.html?walk=seedback&avatar=1#nus) |
+| [从 Tembusu 到 Acacia](CampusFlight.html?walk=hallwalk&avatar=1#nus) | 从书院门厅走进南餐厅，在另一端上楼，看工作坊里的沙盘。 | [返程](CampusFlight.html?walk=hallback&avatar=1#nus) |
+| [从放映室到露天舞台](CampusFlight.html?walk=stagewalk&avatar=1#nus) | 走下台阶，到木台中央的落地话筒前，转过身看向观众席。 | [返程](CampusFlight.html?walk=stageback&avatar=1#nus) |
+| [Acacia 庭院到多媒体室](CampusFlight.html?walk=grovewalk&avatar=1#nus) | 经过弧形阶梯和树池，进入教学翼，找到电脑座位。 | [返程](CampusFlight.html?walk=groveback&avatar=1#nus) |
+| [Tembusu 论坛入口到前排](CampusFlight.html?walk=forumwalk&avatar=1#nus) | 沿着中间的过道走过蓝椅，找个靠近讲台的位置。 | [返程](CampusFlight.html?walk=forumback&avatar=1#nus) |
+
+- **台球**　[RC4 游戏室](CampusFlight.html?walk=rc4pool&avatar=1#nus) 和 [CAPT 游戏室](CampusFlight.html?walk=cappool&avatar=1#nus) 都能玩六球练习。点桌面选择方向，左右键微调，滑动调力度，按空格或点「击球」。
+- **桌上足球**　在 [Tembusu 放映室](CampusFlight.html?walk=tcgame&avatar=1#nus)、[CAPT](CampusFlight.html?walk=capkick&avatar=1#nus) 或 [RC4](CampusFlight.html?walk=rc4kicker&avatar=1#nus) 找一张球桌。你控制黄队，拖动或用方向键移动，按空格或点「射门」。先到三分的一方获胜。
+- **慢慢逛**　在 [CAPT 红伞](CampusFlight.html?walk=captparasol&avatar=1#nus) 下坐一会儿，或去 [RC4 高层公共客厅](CampusFlight.html?walk=rc4view&avatar=1#nus) 看窗外。想找个安静角落，可以去 [Oasis](CampusFlight.html?walk=rc4bean&avatar=1#nus) 的懒人沙发，或到 [Tembusu 阅览室](CampusFlight.html?walk=tcnote&avatar=1#nus) 读篇校园小记。
+
 ## 理学院和医学院的三条路线
 
 这些入口自带青色箭头、转弯提示和剩余距离。沿途可以自由停留。靠近座位、升降梯、档口或讲台时按 **X**，手机上点屏幕中的动作按钮。下列距离按游戏内路线估算，不能用于现实导航。

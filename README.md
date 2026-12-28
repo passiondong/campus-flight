@@ -12,12 +12,16 @@
 
 ## 肯特岗的一天
 
-[打开 NUS 漫游地图](https://passiondong.github.io/campus-flight/kent.html) · [看 42 组 NUS 前后对照](https://passiondong.github.io/campus-flight/walkthrough.html#nus-engsign) · [对照四位角色的脸部](https://passiondong.github.io/campus-flight/portraits.html#fei)
+[打开 NUS 漫游地图](https://passiondong.github.io/campus-flight/kent.html) · [看 56 组 NUS 前后对照](https://passiondong.github.io/campus-flight/walkthrough.html#nus-rc4fair) · [对照四位角色的脸部](https://passiondong.github.io/campus-flight/portraits.html#fei)
 
 从 [Engineering 4 前的雨树](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=engsign&avatar=1#nus) 出发，穿过庭院，乘电梯上七楼。顺着走廊找到 E4-07-06，进门坐在窗边，按 **C** 从座位上看出去。想看午后校园，也可以从下方任选一站。
 
 | 去哪里 | 到了做什么 |
 | --- | --- |
+| [从 CAPT 到 RC4](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=pinewalk&avatar=1#nus) | 穿过有大天窗的北餐厅，走进蓝白球馆，在五面旗前找迎新摊位。 |
+| [RC4 台球桌](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=rc4pool&avatar=1#nus) | 在海浪壁画前练习击球。点球桌瞄准，调好力度后按空格。 |
+| [从 Tembusu 到 Acacia](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=hallwalk&avatar=1#nus) | 从一楼门厅走过南餐厅，去工作坊看桌上的书院模型。 |
+| [Tembusu 露天舞台](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=stagewalk&avatar=1#nus) | 从放映室出发，下台阶，从木平台看向露天看台。 |
 | [从车站到 LT27](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=lectwalk&avatar=1#nus) | 穿过理学院长廊，走到讲台，或在灰绿色的弧形座席入座。 |
 | [从 The Frontier 到图书馆](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=shelfwalk&avatar=1#nus) | 在食堂下楼，经过三座讲堂，走进有白色旋梯的中庭。 |
 | [S16](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=s16door&avatar=1#nus) | 在玻璃门旁乘电梯，三楼有讲堂，五楼有明亮的教室，九楼有接待台和会议室。 |
@@ -30,11 +34,11 @@
 
 ![COM1 通往地下自习区的楼梯](docs/gallery/kent/cblook.webp)
 
-地图有 10 个片区、58 个主题和 546 个可选位置。按 **/** 可以搜楼名、教室或活动，复制链接能邀请朋友从同一位置出发。公开实景图用于校准外观和空间关系。游戏内的高差、门牌、办公室与通行安排有估算，不能当作现实导航。
+地图有 12 个片区、82 个主题和 692 个可选位置。按 **/** 可以搜楼名、教室或活动，复制链接能邀请朋友从同一位置出发。公开实景图用于校准外观和空间关系。游戏内的高差、门牌、办公室与通行安排有估算，不能当作现实导航。
 
 ## 从照片到校园
 
-[拖动对比四校 78 组场景](https://passiondong.github.io/campus-flight/walkthrough.html#nus-e4court)　·　[第一辑 20 处场景](https://passiondong.github.io/campus-flight/district.html)　·　[对照公开资料](docs/SOURCES.md)
+[拖动对比四校 92 组场景](https://passiondong.github.io/campus-flight/walkthrough.html#nus-e4court)　·　[第一辑 20 处场景](https://passiondong.github.io/campus-flight/district.html)　·　[对照公开资料](docs/SOURCES.md)
 
 - [东大九曲桥](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=riverbend&avatar=on#seu)　走到栏杆边，按 **X** 在桥上坐一会儿。**C** 切换到座位上的视角。
 - [西电钟塔](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=tower#xdu)　从看台往上走，过玻璃雨棚，再绕到教学楼连廊。

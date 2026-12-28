@@ -125,10 +125,11 @@ function step(dt){
 let lastFrame=0,prev=new V(),speed=0,contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{
  event.preventDefault();contextLost=true;
- $('loading').hidden=false;$('loading').textContent='正在恢复 3D 图形，如长时间未恢复可刷新网页。'
+ $('loading').hidden=false;$('loading').textContent='正在恢复 3D 图形，如长时间未恢复可刷新网页。';
+ retireLostContext()
 });
 renderer.domElement.addEventListener('webglcontextrestored',()=>{
- contextLost=false;clearOptics();resize();
+ contextLost=false;resize();
  if(window.ready){renderer.shadowMap.needsUpdate=true;visibility(true);weather();$('loading').hidden=true}
 });
 function frame(now){
