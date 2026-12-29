@@ -182,7 +182,26 @@ const SurfaceStream=(()=>{
   bank.set(m,s);tasks.push(o);pending.push(s);
   return temporary(m)
  }
+ // In a 352 or 480 px reversing display, decals beyond the parking
+ // area flatten to a narrow strip. Keep their base surface. Never load
+ // a new stadium atlas or tiny prop solely for that strip of the mirror.
+ const area=new T.Box3();
+ function rearDetail(cam,o,g,m){
+  const ball=g.boundingSphere;
+  if(!ball||o.isSkinnedMesh||o.isInstancedMesh||!o.isMesh&&!o.isLine)return true;
+  const r=ball.radius*o.matrixWorld.getMaxScaleOnAxis();
+  const d=center.copy(ball.center).applyMatrix4(o.matrixWorld).distanceTo(cam.position)-r;
+  if(d<96)return true;
+  if(o.isLine||r<d*.012)return false;
+  if(!m.map||m.transparent||(m.alphaTest&&!m.polygonOffset)||m===groundMaterial||m===roofMat||m.userData.surface)return true;
+  if(!g.boundingBox&&g.attributes.position?.count<12000)g.computeBoundingBox();
+  if(!g.boundingBox)return true;
+  area.copy(g.boundingBox).applyMatrix4(o.matrixWorld);
+  return area.max.y-area.min.y>Math.min(5,Math.max(2,r*.06))
+ }
  function submit(cam,sc,g,m,o,part){
+  if(mirror&&m.userData.parkingGuide)return direct.call(renderer,cam,sc,g,m,o,part);
+  if(mirror&&sc===scene&&FramePace.adaptive&&!rearDetail(cam,o,g,m))return;
   if(sc===scene&&o.isMesh&&m===o.material&&(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshBasicMaterial||m.isShaderMaterial&&m.uniforms.skyMap)&&
      !m.userData.streetHalf&&!m.transmission&&!o.morphTargetInfluences&&!o.isBatchedMesh)m=choose(o,m);
   return direct.call(renderer,cam,sc,g,m,o,part)

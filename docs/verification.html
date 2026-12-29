@@ -12,7 +12,94 @@ main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 </style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>四校模型验证记录</h1>
-<h2>2026 年 12 月 29 日 · 帧率与四校街景</h2>
+<h2>2026 年 12 月 29 日 · 转向人群和倒车时的帧率</h2>
+<p><a href="CampusFlight.html?drive=sl63&amp;q=0&amp;meter=1#seu">显示帧率，从东大出发</a> · <a href="streets.html">七处街景对照</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/BUILD.md">复测命令</a></p>
+<p>为了检查行人初次进入视野时的停顿，游戏一载入就开始跑动和转身。以下在同一台 Windows 电脑上比较当天首版 <code>d19746d</code> 与这次更新。使用 Intel UHD Graphics 770、Chrome 无头模式、1320 × 763 窗口、像素密度 1、流畅档和本地单文件版。</p>
+<table>
+<thead>
+<tr>
+<th>地点</th>
+<th style="text-align: right;">平均 FPS（首版 → 本次）</th>
+<th style="text-align: right;">超过 100 毫秒的帧数</th>
+<th style="text-align: right;">最长一帧（毫秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="CampusFlight.html?walk=ridgebus&amp;avatar=0&amp;q=0&amp;meter=1#nus">新国大 · 图书馆站</a></td>
+<td style="text-align: right;">40.55 → 42.46</td>
+<td style="text-align: right;">4 → 0</td>
+<td style="text-align: right;">160.8 → 82.8</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=hivecourt&amp;avatar=1&amp;q=0&amp;meter=1#ntu">南洋理工 · 蜂巢</a></td>
+<td style="text-align: right;">37.96 → 38.38</td>
+<td style="text-align: right;">3 → 0</td>
+<td style="text-align: right;">127.7 → 62.6</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=juyuan&amp;avatar=1&amp;q=0&amp;meter=1#seu">东大 · 橘园</a></td>
+<td style="text-align: right;">46.87 → 43.98</td>
+<td style="text-align: right;">2 → 0</td>
+<td style="text-align: right;">110.6 → 77.0</td>
+</tr>
+</tbody>
+</table>
+<p>两版各测一次，每段约 12.6 秒。游戏就绪后等两个动画帧回调再计时，按时间模拟跑步、左转、前进、后退和右转，同时记录材质首次绘制等诊断信息。两版在这三段的移动距离都约为 23 米、15 米和 23 米。橘园这次的平均帧率稍低，最长的停顿缩短。六次启动时都曾遇到浏览器图形上下文初始化失败，恢复后采样期间没有 WebGL 错误。本次三段从载入到开始测试约需 21 至 27 秒。设备负载和首次编译会影响结果，其他场景仍可能出现长帧。</p>
+<p><strong>人物</strong>　体型不同的角色共用相同着色程序，衣领按各自参数调整。进入街道时先试画常见服装，减少转向人群时的等待。在另一台 Windows 电脑上将新旧衣领算法应用于相同姿势，12 个角色各测 17 组衣着与姿势，每组切换算法来回比对两次，共 408 次。39,527,040 个像素逐一比对一致。</p>
+<p><strong>倒车</strong>　修正路面盖住辅助线的问题。倒车视窗按可见范围分配几何索引。东大东门首次挂入倒挡时，参与绘制的索引数组从 25.83 MB 减少到 6.93 MB。这个数只计后视画面的活动索引，和网页下载量无关。自适应画质会省去后视小窗 96 米以外的部分细小物件和贴花。四校各取 15 个角度，在 352 × 198 小窗上开关这项简化，60 组画面中每组最多改变 59 个像素。另用四种车型检查直行和左右转向的辅助线。</p>
+<p><strong>等时驾车复测</strong>　在东大东门分四次启动单文件游戏，依次跑首版、本次、本次、首版，每次行驶约 142 米。使用同一组定时按键，每次约 15.8 秒，包含加速、转向、刹车和倒车。将各版的总帧数除以各自的总时长，平均帧率从 44.47 变为 44.44 FPS，最长一帧从 117.8 变为 76.3 毫秒，超过 100 毫秒的帧从 3 次变为 0 次。</p>
+<p><strong>其他设备</strong>　在另一台 Windows 电脑的 RTX 3080 上，图书馆站有一次 163 毫秒的停顿。同一台电脑在 Edge 的双倍像素密度窗口（1440 × 900，自动档）跑五段短路线，平均帧率在 41.7 至 59.4 FPS 之间。Windows 版 WebKit 在 1280 × 790 的双倍像素密度窗口使用流畅档，东大驾车和新国大步行分别为 8.8、8.2 FPS，能运行但明显卡顿。这是不同的图形环境，尚无 MacBook Air 实测数据。</p>
+<p><strong>与优化前比较</strong>　沿用下节的五段短路线和测量方法，把调整前的同一组记录与本次复测并列。优化前由游戏选档，本次使用流畅档，会自动调节渲染分辨率和远景细节。短时间内的均值会受负载影响，不能用它预测其他电脑的性能。初次进入新国大工学院时，旧版仅录得 27 帧。</p>
+<table>
+<thead>
+<tr>
+<th>短路线</th>
+<th style="text-align: right;">优化前 FPS</th>
+<th style="text-align: right;">本次 FPS</th>
+<th style="text-align: right;">超过 100 毫秒的帧数</th>
+<th style="text-align: right;">本次载入（秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>东大东门驾车</td>
+<td style="text-align: right;">27.17</td>
+<td style="text-align: right;">39.03</td>
+<td style="text-align: right;">2 → 0</td>
+<td style="text-align: right;">23.2</td>
+</tr>
+<tr>
+<td>东大橘园步行</td>
+<td style="text-align: right;">25.69</td>
+<td style="text-align: right;">39.27</td>
+<td style="text-align: right;">5 → 0</td>
+<td style="text-align: right;">21.4</td>
+</tr>
+<tr>
+<td>西电钟塔步行</td>
+<td style="text-align: right;">55.45</td>
+<td style="text-align: right;">55.52</td>
+<td style="text-align: right;">2 → 0</td>
+<td style="text-align: right;">14.0</td>
+</tr>
+<tr>
+<td>新国大工学院步行</td>
+<td style="text-align: right;">4.36</td>
+<td style="text-align: right;">28.53</td>
+<td style="text-align: right;">13 → 0</td>
+<td style="text-align: right;">33.0</td>
+</tr>
+<tr>
+<td>南洋理工蜂巢步行</td>
+<td style="text-align: right;">18.86</td>
+<td style="text-align: right;">33.65</td>
+<td style="text-align: right;">3 → 0</td>
+<td style="text-align: right;">22.5</td>
+</tr>
+</tbody>
+</table>
+<h2>2026 年 12 月 29 日 · 帧率与四校街景（当天首版 d19746d）</h2>
 <p><a href="CampusFlight.html?drive=sl63&amp;q=0&amp;meter=1#seu">流畅档试驾并显示帧率</a> · <a href="streets.html">七处同机位对照</a> · <a href="street.html">街景与照片资料</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/BUILD.md">复测步骤</a></p>
 <p>这轮测试关注两个问题。行驶和转身时能不能持续出帧，走到人多的地方会不会越玩越慢。表格取同一台 Windows 电脑的两次构建，显卡为 Intel UHD Graphics 770，使用 Chrome 无头模式、图形加速、1320 × 763 窗口和 1 倍像素密度。使用本地单文件游戏，载入时间单列。</p>
 <table>

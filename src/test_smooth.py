@@ -28,32 +28,55 @@ STREET = ('lake', 'houde', 'qiuzhen', 'clb', 'eng', 'nanyang', 'circle')
 
 # Keep measurement independent of the optional on-screen counter. Count rAF
 # callbacks even on slow frames. No trace or driver information leaves this PC.
-RUN = """async ({ms,warm})=>{
+RUN = """async ({ms,warm,turns})=>{
  const tick=()=>new Promise(requestAnimationFrame), now=()=>performance.now();
  const drive=Journey.driving, gl=renderer.getContext();
  const name=gl.getExtension('WEBGL_debug_renderer_info'),dt=[],widths=[];
  const since=now();
  if(warm)key.add('KeyW');
  try{while(now()-since<warm)await tick()}finally{key.clear()}
+ if(turns){await tick();await tick()}
  const p=camera.position.clone(),start=now();
- let prev=start, triangles=0, calls=0, frames=0;
+ let prev=start, triangles=0, calls=0, frames=0, rearFrames=0;
+ // Use time rather than frame numbers so slower computers get the same inputs.
+ function turn(t){
+  key.clear();
+  if(drive){
+   const phase=t%21;
+   if(phase<8.1||phase>14.2)key.add('KeyW');
+   else if(phase<13.8)key.add('KeyS');
+   if(phase>7.9&&phase<8.64)key.add('KeyA');
+   if(phase>13&&phase<14)key.add('KeyD');
+  }else{
+   const phase=t%12;
+   if(phase<1.8||phase>=5.3&&phase<7.1)key.add('KeyW');
+   if(phase>=7.3&&phase<8.86)key.add('KeyS');
+   if(phase<1.1)key.add('ShiftLeft');
+   if(phase>=1.85&&phase<4.18)key.add('ArrowLeft');
+   if(phase>=8.89&&phase<11.22)key.add('ArrowRight');
+  }
+ }
  try{
   key.add('KeyW');
   while(prev-start<ms||frames<5){
-   const f=(prev-start)/ms;
-   if(!drive&&f>.49)key.add('ShiftLeft');
-   if(!drive&&f>.5)key.add('ArrowLeft');
-   if(drive&&f>.81){key.delete('KeyW');key.add('KeyS')}
+   if(turns)turn((prev-start)/1000);
+   else{
+    const f=(prev-start)/ms;
+    if(!drive&&f>.49)key.add('ShiftLeft');
+    if(!drive&&f>.5)key.add('ArrowLeft');
+    if(drive&&f>.81){key.delete('KeyW');key.add('KeyS')}
+   }
    await tick();
    const t=now();
    dt.push(t-prev);prev=t;
    frames++;calls+=renderer.info.render.calls;triangles+=renderer.info.render.triangles;
+   if(drive&&DriverCab.dash?.parking?.on)rearFrames++;
    widths.push(renderer.domElement.width)
   }
  }finally{key.clear()}
  dt.sort((a,b)=>a-b);
  const round=n=>Math.round(n*100)/100;
- return {campus:D.k,drive,quality,choice:FramePace.choice,screen:[innerWidth,innerHeight,devicePixelRatio],
+ return {campus:D.k,drive,turns,rearFrames,quality,choice:FramePace.choice,screen:[innerWidth,innerHeight,devicePixelRatio],
   renderer:name?gl.getParameter(name.UNMASKED_RENDERER_WEBGL):'unavailable',
   initialMs:window.openTime,frames,seconds:round((prev-start)/1000),fps:round(frames*1000/(prev-start)),
   medianMs:round(dt[Math.floor((dt.length-1)*.5)]),p95Ms:round(dt[Math.floor((dt.length-1)*.95)]),
@@ -70,7 +93,10 @@ def main():
     args.add_argument('--size', default='1440x900', help='Browser viewport in CSS pixels')
     args.add_argument('--browser', choices=['chromium','webkit'], default='chromium')
     args.add_argument('--street', action='store_true', help='Default to the seven street comparisons')
-    args.add_argument('--settle', action='store_true',
+    mode = args.add_mutually_exclusive_group()
+    mode.add_argument('--turns', action='store_true',
+                      help='Turn on foot or brake and reverse after loading. Use at least 15 seconds to drive the full route')
+    mode.add_argument('--settle', action='store_true',
                       help='Allow buildings and actors to settle before sampling, as in the published street checks')
     args.add_argument('--source', action='store_true', help='Load src/web instead of the packaged game')
     args.add_argument('routes', nargs='*', help='Route codes from '+', '.join(ROUTES))
@@ -108,9 +134,9 @@ def main():
                     else:
                         page.wait_for_timeout(1000 + opt.seconds*1000)
                         warm = 400
-                else:
+                elif not opt.turns:
                     page.wait_for_timeout(1250)
-                data = page.evaluate(RUN, {'ms':opt.seconds*1000, 'warm':warm})
+                data = page.evaluate(RUN, {'ms':opt.seconds*1000, 'warm':warm, 'turns':opt.turns})
                 assert not errors and data['campus']==campus and data['glError']==0, (errors, data)
                 assert data['screen']==[width,height,opt.scale], data['screen']
                 assert data['drive']==('drive' in options) and math.isfinite(data['fps']) and data['fps']>0

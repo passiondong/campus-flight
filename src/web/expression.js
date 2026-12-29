@@ -120,7 +120,10 @@ const Expressions={
   float lidTravel=pupilShift.y*.395*(1.-blink);
   float liftSide=manner.x*sideSign;
   `+this.vertex[part]);
-  if(athlete&&part==='face')s.vertexShader=s.vertexShader.replace('float collar=smoothstep','float collar=0.*smoothstep');
+  if(part==='face'){
+   s.uniforms.collarFit={value:athlete?0:1};
+   s.vertexShader='uniform float collarFit;\n'+s.vertexShader
+  }
   const extra=part==='eyes'?'uniform vec4 irisTone;varying vec2 eyeView;':part==='face'?'varying vec4 regions;':part==='enamel'?'varying float lowerRow;varying vec3 enamelNormal;':'';
   s.fragmentShader=head+extra+'\n'+s.fragmentShader.replace('#include <opaque_fragment>',this.shade[part]+'\n#include <opaque_fragment>')
  },
@@ -168,7 +171,7 @@ const Expressions={
    shift.y+=anatomy.y*clamp(nearLip*168.,-1.,1.)*.00083*diction.y;
    shift.y+=.00063*diction.z*cheek*(1.+.41*sign(fp.x));
    // Keep the lower edge of the head mesh under both collars.
-   float collar=smoothstep(.049,.093,ax)*smoothstep(.128,.178,-fp.y);
+   float collar=smoothstep(.049,.093,ax)*smoothstep(.128,.178,-fp.y)*collarFit;
    shift.x-=fp.x*.164*collar;shift.y-=collar*.017;
    transformed+=shift*frameOfFace.w;`,
   enamel:`

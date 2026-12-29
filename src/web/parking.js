@@ -56,7 +56,10 @@ class ParkingCamera{
   const m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,depthWrite:false,polygonOffset:true,
    polygonOffsetUnits:-2,polygonOffsetFactor:-2,toneMapped:false,fog:false});
   this.tracks=new T.Mesh(g,m);this.tracks.visible=false;this.tracks.frustumCulled=false;
-  this.tracks.name='倒车 · 轮廓线';this.tracks.renderOrder=7;
+  // The opaque road batches draw at 18 and terrain at 27. Lay the
+  // trajectory on top of paving while keeping real obstacles in front.
+  m.userData.parkingGuide=true;
+  this.tracks.name='倒车 · 轮廓线';this.tracks.renderOrder=47;
   scene.add(this.tracks);
   this.palette=[0xff3f2f,0xffde41,0x65ffc6,0x18252c].map(v=>new T.Color(v));
   cabin.resources.push(target,this.plane.geometry,this.plane.material,g,m)

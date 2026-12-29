@@ -119,7 +119,46 @@ const StreetIndex={
    this.banks.push({groups,source,terrain,tiled,reach,mat,surface,building,trim,count,Storage,cache:[]})
   }
  },
- stream(b){
+ // Offscreen cameras have fixed ranges. A distant driver will never see
+ // the whole map in the reversing monitor. Bound the index buffer by the
+ // busiest area that could enter this view, without clipping any geometry.
+ limit(b,view){
+  if(b.source.userData.rainRange)return 83;
+  if(view===1)return b.building?427:319;
+  if(view===3)return b.building?402:216;
+  return 561
+ },
+ capacity(b,view){
+  if(!view||b.count<18000||b.count>1e9)return b.count;
+  const far=this.limit(b,view),{center,radius}=b.bounds;
+  if(!(radius>far)||!Number.isFinite(radius))return b.count;
+  // Project each bin's reach onto a grid of possible camera positions.
+  // Ignore height and frustum, round outwards and include both end cells.
+  // An integral image gives the maximum overlap, even outside the grid
+  // where positions are clamped to the same edge as the corresponding bin.
+  const side=48,stride=side+1,weights=new Int32Array(stride*stride);
+  const scale=side/(2*radius);
+  const index=x=>Math.min(side-1,Math.max(0,Math.floor(x*scale+side*.5)));
+  for(const group of b.groups)for(const cell of group.bins){
+   const x=cell.x-center.x,z=cell.z-center.z,d=far+cell.radius+7;
+   const left=index(x-d),right=index(x+d)+1;
+   const top=index(z-d)*stride,bottom=(index(z+d)+1)*stride;
+   const n=cell.ii.length;
+   weights[top+left]+=n;weights[top+right]-=n;
+   weights[bottom+left]-=n;weights[bottom+right]+=n
+  }
+  let max=0;
+  for(let z=0;z<side;z++){
+   let sum=0;
+   for(let i=z*stride,end=i+side;i<end;i++){
+    sum+=weights[i];
+    const n=weights[i]=sum+(z?weights[i-stride]:0);
+    if(n>max)max=n
+   }
+  }
+  return Math.min(max||b.count,b.count)
+ },
+ stream(b,view){
   const g=new T.BufferGeometry();
   // Even with frustumCulled=false, Three needs a centre for draw order.
   // Every lens shares the same underlying positions. Union the conservative
@@ -135,7 +174,7 @@ const StreetIndex={
   }
   g.boundingSphere=b.bounds.clone();
   for(const [id,a] of Object.entries(b.source.geometry.attributes))g.setAttribute(id,a);
-  const idx=new T.BufferAttribute(new b.Storage(b.count),1);idx.setUsage(T.DynamicDrawUsage);
+  const idx=new T.BufferAttribute(new b.Storage(this.capacity(b,view)),1);idx.setUsage(T.DynamicDrawUsage);
   g.setIndex(idx);
   const o=new T.Mesh(g,b.mat);o.frustumCulled=false;o.castShadow=false;o.receiveShadow=b.source.receiveShadow;
   o.userData.transient=true;o.visible=false;
@@ -169,7 +208,7 @@ const StreetIndex={
   for(const b of this.banks){
    const skip=view===3&&(b.surface||b.terrain||b.source===waterMesh);
    if(skip){for(const item of b.groups)hide(item.object);continue}
-   const s=b.cache[view]??=this.stream(b);
+   const s=b.cache[view]??=this.stream(b,view);
    let changed=false;
    for(let i=0;i<b.groups.length;i++){
     const o=b.groups[i].object;
@@ -198,7 +237,7 @@ const StreetIndex={
     const highFidelity=lerp([422,712,1016][quality],422,pressure);
     const errorScale=lerp([725,1214,2257][quality],725,pressure);
     const mapLimit=view===3?137:view?263:highFidelity*(1-.086*level);
-    const far=b.source.userData.rainRange?Math.min(view?83:1e5,reach):view===1?(b.building?427:319):view===3?(b.building?402:216):view?561:reach;
+    const far=b.source.userData.rainRange?Math.min(view?this.limit(b,view):1e5,reach):view?this.limit(b,view):reach;
     const array=s.idx.array;
     const reduce=FramePace.adaptive&&quality!==2&&(view||load);
     const focal=Math.max(1,pixels*Math.SQRT2);

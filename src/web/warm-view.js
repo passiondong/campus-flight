@@ -48,6 +48,8 @@ const WarmView={
   }
   const list=new T.Group();
   try{
+   if(key==='seenScreen'&&quality<2&&StreetLife.active&&(walking||Journey.driving))
+    this.warmClothes(items,warm,walkup);
    if(!items.length)return;
    list.children=items;
    renderer.compile(list,cam,scene);
@@ -57,6 +59,30 @@ const WarmView={
   }finally{
    list.children=[];
    for(const a of walkup)ActorArt.release(a)
+  }
+ },
+ // Some drivers wait for the first garment draw even after linking.
+ // Warm each visible style once, along with the two common summer kits.
+ // Pooled actors go back in queueVisible's finally, even if a link fails.
+ warmClothes(items,warm,walkup){
+  if(!Wardrobe.ready||!FramePace.adaptive)return;
+  const styles=new Set(warm.map(o=>o.material?.customProgramCacheKey?.()));
+  for(const o of items){
+   if(!o.isSkinnedMesh||!o.material.userData.garment)continue;
+   const id=o.material.customProgramCacheKey();
+   if(styles.has(id))continue;
+   styles.add(id);warm.push(o)
+  }
+  const known=new Set(items.filter(o=>o.material.userData.training&&
+   !o.material.customProgramCacheKey().includes('.guest.')).map(o=>o.material.name));
+  for(const face of ['lan','kai']){
+   if(known.has('Summer / '+face)||!Wardrobe.models.get(face)?.coast)continue;
+   const person={face,outfit:11,outreach:11};
+   const rig=ActorArt.get('walker',person);
+   walkup.push(rig);Atelier.change(rig,person);
+   for(const {obj}of rig.layers||[])if(obj.visible&&obj.material.userData.training){
+    items.push(obj);warm.push(obj);break
+   }
   }
  },
  // Reversing and driving onto a wet road each open a second view. Compile
@@ -70,14 +96,13 @@ const WarmView={
   };
   for(const o of scene.children)if(o!==world)o.traverse(add);
   add(sky);add(precipitation);add(TyreTraces.marks);add(TyreTraces.dust);
+  const reverse=DriverCab.dash&&Journey.driving?(DriverCab.dash.parking??=new ParkingCamera(DriverCab.dash)):null;
+  if(reverse)group.children.push(reverse.tracks);
   try{
    renderer.setRenderTarget(reflectionTarget);
    renderer.compile(group,cam,scene)
   }finally{group.children=[];renderer.setRenderTarget(target)}
-  if(DriverCab.dash&&Journey.driving){
-   const reverse=DriverCab.dash.parking??=new ParkingCamera(DriverCab.dash);
-   renderer.compile(reverse.plane,reverse.flat)
-  }
+  if(reverse)renderer.compile(reverse.plane,reverse.flat)
  },
  // ANGLE can defer translating a linked shader until the first draw.
  // Use the same colour space, geometry, attributes and lamps as the street.

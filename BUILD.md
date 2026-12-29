@@ -62,6 +62,13 @@ python src/test_smooth.py --street --quality 0 --scale 2 --seconds 6
 
 `--street` 遍历七个第一人称街景。也可以单独测试 `lake`、`qiuzhen`、`houde`、`clb`、`eng`、`nanyang`、`circle`。默认使用 Chromium 系列浏览器，设置 `CAMPUS_CHROME` 可指定浏览器路径。已安装 Playwright 的 WebKit 运行时可加 `--browser webkit` 做兼容性检查。
 
+要复测刚进街道的转身和倒车，使用 `--turns`。游戏就绪后等两次动画帧回调，随后立即采样。步行路线先跑动、左转，接着前进、后退和右转。驾车路线先加速，约 8 秒后转向、刹车和倒车，约 14 秒后再前进。输出的 `rearFrames` 是倒车小窗开启时的帧数，步行为零。需要专门测首次编译时，分开执行每个地点，关闭占用显卡的其他程序。浏览器或驱动已有的缓存也会影响结果。
+
+```sh
+python src/test_smooth.py --size 1320x763 --turns --quality 0 --seconds 12.6 clb ntu juyuan
+python src/test_smooth.py --size 1320x763 --turns --quality 0 --seconds 15.8 seu
+```
+
 以下参数近似复测四校的短路线。启动和加载时间单独记录。加上 `--settle` 后，车辆先加速 0.9 秒，步行先在原地等待约一个测试周期再向前 0.4 秒。采样开始后驾驶会加速再刹车，步行会跑动并向左转。原测试还在同一个进程内记录了其他视角的绘制调用，机器负载和动画时序会影响结果。
 
 ```sh

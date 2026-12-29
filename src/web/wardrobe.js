@@ -171,7 +171,9 @@ const Wardrobe={
   if(m.name.endsWith('-skin')){m.emissiveIntensity=0;m.color.set(instance.fit==='jay'?0x987966:0xffefe8);m.roughness=.646}
   const unlit=m.name==='hands'||m.name.endsWith('-skin');
   if(m.name==='hands'&&!instance.field)DriverHands.prepare(instance);
-  m.customProgramCacheKey=()=> 'campus-fashion-'+(instance.fit==='lan'||instance.fit==='kai'?instance.fit:'')+(instance.field?'action':'walk')+(m.userData.locks?'clumps':cloth?m.name:(part||(unlit?'skin':'misc')));
+  // The collar fit is a uniform. Share the linked program across fits.
+  // GuestCast appends its own key when it changes the shader source.
+  m.customProgramCacheKey=()=> 'campus-fashion-'+(instance.field?'action':'walk')+(m.userData.locks?'clumps':cloth?m.name:(part||(unlit?'skin':'misc')));
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{insideLight:instance.interior,clothing:instance.clothing});
    if(printed)Object.assign(s.uniforms,instance.kit);
