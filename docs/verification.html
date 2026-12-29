@@ -12,6 +12,73 @@ main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 </style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>四校模型验证记录</h1>
+<h2>2026 年 12 月 30 日 · 三校漫步与帧率</h2>
+<p><a href="walks.html">选择 27 个起点</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/references/three-campuses.md">照片来源和画面对照</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/references/three-frame-times.md">各路段详细数据</a></p>
+<p>前面三组测试使用 Windows、Intel UHD Graphics 770 集显、无头 Chrome，窗口 1320 × 763，像素密度 1。流畅档会调整分辨率。各次先在空页初始化 WebGL，再打开本地单文件版。没有 MacBook Air 实测。</p>
+<p>各处独立启动，第一人称。就绪约 1.5 秒后开始前进、跑步、左右转向，采样约 12.3 秒。启动时间不含网络下载。</p>
+<table>
+<thead>
+<tr>
+<th>地点</th>
+<th style="text-align: right;">启动（秒）</th>
+<th style="text-align: right;">平均 FPS</th>
+<th style="text-align: right;">95% 的帧不超过（毫秒）</th>
+<th style="text-align: right;">最长一帧（毫秒）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="CampusFlight.html?walk=xstudent&amp;avatar=0&amp;q=0&amp;meter=1#xdu">西电 · 活动中心</a></td>
+<td style="text-align: right;">8.7</td>
+<td style="text-align: right;">59.27</td>
+<td style="text-align: right;">19.3</td>
+<td style="text-align: right;">64.3</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=xmeals&amp;avatar=0&amp;q=0&amp;meter=1#xdu">西电 · 竹园餐厅</a></td>
+<td style="text-align: right;">9.7</td>
+<td style="text-align: right;">59.85</td>
+<td style="text-align: right;">18.5</td>
+<td style="text-align: right;">53.8</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=yihroad&amp;avatar=0&amp;q=0&amp;meter=1#nus">新国大 · 尤索夫伊沙楼</a></td>
+<td style="text-align: right;">16.8</td>
+<td style="text-align: right;">57.74</td>
+<td style="text-align: right;">21.4</td>
+<td style="text-align: right;">56.7</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=ysthall&amp;avatar=0&amp;q=0&amp;meter=1#nus">新国大 · 杨秀桃音乐厅</a></td>
+<td style="text-align: right;">16.9</td>
+<td style="text-align: right;">59.51</td>
+<td style="text-align: right;">19.0</td>
+<td style="text-align: right;">39.5</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=arccourt&amp;avatar=0&amp;q=0&amp;meter=1#ntu">南洋理工 · The Arc</a></td>
+<td style="text-align: right;">14.6</td>
+<td style="text-align: right;">59.34</td>
+<td style="text-align: right;">19.2</td>
+<td style="text-align: right;">32.6</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=lwnhall&amp;avatar=0&amp;q=0&amp;meter=1#ntu">南洋理工 · 李伟南图书馆</a></td>
+<td style="text-align: right;">15.4</td>
+<td style="text-align: right;">59.76</td>
+<td style="text-align: right;">18.7</td>
+<td style="text-align: right;">34.6</td>
+</tr>
+</tbody>
+</table>
+<p>另外分两组各测 12 个点，同校内切换起点后等 3 秒，每段约 12.5 秒，模拟走跑、后退和转向。</p>
+<ul>
+<li>沿用第三人称，在 12 处相同街景对比。每段平均 FPS 的算术均值从上一版（8329977）的 57.20 变为 57.22。每段第 95 百分位帧间隔的均值从 21.67 毫秒变为 21.00 毫秒。各处有升有降。</li>
+<li>第一人称进入 12 个新地点，每段平均 FPS 在 55.74 到 60.01 之间。最长一帧为 89.1 毫秒，超过 100 毫秒的共 0 帧。</li>
+</ul>
+<p>游戏按门洞和视野筛选绘制内容，新国大雨树的细枝按区域提交。Chromium 中，97 张标牌图集和 186 张地面贴图的后台绘制与主线程结果逐像素一致。</p>
+<p>电脑自动档预先绘制行人材质。用另一台 Windows 电脑（RTX 3080、无头 Edge、1440 × 900、2 倍像素密度）比较本轮两个开发版本。在尤索夫伊沙楼前进并左转，每次 5.5 秒。调整前 3 次最长帧间隔分别为 116、226、54 毫秒，打包版为 73、44、55 毫秒。</p>
+<p>三校 27 个新起点和游戏内切换菜单均已实测。另测了 4 段直行、16 条室内外路线。键盘与模拟触屏各测了 9 处菜单和座位互动。在竹园餐厅、音乐厅、图书馆分别模拟 WebGL 上下文丢失，恢复后场景能继续绘制和切换。首次切换地点仍可能短暂停顿。</p>
 <h2>2026 年 12 月 29 日 · 转向人群和倒车时的帧率</h2>
 <p><a href="CampusFlight.html?drive=sl63&amp;q=0&amp;meter=1#seu">显示帧率，从东大出发</a> · <a href="streets.html">七处街景对照</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/BUILD.md">复测命令</a></p>
 <p>为了检查行人初次进入视野时的停顿，游戏一载入就开始跑动和转身。以下在同一台 Windows 电脑上比较当天首版 <code>d19746d</code> 与这次更新。使用 Intel UHD Graphics 770、Chrome 无头模式、1320 × 763 窗口、像素密度 1、流畅档和本地单文件版。</p>

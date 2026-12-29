@@ -38,12 +38,110 @@ const CampusPrint=(()=>{
  // Many buildings share a paint size, but not a texture. Reuse one CPU
  // drawing board and retain only the occupied rectangle of each atlas.
  let board=null;
+ // Paint independent NUS sheets while the main thread is constructing
+ // the next building. No request or extra file. Jobs retain a local draw
+ // recipe until the worker replies, so a slow or unavailable worker never
+ // leaves a missing sign and a context restore reuses the same pixels.
+ function paintSheets(){
+  let board,shade;
+  const brush=(w,h)=>new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true});
+  self.onmessage=({data:[id,ops,w,h]})=>{
+   try{
+    if(!w){
+     const red=contactLayer(shade??=brush(512,1024),ops);
+     postMessage([id,red],[red.buffer]);return
+    }
+    const c=board??=brush(2048,2048);
+    c.save();replay(c,ops);
+    const raw=c.getImageData(0,0,w,h).data;
+    c.restore();c.beginPath();c.clearRect(0,0,2048,2048);
+    const a=pack(raw),b=previewSize(w,h)?smallRuns(raw,w,h):null;
+    postMessage([id,a,b],b?[a.buffer,b.buffer]:[a.buffer])
+   }catch{
+    board=shade=null;
+    postMessage([id])
+   }
+  }
+ }
+ let worker=null,busy=new Map(),next=0,closed=false,failed=false;
+ function stop(){
+  worker?.terminate();worker=null;busy.clear()
+ }
+ function finish(){
+  closed=true;
+  if(!busy.size)stop()
+ }
+ function start(){
+  if(failed||closed||!window.OffscreenCanvas||!window.Worker)return false;
+  if(!worker){
+   let url;
+   try{
+    const src=[pack,smallRuns,previewSize,replay,contactLayer,contactBrush,paintSheets].join('\n');
+    url=URL.createObjectURL(new Blob([src,'\npaintSheets();'],{type:'text/javascript'}));
+    worker=new Worker(url);
+    worker.onmessage=({data:[id,a,b]})=>{
+     const apply=busy.get(id);busy.delete(id);
+     if(a)apply?.(a,b);
+     if(closed&&!busy.size)stop()
+    };
+    worker.onerror=e=>{e.preventDefault();failed=true;stop()}
+   }catch{failed=true;stop();return false}
+   finally{if(url)URL.revokeObjectURL(url)}
+  }
+  return true
+ }
+ function issue(ops,done,w=0,h=0){
+  if(!start())return false;
+  const id=++next;
+  try{worker.postMessage([id,ops,w,h]);busy.set(id,done);return true}
+  catch{return false}
+ }
+ function previewSize(w,h){return w*h>315000&&!(w%4||h%4)}
+ function replay(ctx,ops){
+  for(const [key,args,value]of ops){
+   if(args)ctx[key](...args);else ctx[key]=value
+  }
+ }
+ // An unseen building does not need a pixel buffer. Record simple
+ // vector artwork in drawing order, including its final text and all
+ // random choices. A read, gradient or unsupported operation immediately
+ // promotes that sheet to a normal context and resumes drawing there.
+ const recipes=new WeakMap();
+ const tools=new Set('fillRect fillText strokeText beginPath save restore translate rotate scale rect clip ellipse arc fill stroke moveTo lineTo bezierCurveTo quadraticCurveTo closePath roundRect strokeRect clearRect'.split(' '));
+ function open(record){
+  if(record.ctx)return record.ctx;
+  const ctx=record.ctx=sheet();
+  replay(ctx,record.ops);
+  record.ops=null;
+  return ctx
+ }
  function borrow(){
+  if(D.k!=='nus')return sheet();
+  const record={ops:[],ctx:null};
+  const pen=new Proxy(record,{
+   get(r,k){
+    if(r.ops&&tools.has(k))return (...args)=>{
+     if(window.Path2D&&args[0] instanceof Path2D)return open(r)[k](...args);
+     if(r.ops)r.ops.push([k,args]);else r.ctx[k](...args)
+    };
+    const c=open(r),v=c[k];
+    return typeof v==='function'?v.bind(c):v
+   },
+   set(r,k,v){
+    if(r.ops)r.ops.push([k,null,v]);else r.ctx[k]=v;
+    return true
+   }
+  });
+  recipes.set(pen,record);return pen
+ }
+ function sheet(){
   const c=board||Object.assign(document.createElement('canvas'),{width:2048,height:2048})
     .getContext('2d',{willReadFrequently:true});
   board=null;c.save();return c
  }
  function release(c){
+  const log=recipes.get(c);
+  if(log){if(!log.ctx)return;c=log.ctx;log.ctx=null}
   c.restore();c.clearRect(0,0,2048,2048);c.beginPath();
   board=c
  }
@@ -51,7 +149,7 @@ const CampusPrint=(()=>{
  // Sample a small copy from the existing CPU readback. The full artwork
  // stays available with its original padding, type and antialiasing.
  const mini=new WeakMap();
- function smallMap(rgba,w,h){
+ function smallRuns(rgba,w,h){
   const a=new Uint32Array(rgba.buffer,rgba.byteOffset,w*h),out=new Uint32Array(w*h/16);
   const pair=0x00ff00ff;
   for(let y=1,k=0;y<h;y+=4){
@@ -63,15 +161,37 @@ const CampusPrint=(()=>{
     out[k++]=(l>>>2&pair)|(m>>>2&pair)<<8
    }
   }
-  return mapFromRuns(w/4,h/4,pack(new Uint8Array(out.buffer)))
+  return pack(new Uint8Array(out.buffer))
  }
  function atlas(ctx,width,height){
+  const record=recipes.get(ctx);
+  if(record?.ops){
+   let full,small;
+   const pair=previewSize(width,height);
+   const get=low=>{
+    if(!full){
+     const c=open(record);
+     try{
+      const raw=c.getImageData(0,0,width,height).data;
+      full=pack(raw);
+      if(pair)small=smallRuns(raw,width,height)
+     }finally{release(c);record.ctx=null}
+    }
+    return low?small:full
+   };
+   if(width*height<786432||!issue(record.ops,(a,b)=>{
+    if(!full){full=a;small=b;record.ops=null}
+   },width,height))get(false);
+   const map=mapFromRuns(width,height,()=>get(false));
+   if(pair)mini.set(map,mapFromRuns(width/4,height/4,()=>get(true)));
+   return map
+  }
   if(D.k==='nus'){
    const rgba=ctx.getImageData(0,0,width,height).data;
    const runs=pack(rgba);
    if(runs.byteLength<rgba.byteLength*.919){
     const map=mapFromRuns(width,height,runs);
-    if(width*height>315000&&!(width%4||height%4))mini.set(map,smallMap(rgba,width,height));
+    if(previewSize(width,height))mini.set(map,mapFromRuns(width/4,height/4,smallRuns(rgba,width,height)));
     return map
    }
   }
@@ -91,9 +211,14 @@ const CampusPrint=(()=>{
  function mapFromRuns(width,height,compressed){
   const map=new T.DataTexture();
   let pixels=null;
-  map.image={width,height,get data(){return pixels??=expand(compressed,width*height)}};
+  map.image={width,height,get data(){
+    if(!pixels&&typeof compressed==='function'){
+     compressed=compressed();map.userData.printSize=compressed.byteLength
+    }
+    return pixels??=expand(compressed,width*height)
+   }};
   map.onUpdate=()=>{pixels=null};
-  map.userData.printSize=compressed.byteLength;
+  map.userData.printSize=compressed.byteLength||1;
   map.colorSpace=T.SRGBColorSpace;map.flipY=true;map.generateMipmaps=true;map.anisotropy=4;
   map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true;
   return map
@@ -160,7 +285,7 @@ const CampusPrint=(()=>{
   // context takes ownership. Keep the compressed originals for reuse.
   if(lost)for(const map of active.keys()){map.dispose();map.needsUpdate=true}
   active.clear();clock=total=0;
-  if(!lost)board=null
+  if(!lost){stop();closed=false;board=null}
  }
- return {make,bind,sweep,reset,atlas,borrow,release,get bytes(){return total}}
+ return {make,bind,sweep,reset,atlas,borrow,release,start,issue,finish,get bytes(){return total}}
 })();

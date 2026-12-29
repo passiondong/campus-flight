@@ -107,8 +107,48 @@ const RoomDepth=(()=>{
    if(h>=limit&&w>=limit)side(a,i,i+8,i,i+4,l)
   }
  }
+ // A view out of a completely enclosed room can only see exterior
+ // geometry through its windows or doors. Test conservative world-space
+ // spheres against the planes from the actual lens to each opening.
+ // Never reject a sphere that also intersects the interior volume.
+ let opening=null,gateRev=0,gateRoom=null;
+ const gatePose=new T.Matrix4();
+ function throughDoor(room,cam){
+  const links=room.exitSight;
+  const p=Venues.local(room.site,cam.position),b=links.bounds;
+  if(p.x<b[0]+.43||p.x>b[1]-.43||p.z<b[2]+.43||p.z>b[3]-1.128||p.y<b[4]+.37||p.y>b[5]-.38)return false;
+  if(links.from&&!links.from(p))return false;
+  if(gateRoom!==room||!current.equals(gatePose)){
+   gateRoom=room;gatePose.copy(current);gateRev++;
+   links.lens=p;
+   links.planes=links.gaps.map(([lo,hi,base,cap,d])=>{
+    const dz=d-p.z,x=lo-p.x,X=hi-p.x,y=base-p.y,Y=cap-p.y;
+    return {d,dz,x,X,y,Y,a:Math.hypot(x,dz),b:Math.hypot(X,dz),c:Math.hypot(y,dz),e:Math.hypot(Y,dz)}
+   })
+  }
+  opening=links;stamp=-gateRev;
+  return true
+ }
+ function blocked(x,y,z,r){
+  const g=opening,s=g.site,b=g.bounds;
+  const a=x-s.x,c=z-s.z,u=a*s.c+c*s.s,v=y-s.base,w=c*s.c-a*s.s;
+  r+=.145;
+  if(u+r>=b[0]&&u-r<=b[1]&&v+r>=b[4]&&v-r<=b[5]&&w+r>=b[2]&&w-r<=b[3])return false;
+  const dx=u-g.lens.x,dy=v-g.lens.y,dz=w-g.lens.z;
+  for(const f of g.planes){
+   if(w+r<f.d||dx*f.dz-f.x*dz< -r*f.a||dx*f.dz-f.X*dz>r*f.b)continue;
+   if(dy*f.dz-f.y*dz< -r*f.c||dy*f.dz-f.Y*dz>r*f.e)continue;
+   return false
+  }
+  return true
+ }
  function begin(cam,view){
-  on=false;stamp=0;
+  on=false;stamp=0;opening=null;
+  const room=Venues.current;
+  if(!view&&room?.exitSight&&cam.isPerspectiveCamera&&!window.CampusAction?.active){
+   current.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+   if(throughDoor(room,cam))return
+  }
   // Outside, rebuilding the software depth map also invalidates every
   // instance and index buffer on each footstep. Keep static street buffers
   // reusable there. The full occlusion pass is valuable inside buildings.
@@ -155,6 +195,7 @@ const RoomDepth=(()=>{
   stamp=frameID;on=maskCount>20
  }
  function hidden(x,y,z,r){
+  if(opening)return blocked(x,y,z,r);
   if(!on)return false;
   const b=frame.elements;
   const d=b[3]*x+b[7]*y+b[11]*z+b[15];
@@ -174,7 +215,7 @@ const RoomDepth=(()=>{
   for(let j=a;j<=c;j++)for(let i=W*j+l,last=j*W+h;i<=last;i++)if(depth[i]<=p)return false;
   return true
  }
- function stop(){on=false;stamp=0}
- function reset(){previous=null;saved.length=panels.length=0;stop()}
- return {begin,hidden,stop,reset,get stamp(){return stamp},get active(){return on},get rev(){return on?frameID:0}}
+ function stop(){on=false;stamp=0;opening=null}
+ function reset(){gateRoom=null;previous=null;saved.length=panels.length=0;stop()}
+ return {begin,hidden,stop,reset,get stamp(){return stamp},get active(){return !!opening||on},get rev(){return opening?stamp:on?frameID:0}}
 })();

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1616">
+<title>三校漫步 · 云游校园</title>
+<meta name="description" content="走进西电竹园餐厅、新国大杨秀桃音乐厅和南洋理工 The Arc。27 处游戏起点，选好视角与天气直接出发。">
+<meta property="og:image" content="https://passiondong.github.io/campus-flight/gallery/three/hall.webp">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#0b1616;--pane:#112221;--t:#f5f9f5;--m:#b2c8c2;--line:#2e4542;--mint:#a0f5d0}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1370px;padding:0 clamp(17px,4.1vw,68px);background:var(--bg);color:var(--t);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffd27c;outline-offset:3px}
+a:hover,summary:hover{color:var(--mint)}
+header,nav,.top,.row,form,.points,.choices{display:flex;align-items:center}
+header,.top,.row{justify-content:space-between}
+header{min-height:72px;border-bottom:1px solid var(--line);gap:18px}
+header>a{font-weight:720;font-size:18px;display:flex;gap:9px;align-items:center}
+header svg{color:var(--mint);width:25px}
+nav{gap:22px}nav,footer,p,.row span,form{color:var(--m)}
+h1,h2,p,h3{margin:0}
+.top{gap:23px;padding:36px 0 26px;flex-wrap:wrap}
+h1{font-size:clamp(32px,3vw,46px);line-height:1.18;letter-spacing:.015em}
+h1 small{font-size:13px;letter-spacing:.025em;color:var(--mint);display:inline-block;vertical-align:middle;margin-left:17px;font-weight:550}
+.top p{margin-top:9px;font-size:14px}
+form{gap:9px;flex-wrap:wrap;font-size:14px}
+select,form label{border:1px solid #3b5651;border-radius:10px;background:#172c2a;font:inherit;color:var(--t);padding:8px 10px;min-height:43px}
+select,summary,form label,input{cursor:pointer}
+form label{display:flex;align-items:center;gap:6px}input{accent-color:var(--mint);width:16px;height:16px;margin:0}
+.choices{display:none}
+main{display:grid;gap:17px;grid-template-columns:repeat(3,minmax(0,1fr))}
+article{border:1px solid var(--line);border-radius:18px;min-width:0;scroll-margin-top:15px;background:var(--pane);padding:17px;--accent:var(--mint)}
+#xdu{--accent:#e7cd9e}#nus{--accent:#ffb9a6}
+h2{font-size:clamp(17px,1.52vw,22px);margin:3px 0 15px;letter-spacing:.015em}
+.row{font-size:12px}.row b{color:var(--accent);letter-spacing:.15em;font-size:13px}
+.lead{display:block;position:relative;isolation:isolate;background:#1f312f;border-radius:12px;overflow:hidden}
+img{display:block;width:100%;height:auto}
+.lead img{aspect-ratio:32/19;object-fit:cover}
+.lead:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#051211ef,transparent 54%)}
+.lead strong{position:absolute;bottom:12px;left:15px;right:15px;font-size:18px;font-weight:630;color:#fff;display:flex;align-items:center;justify-content:space-between;z-index:1}
+.lead strong:after{content:"↗";display:grid;place-items:center;border-radius:50%;background:var(--accent);color:#102121;width:33px;height:33px}
+.lead:hover strong:after{background:#fff}
+article p{font-size:14px;margin:12px 2px 17px}
+.more{display:grid;grid-template-columns:34% 1fr;align-items:center;gap:13px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+.more img{border-radius:8px}
+.more small{display:block;color:var(--m);font-size:13px;margin-top:3px}
+.more b{font-size:15px;font-weight:620}
+h3{font-size:13px;margin:18px 0 8px;color:var(--accent);font-weight:570}
+.points{flex-wrap:wrap;gap:7px}
+.points a,.choices a{background:#1a3330;padding:9px 13px;min-height:40px;font-size:14px;border-radius:9px;display:inline-flex;align-items:center}
+.points a:hover,.choices a:hover{background:#244843}
+footer{margin:26px 0 32px;font-size:14px}footer p{margin-top:10px}
+summary{display:inline-block;color:var(--mint);padding-block:10px}
+summary:before{content:"+ ";font-size:16px}details[open] summary:before{content:"− "}
+details{border-top:1px solid var(--line);margin-top:16px;padding:6px 0}
+details a{display:inline-block;text-decoration:underline;text-decoration-color:#51716a;text-underline-offset:4px;margin-right:16px;padding:5px 0}
+details b{display:inline-block;width:50px;color:var(--t)}
+@media(min-width:951px) and (max-width:1170px){article{padding:14px}.more{grid-template-columns:30% 1fr;gap:10px}.more small{font-size:12px}nav{gap:18px}.top{gap:16px}}
+@media(max-width:950px){
+ main{grid-template-columns:1fr;gap:18px}
+ header{min-height:62px}nav{font-size:14px;gap:16px}
+ .top{padding:23px 0 12px;gap:16px}
+ .choices{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+ .choices a{justify-content:center;flex:1;color:var(--mint)}
+ article{padding:16px 18px 21px}
+ .more img{max-width:225px}
+ .points a{min-height:44px}
+ h2{font-size:21px;margin-bottom:11px}
+}
+@media(min-width:621px) and (max-width:950px){
+ .lead{float:left;width:48%;margin:0 19px 8px 0}
+ article p{margin-top:0}
+ .more{grid-template-columns:37% 1fr;border-bottom:none}
+ .stops{clear:both;border-top:1px solid var(--line);margin-top:19px}
+}
+@media(max-width:620px){
+ header>a{font-size:16px}nav{gap:13px;font-size:13px}header nav a:last-child{display:none}
+ form{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:5px}
+ select,form label{padding:7px 4px;font-size:13px}
+ article{padding:14px 14px 19px}.row{margin-top:1px}
+ footer{font-size:13px}
+}
+@media(max-width:370px){form{grid-template-columns:1fr 1fr}form label{justify-content:center}nav{gap:11px;font-size:12px}.more{gap:9px}}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 9-13 9 13-9-3zm0 4 9-3 9 3-1 2-8-3-8 3z" fill="currentColor"/></svg>云游校园</a>
+<nav aria-label="其他路线"><a href="streets.html">街景对照</a><a href="kent.html">肯特岗地图</a><a href="manual.html">玩法手册</a></nav>
+</header>
+<div class="top">
+ <div><h1>三校漫步<small>27 个起点</small></h1><p id="walkHint" aria-live="polite">选一处出发。靠近座椅或窗口，按 X 或轻点互动提示。</p></div>
+ <form id="settings" aria-label="进入游戏时的设置">
+  <select aria-label="画质" name="q"><option value="0">流畅</option><option value="auto">自动</option><option value="1">均衡</option><option value="2">精细</option></select>
+  <select name="avatar" aria-label="视角"><option value="0">第一人称</option><option value="1">跟随人物</option></select>
+  <select name="season" aria-label="天气"><option value="summer">夏日</option><option value="winter">冬季</option><option value="snow">飘雪</option><option value="rain">阵雨</option></select>
+  <label><input type="checkbox" name="meter" value="1" checked>帧率</label>
+ </form>
+</div>
+<nav aria-label="选择学校" class="choices"><a href="#xdu">西电</a><a href="#nus">NUS</a><a href="#ntu">NTU</a></nav>
+<main>
+ <article id="xdu">
+  <div class="row"><b>XDU</b><span>西安 · 南校区</span></div>
+  <h2>西安电子科技大学</h2>
+  <a class="lead" href="CampusFlight.html?walk=xstudent&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu"><img src="gallery/three/xidian.webp" width="640" height="380" alt=""><strong>活动中心湖畔</strong></a>
+  <p>沿着木栏走，看玻璃连廊和水边的红墙。</p>
+  <a class="more" href="CampusFlight.html?walk=xmeals&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu"><img src="gallery/three/bamboo.webp" width="384" height="228" alt=""><span><b>竹园餐厅一楼 ↗</b><small>看菜单，找张空着的桌子。</small></span></a>
+  <div class="stops">
+   <h3>餐厅和树荫</h3><div class="points"><a href="CampusFlight.html?walk=xzhuyuan&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">树池与入口</a><a href="CampusFlight.html?walk=xcounter&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">风味窗口</a><a href="CampusFlight.html?walk=xhaitang&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">海棠餐厅</a><a href="CampusFlight.html?walk=xdingxiang&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">丁香餐厅</a></div>
+   <h3>去上课</h3><div class="points"><a href="CampusFlight.html?walk=xxinyuan&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">信远楼玻璃梯</a><a href="CampusFlight.html?walk=xportico&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">信远楼门廊</a><a href="CampusFlight.html?walk=xlecture&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">B 楼架空层</a><a href="CampusFlight.html?walk=xclass&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">A 楼入口</a></div>
+  </div>
+ </article>
+ <article id="nus">
+  <div class="row"><b>NUS</b><span>新加坡 · 肯特岗</span></div>
+  <h2>新加坡国立大学</h2>
+  <a class="lead" href="CampusFlight.html?walk=ysthall&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus"><img src="gallery/three/hall.webp" width="640" height="380" alt=""><strong>杨秀桃音乐厅</strong></a>
+  <p>从池座走到舞台，沿左侧楼梯上楼。</p>
+  <a class="more" href="CampusFlight.html?walk=yihstairs&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus"><img src="gallery/three/commons.webp" width="384" height="228" alt=""><span><b>尤索夫伊沙楼 ↗</b><small>走上宽台阶，在天窗和吊扇下歇脚。</small></span></a>
+  <div class="stops">
+   <h3>音乐学院</h3><div class="points"><a href="CampusFlight.html?walk=ystcourt&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">馆前广场</a><a href="CampusFlight.html?walk=ystglass&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">玻璃前厅</a><a href="CampusFlight.html?walk=yststairs&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">楼座入口</a><a href="CampusFlight.html?walk=ystcircle&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">楼座</a><a href="CampusFlight.html?walk=ystpiano&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">三角钢琴</a></div>
+   <h3>学生中心</h3><div class="points"><a href="CampusFlight.html?walk=yihroad&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">街角连廊</a></div>
+  </div>
+ </article>
+ <article id="ntu">
+  <div class="row"><b>NTU</b><span>新加坡 · 云南园校区</span></div>
+  <h2>南洋理工大学</h2>
+  <a class="lead" href="CampusFlight.html?walk=arccourt&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu"><img src="gallery/three/arc.webp" width="640" height="380" alt=""><strong>The Arc 中庭</strong></a>
+  <p>从树下沿旋梯上楼，绕着圆形天井走一圈。</p>
+  <a class="more" href="CampusFlight.html?walk=lwnentry&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu"><img src="gallery/three/library.webp" width="384" height="228" alt=""><span><b>李伟南图书馆 ↗</b><small>进馆上楼，俯瞰阶梯阅读区。</small></span></a>
+  <div class="stops">
+   <h3>北区学习中心</h3><div class="points"><a href="CampusFlight.html?walk=arcgarden&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">垂直花园</a><a href="CampusFlight.html?walk=arcdeck&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">上层回廊</a></div>
+   <h3>北区长廊</h3><div class="points"><a href="CampusFlight.html?walk=ntrade&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">拱顶街市</a><a href="CampusFlight.html?walk=nshops&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">书店街角</a></div>
+   <h3>图书馆</h3><div class="points"><a href="CampusFlight.html?walk=lwnhall&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">借阅大厅</a><a href="CampusFlight.html?walk=lwnread&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">阶梯阅读区</a><a href="CampusFlight.html?walk=lwnlevel&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">环廊</a></div>
+  </div>
+ </article>
+</main>
+<footer>
+ <p>图中均为游戏画面。建筑参照公开照片建模，室内布局、陈设与通行路线有推算。菜单为游戏示例。</p>
+ <p><a href="https://github.com/passiondong/campus-flight/blob/main/references/three-campuses.md" target="_blank" rel="noreferrer">对比更新前后的游戏画面 ↗</a>　·　<a href="verification.html">查看流畅度实测</a></p>
+ <p>步行时点放大镜或按 /，选择「三校漫步」就能在同校换地点。想和朋友从同一处出发，可以右键或长按地点复制链接。每条链接都带有上方的设置。</p>
+ <details><summary>查看照片与建筑资料</summary>
+ <div><b>XDU</b><a href="https://zsb.xidian.edu.cn/dcxd2/czxd.htm" rel="noreferrer" target="_blank">西电招生办 · 三座餐厅</a><a href="https://hqbzb.xidian.edu.cn/info/1033/3745.htm" rel="noreferrer" target="_blank">西电后勤 · 竹园一层</a><a href="https://www.xidian.edu.cn/xxgk/xydy/xyfj/4.htm" rel="noreferrer" target="_blank">校园风景</a></div>
+ <div><b>NUS</b><a href="https://www.ystmusic.nus.edu.sg/facilities-yst-concert-hall/" rel="noreferrer" target="_blank">音乐厅</a><a href="https://morrow.sg/yong-siew-toh-conservatory-of-music/" rel="noreferrer" target="_blank">音乐学院立面</a><a href="https://news.nus.edu.sg/yusof-ishak-house-reopens-as-the-epicentre-of-student-life-at-nus/" rel="noreferrer" target="_blank">尤索夫伊沙楼</a></div>
+ <div><b>NTU</b><a href="https://kirk.studio/projects/the-arc-ntu" rel="noreferrer" target="_blank">The Arc</a><a href="https://www.me.com.sg/project/NTU-north-spine" rel="noreferrer" target="_blank">北区长廊</a><a href="https://www.ntu.edu.sg/hey/search-stories/detail/6-study-nooks-you%27ll-love-%28freshmen--take-note%29" rel="noreferrer" target="_blank">图书馆自习区</a><a href="https://commons.wikimedia.org/wiki/File:Lee_Wee_Nam_Library_entrance_-_20260807_-_RSKY.jpg" rel="noreferrer" target="_blank">图书馆入口</a></div>
+ </details>
+</footer>
+<script>
+const form=document.getElementById('settings'),hint=document.getElementById('walkHint'),initial=hint.textContent;
+function refresh(){
+ const chosen=new FormData(form);
+ const season=chosen.get('season');
+ hint.textContent=season==='winter'?'西电会下雪，新加坡两校进入雨季。选「飘雪」可在三校看雪。':
+  season==='snow'?'三个校区都将飘雪。新加坡的雪景为游戏特效。':initial;
+ if(!chosen.has('meter'))chosen.set('meter','0');
+ for(const link of document.querySelectorAll('main a')){
+  const url=new URL(link.href);
+  for(const [k,v] of chosen)url.searchParams.set(k,v);
+  link.href=url.href
+ }
+}
+form.addEventListener('change',refresh);window.addEventListener('pageshow',refresh);
+</script>
+</body>
+</html>

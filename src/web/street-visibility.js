@@ -21,7 +21,7 @@ const StreetView=(()=>{
   }
   clipped.delete(p);return false
  }
- function reset(){banks.length=0;RoomDepth.reset()}
+ function reset(){banks.length=0;colleges=undefined;RoomDepth.reset()}
  function source(parent,items,options){
   if(!items.length)return;
   let count=0;for(const t of items)count+=t.near.count;
@@ -85,6 +85,25 @@ const StreetView=(()=>{
    `)
   };
   return bank.facade={geometry:geo,material:mat,receiveShadow:template.receiveShadow}
+ }
+ // Indoor starts can face away from every street tile. Link the
+ // instanced half-box program before the first look through the doors.
+ function warmFacades(list){
+  if(FramePace.adaptive){
+   prepareColleges();
+   if(colleges)list.push(colleges.mesh)
+  }
+  const keys=new Set();
+  for(const bank of banks){
+   if(!bank.form)continue;
+   const o=facade(bank,bank.items[0].near),m=o.material;
+   if(!m.userData.streetHalf)continue;
+   const key=m.customProgramCacheKey();if(keys.has(key))continue;
+   keys.add(key);
+   const sample=new T.InstancedMesh(o.geometry,m,1);
+   sample.setColorAt(0,new T.Color(0xffffff));sample.receiveShadow=o.receiveShadow;
+   list.push(sample)
+  }
  }
  function make(bank,view){
   const first=bank.items[0],root=new T.Group();
@@ -236,6 +255,97 @@ const StreetView=(()=>{
  // from the actual instance matrix, including tilted beams and off-centre
  // character geometry. The proxy itself stays in the room's local frame.
  const rooms=new WeakMap(),temporary=[];
+ function instanceLayer(source,parent,g=source.geometry){
+  const proxy=new T.InstancedMesh(g,source.material,source.count);
+  proxy.frustumCulled=false;proxy.visible=false;proxy.userData.transient=true;
+  if(source.userData.live)proxy.userData.live=true;
+  proxy.name='Visible '+source.name;
+  proxy.receiveShadow=source.receiveShadow;proxy.renderOrder=source.renderOrder;
+  proxy.instanceColor=new T.InstancedBufferAttribute(new Float32Array(source.count*3),3);
+  proxy.instanceMatrix.setUsage(T.DynamicDrawUsage);proxy.instanceColor.setUsage(T.DynamicDrawUsage);
+  parent.add(proxy);
+  return proxy
+ }
+ function copySlot(dst,matrix,color,i){
+  const h=dst.count++,a=dst.instanceMatrix.array,b=dst.instanceColor.array;
+  for(let n=0;n<16;n++)a[16*h+n]=matrix[16*i+n];
+  for(let n=0;n<3;n++)b[3*h+n]=color[3*i+n]
+ }
+ // University Town has many separately enterable rooms. Once their interiors
+ // are hidden, the closed exterior shells share the same material. Transform
+ // once and pack whole visible blocks into one draw. Leave the originals in
+ // place for reflections, photographs and exports.
+ let colleges;
+ function prepareColleges(){
+  if(colleges!==undefined)return;
+  colleges=null;
+  if(D.k!=='nus')return;
+  const rows=[],m=new T.Matrix4();let count=0;
+  for(const r of Venues.rooms){
+   const src=r.outlineLOD;
+   if(!src)continue;
+   src.updateMatrixWorld(true);
+   const bone=src.boundingSphere.clone().applyMatrix4(src.matrixWorld);
+   const transforms=new Float32Array(src.count*16);
+   for(let i=0;i<src.count;i++){
+    src.getMatrixAt(i,m);m.premultiply(src.matrixWorld).toArray(transforms,i*16)
+   }
+   rows.push({r,src,transforms,bone,visible:false});count+=src.count
+  }
+  if(!count)return;
+  const shell=facade({form:true},rows[0].src);
+  const mesh=instanceLayer({...shell,count,renderOrder:0,userData:{},name:'University Town'},world);
+  mesh.count=0;colleges={rows,mesh}
+ }
+ function drawColleges(){
+  prepareColleges();
+  if(!colleges)return;
+  const {mesh,rows}=colleges;
+  let n=0,dirty=false;
+  for(const row of rows){
+   const {r,src,transforms,bone}=row,{x,y,z}=bone.center,d=bone.radius+.3;
+   const keep=!r.root.visible&&inFrustum(x,y,z,d)&&!RoomDepth.hidden(x,y,z,d);
+   if(keep!==row.visible){row.visible=keep;dirty=true}
+   if(!keep)continue;
+   if(dirty){
+    mesh.instanceMatrix.array.set(transforms,n*16);
+    mesh.instanceColor.array.set(src.instanceColor.array,n*3)
+   }
+   n+=src.count
+  }
+  mesh.count=n;mesh.visible=n>0;
+  if(dirty)upload(mesh);
+  temporary.push(mesh)
+ }
+ // The moving fleet uses a few campus-wide batches. Compact a separate
+ // stream for each pass from the actual wheelbase transforms, including
+ // pitch, roll and the extra parked coach. Never mutate simulation slots.
+ const roadLayers=new WeakMap(),bodyBall=new T.Sphere(),bodyMatrix=new T.Matrix4();
+ function sliceTraffic(){
+  for(let group of fleet){
+   for(let k=0;k<3;k++){
+    const o=group.layer[k];
+    if(!o.visible||!o.count||o.parent!==world)continue;
+    if(!roadLayers.has(o)){
+     if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+     const p=instanceLayer(o,world);
+     p.name='Visible traffic / '+k;roadLayers.set(o,p)
+    }
+    const dst=roadLayers.get(o),m=o.instanceMatrix.array,c=o.instanceColor.array;
+    dst.count=0;hide(o);
+    for(let i=0;i<o.count;i++){
+     // Near models and hidden vehicles zero out the old transform.
+     const j=i*16;
+     if(m[j]===0&&m[j+5]===0&&m[j+10]===0&&m[j+2]===0)continue;
+     bodyMatrix.fromArray(m,j);
+     bodyBall.copy(o.geometry.boundingSphere).applyMatrix4(bodyMatrix);
+     const {x,y,z}=bodyBall.center,r=bodyBall.radius+.244;
+     if(inFrustum(x,y,z,r)&&!RoomDepth.hidden(x,y,z,r))copySlot(dst,m,c,i)
+    }
+    upload(dst);temporary.push(dst)
+   }
+  }
+ }
  function interior(r,source){
   if(!source.geometry.boundingSphere)source.geometry.computeBoundingSphere();
   const base=source.geometry.boundingSphere;
@@ -256,19 +366,8 @@ const StreetView=(()=>{
    }
    bin.r=Math.max(bin.r,Math.hypot(x-bin.x,y-bin.y,z-bin.z)+sz);bin.list.push(i)
   }
-  function layer(g){
-   const proxy=new T.InstancedMesh(g,source.material,source.count);
-   proxy.frustumCulled=false;proxy.visible=false;proxy.userData.transient=true;
-   if(source.userData.live)proxy.userData.live=true;
-   proxy.name='Visible '+source.name;
-   proxy.receiveShadow=source.receiveShadow;
-   proxy.instanceColor=new T.InstancedBufferAttribute(new Float32Array(source.count*3),3);
-   proxy.instanceMatrix.setUsage(T.DynamicDrawUsage);proxy.instanceColor.setUsage(T.DynamicDrawUsage);
-   r.root.add(proxy);
-   return proxy
-  }
-  const hi=layer(source.geometry);
-  const lo=seated?layer(ActorDetail.reduce(source.geometry,.042,ActorDetail.distant)):null;
+  const hi=instanceLayer(source,r.root);
+  const lo=seated?instanceLayer(source,r.root,ActorDetail.reduce(source.geometry,.042,ActorDetail.distant)):null;
   return {hi,lo,cloud,blocks:Array.from(bins.values()),count:source.count,version:source.instanceMatrix.version}
  }
  // Tiny batches are cheaper to submit intact, but a dozen different
@@ -303,14 +402,14 @@ const StreetView=(()=>{
   }
   return info.hidden=true
  }
- function sliceRoom(r,at,view,box=null){
-  const items=r.root.children;
+ function sliceRoom(r,at,view,box=null,items=r.root.children){
   const level=view?9:[12,18,27][quality];
   const budget=FramePace.budget;
   const threshold=view?6.9:budget>2?4.35:budget?3.2:0;
   const trim=(threshold/Math.max(430,renderer.domElement.height))**2;
   for(let k=items.length-1;k>=0;k--){
    const src=items[k];
+   if(src.visible&&src.userData.roomBatch){sliceRoom(r,at,view,box,src.children);continue}
    if(!src.visible||!src.isInstancedMesh||!src.instanceColor||src.userData.transient)continue;
    if(src.count<78&&src.name!=='餐厅 · 同学'){
     if(!view&&coveredBatch(r,src))hide(src);
@@ -358,9 +457,7 @@ const StreetView=(()=>{
      const sq=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2;
      if(trim&&sq>22*22&&d*d<sq*trim)continue;
      const dst=lo&&sq>level*level?lo:hi;
-     const h=dst.count++,a=dst.instanceMatrix.array,b=dst.instanceColor.array;
-     for(let n=0;n<16;n++)a[16*h+n]=matrix[16*i+n];
-     for(let n=0;n<3;n++)b[3*h+n]=color[3*i+n]
+     copySlot(dst,matrix,color,i)
     }
    }
    upload(hi);temporary.push(hi);
@@ -380,10 +477,32 @@ const StreetView=(()=>{
   try{renderer.setRenderTarget(shadowTarget);renderer.render(scene,shadowCamera)}
   finally{renderer.setRenderTarget(active)}
  }
- function draw(cam,view){
-  WarmView.queueVisible(cam);SurfaceStream.draw(cam,view)
+ // An enclosed start may face away from the only view of the street.
+ // Collect materials through the real portal, using the normal culling
+ // rules. Queue those links with the first frame, without a second draw.
+ function firstExit(cam,room){
+  const [x,X,y,Y,z]=room.exitSight.gaps[0],out=[];
+  const eye=cam.clone(false);
+  eye.lookAt(room.v((x+X)/2,Math.min(Y-.15,y+1.7),z));
+  render(eye,0,out);
+  frustum.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  return out
  }
- function render(cam,view=0){
+ function draw(cam,view,preview,extra){
+  if(preview){
+   scene.updateMatrixWorld();const seen=new Set();
+   scene.traverseVisible(o=>{
+    if(!o.isMesh||!o.layers.test(cam.layers)||o.isSkinnedMesh)return;
+    const m=o.material;
+    if(!m?.visible||seen.has(m)||!o.geometry?.attributes.position)return;
+    if(o.frustumCulled&&!frustum.intersectsObject(o))return;
+    seen.add(m);preview.push(o)
+   });
+   return
+  }
+  WarmView.queueVisible(cam,extra);SurfaceStream.draw(cam,view)
+ }
+ function render(cam,view=0,preview=null){
   const at=cam.position;
   if(!view&&!Journey.ready){
    draw(cam,view);return
@@ -411,15 +530,17 @@ const StreetView=(()=>{
   }
   try{
    const room=Venues.current;
-   const box=!view&&room?.classrooms&&SeminarKit.sealed(room,at,frustum);
+   const box=!view&&(room?.enclosedView?.(at,frustum)||room?.classrooms&&SeminarKit.sealed(room,at,frustum));
    if(box){
+    const extra=!preview&&!WarmView.seenScreen&&FramePace.adaptive&&room.exitSight&&
+     !renderer.getRenderTarget()&&renderer.extensions.has('KHR_parallel_shader_compile')?firstExit(cam,room):null;
     for(const o of world.children)if(o!==room.root)hide(o);
     for(const p of StreetLife.people){
      if(!p.rig)continue;
      const s=Venues.local(room.site,p);
      if(s.x<box[0]-.45||s.x>box[1]+.45||s.z<box[2]-.45||s.z>box[3]+.45||s.y<box[4]-.73||s.y>box[5]||follow&&atLens(p,at)||!inFrustum(p.x,p.y+.921,p.z,1.922))hide(p.rig.root)
     }
-    sliceRoom(room,at,view,box);draw(cam,view);return
+    sliceRoom(room,at,view,box);draw(cam,view,preview,extra);return
    }
    for(const r of Venues.rooms){
     if(!r.root.visible||r===Venues.current)continue;
@@ -432,13 +553,15 @@ const StreetView=(()=>{
     if(dist>(view?30:[43,65,102][quality]*(1-.093*FramePace.level))||overhead>38)hide(r.root);
     if(dist>(view?22:[32,51,79][quality]))for(const d of r.doors)for(const [,o] of d.parts)hide(o)
    }
+   RoomDepth.begin(cam,view);
    if(view!==3&&D.k==='nus'){
-    for(const r of Venues.rooms)if(r.outlineLOD&&!r.root.visible){
+    if(!view&&quality<2&&FramePace.adaptive&&!CampusLens.active)drawColleges();
+    else for(const r of Venues.rooms)if(r.outlineLOD&&!r.root.visible){
      temporary.push(r.outlineLOD);r.outlineLOD.visible=true
     }
    }
-   RoomDepth.begin(cam,view);
    StreetIndex.draw(cam,view,hide,inFrustum);
+   sliceTraffic();
    for(const r of Venues.rooms)if(r.root.visible&&(r.viewBounds||RoomDepth.active&&r===Venues.engineering||
      quality<2&&r.root.position.x===r.site.x&&r.root.position.z===r.site.z))sliceRoom(r,at,view);
    for(const bank of banks){
@@ -462,7 +585,7 @@ const StreetView=(()=>{
     hide(meadow?.flower);hide(meadow?.grass);hide(meadow?.tips);
     for(const r of Venues.rooms)if(!r.viewBounds&&(r.site.x-at.x)**2+(r.site.z-at.z)**2>104**2)hide(r.root)
    }
-   draw(cam,view)
+   draw(cam,view,preview)
   }finally{
    for(const item of suppressed)item.visible=true;suppressed.length=0;
    for(const o of temporary)o.visible=false;temporary.length=0;
@@ -470,5 +593,5 @@ const StreetView=(()=>{
    for(const bank of banks)if(bank.cache[view])bank.cache[view].root.visible=false
   }
  }
- return {source,render,reset}
+ return {source,render,reset,warmFacades}
 })();

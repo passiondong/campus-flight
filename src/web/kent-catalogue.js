@@ -72,6 +72,7 @@ const KentCatalogue=[
  ]],
  ["design","设计与文化","Design & Culture",[
   ["sderain","SDE4 与设计学院","走上林荫斜坡，看轻薄的屋顶和外露柱网。沿台阶去楼上的露台，或穿过锯齿雨棚。","sderain sde sdestair sdelobby sderound sdejungle sdebutterfly sdeplaza sdegallery sdebaffle sdeterrace sdescreen sdedrop"],
+  ["ysthall","杨秀桃音乐学院","从玻璃前厅进入音乐厅，坐在池座看三角钢琴，或从左侧楼梯上楼，俯瞰舞台。","ysthall ystcourt ystglass ystcircle ystpiano yststairs"],
   ["ucc","大学文化中心","穿过铜色门廊进礼堂，站上舞台回望座席，再从门口去李光前自然历史博物馆。","ucc ucfoyer ucstage ucbirds museum"],
   ["lkdino","李光前馆 · 恐龙展厅","从访客中心进馆，沿玻璃围栏看三具恐龙骨架，再去找螺旋形的菊石和雨林里的大王花。","lkdino lkfoyer lkdesk lkcast lkbloom lkwalk lkback"],
   ["lkwhale","李光前馆 · 抹香鲸","沿蓝色展墙看鲸骨，从头骨、肋骨走到尾椎。经过珊瑚礁展柜，还能找到昆虫图版。","lkwhale lkribs lkreef lkwings lkseawalk lkseaback"],
@@ -79,7 +80,7 @@ const KentCatalogue=[
  ]],
  ["central","校园中心","Campus Life",[
   ["usfront","大学运动中心","沿弧形的红色格片绕到大门，经过木色挑檐下的开放走廊。","usfront usarc usc"],
-  ["university","行政楼与学生中心","站在旗庭看行政楼和李光前翼楼，或去尤索夫伊沙楼的下层入口。","university hall chian yusof yih"]
+  ["university","行政楼与学生中心","在旗庭看行政楼和李光前翼楼，沿街角连廊走近尤索夫伊沙楼，坐上天窗下的阶梯。","university hall chian yusof yih yihstairs yihroad"]
  ]],
  ["medicine","医学院与食堂","Medicine & The Frontier",[
   ["msl","图书馆两侧入口","从 Medical Drive 的斑马线看弧形幕墙，沿中庭穿到 LT29 一侧的雨棚和落客区。","msl mscross msgate msback msrear"],

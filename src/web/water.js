@@ -85,6 +85,8 @@ function waterBodies(){
   uFade:{value:scene.fog.density},mirror:{value:reflectionTarget.texture},uWaterHeight:{value:0},uMix:{value:0},projectReflection:{value:new T.Matrix4()}
  };
  const mat=new T.ShaderMaterial({
+  // Skip unrelated campus fountain loops on the first water draw.
+  defines:{TOWN_RUNNEL:+(D.k==='nus'),NANYANG_JETS:+(D.k==='ntu')},
   uniforms:waterParams,vertexColors:true,side:T.DoubleSide,
   polygonOffset:true,polygonOffsetFactor:-.5,polygonOffsetUnits:-1,
   vertexShader:`
@@ -135,14 +137,17 @@ function waterBodies(){
      vec3 reflected=texture2D(mirror,clamp(adjusted,.001,.999)).rgb;
      env=mix(env,reflected,m*mask);
     }
+    #if NANYANG_JETS
     vec2 court=mat2(.775683,.631123,-.631123,.775683)*(uv-vec2(111.68,519.26));
     vec2 tiles=(court-vec2(.0,37.17))/vec2(1.028,.942),lines=abs(fract(tiles)-.5);
     vec2 width=clamp(fwidth(tiles),vec2(.001),vec2(.68));
     vec2 gaps=(1.-smoothstep(vec2(.002),.007+.53*width,lines))*.021/(.021+width*.53);
     float joint=max(gaps.x,gaps.y);
+    #endif
     float glint=pow(max(.0,dot(d,normalize(uSun))),370.);
     float clarity=clamp(fresnel+.141*m+.18*rainfall+.067,0.,.886);
     vec3 col=mix(water*shade,env,clarity);
+    #if TOWN_RUNNEL
     if(albedo.g>.092&&albedo.g<.098&&albedo.r<.043){
      vec2 p=mat2(.940056,.341017,-.341017,.940056)*(uv-vec2(-212.5,-644.4));
      float k=clamp(floor((p.x-46.398)/4.819+.5),0.,5.);
@@ -155,6 +160,8 @@ function waterBodies(){
      col=mix(slate*shade,env*vec3(.834,.929,1.),.318+.521*fresnel);
      col+=vec3(.129,.179,.157)*wave*(.387+ring*ring)*shade+wave*evening*vec3(.081,.233,.349);
     }
+    #endif
+    #if NANYANG_JETS
     if(granite>.5){
      // A wet black stone plaza. Use the same oval and stations as the
      // spray emitters. Solve the nearest station without an emitter loop.
@@ -197,6 +204,7 @@ function waterBodies(){
      col=mix(dye*shade*wash,tone,clamp(film-crest*.28,.053,.917));
      col+=vec3(.136,.159,.152)*shade*(.213*wave+crest+.712*exp(-5.7*r));
     }
+    #endif
     col+=vec3(1.38,1.27,.92)*glint*(1.-rainfall*.9)*(1.-snowfall*.8)*shade;
     col+=vec3(.04,.054,.046)*smoothstep(.8,.98,b)*shade;
     col+=vec3(.34,.46,.54)*wetRings(worldPos)*shade*exposed(worldPos);

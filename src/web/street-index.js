@@ -8,27 +8,47 @@ const StreetIndex={
  // most half a pixel per triangle beyond its conservative cell depth.
  // Keep all vertices and the full index for close-ups and manual presets.
  fittings(cell,attr){
-  const ix=cell.ii,detail=[[],[],[]],main=[];
+  const ix=cell.ii,detail=[[],[],[],[]],main=[];
   for(let j=0;j<ix.length;j+=3){
    const p=ix[j]*3,q=ix[j+1]*3,r=ix[j+2]*3;
    const a=attr[q]-attr[p],b=attr[q+1]-attr[p+1],c=attr[q+2]-attr[p+2];
    const d=attr[r]-attr[p],e=attr[r+1]-attr[p+1],f=attr[r+2]-attr[p+2];
    const len=Math.max(a*a+b*b+c*c,d*d+e*e+f*f,(a-d)**2+(b-e)**2+(c-f)**2);
    const area=(b*f-c*e)**2+(c*d-a*f)**2+(a*e-b*d)**2;
-   const list=len<=.72**2&&area<.34**4?detail[0]:
-    len<=1.14**2&&area<.75**4?detail[1]:len<=1.78**2&&area<1.24**4?detail[2]:main;
+   // Keep rails and structural spans even when viewed edge-on. The
+   // fourth band catches handles, hinges and tiny trim within large
+   // mixed batches. Both the longest edge and the face area must fit.
+   const list=len<=.543**2&&area<.153**4?detail[0]:
+    len<=1.3**2&&area<.34**4?detail[1]:len<=2.52**2&&area<.75**4?detail[2]:
+    len<=3.82**2&&area<1.24**4?detail[3]:main;
    list.push(ix[j],ix[j+1],ix[j+2])
   }
   if(main.length>ix.length*.95)return;
-  let n=main.length;const cuts=[ix.length,0,0,n];
+  let n=main.length;const cuts=[ix.length,0,0,0,n];
   ix.set(main);
-  for(let j=2;j>=0;j--){
+  for(let j=3;j>=0;j--){
    ix.set(detail[j],n);n+=detail[j].length;cuts[j]=n
   }
   cell.cuts=cuts
  },
+ // Two triangles of a quad can share work in the post-transform
+ // vertex cache. Only reuse exactly matching attributes. Do not weld
+ // seams, crease normals, building indices or the original export mesh.
+ reuse(geometry){
+  const attrs=Object.values(geometry.attributes);
+  if(attrs.some(a=>a.isInterleavedBufferAttribute))return null;
+  return (i,j)=>{
+   for(let k=0;k<attrs.length;k++){
+    const {itemSize:n,array:t}=attrs[k];
+    for(let q=0;q<n;q++)if(t[i*n+q]!==t[j*n+q])return false
+   }
+   return true
+  }
+ },
  setup(){
   this.banks=[];this.active=[];this.plates=[];this.lettering=[];
+  this.waterFx=world.children.filter(o=>o.userData.waterFade);
+  for(const o of this.waterFx)if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
   // The SEU lettering, photographs and route plates each have a distinct
   // texture. Keep the full-size originals for shadows, picking and export.
   // They are single quads parented directly to the world, in metres.
@@ -54,7 +74,7 @@ const StreetIndex={
    if(!mat||objects.some(o=>o.material!==mat))continue;
    let count=0;
    for(const m of objects)count+=m.geometry.index?.count||b.count;
-   if(count<12000&&objects.length<4){
+   if(count<12000&&objects.length<4&&!source.userData.rainRange){
     // Raised characters are individual extrusions. A distant line of text
     // can cost thousands of triangles while each letter is a fraction of a
     // pixel. Check the full bounds, including the baseline and end caps.
@@ -75,7 +95,7 @@ const StreetIndex={
    const building=mat===roofMat||wallMaterials.includes(mat);
    const surface=mat.userData.surface;
    const trim=/clipped hedges|creeper|fern|topiary|rosettes|wildflowers|ground cover|broad leaves|understory|shrub/i.test(source.name);
-   const span=source.userData.rainStand?23:terrain?D.r*.071:trim?32:building?count>220000?43:74:surface?69:84;
+   const span=source.userData.rainStand?RainTree.cell:terrain?D.r*.071:trim?32:building?count>220000?43:74:surface?69:84;
    const groups=[];
    // Group once by spatial bin. Bounds include the full triangles, so long
    // bridges, footpaths and façade strips are never clipped at cell edges.
@@ -88,6 +108,7 @@ const StreetIndex={
     }
     const index=object.geometry.index?.array;
     const len=index?index.length:b.count,map=new Map();
+    const same=building&&!index&&object.userData.staticBatch&&this.reuse(object.geometry);
     for(let i=0;i<len;i+=3){
      const u=index?index[i]:i,v=index?index[i+1]:i+1,w=index?index[i+2]:i+2;
      const a=u*3,f=v*3,c=w*3;
@@ -97,7 +118,8 @@ const StreetIndex={
      if(!bin){
       bin={indices:[],x:1e5,z:1e5,y:1e5,X:-1e5,Y:-1e5,Z:-1e5};map.set(key,bin)
      }
-     bin.indices.push(u,v,w);
+     if(same&&u>=3&&same(u,u-3))bin.indices.push(u-3,same(v,v-2)?v-2:v,w);
+     else bin.indices.push(u,v,w);
      bin.x=Math.min(bin.x,attr[a],attr[f],attr[c]);
      bin.X=Math.max(bin.X,attr[a],attr[f],attr[c]);
      bin.y=Math.min(bin.y,attr[a+1],attr[f+1],attr[c+1]);
@@ -187,6 +209,14 @@ const StreetIndex={
   const load=FramePace.budget,level=FramePace.level,pressure=FramePace.outdoor;
   const above=p.y-height(p.x,p.z),reveal=T.MathUtils.smoothstep(above,44,265);
   if(!this.banks?.length)return;
+  // Mist and thin jets fade to zero by view depth, not radial distance.
+  // Include the complete emitter plus headroom for its animated spray.
+  const eye=cam.matrixWorldInverse.elements;
+  for(const o of this.waterFx){
+   if(!o.visible||o.userData.waterFade<0)continue;
+   const {center:t,radius}=o.geometry.boundingSphere;
+   if(-(eye[2]*t.x+eye[6]*t.y+eye[10]*t.z+eye[14])>o.userData.waterFade+radius+8)hide(o)
+  }
   const pixels=Math.abs(cam.projectionMatrix.elements[5])*(renderer.getRenderTarget()?.height||renderer.domElement.height)*.5;
   if(FramePace.adaptive&&load&&!CampusLens.active){
    for(const text of this.lettering){
@@ -239,7 +269,7 @@ const StreetIndex={
     const mapLimit=view===3?137:view?263:highFidelity*(1-.086*level);
     const far=b.source.userData.rainRange?Math.min(view?this.limit(b,view):1e5,reach):view?this.limit(b,view):reach;
     const array=s.idx.array;
-    const reduce=FramePace.adaptive&&quality!==2&&(view||load);
+    const reduce=FramePace.adaptive&&quality!==2&&!CampusLens.active&&(view||load);
     const focal=Math.max(1,pixels*Math.SQRT2);
     for(let i=0;i<b.groups.length;i++){
      if(!s.keep[i])continue;
@@ -253,7 +283,7 @@ const StreetIndex={
       let list=small?bin.small:ii;
       if(reduce&&bin.cuts){
        const distance=(Math.sqrt(d2)-radius-4)/focal;
-       const cut=distance>1.24?3:distance>.75?2:distance>.34?1:0;
+       const cut=distance>1.24?4:distance>.75?3:distance>.34?2:distance>.153?1:0;
        if(cut)list=ii.subarray(0,bin.cuts[cut])
       }
       if(dirty<0&&(s.bins[k]!==bin||s.sizes[k]!==list.length))dirty=n;

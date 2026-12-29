@@ -28,7 +28,10 @@ function parkFurniture(f){
   groups.eastBeds.forEach(bed);
   seed=before
  }
- if(shrubs.length){
+ // Keep individual foliage at walking distance on the Xidian paths.
+ // Distant shrubs use the shared 20-triangle hull on adaptive settings.
+ if(D.k==='xdu')Understory.row(shrubs,{max:565});
+ else if(shrubs.length){
   const mat=new T.MeshLambertMaterial({vertexColors:true});
   const detail=canopyMesh(23,71);
   treeParts.push({material:detail.mat});
@@ -79,7 +82,7 @@ function ambientGround(c){
  ctx.fillStyle=fade;ctx.fillRect(0,0,96,96);
  for(let [x,z,s] of D.trees){
   if(roadsideClear&&!roadsideClear([x,z],.32+.0022*s))continue;
-  if(SEUEntries.clear(x,z)||Nangong.clear(x,z)||CollegeWings.closeCourt(x,z)||seuReplanted(x,z)||SEUAvenues.setback(x,z)||SEUMetro.clear(x,z)||SEURim.contains(x,z)||SEUWest.path(x,z)||Deyue.open(x,z)||Liangjiang.near(x,z,.571))continue;
+  if(openLanding(x,z)||SEUEntries.clear(x,z)||Nangong.clear(x,z)||CollegeWings.closeCourt(x,z)||seuReplanted(x,z)||SEUAvenues.setback(x,z)||SEUMetro.clear(x,z)||SEURim.contains(x,z)||SEUWest.path(x,z)||Deyue.open(x,z)||Liangjiang.near(x,z,.571))continue;
   if(SEULoop.setback(x,z)||SEULoop.insideIsland(x,z,1.23)||SEULoop.reserve(x,z,1.236)||SEUWays.clearLawn(x,z)||SEUWays.gateZone(x,z)||SEUFields.interior(x,z))continue;
   if(WestHill.clear(x,z)||LifeSciences.clear(x,z)||EngineeringEA.clear(x,z)||TechnoEdge.clear(x,z)||E7Lab.clear(x,z)||hallAxisClear(x,z)||sportsWalkClear(x,z)||cultureClear(x,z)||XidianLibrary.open(x,z)||Changan.onPlaza(x,z)||courtsClear(x,z)||Nantah.clear(x,z)||crescentView(x,z)||classWalk(x,z)||onPlayingArea(x,z)||lakeApron(x,z)||eastClear(x,z)||workshopApron(x,z))continue;
   let a=s*.061;

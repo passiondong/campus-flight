@@ -7,7 +7,7 @@ const WarmView={
  // any one program. Use the real camera, output target and scene lights.
  // Renderer diagnostics remain enabled. Lazy materials keep their normal path.
  seenScreen:false,seenTarget:false,
- queueVisible(cam){
+ queueVisible(cam,extra){
   const key=renderer.getRenderTarget()?'seenTarget':'seenScreen';
   if(this[key])return;
   if(key==='seenTarget'&&quality<2&&!CampusLens.active&&SurfaceStream.ready)return;
@@ -23,6 +23,10 @@ const WarmView={
    if(o.frustumCulled&&!frustum.intersectsObject(o))return;
    seen.add(m);items.push(o)
   });
+  if(extra)for(const o of extra){
+   if(seen.has(o.material))continue;
+   seen.add(o.material);items.push(o);warm.push(o)
+  }
   // A street performance may be just outside the first field of view.
   // Link nearby skin, costume and instrument shaders with the first view
   // instead of waiting for the camera to pan across them.
@@ -46,10 +50,43 @@ const WarmView={
    }
    if(count){const stage=StageKit.preview();if(stage&&!seen.has(stage.material)){items.push(stage);warm.push(stage)}}
   }
-  const list=new T.Group();
+  const list=new T.Group();let sample;
   try{
    if(key==='seenScreen'&&quality<2&&StreetLife.active&&(walking||Journey.driving))
     this.warmClothes(items,warm,walkup);
+   // A water shader can stay linked but untranslated until its first
+   // draw. Keep the full shader on a cold turn by drawing it once into
+   // the startup scissor, even if the first lens is behind a hill.
+   if(key==='seenScreen'&&FramePace.adaptive&&waterMesh&&!seen.has(waterMesh.material)){
+    const surface=new T.Mesh(waterMesh.geometry,waterMesh.material);
+    items.push(surface);warm.push(surface)
+   }
+   if(key==='seenScreen'&&FramePace.adaptive){
+    // A street corner can hide some road materials. Prime the common
+    // terrain and pavement samplers in the same tiny startup pass. A
+    // four-vertex proxy avoids uploading the street geometry twice.
+    if((walking||Journey.driving)&&D.k!=='seu'&&!Venues.current?.exitSight){
+     for(const b of StreetIndex.banks){
+      const m=b.mat;
+      if(!(m===groundMaterial||m.userData.surface)||seen.has(m))continue;
+      if(!sample){
+       sample=new T.PlaneGeometry(1,1);
+       sample.setAttribute('color',new T.BufferAttribute(new Float32Array(12).fill(1),3))
+      }
+      const patch=new T.Mesh(sample,m);
+      patch.receiveShadow=b.source.receiveShadow;
+      seen.add(m);items.push(patch);warm.push(patch)
+     }
+    }
+    const jets=new Set();
+    for(const o of StreetIndex.waterFx||[]){
+     const fade=o.userData.waterFade;
+     if(seen.has(o.material)||fade>0&&jets.has(fade))continue;
+     if(fade>0)jets.add(fade);
+     const sprite=o.isPoints?new T.Points(o.geometry,o.material):new T.Mesh(o.geometry,o.material);
+     items.push(sprite);warm.push(sprite)
+    }
+   }
    if(!items.length)return;
    list.children=items;
    renderer.compile(list,cam,scene);
@@ -57,7 +94,7 @@ const WarmView={
    renderer.getContext().flush();
    if(warm.length&&!contextLost&&key==='seenScreen')this.preroll(cam,warm)
   }finally{
-   list.children=[];
+   list.children=[];sample?.dispose();
    for(const a of walkup)ActorArt.release(a)
   }
  },
@@ -80,9 +117,44 @@ const WarmView={
    const person={face,outfit:11,outreach:11};
    const rig=ActorArt.get('walker',person);
    walkup.push(rig);Atelier.change(rig,person);
+   // The first nearby walker also needs the shared complexion atlas.
+   if(!items.some(o=>o.material.name?.endsWith('-skin'))){
+    rig.root.traverseVisible(o=>{
+     if(o.isMesh&&o.material?.name?.startsWith('People · ')){items.push(o);warm.push(o)}
+    })
+   }
    for(const {obj}of rig.layers||[])if(obj.visible&&obj.material.userData.training){
     items.push(obj);warm.push(obj);break
    }
+  }
+  if(quality!==1||D.k==='seu'||Venues.current?.exitSight)return;
+  // A driver may compile the skinning path on the first actual draw,
+  // even for a fully linked material. Prime a sample of what is just
+  // outside the initial lens, sharing geometry and bones with the actors.
+  let left=11;
+  const choose=o=>{
+   if(!o.isSkinnedMesh||!o.visible||left<1)return;
+   const m=o.material;
+   if(!m.userData.garment&&m.name!=='hands')return;
+   const code=m.customProgramCacheKey();
+   if(styles.has(code))return;
+   styles.add(code);left--;
+   items.push(o);warm.push(o)
+  };
+  for(const o of warm)if(o.isSkinnedMesh)styles.add(o.material.customProgramCacheKey());
+  const d=p=>(p.x-camera.position.x)**2+(p.z-camera.position.z)**2;
+  const near=StreetLife.people.filter(p=>p.rig&&d(p)<45**2).sort((a,b)=>d(a)-d(b));
+  for(const p of near)if(left)p.rig.body.traverse(choose);
+  if(!near.length&&!Venues.current){
+   const rig=ActorArt.get('walker',{face:'ning'});
+   walkup.push(rig);Atelier.change(rig,{outfit:1});
+   rig.body.traverse(choose)
+  }
+  for(const rig of walkup)rig.body.traverse(choose);
+  const skin=warm.find(o=>o.isSkinnedMesh);
+  if(skin&&SurfaceStream.ready){
+   const shared=SurfaceStream.skinSample(skin);
+   items.push(shared);warm.push(shared)
   }
  },
  // Reversing and driving onto a wet road each open a second view. Compile
@@ -95,7 +167,9 @@ const WarmView={
    seen.add(o.material);group.children.push(o)
   };
   for(const o of scene.children)if(o!==world)o.traverse(add);
-  add(sky);add(precipitation);add(TyreTraces.marks);add(TyreTraces.dust);
+  // A newly restored context may have missed the early surface pass.
+  // Link the lake in the parking camera's colour space before reversing.
+  add(waterMesh);add(sky);add(precipitation);add(TyreTraces.marks);add(TyreTraces.dust);
   const reverse=DriverCab.dash&&Journey.driving?(DriverCab.dash.parking??=new ParkingCamera(DriverCab.dash)):null;
   if(reverse)group.children.push(reverse.tracks);
   try{
@@ -108,26 +182,27 @@ const WarmView={
  // Use the same colour space, geometry, attributes and lamps as the street.
  // The following full frame replaces this scissor before presentation.
  preroll(cam,items){
-  const stage=new T.Scene(),culled=items.map(o=>o.frustumCulled);
+  const stage=new T.Scene(),culled=items.map(o=>o.frustumCulled),visible=items.map(o=>o.visible);
   stage.fog=scene.fog;stage.environment=scene.environment;stage.matrixWorldAutoUpdate=false;
   const scissor=renderer.getScissor(new T.Vector4()),test=renderer.getScissorTest();
   const dirty=renderer.shadowMap.needsUpdate;
   try{
    stage.children=[sun,skyLight,roadLamp,...items];
-   for(const o of items)o.frustumCulled=false;
+   for(const o of items){o.frustumCulled=false;o.visible=true}
    renderer.setScissor(0,0,3,3);renderer.setScissorTest(true);
    renderer.shadowMap.needsUpdate=false;renderer.render(stage,cam)
   }finally{
    renderer.setScissor(scissor);renderer.setScissorTest(test);renderer.shadowMap.needsUpdate=dirty;
-   for(let i=0;i<items.length;i++)items[i].frustumCulled=culled[i];
+   for(let i=0;i<items.length;i++){items[i].frustumCulled=culled[i];items[i].visible=visible[i]}
    stage.children=[]
   }
  },
  // While the vehicle and wardrobe assets are decoding, submit the three
  // expensive, shared wall/roof/terrain programs for the active colour spaces.
  surfaces(){
+  CampusPrint.finish();
   SurfaceStream.reset();SurfaceStream.warm(camera);
-  if(contextLost||!renderer.extensions.has('KHR_parallel_shader_compile'))return;
+  if(!SurfaceStream.ready)return;
   const seen=new Set(),g=new T.Group(),normal=renderer.getRenderTarget();
   world.traverse(o=>{
    const m=o.material;
@@ -150,6 +225,12 @@ const WarmView={
      if(letters.has(key)||letters.size>=49)return;
      letters.add(key);common.children.push(o)
     });
+    if(FramePace.adaptive&&D.k!=='seu'){
+     for(const b of StreetIndex.banks)if(b.mat.userData.surface&&!seen.has(b.mat)){
+      seen.add(b.mat);common.children.push(b.source)
+     }
+    }
+    StreetView.warmFacades(common.children);
     renderer.compile(g,camera,scene);
     if(common.children.length)renderer.compile(common,camera,scene);
     common.children=[]
@@ -173,18 +254,18 @@ const WarmView={
   // The last indoor frame can still be linking when a map is replaced.
   // Retire those program queries before disposing the outgoing materials.
   // Only unfinished links wait. This never runs on the per-frame path.
-  if(!contextLost&&renderer.extensions.has('KHR_parallel_shader_compile')){
+  if(!contextLost&&!renderer.getContext().isContextLost()&&renderer.extensions.has('KHR_parallel_shader_compile')){
    const gl=renderer.getContext();
    for(const p of renderer.info.programs){
     if(p.program&&p.isReady&&!p.isReady())gl.getProgramParameter(p.program,gl.LINK_STATUS)
    }
   }
-  this.drop();this.car?.dispose();this.car=null
+  SurfaceStream.drain();this.drop();this.car?.dispose();this.car=null
  },
  launch(){
   const id=++this.ticket;
   if(!renderer.extensions.has('KHR_parallel_shader_compile')||contextLost||!window.ready)return;
-  const ok=()=>id===this.ticket&&window.ready&&!contextLost&&!loading;
+  const ok=()=>id===this.ticket&&window.ready&&!contextLost&&!loading&&!renderer.getContext().isContextLost();
   const queue=fn=>('requestIdleCallback' in window?requestIdleCallback(cb=>{if(ok())fn()},{timeout:184}):
     setTimeout(()=>{if(ok())fn()},48));
   const batch=items=>{

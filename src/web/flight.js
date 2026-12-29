@@ -113,19 +113,23 @@ function step(dt){
  if(!Venues.seat&&!window.Aquatics?.active)pos.y=clamp(pos.y,EngineSection.ground(pos.x,pos.z,pos.y)+(walking?1.78:1.85),1050);
  camera.rotation.set(pitch+(walking?Math.sin(walkPhase)*.003:0),-yaw,tiltBank,'YXZ');camera.updateMatrixWorld();sky.position.copy(pos)
 }
-let lastFrame=0,prev=new V(),speed=0,contextLost=false;
+let lastFrame=0,prev=new V(),speed=0,contextLost=false,surfacesBuilt=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{
  event.preventDefault();contextLost=true;
+ WarmView.clear();
  $('loading').hidden=false;$('loading').textContent='正在恢复 3D 图形，如长时间未恢复可刷新网页。';
  retireLostContext()
 });
 renderer.domElement.addEventListener('webglcontextrestored',()=>{
- contextLost=false;resize();SurfaceStream.reset();SurfaceStream.warm(camera);
+ contextLost=false;resize();
+ // The device may return between the world and the actor setup.
+ if(surfacesBuilt)WarmView.surfaces();
  if(window.ready){renderer.shadowMap.needsUpdate=true;visibility(true);weather();$('loading').hidden=true}
 });
 function frame(now){
  requestAnimationFrame(frame);
- if(loading||contextLost||!window.ready)return;
+ // The loss event can arrive one task after WebGL starts returning null.
+ if(loading||contextLost||!window.ready||renderer.getContext().isContextLost())return;
  SurfaceStream.prime();
  const dt=Math.min(clock.getDelta(),.08);
  QuickTravel.dock.update();
@@ -161,20 +165,23 @@ async function load(k,direct=false){
  }
  window.CampusAction?.stop();
  if(CampusLens.active)CampusLens.leave();
- WarmView.clear();FramePace.reset();resize();
+ surfacesBuilt=false;WarmView.clear();FramePace.reset();resize();
  const resumeAir=RotorFlight.active,resumeJet=QuickTravel.active;QuickTravel.drop();
  CampusAccess.reset();CourtDay.clear();RotorFlight.destroy();
  Journey.resetWorld();
  key.clear();joy.x=joy.y=0;drag=null;zeroStick();
  stopTour();closePanel();if(mapOpen)toggleMap();hideInfo();$('loading').hidden=false;
  school=schools[k];D=maps[k];location.hash=k;
+ // Let the canvas worker start during the map decode, ahead of the
+ // long room construction passes and their high-priority continuations.
+ if(k==='nus')CampusPrint.start();
  $('loading').textContent='正在构建'+school.title+' · '+school.sub+'…';
  let img=new Image();img.src=D.sat;await Promise.all([img.decode(),Grove.prepare()]);
  if(direct)window.StreetLife?.preload();
  Arrival.stage(1);
  if(direct)await Arrival.pause();
  if(world)destroyWorld();await makeWorld(img);indexBuildings();indexSurfaces();setPeople();reset(false);renderer.shadowMap.enabled=quality>0;weather();setupUI();prev.copy(camera.position);
- WarmView.surfaces();Arrival.stage(2);
+ surfacesBuilt=true;WarmView.surfaces();Arrival.stage(2);
  if(direct)await Arrival.pause();
  await Journey.setup(k);CourtDay.setup();SurfaceStream.prepare();
  step(0);visibility(true);

@@ -95,6 +95,7 @@ images={
  "mrb": "@mrb",
  "kgpool": "@kgpool",
  "sderain": "@sderain",
+ "ysthall": "~three/hall",
  "ucc": "@ucc",
  "usfront": "@usfront",
  "university": "@university"

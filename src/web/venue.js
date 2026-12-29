@@ -18,6 +18,7 @@ const Venues={
   this.night.value=lights==='night'?1:0;this.gold.value=lights==='gold'?1:0;
   this.current=null;
   world?.userData?.turnstiles?.(camera.position);
+  world?.userData?.commonsFans?.(camera.position);
   for(const room of this.rooms){
    const p=this.local(room.site,camera.position);
    const inside=room.contains?.(p);
@@ -112,36 +113,72 @@ const Venues={
  }
 };
 
-// Room shaders only sample .r. Preserve every 8-bit shadow sample but
-// discard the 3 unused channels and release the backing canvas. Invert
-// rows here, once, to match the default orientation of CanvasTexture.
-function roomContactTexture(ctx){
- const src=ctx.canvas,w=src.width,h=src.height;
- const rgba=ctx.getImageData(0,0,w,h).data,red=new Uint8Array(w*h);
- let light=255;
+// A NUS room may never enter the view. Keep its floor transforms and
+// contact marks until they actually need pixels. The same drawing routine
+// is used by the immediate canvases and the deferred job.
+function contactBrush(ctx,x,z,w,d,amount,r){
+ for(let j=8;j>=1;j--){
+  const a=j*r/8;
+  ctx.fillStyle='rgba(0,0,0,'+(amount*.166*(1-j/12))+')';
+  ctx.beginPath();ctx.roundRect(x-w/2-a,z-d/2-a,w+2*a,d+2*a,a);ctx.fill()
+ }
+}
+class ContactSheet{
+ ops=[];marks=0;
+ save(){this.ops.push(['save'])}
+ restore(){this.ops.push(['restore'])}
+ rotate(a){this.ops.push(['rotate',a])}
+ translate(x,z){this.ops.push(['translate',x,z])}
+ setTransform(...a){this.ops.push(['setTransform',...a])}
+ stamp(...args){this.ops.push(['stamp',...args]);this.marks++}
+}
+function contactLayer(ctx,ops){
+ const w=512,h=1024;
+ ctx.save();ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+ ctx.translate(256,512);ctx.scale(10,10);
+ for(const [k,...args]of ops){
+  if(k==='stamp')contactBrush(ctx,...args);
+  else ctx[k](...args)
+ }
+ ctx.restore();ctx.beginPath();
+ const rgba=ctx.getImageData(0,0,w,h).data,red=new Uint8Array(w*h);let light=255;
  for(let y=0;y<h;y++){
   const t=(h-y-1)*w;
-  let j=y*w*4;
-  for(let x=0;x<w;x++,j+=4){const v=rgba[j];red[t+x]=v;light&=v}
+  for(let x=0,j=y*w*4;x<w;x++,j+=4){red[t+x]=rgba[j];light&=rgba[j]}
  }
- src.width=1;src.height=1;
- const map=light===255?new T.DataTexture(new Uint8Array([255]),1,1,T.RedFormat):
-  new T.DataTexture(red,w,h,T.RedFormat);
+ return light===255?new Uint8Array([255]):red
+}
+function roomContactTexture(field){
+ const map=field.marks?new T.DataTexture(null,512,1024,T.RedFormat):
+  new T.DataTexture(new Uint8Array([255]),1,1,T.RedFormat);
+ if(field.marks){
+  let data=null;
+  const ready=arr=>{data??=arr;field.ops=null};
+  const read=()=>{
+   if(!data){
+    const ctx=Object.assign(document.createElement('canvas'),{width:512,height:1024}).getContext('2d',{willReadFrequently:true});
+    ready(contactLayer(ctx,field.ops));ctx.canvas.width=1
+   }
+   return data
+  };
+  map.image={get data(){return read()},get width(){return read().length===1?1:512},get height(){return read().length===1?1:1024}};
+  if(!CampusPrint.issue(field.ops,ready))read()
+ }
  map.flipY=false;map.unpackAlignment=1;map.anisotropy=4;
  map.colorSpace=T.NoColorSpace;map.generateMipmaps=true;
  map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true;
  return map
 }
 class RoomKit{
- constructor(s,name,bound=120){
+ constructor(s,name,bound=120,actionsOnly=false){
   this.site={x:s.x,z:s.z,base:s.base,c:s.c,s:s.s,angle:s.angle};
   this.root=new T.Group();this.root.name=name;this.title=name;
   this.root.position.set(s.x,s.base,s.z);this.root.rotation.y=-s.angle;
   this.bound=bound;this.layers=new Map();this.actions=[];this.doors=[];
-  this.maps={terrazzo:{value:null},birch:{value:null},render:{value:null}};
-  const field=()=>D?.k==='nus'?Object.assign(document.createElement('canvas'),{width:512,height:1024}).getContext('2d',{willReadFrequently:true}):canvas(512,1024);
-  this.shades=[field(),field()];
-  for(const ctx of this.shades){ctx.fillStyle='white';ctx.fillRect(0,0,512,1024);ctx.translate(256,512);ctx.scale(10,10)}
+  this.maps=actionsOnly?{}:{terrazzo:{value:null},birch:{value:null},render:{value:null}};
+  const deferred=D?.k==='nus',field=()=>deferred?new ContactSheet():canvas(512,1024);
+  this.shades=actionsOnly?[]:[field(),field()];
+  if(!deferred)for(const ctx of this.shades){ctx.fillStyle='white';ctx.fillRect(0,0,512,1024);ctx.translate(256,512);ctx.scale(10,10)}
   this.uid=710;this.npc=[];this.collision=[];this.doors=[];this.markers=[];
   world.add(this.root);Venues.rooms.push(this)
  }
@@ -169,12 +206,9 @@ class RoomKit{
   this.part(kind,c.x,c.y,c.z,r,d.length(),r,col,rot)
  }
  shade(x,y,z,w,d,amount=.54,r=.38){
-  const ctx=this.shades[y>3?1:0];
-  for(let j=8;j>=1;j--){
-   let a=j*r/8;
-   ctx.fillStyle='rgba(0,0,0,'+(amount*.166*(1-j/12))+')';
-   ctx.beginPath();ctx.roundRect(x-w/2-a,z-d/2-a,w+2*a,d+2*a,a);ctx.fill()
-  }
+  const ctx=this.shades[y>(this.decks?this.decks.y-1.7:3)?1:0];
+  if(ctx instanceof ContactSheet)ctx.stamp(x,z,w,d,amount,r);
+  else contactBrush(ctx,x,z,w,d,amount,r)
  }
  action(x,y,z,r,name,run,penalty=0,extra=0){
   const p=this.v(x,y+1.68,z);
@@ -227,6 +261,28 @@ class RoomKit{
    cuboid(-s*(edge/2-.138),1.12,side*.086,.044,.66,.046,0xffd28d)
   }
  }
+ // Merge the opaque rails per leaf while retaining a single moving
+ // glass panel. Only for unrotated RoomKit door assemblies.
+ compactDoors(){
+  for(let d of this.doors)for(let [,leaf]of d.parts){
+   let p=[],c=[],idx=[];
+   for(let child of [...leaf.children]){
+    if(child.material.transparent)continue;
+    const g=child.geometry,u=g.attributes.position,n=g.attributes.normal,base=p.length/3;
+    const rgb=child.material.color;
+    for(let i=0;i<u.count;i++){
+     p.push(u.getX(i)+child.position.x,u.getY(i)+child.position.y,u.getZ(i)+child.position.z);
+     let t=.79+.16*n.getY(i)+.12*n.getZ(i);
+     c.push(rgb.r*t,rgb.g*t,rgb.b*t)
+    }
+    for(const i of g.index.array)idx.push(base+i);
+    leaf.remove(child);g.dispose();child.material.dispose()
+   }
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(idx);g.computeVertexNormals();
+   leaf.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true})))
+  }
+ }
  sideDoor(x,y,z,w,height,side,title,sub){
   // Reuse the same rail, side panels and collision tolerances for an east/west door.
   const frame=Object.create(this);
@@ -246,13 +302,20 @@ class RoomKit{
   if(key==='glass')return new T.MeshStandardMaterial({transparent:true,opacity:.21,metalness:.32,roughness:.09,depthWrite:false,envMapIntensity:.97});
   const m=new T.MeshStandardMaterial(opt);
   const maps=this.maps,ao=this.ao;
-  m.customProgramCacheKey=()=> 'libraryLight_'+key;
+  const lights=this.decks;
+  m.customProgramCacheKey=()=> 'libraryLight_'+key+(lights?'_raised':'');
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{insideNight:Venues.night,insideGold:Venues.gold,roomSurface:maps[key==='wood'?'birch':key==='floor'?'terrazzo':'render'],shadeLow:{value:ao[0]},shadeHigh:{value:ao[1]}});
    s.vertexShader='varying vec3 roomPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nroomPos=(instanceMatrix*vec4(position,1.)).xyz;');
    s.fragmentShader='varying vec3 roomPos;uniform float insideNight,insideGold;uniform sampler2D roomSurface,shadeLow,shadeHigh;\n'+s.fragmentShader
     .replace('#include <map_fragment>',this.grain(key))
     .replace('#include <opaque_fragment>',this.illuminate(key)+'\n#include <opaque_fragment>');
+   if(lights){
+    s.uniforms.insideDeck={value:lights};
+    s.fragmentShader='uniform vec2 insideDeck;\n'+s.fragmentShader
+     .replace('step(4.52,roomPos.y)','step(insideDeck.y-.18,roomPos.y)')
+     .replace('mix(.18,4.7,highRoom)','mix(insideDeck.x,insideDeck.y,highRoom)')
+   }
    if(key==='floor')ContactLight.project(s,true)
   };
   return m

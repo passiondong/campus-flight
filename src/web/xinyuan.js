@@ -1,6 +1,6 @@
 'use strict';
 function xinyuan(s){
- const peach=0xeec5ac,clay=0xc1957c,slate=0x626961,white=0xe4e2da,cap=0xcfb9a4;
+ const peach=0xd1ab98,clay=0xae876f,slate=0x626961,white=0xc9cac8,cap=0xcfb9a4;
  const top=22.62;
  // Long laboratory bar, with an elevated central bay looking into the court.
  for(let side of [-1,1]){
@@ -18,7 +18,7 @@ function xinyuan(s){
  s.block(23.67,.38,47.84,15.07,-2.62,top+2.62,5,peach,cap);
  s.block(-46.26,20.18,30.49,56.29,-2.41,top+2.41,5,peach,cap);
  s.block(-19.27,45.34,84.54,15.52,-2.5,top+2.5,5,peach,cap,0);
- s.block(10.73,39.83,52.29,12.33,-2.27,top+2.27,5,0xe4c1a9,cap,0);
+ s.block(10.73,39.83,52.29,12.33,-2.27,top+2.27,5,0xcda695,cap,0);
  bridgeBay(s,24.27,7.34,34.31,4.69,17.38,7.64);
  for(let y of [8.2,14.7]){
   s.box(12.1,y,-19.88,3.8,.56,25.2,0xb0a397);
@@ -47,17 +47,70 @@ function xinyuan(s){
   let z=-7.61+i*2.43;
   s.box(-66.24,21.09,z,.085,2.43,.047,0x939698)
  }
+ // West entrance: pale, square-cut cladding on deep piers rather
+ // than a flat curtain wall. The lintels return into the reveals.
+ const {box,panel}=ShaanxiDetail.detail(entry);
+ for(let i=0;i<6;i++){
+  const x=-7.22+i*8.74;
+  box(x,.387,66.185,1.974,.741,.217,0x91897e);
+  for(let j=1;j<=12;j++)panel(x,1.617*j,66.201,1.874,.032,0x959493);
+  panel(x-.21,10.4,66.205,.031,18.483,0x919494);
+  if(i<5){
+   box(x+4.37,19.142,63.695,7.27,.313,3.675,0x807f78);
+   panel(x+4.37,18.756,62.082,6.761,.617,0x2e3d3f);
+   for(let k=0;k<4;k++)box(x+1.573+k*1.86,9.86,62.065,.105,17.811,.162,0x3e484b)
+  }
+ }
+ for(let j of [-1,1]){
+  const y=height(...entry.pt(14.5+j*10.406,69.312))-s.base;
+  planter(entry,14.5+j*10.406,y,69.312,10.274,1.596,.302,0xb6a891,0x749246,34);
+  box(14.5+j*10.406,y+.455,69.33,9.974,.491,1.434,0x658345)
+ }
  for(let a of [-1,1]){
   if(a<0)for(let y of [4.75,9.13,13.5,17.88]){
-   s.box(-13.62,y,53.29,93.12,.82,.93,0xd6b195);
+   s.box(-19.37,y,53.29,84.49,.728,.93,0xc1a28b);
    s.box(63.54,y,1.21,.71,.53,81.21,clay)
   }
   s.box(55.52,22.88,1.23+a*33.15,15.64,.44,1.11,pearl)
  }
- for(let x of [-48,-32,-16,0,16])s.box(x,10.84,53.36,1.53,23.56,1.88,0xdab495);
- s.block(26.7,45.3,8.01,7.36,-1.78,24.54,5,0xe7f1f1,xTin,2);
- for(let i=0;i<=5;i++)s.box(26.67,i*4.5,45.39,8.57,.34,7.94,white);
- for(let i=0;i<12;i++)s.box(26.68,11.26+i*.6,45.22,8.49,.12,7.83,white);
+ for(let x of [-48,-32,-16,0,16])s.box(x,10.84,53.36,1.53,23.56,1.88,0xba9984);
+ // The sunlit stair corner projects beyond the classroom wing.
+ // Keep the steel skeleton square, visible on both faces.
+ const {box:trim,panel:face}=ShaanxiDetail.detail(s);
+ s.block(26.663,48.416,8.669,10.462,-1.78,24.54,5,0xe5f1f1,xTin,2);
+ for(let i=0;i<=5;i++){
+  const y=i*4.481+.327;
+  trim(26.683,y,48.739,9.048,.267,10.369,0xc3d1ce);
+  trim(26.683,y-.181,53.831,8.911,.124,.327,0x4b6265);
+  if(i<5){
+   ShaanxiDetail.grille(s,26.661,y+2.27,53.701,8.653,4.332,6,0xa3b5b5);
+   for(let j=-3;j<=3;j++)trim(31.046,y+2.261,48.764+j*1.593,.161,4.377,.091,0xa5b6b6);
+   for(let j=0;j<3;j++)face(26.668,y+.694+j*.287,53.776,8.566,.061,0xacbfbf)
+  }
+ }
+ trim(26.665,22.953,48.451,9.575,.364,11.42,0x5d6e70);
+ for(let f of [-1,1]){
+  trim(26.669+4.321*f,11.58,53.734,.193,22.22,.212,0xc4d0ca);
+  s.box(26.669+4.948*f,11.143,49.34,1.056,23.114,6.672,0xb38d79)
+ }
+ // Recessed classroom fronts and pale stone sills.
+ for(let j=1;j<=4;j++){
+  const y=j*4.379+.38;
+  face(-19.161,y-.531,53.157,83.646,.389,0x866e61);
+  trim(-19.36,y-.387,53.713,84.517,.121,.361,0xaf9783)
+ }
+ for(let x=-56;x<=16;x+=8){
+  for(let i=1;i<=4;i++){
+   const y=2.56+i*4.34;
+   face(x,y-.72,53.246,7.429,.07,0x969994);
+   for(let j=-2;j<=2;j++)face(x+j*1.451,y-.373,53.222,.042,.664,0x9ea49e)
+  }
+ }
+ for(let j=0;j<6;j++){
+  const x=15.446+j*5.35,y=height(...s.pt(x,58.665))-s.base;
+  trim(x,y+.188,58.622,5.353,.384,1.469,0x658533);
+  for(let m=-3;m<=3;m++)trim(x+m*.757,y+.47+.058*Math.cos(m*17+j),58.62,.818,.379,1.238,m%2?0x90a442:0x829c36)
+ }
  let y=height(...s.pt(-6.96,55))-s.base;
  lobby(s,-6.96,53.44,y+.29,11.42,5,xSlate,glass);
  s.box(-6.96,4.21,55.1,14.27,.41,4.23,0x727e80);

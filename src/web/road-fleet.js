@@ -188,8 +188,8 @@ const StreetCoach=(()=>{
   }
   clear(){
    this.pilot?.dispose();this.root.removeFromParent();
-   this.hull.material.dispose();this.glass.material.dispose();
-   this.shade?.material.dispose();this.shade?.geometry.dispose()
+   SurfaceStream.retire(this.hull.material);SurfaceStream.retire(this.glass.material);
+   if(this.shade){SurfaceStream.retire(this.shade.material);this.shade.geometry.dispose()}
   }
  }
  return {prepare,DetailedCar}

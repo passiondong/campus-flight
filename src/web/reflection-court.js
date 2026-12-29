@@ -67,7 +67,7 @@ const ReflectionCourt=(()=>{
      #include <colorspace_fragment>
     }`
   });
-  let pts=new T.Points(g,m);pts.renderOrder=2;world.add(pts)
+  let pts=new T.Points(g,m);pts.renderOrder=2;pts.userData.waterFade=221;world.add(pts)
  }
  // A continuous laminar core becomes translucent near the breaking point.
  // Hand the top of the arc to the small spray particles above it.
@@ -122,7 +122,7 @@ const ReflectionCourt=(()=>{
     }`
   });
   m.forceSinglePass=true;
-  const flow=new T.Mesh(g,m);flow.renderOrder=1;flow.name='Heritage Centre · laminar jets';world.add(flow)
+  const flow=new T.Mesh(g,m);flow.renderOrder=1;flow.name='Heritage Centre · laminar jets';flow.userData.waterFade=151;world.add(flow)
  }
  function jets(s){
   let nozzle=[],b=Nantah.facade(s),edges=new Batch();

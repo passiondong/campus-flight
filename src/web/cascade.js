@@ -202,7 +202,7 @@ const NanyangCascade=(()=>{
     }`
   });
   m.forceSinglePass=true;
-  const sheet=mesh(geo,m,false,false);sheet.renderOrder=1;
+  const sheet=mesh(geo,m,false,false);sheet.renderOrder=1;sheet.userData.waterFade=-1;
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(foam,3));g.setAttribute('scatter',new T.Float32BufferAttribute(spray,4));
   g.computeBoundingSphere();g.boundingSphere.radius+=1.1;
@@ -225,7 +225,7 @@ const NanyangCascade=(()=>{
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
     }`}));
-  points.renderOrder=2;world.add(points)
+  points.renderOrder=2;points.userData.waterFade=-1;world.add(points)
  }
  function lookout(s){
   // The three mapped spurs meet on a common landing. Override the legacy short hump on each spur.

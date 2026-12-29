@@ -78,7 +78,7 @@ def portal():
     from src.kent_directory import build as kent_directory
     kent_directory(DOCS)
     for feature in ('expressions.html','district.html','portraits.html','walkthrough.html',
-                    'jiulong.html','jiulong-map.html','jiulong-sources.html','museum.html','streets.html'):
+                    'jiulong.html','jiulong-map.html','jiulong-sources.html','museum.html','streets.html','walks.html'):
         save(DOCS/feature,read(directory/feature))
     html = html.replace("/*PORTAL_STYLE*/",read(directory/"home.css")+"\n"+read(directory/"extra.css"))
     html = html.replace("<!--JOURNEYS-->",read(directory/"extra.html"))

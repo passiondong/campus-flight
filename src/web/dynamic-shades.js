@@ -36,7 +36,7 @@ const ContactLight=(()=>{
    #include <opaque_fragment>
   `)
  }
- function cast(o,skin=false){
+ function cast(o,skin=false,geometry=null){
   if(!o.isMesh||!o.visible||!o.geometry)return;
   let copy=cache.get(o);
   if(!copy){
@@ -45,7 +45,7 @@ const ContactLight=(()=>{
    copy.frustumCulled=false;copy.matrixAutoUpdate=false;
    cache.set(o,copy)
   }
-  let g=o.geometry;
+  let g=geometry||o.geometry;
   if(skin&&o.isSkinnedMesh){
    const code=o.material.name;
    const pitch=code==='hands'?.026:code.endsWith('-skin')?.025:.047;
@@ -91,7 +91,11 @@ const ContactLight=(()=>{
    for(const t of RoadFleet.shown){
     if(!t.proxy||!close(t,1.26))continue;
     const car=t.proxy;car.root.updateMatrixWorld(true);
-    cast(car.hull);cast(car.glass)
+    // A texel of the moving contact mask covers about 8 cm at 512 px.
+    // Use the same 4.5 cm silhouette as the rolling traffic LOD. The
+    // nearby body in the colour pass keeps its panel and tyre detail.
+    const coarse=modest&&FramePace.adaptive&&!CampusLens.active&&!SocialView.active;
+    cast(car.hull,false,coarse?car.model.street:null);cast(car.glass)
    }
   }
   if(Avatar.active)body(Avatar.rig);

@@ -19,10 +19,18 @@ const localNames={
 };
 function folded(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[\s.·•_\-–—’'()、,，]/g,'')}
 const finder=new Map(),sortName=new Intl.Collator('zh-CN',{numeric:true,sensitivity:'base'});
+// Order outside-to-inside, so a player can explore related rooms
+// without reloading the campus from the directory.
+const photoWalks={
+ xdu:'xzhuyuan xmeals xcounter xhaitang xdingxiang xstudent xxinyuan xportico xlecture xclass'.split(' '),
+ nus:'ystcourt ystglass ysthall ystpiano yststairs ystcircle yihroad yihstairs'.split(' '),
+ ntu:'arccourt arcdeck arcgarden nshops ntrade lwnentry lwnhall lwnread lwnlevel'.split(' ')
+};
 function searchIndex(k){
  if(finder.has(k))return finder.get(k);
  const entries=[],used=new Set();
  const add=(item,text)=>{
+  if(item.kind==='walk'&&photoWalks[k]?.includes(item.walk))text=[...text,'三校漫步'];
   item.fields=text.filter(Boolean).map(folded);
   item.raw=text.filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
   entries.push(item)
@@ -1188,6 +1196,16 @@ function searchIndex(k){
   add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
  }
  if(k==='xdu')for(const [walk,...alias]of [
+  ["xzhuyuan","竹园食堂","竹园","餐厅","Zhuyuan","Bamboo"],
+  ["xmeals","竹园","竹园餐厅","食堂","餐厅","大厅","自习","就餐","Zhuyuan","Dining","Hall"],
+  ["xcounter","竹园","一楼","窗口","菜单","档口","美食","竹园食堂","Steamed","Buns"],
+  ["xhaitang","海棠食堂","海棠","餐厅","Haitang","Begonia"],
+  ["xdingxiang","丁香食堂","丁香","餐厅","Dingxiang","Lilac"],
+  ["xstudent","大学生活动中心","大活","学生活动中心","湖畔","Student","Centre"],
+  ["xxinyuan","信远楼","信远","玻璃楼梯","Xinyuan"],
+  ["xportico","信远楼","信远楼入口","石柱","Xinyuan","Entrance"],
+  ["xlecture","教学楼","B楼","B栋","B区","教学楼B座","课间走廊"],
+  ["xclass","教学楼","A楼","A栋","A区","教学楼A座","教学楼入口"],
   ["xmuseum","西电博物馆","博物馆","西安电子科技大学博物馆","远望谷","Xidian","University","Museum","电子科技博物馆","馆前广场"],
   ["xmdoor","西电","博物馆","入口","参观","进馆","展厅","序厅","Museum"],
   ["xdish","西电","博物馆","通信厅","雷达厅","通信","雷达","电报机","电键","Radar"],
@@ -1314,6 +1332,14 @@ function searchIndex(k){
   add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
  }
  if(k==='nus')for(const [walk,...alias]of [
+  ["ysthall","音乐厅","杨秀桃","杨秀桃音乐学院","YST","YSTCM","Concert","Hall","Yong","Siew","Toh","Conservatory","Music","池座"],
+  ["ystcourt","杨秀桃","音乐学院","广场","音乐厅","YSTCM","Conservatory","Music"],
+  ["ystglass","杨秀桃","YST","门厅","玻璃大厅","Foyer"],
+  ["ystcircle","楼座","音乐厅","YST","Balcony","二层","俯瞰"],
+  ["ystpiano","钢琴","舞台","音乐厅","YST","Grand","Piano","Stage"],
+  ["yststairs","楼座入口","音乐厅","楼梯","YST","Balcony","Stairs"],
+  ["yihstairs","尤索夫伊沙楼","学生中心","YIH","Yusof","Ishak","House","Commons","阶梯","风扇"],
+  ["yihroad","尤索夫伊沙楼","学生中心","YIH","Yusof","Ishak","House","街角","入口"],
   ["e4court","E4西侧","天井","Engineering4","棕榈庭院"],
   ["e4stairs","E4外梯","露天楼梯","E4楼梯"],
   ["e4shade","西晒","折板走廊","遮阳板","七楼","E4Fins"],
@@ -1369,6 +1395,15 @@ function searchIndex(k){
   ["adm","艺术学院","绿屋顶","ADM","School","of","Art","Design","Media","反射池"],
   ["auditorium","Nanyang","Auditorium","南洋礼堂","南洋大礼堂","庆典"],
   ["vibrance","Vibrance","铜雕","Anthony","Poon"],
+  ["arccourt","The","Arc","北区学习中心","螺旋楼梯","旋梯","树池","中庭","Learning","Hub","North"],
+  ["arcdeck","The","Arc","空中走廊","旋梯","Learning","Hub","North"],
+  ["arcgarden","The","Arc","绿墙","北区学习中心","垂直绿化"],
+  ["nshops","North","Spine","Bookshop","书店","书店街","商店"],
+  ["ntrade","North","Spine","Plaza","天棚","商店"],
+  ["lwnentry","李伟南图书馆","李偉南圖書館","李伟南","北区长廊","Lee","Wee","Nam","Library","LWN","LWNL","North","Spine","入口"],
+  ["lwnhall","李伟南图书馆","图书馆","借阅大厅","LWN","Library","Learning","Commons"],
+  ["lwnread","李伟南图书馆","LWN","Library","自习","阅览桌","读书","学习区"],
+  ["lwnlevel","李伟南图书馆","LWN","Library","环廊","上层","Level","4"],
   ["spine","北区长廊","North","Spine","Lee","Wee","Nam","Library","李伟南图书馆","李偉南圖書館"],
   ["arc","The","Arc","Learning","Hub","North","北区学习中心"],
   ["wave","The","Wave","Sports","Hall","波浪体育馆","波浪馆","胶合木"]
@@ -1717,6 +1752,25 @@ function search(){
  function render(){
   const q=input.value.trim();results.replaceChildren();index=-1;panel.scrollTop=0;
   if(!q){
+   const points=photoWalks[D.k];
+   if(points){
+    const menu=document.createElement('nav');
+    menu.className='kentSelector';menu.setAttribute('aria-label','三校漫步');
+    results.append(menu);
+    button(menu,'三校漫步　·　本校 '+points.length+' 个起点　›',()=>{
+     index=-1;results.replaceChildren(menu);menu.replaceChildren();panel.scrollTop=0;
+     button(menu,'‹　全部地点',()=>{
+      render();
+      if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true})
+     },'kentBack');
+     title('三校漫步　·　'+schools[D.k].en);
+     for(const walk of points){
+      const [name,x,z]=WalkIn.points[D.k][walk];
+      add({k:D.k,kind:'walk',walk,name,x,z,sub:'步行起点'})
+     }
+     if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true})
+    },'kentBack')
+   }
    if(D.k==='nus'){
     const entries=new Map(searchIndex('nus').filter(e=>e.kind==='walk').map(e=>[e.walk,e]));
     const stop=k=>{

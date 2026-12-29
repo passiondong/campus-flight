@@ -135,9 +135,11 @@ const EngineeringWalk=(()=>{
    const g=new T.BufferGeometry();
    g.setAttribute('position',new T.Float32BufferAttribute(arr,3));
    g.setAttribute('color',new T.Float32BufferAttribute(col,3));
-   const old=this.room.cde;
-   if(old){old.mesh.removeFromParent();old.mesh.geometry.dispose();old.mesh.material.dispose()}
-   this.mesh=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.88,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1}));
+   // A new route only replaces the geometry. Reuse the two-sided
+   // material so a fast stop change never deletes its pending links.
+   const old=this.room.cde?.mesh;
+   if(old){old.removeFromParent();old.geometry.dispose()}
+   this.mesh=new T.Mesh(g,old?.material??new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.88,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1}));
    this.mesh.visible=false;this.mesh.name='CDE · 沿路步行';this.steps=steps;
    world.add(this.mesh);this.room.cde=this
   }

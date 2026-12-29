@@ -10,6 +10,16 @@
 
 [玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [实机短片，约 57 秒](docs/CampusFlight.mp4)
 
+## 三校漫步
+
+[挑选起点、天气和视角](https://passiondong.github.io/campus-flight/walks.html) · 共 27 处。默认第一人称、流畅画质，显示实际帧率。长按或右键复制地点链接，朋友打开就能从同一处出发。步行时点左上角的放大镜或按 `/`，选「三校漫步」换到同校的其他地点，无需重新载入校园。输入「三校漫步」可跨校搜索。天气选「冬季」时，西电下雪，新加坡进入雨季。选「飘雪」可在三校看雪。
+
+- **西安电子科技大学**　从[竹园餐厅门外](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=xzhuyuan&avatar=0&q=0&meter=1#xdu)走到一楼，靠近窗口读菜单，找张空桌坐下。也可以到湖边看大学生活动中心的红墙和玻璃门厅。
+- **新加坡国立大学**　在[杨秀桃音乐厅楼座](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=ystcircle&avatar=0&q=0&meter=1#nus)俯看舞台，或沿前厅楼梯下到池座。尤索夫伊沙楼有带天窗的阶梯休息区。
+- **南洋理工大学**　从 [The Arc 中庭](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=arccourt&avatar=0&q=0&meter=1#ntu)登上回廊，或沿[北区长廊](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=ntrade&avatar=0&q=0&meter=1#ntu)走进李伟南图书馆。
+
+电脑用 **WASD** 移动，按 **X** 互动。手机用左侧摇杆移动，在右侧滑动转向，靠近座椅后点互动键。[查看照片出处和建模说明](references/three-campuses.md)。室内布局、摆设和路线有推算，菜单为游戏示例。
+
 ## 先试一段街景
 
 [东大流畅试驾，显示帧率](https://passiondong.github.io/campus-flight/CampusFlight.html?drive=sl63&q=0&meter=1#seu)　·　[新国大图书馆站](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=ridgebus&avatar=0&q=0#nus)　·　[四校街景对照](https://passiondong.github.io/campus-flight/streets.html)
@@ -56,7 +66,7 @@
 
 ![COM1 通往地下自习区的楼梯](docs/gallery/kent/cblook.webp)
 
-地图有 12 个片区、85 个主题和 715 个可选位置。按 **/** 可以搜楼名、教室或活动，复制链接能邀请朋友从同一位置出发。公开实景图用于校准外观和空间关系。游戏内的高差、门牌、办公室与通行安排有估算，不能当作现实导航。
+地图有 12 个片区、86 个主题和 723 个可选位置。按 **/** 可以搜楼名、教室或活动，复制链接能邀请朋友从同一位置出发。公开实景图用于校准外观和空间关系。游戏内的高差、门牌、办公室与通行安排有估算，不能当作现实导航。
 
 ## 从照片到校园
 

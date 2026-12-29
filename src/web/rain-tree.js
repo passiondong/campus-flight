@@ -28,7 +28,23 @@ const RainTree=(()=>{
  // Keep each tree's growth seed independent. Shared geometry, bark and
  // materials avoid one draw and one new texture per planting bed.
  let grove=null;
- function batches(){return {wood:new Batch(),twigs:new Batch(),branches:new Batch(),live:[]}}
+ // A nearby tree should not upload the fine branches of an entire campus.
+ // Place whole StreetIndex cells in the same buffer. Use the same float32
+ // centroids as the renderer so the visibility tests are unchanged.
+ const cell=23;
+ class Branches extends Batch{
+  parts=new Map();
+  tri(a,b,c,color,uv,id){
+   const f=Math.fround,span=cell*3*12;
+   const x=Math.floor((f(a[0])+f(b[0])+f(c[0]))/span);
+   const z=Math.floor((f(a[2])+f(b[2])+f(c[2]))/span);
+   const k=x*32768+z;
+   let part=this.parts.get(k);
+   if(!part)this.parts.set(k,part=new Batch());
+   part.tri(a,b,c,color,uv,id)
+  }
+ }
+ function batches(Fine=Batch){return {wood:new Batch(),twigs:new Fine(),branches:new Fine(),live:[]}}
  function finish(){
   if(!grove)return;
   const batch=grove;grove=null;
@@ -45,7 +61,7 @@ const RainTree=(()=>{
   g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g
  }
  function stand(s,rows,shade=()=>{}){
-  const shared=D.k==='nus',batch=shared?(grove??=batches()):batches();
+  const shared=D.k==='nus',batch=shared?(grove??=batches(Branches)):batches();
   const {wood,live,twigs,branches}=batch;
   let seed=248744;
   const r=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -142,13 +158,15 @@ const RainTree=(()=>{
   tileRows(live,mesh,mat,opt);
   const rind=new T.MeshLambertMaterial({vertexColors:true,map:bark(),side:T.DoubleSide});
   const trunk=wood.build(rind,false,true);
-  const twig=twigs.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false,false);
-  if(shared){
-   const bough=branches.build(rind,false,true);
-   for(const [o,label,range] of [[trunk,'Trunks',null],[bough,'Boughs',[134,222,331]],[twig,'Twigs',[61,104,166]]]){
-    if(o){o.name='Rain trees · '+label;o.userData.rainStand=true;o.userData.rainRange=range}
-   }
+  const fine=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  if(!shared){twigs.build(fine,false,false);return}
+  function tag(o,label,range){
+   if(!o)return;
+   o.name='Rain trees · '+label;o.userData.rainStand=true;o.userData.rainRange=range
   }
+  tag(trunk,'Trunks',null);
+  for(const part of twigs.parts.values())tag(part.build(fine,false,false),'Twigs',[61,104,166]);
+  for(const part of branches.parts.values())tag(part.build(rind,false,true),'Boughs',[134,222,331])
  }
- return {stand,finish}
+ return {stand,finish,cell}
 })();

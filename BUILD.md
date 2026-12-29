@@ -50,6 +50,29 @@ python smoke_test.py
 
 脚本在本机临时端口托管 `docs`。它检查出发页的 144 张车型天气预览、四校驾驶与地图入口、顺风车、卫星图、航线和地标数、预览片播放、资料链接，以及手机和桌面排版。结束时关闭浏览器和服务。离线版的测试结果见[验证记录](docs/验证报告.md)。
 
+## 检查三校漫步
+
+`src/portal/walks.html` 直接链接到 27 个可玩的步行起点。六张预览是游戏渲染，位于 `docs/gallery/three/`。来源和还原范围见[三校漫步](references/three-campuses.md)。各校共用起点逻辑，NUS 的八个起点同时列入肯特岗地图。修改目录时也要更新 `src/web/search.js` 的 `photoWalks`，再测试键盘和触屏跳转。
+
+```sh
+python src/test_walks.py
+python src/test_smooth.py --quality 0 --size 1320x763 --turns --seconds 12.5 xstudent xmeals yihroad ysthall arccourt lwnhall
+python src/test_kent_print.py
+python src/test_recovery.py
+```
+
+第一项检查四组分享参数、同校切换菜单、27 个起点、4 段从分享位置直走的路线和 16 条场馆步行路线。每段仅在起点设置位置，之后按 40 Hz 步进游戏的移动和碰撞逻辑，沿路检查台阶高度、菜单、座位和起身。它不测量帧率。加 `--source` 可直接加载开发网页。第二项按实际时间计量，可以把地点替换成链接的 `walk` 值。
+
+第三项检查 NUS 室内的 97 张标牌图集和 186 张地面阴影贴图。在支持后台绘制的 Chromium 中，测试还会禁用 Worker 再加载一次，逐张比对原始像素的 SHA-256。加 `--webkit` 可检查 WebKit 的绘制路径。在缺少 OffscreenCanvas 的环境里只验证本地绘制。
+
+第四项使用 Chromium 的 `WEBGL_lose_context` 扩展，检查在加载新国大和游玩另外两校期间重置图形设备后的恢复过程。它会连续切换博物馆路线，检查地面箭头是否复用材质，调出南洋理工的倒车画面，再从竹园餐厅切换到活动中心湖畔。
+
+[分路段测试记录](references/three-frame-times.md)列出了每次启动、步行与转向的采样条件。上面的 `--turns` 命令从新页面开始，不含记录中人为设置的等待时间。复测尤索夫伊沙楼首次转向的三个样本，可以运行下面的命令。
+
+```sh
+python src/test_smooth.py --quality auto --size 1440x900 --scale 2 --seconds 5.5 yihroad yihroad yihroad
+```
+
 ## 复测帧率和街景
 
 先执行 `python site_build.py`。使用与 `src/test_museum.py` 相同的 Playwright 和浏览器配置，从仓库根目录执行下面的命令。两次运行保持窗口、供电、浏览器、图形加速和后台负载一致。输出记录浏览器报告的渲染器、初始加载时间、实际画布宽度、平均 FPS、帧间隔分位数及超过 100 毫秒的帧数。

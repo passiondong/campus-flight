@@ -4,8 +4,23 @@
 // shared, lightweight surface while the regular shader compiles. Never change
 // the materials on the scene graph, including for picking and photographs.
 const SurfaceStream=(()=>{
- let painting=false,mirror=false,available=false,direct=null,channel=0,states=[],pending=[],tasks=[],proxy=null,started=0,first=false;
- const primed=new WeakSet();
+ let painting=false,mirror=false,shore=false,available=false,direct=null,channel=0,states=[],pending=[],tasks=[],proxy=null,started=0,first=false;
+ const primed=new WeakSet(),retiring=new Set();
+ // ANGLE can still be polling the program when the last high-detail
+ // car leaves view. Return immediately, then dispose after linking.
+ function retire(m){
+  if(available&&!contextLost){
+   const links=renderer.properties.get(m).programs;
+   if(links)for(const p of links.values()){
+    if(p.program&&p.usedTimes===1&&p.isReady&&!p.isReady()){retiring.add(m);return}
+   }
+  }
+  retiring.delete(m);m.dispose()
+ }
+ function drain(){
+  for(const m of retiring)m.dispose();
+  retiring.clear()
+ }
  const group=new T.Group(),white=new T.Color(1,1,1);
  const fallback=()=>new T.ShaderMaterial({
   name:'Street · first light',side:T.DoubleSide,forceSinglePass:true,transparent:true,
@@ -59,7 +74,7 @@ const SurfaceStream=(()=>{
  });
  function reset(){
   states=[];pending.length=tasks.length=started=0;
-  available=!contextLost&&!!renderer.extensions.has('KHR_parallel_shader_compile');
+  available=!contextLost&&!renderer.getContext().isContextLost()&&!!renderer.extensions.has('KHR_parallel_shader_compile');
   if(proxy){proxy.uniforms.ink.value=null;proxy.dispose();proxy=null}
  }
  function warm(cam){
@@ -84,6 +99,7 @@ const SurfaceStream=(()=>{
  // after a frame boundary, before any new colour / shadow commands have
  // been submitted. A query from a draw call may otherwise drain the GPU.
  function prime(){
+  if(retiring.size)for(const m of retiring)retire(m);
   if(!proxy||!available||quality===2||document.hidden)return;
   const end=performance.now()+1.58;
   for(const p of renderer.info.programs){
@@ -146,6 +162,10 @@ const SurfaceStream=(()=>{
   // campus surface. Retain the driver's geometry, tint, maps and alpha.
   if(mirror&&m!==groundMaterial&&m!==roofMat&&!m.userData.surface&&!wallMaterials.includes(m))
    return temporary(m);
+  // The 432/640 px rippled lake can first enter view mid-turn. Keep the
+  // same moving silhouettes, skin and textures without compiling another
+  // lighting variant for every outfit reflected in a few pixels.
+  if(shore&&o.isSkinnedMesh)return temporary(m,ActorDetail.wearer.get(o));
   // A distant outfit still uses its own rig, mesh, UVs and colour. The
   // cloth micro-pattern is subpixel there. Never substitute in close-ups.
   if(o.isSkinnedMesh&&m.userData.garment&&FramePace.budget>=2&&!SocialView.active){
@@ -213,6 +233,7 @@ const SurfaceStream=(()=>{
    return
   }
   mirror=view===1&&!!renderer.getRenderTarget();
+  shore=view===2&&quality===1&&FramePace.adaptive&&D.k!=='seu';
   channel=(renderer.getRenderTarget()?4:0)+(renderer.shadowMap.enabled?8:0);
   // The first reverse camera or reflection can appear mid-turn. Never
   // wait for a full mirror's worth of materials on the input thread.
@@ -241,5 +262,12 @@ const SurfaceStream=(()=>{
    }
   }
  }
- return {reset,warm,prepare,draw,prime,get ready(){return !!proxy&&available}}
+ // Share the first pedestrian's rig and vertex layout for a scissored
+ // startup draw. No separate skeleton or geometry needs to be disposed.
+ function skinSample(o){
+  const sample=o.clone(false);
+  sample.material=proxy;
+  return sample
+ }
+ return {reset,warm,prepare,draw,prime,skinSample,retire,drain,get ready(){return !!proxy&&available}}
 })();

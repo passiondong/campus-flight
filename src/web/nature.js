@@ -92,7 +92,7 @@ function woodland(){
   let color=pick(tropic?[0x2e7147,0x377043,0x49844a,0x659744,0x458142,0x54893c]:[0x729a42,0x93af4e,0x528844,0x468149,0x91af46,0x639f57]);
   let pine=!tropic&&rand()<.23&&form!==1&&(form!==4||!LakePark.clear(x,z)),palm=tropic&&(form===2||rand()<.075);
   let angle=rand()*tau;
-  if(form===4?(FutureLab.clear(x,z)||MeiSite.clear(x,z)||SuqianGarden.clear(x,z)):seuReplanted(x,z))return;
+  if(form===4?(FutureLab.clear(x,z)||MeiSite.clear(x,z)||SuqianGarden.clear(x,z)):seuReplanted(x,z)||openLanding(x,z))return;
   if(roadsideClear&&!roadsideClear([x,z],.32+.0022*size))return;
   if(custom&&!palm&&!pine){
    Planting.add(rows,x,y,z,deck,form,size,h,w,angle);

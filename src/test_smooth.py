@@ -23,6 +23,10 @@ ROUTES = {
     'eng': ('nus', {'walk': 'engdrive2', 'avatar': 0}),
     'clb': ('nus', {'walk': 'ridgebus', 'avatar': 0}),
 }
+# Use the same stop codes as the three-campus directory for frame-time tests.
+for name, campus in re.findall(r'\?walk=([a-z0-9]+)[^"]*#(xdu|nus|ntu)"',
+                               (ROOT/'portal'/'walks.html').read_text('utf-8')):
+    ROUTES[name] = (campus, {'walk': name, 'avatar': 0})
 BASIC = ('seu', 'nus', 'ntu', 'xdu', 'clb')
 STREET = ('lake', 'houde', 'qiuzhen', 'clb', 'eng', 'nanyang', 'circle')
 
