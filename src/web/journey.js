@@ -375,6 +375,15 @@ const Journey={
     if(dot(p)>.952&&dot(p)>dot(action)+.057)action=StreetLife.interaction()||action
    }
   }
+  if(Venues.current?.naturalHistory&&action&&action.x!=null&&!which){
+   const p=StreetLife.closest();
+   if(p?.id?.startsWith('lk-')){
+    const dx=p.x-camera.position.x,dz=p.z-camera.position.z,d=Math.hypot(dx,dz);
+    const forward=(dx*Math.sin(yaw)-dz*Math.cos(yaw))/(d+.001);
+    const gap=Math.hypot(action.x-camera.position.x,action.z-camera.position.z);
+    if(forward>.962&&d<3.08&&(d<gap+.34||p.id==='lk-host'))action=StreetLife.interaction()||action
+   }
+  }
   if(Venues.current&&Venues.current===Venues.arena&&action?.penalty>1.1){
    const npc=window.StreetLife?.closest();
    if(npc?.id?.startsWith('arena-')&&Math.hypot(npc.x-camera.position.x,npc.z-camera.position.z)<3.56)

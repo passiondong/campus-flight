@@ -14,6 +14,14 @@
 
 从[橘园食堂](CampusFlight.html?walk=juyuan&avatar=1#seu)东门进楼，上二楼找窗口，按 **X** 取餐、找座、还盘。也可以前往[无线谷](CampusFlight.html?walk=valley&avatar=1#seu)，沿水岸看中心楼、双塔和架空连廊。导览收录 216 个步行起点、23 条自动漫游和 43 组同机位对照。北门可以切换平峰和晚高峰两种车流。
 
+## 走进李光前自然历史博物馆
+
+[打开博物馆导览](museum.html) · [从正门走进去](CampusFlight.html?walk=lkwalk&avatar=0#nus) · [直接看恐龙](CampusFlight.html?walk=lkdino&avatar=0#nus) · [近看抹香鲸](CampusFlight.html?walk=lkwhale&avatar=0#nus)
+
+- 从入口上楼，走过自动门，在访客中心右转。到展台边按 **X** 或点屏幕上的互动键。点「馆内图」切换楼层，点地图编号前往展品，点已盖章的数字重读笔记。
+- 一层收集恐龙、菊石、大王花、抹香鲸和珊瑚礁的印章。到[夹层](CampusFlight.html?walk=lkheritage&avatar=0#nus)看棱皮龟，拉开[蝴蝶标本抽屉](CampusFlight.html?walk=lkdrawer&avatar=0#nus)。读满七张展签，就能在观察手册里下载明信片。进度存在当前浏览器，换设备或清除网站数据会影响记录。
+- 在夹层玻璃栏杆前按 **X** 可换灯光。转向人物可交谈。地面箭头会经过楼梯，反向走可以回到出发点。平面图和虚拟角色仅用于游戏。鲸骨按翻修前的照片布展。
+
 ## 肯特岗漫游
 
 在 [NUS 片区地图](kent.html) 按 **/** 输入楼号、活动或房间，例如 E40706、COM1 或「咖啡」。搜索结果可以直接进游戏。也可以选地图上的数字，依次选片区、主题和起点。主按钮旁的「分享此处」复制当前起点。要单独分享教室或座位，点位置右边的链接图标。关闭「跟随角色」再分享，朋友打开时看到的就是第一人称画面。

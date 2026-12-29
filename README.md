@@ -16,6 +16,14 @@
 
 从[橘园食堂](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=juyuan&avatar=1#seu)东门进楼，上二楼找窗口，按 **X** 取餐、找座、还盘。也可以前往[无线谷](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=valley&avatar=1#seu)，沿水岸看中心楼、双塔和架空连廊。导览收录 216 个步行起点、23 条自动漫游和 43 组同机位对照。北门可以切换平峰和晚高峰两种车流。
 
+## 李光前自然历史博物馆
+
+[博物馆实机预览](https://passiondong.github.io/campus-flight/museum.html) · [在恐龙展台落地](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=lkdino&avatar=0#nus) · [带路从正门入馆](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=lkwalk&avatar=0#nus)
+
+![从夹层看三具长颈恐龙骨架](docs/gallery/kent/lkheritage.webp)
+
+沿蓝色展墙走到 Jubi Lee 的下颌旁，或走上旋梯拉开蝴蝶标本抽屉。靠近展品按 **X** 或点屏幕上的互动键。收集七枚观察印章后，可从手册保存明信片。游戏中的馆内图有楼层切换、展品直达与四组往返步行路线。鲸骨区根据翻修前资料制作，场景与实际展陈有差异。
+
 ## 肯特岗的一天
 
 [打开 NUS 漫游地图](https://passiondong.github.io/campus-flight/kent.html) · [看 56 组 NUS 前后对照](https://passiondong.github.io/campus-flight/walkthrough.html#nus-rc4fair) · [对照四位角色的脸部](https://passiondong.github.io/campus-flight/portraits.html#fei)
@@ -40,7 +48,7 @@
 
 ![COM1 通往地下自习区的楼梯](docs/gallery/kent/cblook.webp)
 
-地图有 12 个片区、82 个主题和 692 个可选位置。按 **/** 可以搜楼名、教室或活动，复制链接能邀请朋友从同一位置出发。公开实景图用于校准外观和空间关系。游戏内的高差、门牌、办公室与通行安排有估算，不能当作现实导航。
+地图有 12 个片区、85 个主题和 713 个可选位置。按 **/** 可以搜楼名、教室或活动，复制链接能邀请朋友从同一位置出发。公开实景图用于校准外观和空间关系。游戏内的高差、门牌、办公室与通行安排有估算，不能当作现实导航。
 
 ## 从照片到校园
 

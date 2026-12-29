@@ -1,0 +1,21 @@
+#panel .lkNotes .streetText{line-height:1.74;margin:11px 0 9px}
+#panel .lkNotes .streetTag{margin:12px 0;line-height:1.55}
+#panel .lkPlate{display:block;position:static;width:100%;height:auto;border-radius:7px;pointer-events:none;box-shadow:0 1px 2px #12182080}
+#panel .lkTip{font-size:12px;line-height:1.64;color:#d1dfdf;margin:0 0 12px}
+#panel .lkStamps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 12px}
+#panel .lkStamps button{background:#ffffff0b;border:1px dashed #81cacd76;letter-spacing:.02em;color:#d7edeb;border-radius:45%;padding:0;height:auto;min-width:0;min-height:35px;line-height:1;font:600 13px Georgia,serif;aspect-ratio:1/1}
+#panel .lkStamps button.seen{background:#f6e1bd;color:#7c3b22;border:3px double #ac7144;transform:rotate(-7deg)}
+#panel .lkStamps button.seen:nth-child(2n){transform:rotate(6deg)}
+#panel .lkStamps button:hover,#panel .lkStamps button:focus-visible{outline:2px solid var(--mint)}
+#panel .lkNotes .row i{display:block;width:18px;height:18px;border-radius:50%;margin-left:auto;box-shadow:0 0 0 1px #fff3}
+#panel .lkDownload{display:block;text-decoration:none;color:#352117;text-align:center;font-size:14px;font-weight:700;line-height:1.55;padding:12px 7px;border-radius:10px;background:#f6deb0;margin:12px 0 9px}
+#panel .lkNotes button.row{font-size:14px}
+@media(max-width:460px){#panel .lkNotes .streetText{font-size:13px}#panel .lkNotes .streetTag{margin:7px 0}#panel .lkStamps{margin:9px 0}}
+#panel .lkPlan{width:100%;position:static;display:block;height:auto;border-radius:0 0 10px 10px;cursor:pointer;pointer-events:auto}
+#panel .lkFloors{margin-top:10px;display:flex;gap:2px}
+#panel .lkFloor{flex:1;font-size:12px;min-height:36px;background:#ffffff0d;border-radius:7px 7px 0 0}
+#panel .lkFloor[aria-pressed=true]{background:var(--mint);color:#102d2e}
+button.lkOpen{position:absolute;top:95px;right:var(--pad);min-height:38px;padding:0 15px;color:var(--mint);font-size:13px;letter-spacing:.04em}
+body:has(#panel:not([hidden]),#info:not([hidden]),.mapcard.large) .lkOpen,body.clean .lkOpen{display:none}
+@media(max-width:720px) and (min-height:541px){button.lkOpen{top:123px;right:var(--pad)}}
+@media(max-height:540px){button.lkOpen{top:78px;right:18px;font-size:12px;min-height:35px}}

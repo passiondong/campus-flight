@@ -5,6 +5,7 @@ const KentTalk=(()=>{
  const visit=k=>['去 '+WalkIn.points.nus[k][0],()=>WalkIn.go(k)];
  function place(p){
   const id=p.id||'';
+  if(id.startsWith('lk-'))return '李光前自然历史博物馆';
   if(id==='capt-guide'||id==='cappool'||id==='acuOwen')return 'UTown · CAPT';
   if(/^rc4|^rcfair/.test(id)||id==='acuMaxine')return 'UTown · RC4';
   if(/^un(chef|dine)/.test(id))return 'UTown · 北餐厅';
@@ -54,6 +55,7 @@ const KentTalk=(()=>{
    const v=spots.filter(k=>WalkIn.points.nus[k]).map(visit);
    say(line,[...v,photo,bye])
   };
+  if(id.startsWith('lk-')&&MuseumVisitors.lines[id.slice(3)])return guided(...MuseumVisitors.lines[id.slice(3)]);
   if(id==='cbclassSophie')return guided('下节课还早。我想去楼下找个位置，和大家核对一遍明天的演示。','cblook','cbstudy','cbclass');
   if(/^cbclass/.test(id))return guided('今天学的是怎么用曲线画三维图形。屏幕上的线看起来像海浪，等会儿打算去机房试试。','cbstudio1','cbplone','cbcerebro');
   if(id==='capt-guide')return guided('我们从这边上几级台阶就到北餐厅。想去琴房的话，搭旁边的电梯去 B1。西侧庭院还有几把红伞，雨停了可以去那儿坐坐。','captlift','captblack','captcourt');

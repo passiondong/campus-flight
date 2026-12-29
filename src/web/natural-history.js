@@ -61,8 +61,12 @@ const NaturalHistory=(()=>{
    rock.tri(s.v(...a),s.v(...b),s.v(...c),shade,[...uv(a),...uv(b),...uv(c)],s.i);
    rock.tri(s.v(...a),s.v(...c),s.v(...d),shade,[...uv(a),...uv(c),...uv(d)],s.i)
   }
-  // A dark internal core is set back from the two sculpted elevations.
-  s.block(7.9,-.222,50.65,29.861,-6.22,31.515,0,0x484c48,0x93928b);
+  // Two floors are open to the public. Keep service space above the
+  // double-height fossil hall and the foundations below the gallery.
+  s.block(7.9,-.222,50.65,29.861,-6.22,11.026,0,0x484c48,0x39352f);
+  s.block(7.9,-.222,50.65,29.861,18.177,7.118,0,0x484c48,0x93928b);
+  for(const z of [-15.014,14.456])s.box(7.9,11.414,z,50.64,13.59,.34,0x484c48);
+  s.box(33.036,11.414,-.222,.39,13.59,29.718,0x484c48);
   s.block(6.15,-.088,44.44,27.095,25.27,.563,0,0x9c9d91,0xaeafa5);
   for(let side of [-1,1]){
    const lo=side>0?6.69:-5.511,bottom=side>0?7.39:2.241;
@@ -109,15 +113,25 @@ const NaturalHistory=(()=>{
    s.box(1.553,h-.268,14.66*side,43.141,.492,1.389,0x878679)
   }
   const floor=-5.584;
-  for(let i=0;i<20;i++){
-   const y=lerp(floor,h,i/20),Y=lerp(floor,h,(i+1)/20);
+  const heights=Array.from({length:21},(_,i)=>lerp(floor,h,i/20));
+  heights.push(4.814,8.716);heights.sort((a,b)=>a-b);
+  for(let i=0;i<heights.length-1;i++){
+   const y=heights[i],Y=heights[i+1];
    const a=profile(-1,y),b=profile(1,y),c=profile(-1,Y),d=profile(1,Y);
    for(let j of [0,1]){
-    const edge=i<8?14.043:b[2],next=i<7?14.043:d[2];
+    const edge=y<7.112?14.043:b[2],next=Y<7.112?14.043:d[2];
+    // West approach to the exhibition from the upper vestibule.
+    if(j===0&&y>=4.814&&Y<=8.716){
+     for(const [u,v,U,V] of [[a[2],3.74,c[2],3.74],[9.86,edge,9.86,next]]){
+      strip([a[j],y,u],[b[j],y,v],[d[j],Y,V],[c[j],Y,U],0xf7f9fe,true);
+      recordPrism(s,rectangle((a[j]+c[j])*.5,(u+v)*.5,.92,v-u),y,Y)
+     }
+     continue
+    }
     strip([a[j],y,a[2]],[b[j],y,edge],[d[j],Y,next],[c[j],Y,c[2]],0xf7f9fe,true);
     recordPrism(s,rectangle((a[j]+c[j])*.5,(edge+a[2])*.5,.92,edge-a[2]),y,Y)
    }
-   if(i===19){
+   if(i===heights.length-2){
     for(let j of [0,1]){
      const u=c[j],v=j===0?-16.77:32.67;
      s.cap(rectangle((u+v)*.5,.0,Math.abs(u-v)+.31,28.893),h,0x928f82)
@@ -182,18 +196,10 @@ const NaturalHistory=(()=>{
   };
   for(let i=-1;i<=1;i++)for(let j=0;j<4;j++)emit(X+4.335*i,30.613-j*4.672,.625,.631,8.807);
   // Keep enough headroom under the wing for the stair landing.
-  const bay=studioGlazing(s);
-  s.block(-27.664,1.38,18.09,23.343,-5.712,14.596,3,0xe2e9ec,0xb1b1ad,2);
-  bay.panel(-33.918,13.173,-19.344,13.173,4.972,3.729,1.373);
-  const sill=-26.593;
-  for(let i of [-1,1]){
-   s.box(sill+i*2.53,6.751,13.334,.148,3.671,.336,steel);
-   s.box(sill+i*1.17,6.346,13.471,.079,1.034,.073,ivory)
-  }
-  s.box(sill,8.075,13.359,5.12,.121,.396,edge);
-  s.box(sill,7.658,13.461,5.04,.61,.154,0x293f44);
-  s.sign('M U S E U M',sill,7.663,13.562,4.542,.466,'#fffff2');
-  bay.commit();
+  s.block(-27.664,1.38,18.09,23.343,-5.712,10.461,2,0xe2e9ec,0xb1b1ad,2);
+  s.block(-27.664,-8.057,18.09,4.487,4.73,4.194,1,0xe2e9ec,0xb1b1ad,2);
+  s.box(-36.193,6.765,3.32,.84,4.112,19.661,0xf0ece4);
+  // The transparent entrance doors are animated by the gallery itself.
   deckSlab(s,X,17.413,W+.031,8.749,top,8.34,0xb1aba0);
   const n=22,run=.396,start=21.962;
   const low=s.stairs(X,start,W,top,n,run,8.53);
@@ -287,7 +293,7 @@ const NaturalHistory=(()=>{
    for(let j=0;j<5;j++)roofUnit(s,-7.18+5.11*j,z*.416,25.851,4.14)
   }
  }
- function build(s){shell(s);entrance(s);forecourt(s)}
+ function build(s){shell(s);entrance(s);forecourt(s);HistoryGallery.build(s)}
  function trees(rows){
   for(let [u,v,sz]of[[16.777,33.417,1.428],[30.601,33.27,1.174],[-36.981,39.251,.723]]){
    const x=-210.1+u*.950796-v*.309816,z=-388.9+v*.950796+u*.309816;

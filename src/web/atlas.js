@@ -76,6 +76,7 @@ function drawMap(){
  const c=m.getContext('2d'),pos=Journey.pos,s=mapOpen?atlas.s:w/(Journey.driving?302:walking?236:1160);
  if(m.width!==w*2||m.height!==h*2){m.width=w*2;m.height=h*2}
  c.setTransform(2,0,0,2,0,0);c.fillStyle='#203b3d';c.fillRect(0,0,w,h);
+ if(walking&&!mapOpen&&Venues.current?.naturalHistory)return MuseumMap.plan(c,w,h,Venues.current);
  if(walking&&!mapOpen&&Venues.library&&Venues.current===Venues.library)return LibraryGame.floorMap(c,w,h);
  if(walking&&!mapOpen&&Venues.pool&&Venues.current===Venues.pool)return Aquatics.floorMap(c,w,h);
  if(walking&&!mapOpen&&Venues.arena&&Venues.current===Venues.arena)return Hoops.floorMap(c,w,h);
@@ -160,6 +161,7 @@ function atlasSetup(){
   m.classList.remove('moving');atlas.drag=null;
   if(cancel||!a||a.m>5)return;
   const u=e.offsetX,v=e.offsetY,p=Journey.pos;
+  if(!mapOpen&&walking&&Venues.current?.naturalHistory){MuseumNotes.book();return}
   if(!mapOpen&&(Journey.driving||walking)){toggleMap();return}
   if(mapOpen&&(Journey.driving||Journey.pickGoal)){
    let hit=atlas.labels.find(t=>t.stop&&u>=t.l&&u<=t.r&&v>=t.t&&v<=t.b);

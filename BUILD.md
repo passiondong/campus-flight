@@ -84,6 +84,15 @@ python reproduce.py --test
 
 仓库只带选定的中间数据与已处理结果。早期 GIS 生成脚本依赖另外获取的区域文件和手工修订。`build.py` 会覆盖精修后的校区数据，如需试验请用独立副本。
 
+## 李光前自然历史博物馆
+
+在根目录运行 `python site_build.py` 后，使用 `python src/test_museum.py` 检查离线版。测试在新的浏览器上下文中启动，走完四组往返路线，并用触控和键盘检查观察手册、集章明信片与灯光。
+
+- `src/web/history-gallery.js` 使用自然历史馆外立面相同的局部坐标系。旋梯与长楼梯的可行走表面和寻路点分别在该模块与 `museum-walk.js` 中维护。
+- `sauropods.js`、`sperm-whale.js` 与 `case-life.js` 共用曲线骨架生成器。展品在玩家接近展厅时生成，标本图版共用纹理。光影由 `fossil-light.js` 和展厅材质处理。
+- 修改 `scenic-start.js` 的起点时，同步检查 `kent-catalogue.js`、`search.js` 与 `src/portal/museum.html` 的链接。八张导览图位于 `docs/gallery/kent/lk*.webp`，均为游戏截图。
+- [馆藏和照片出处](docs/SOURCES.md) · [实机验证记录](docs/验证报告.md)
+
 ## 九龙湖导览
 
 三页入口位于 `src/portal/jiulong*.html`。在仓库根目录运行 `python site_build.py` 会同步游戏、首页、导览、图鉴和文章。图像位于 `docs/gallery/jiulong/`。同机位对照和北门晚高峰示意保留原始 1440 × 810 像素。图鉴的地标、航线和光照小图使用原尺寸 AVIF，八张全景海报保留 JPEG。离线游戏不依赖导览图像。

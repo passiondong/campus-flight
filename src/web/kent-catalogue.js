@@ -72,7 +72,10 @@ const KentCatalogue=[
  ]],
  ["design","设计与文化","Design & Culture",[
   ["sderain","SDE4 与设计学院","走上林荫斜坡，看轻薄的屋顶和外露柱网。沿台阶去楼上的露台，或穿过锯齿雨棚。","sderain sde sdestair sdelobby sderound sdejungle sdebutterfly sdeplaza sdegallery sdebaffle sdeterrace sdescreen sdedrop"],
-  ["ucc","大学文化中心与博物馆","穿过铜色门廊进礼堂，站上舞台回望座席。附近还有李光前自然历史博物馆。","ucc ucfoyer ucstage ucbirds museum"]
+  ["ucc","大学文化中心","穿过铜色门廊进礼堂，站上舞台回望座席，再从门口去李光前自然历史博物馆。","ucc ucfoyer ucstage ucbirds museum"],
+  ["lkdino","李光前馆 · 恐龙展厅","从访客中心进馆，沿玻璃围栏看三具恐龙骨架，再去找螺旋形的菊石和雨林里的大王花。","lkdino lkfoyer lkdesk lkcast lkbloom lkwalk lkback"],
+  ["lkwhale","李光前馆 · 抹香鲸","沿蓝色展墙看鲸骨，从头骨、肋骨走到尾椎。经过珊瑚礁展柜，还能找到昆虫图版。","lkwhale lkribs lkreef lkwings lkseawalk lkseaback"],
+  ["lkheritage","李光前馆 · 自然史展廊","走上夹层切换恐龙展厅的灯光，绕到棱皮龟标本旁，拉开木柜里的蝴蝶抽屉。","lkheritage lkturtle lkdrawer lkbalcony lkloftwalk lkloftback lkbridgewalk lkbridgeback"]
  ]],
  ["central","校园中心","Campus Life",[
   ["usfront","大学运动中心","沿弧形的红色格片绕到大门，经过木色挑檐下的开放走廊。","usfront usarc usc"],

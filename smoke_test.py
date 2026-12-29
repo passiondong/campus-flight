@@ -199,7 +199,22 @@ def run():
                 tab.goto(origin+"jiulong-sources.html#r-food")
                 assert tab.locator("article").count()==512
                 print("Jiulonghu guide, walking entry points, map and source index OK")
-                for name in ("","jiulong.html","jiulong-map.html","jiulong-sources.html","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html","kent.html","portraits.html","walkthrough.html"):
+                tab.goto(origin+"museum.html")
+                assert tab.locator(".collection a.stop").count()==7
+                assert tab.locator(".pair a").count()==8
+                stops=tab.eval_on_selector_all(".collection a.stop,.pair a","els=>els.map(a=>new URL(a.href).searchParams.get('walk'))")
+                assert len(set(stops))==len(stops)
+                for key in ("lkwhale","lkdrawer","lkheritage"):
+                    tab.locator('.selector button[data-key="'+key+'"]').click()
+                    tab.wait_for_function("document.querySelector('#preview').naturalWidth>500")
+                    assert "walk="+key+"&" in tab.locator("#view").get_attribute("href")
+                for key in ("lkdino","lkwhale","lkdrawer"):
+                    tab.goto(origin+"kent.html#"+key)
+                    tab.wait_for_function("k=>document.querySelector('#start').href.includes('walk='+k+'&')",arg=key)
+                    assert tab.locator("#pair").get_attribute("href")=="museum.html"
+                    assert "博物馆" in tab.locator("#pair").inner_text()
+                print("Museum guide, seven observation stops, eight routes and Kent Ridge links OK")
+                for name in ("","museum.html","jiulong.html","jiulong-map.html","jiulong-sources.html","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html","kent.html","portraits.html","walkthrough.html"):
                     tab.goto(origin+name)
                     urls=tab.evaluate("""()=>Array.from(document.querySelectorAll('a[href],img[src],video[src]'),x=>x.href||x.src)""")
                     for url in urls:

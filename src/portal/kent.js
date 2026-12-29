@@ -68,8 +68,11 @@ function show(a,g,push=true,spot=g[0]){
  document.title=shown;
  const picture=get('photo');picture.alt=name+' · 游戏实景';picture.src=pictures[id];
  const match=pairs[id];
- get('pair').hidden=!match;
- if(match)get('pair').href='walkthrough.html#nus-'+match;
+ const museum=['lkdino','lkwhale','lkheritage'].includes(id);
+ get('pair').hidden=!(match||museum);
+ get('pair').firstChild.nodeValue=museum?'博物馆导览 ':'同机位对照 ';
+ if(museum)get('pair').href='museum.html';
+ else if(match)get('pair').href='walkthrough.html#nus-'+match;
  get('compare').href='walkthrough.html#nus-'+(match||rows.map(r=>pairs[r[0]]).find(Boolean)||'engsign');
  for(const el of document.querySelectorAll('[data-region]'))press(el,el.dataset.region===key);
  const bar=get('groups');bar.replaceChildren();

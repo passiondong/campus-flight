@@ -4,6 +4,7 @@
 // turn of the switchback don't collapse onto the ground under them.
 const ScienceWalk=(()=>{
  const guide={
+  ...MuseumWalk.guide,
   ...CollegeWalk.guide,
   lectwalk:['LT27 · 演讲席','从 18301 站台穿过蓝柱连廊，向右转进 LT27'],
   lectback:['18301 · LT27 站台','从前排经讲堂门厅，沿蓝色圆柱回车站'],
@@ -49,7 +50,8 @@ const ScienceWalk=(()=>{
    const p=new V(x,y,z);if(hint)p.label=hint;insert(p)
   }
   const L=frame(LimTjoe),F=frame(Frontier),M=frame(MedLibrary),T=frame(Tahir);
-  if(Object.hasOwn(CollegeWalk.guide,k))CollegeWalk.draw(k,frame);
+  if(Object.hasOwn(MuseumWalk.guide,k))MuseumWalk.draw(k,frame);
+  else if(Object.hasOwn(CollegeWalk.guide,k))CollegeWalk.draw(k,frame);
   else if(k.startsWith('lect')){
    L(45.319,15.709,.917,null,'LT27 巴士站');
    L(42.217,15.771,1.026,'进入蓝柱长廊','往前到站台');
