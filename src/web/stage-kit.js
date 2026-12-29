@@ -120,5 +120,5 @@ const StageKit=(()=>{
   // Extend just the folding boom above the same point on the pavement.
   u.mic.position.x=-.516+.022*clamp(x.x*4,-1,1)
  }
- return {prepare,mount,level,shapes}
+ return {prepare,mount,level,shapes,preview:()=>mat?new T.Mesh(shapes.get('acoustic-guitar'),mat):null}
 })();

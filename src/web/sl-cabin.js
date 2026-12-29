@@ -49,7 +49,7 @@ SLRoadster.prototype.trim=function(){
  this.rearMirror=mirror.node;
  for(const s of [-1,1])B.box(this.cloth,[s*.4,1.294,-.137],[.388,.028,.111],.011,[-.302,0,0]);
 };
-SLRoadster.prototype.cabin=function(){
+SLRoadster.prototype.cabin=function*(){
  const {PI,sin,cos,abs}=Math,{TAU,list,mix,interp,dye}=VehicleForm;
  const B=this.frame,L=this.low,f=this.form,black=this.felt,red=this.upholstery;
  const dark=this.carbon,bright=this.nickel,leather=this.cloth,chrome=this.chrome;
@@ -59,6 +59,7 @@ SLRoadster.prototype.cabin=function(){
  B.box(black,[0,.584,-1.089],[1.507,.726,.234],.05);
  // Two small rear seats, with restraints, and an inset transmission tunnel.
  for(const s of [-1,1]){
+  yield;
   const x=.357*s;
   B.box(this.quilt,[x,.416,-.859],[.55,.201,.323],.091);
   B.box(red,[x,.691,-1.017],[.553,.44,.187],.073,[.19,0,0]);
@@ -72,6 +73,7 @@ SLRoadster.prototype.cabin=function(){
  B.box(this.piano,[0,.56,-.012],[.251,.032,.471],.015,[-.09,0,0]);
  B.box(this.steel,[0,.591,-.143],[.161,.069,.119],.03);
  for(let s of [1,-1]){
+  yield;
   B.tube(chrome,[s*.066,.543,-.007],[s*.066,.582,-.007],.05,.054,17);
   B.tube(black,[s*.066,.58,-.007],[s*.066,.584,-.007],.048,.048,17);
   for(let i=0;i<4;i++)B.box(this.nickel,[s*.104,.573,-.197+.031*i],[.022,.012,.022],.004)
@@ -84,6 +86,7 @@ SLRoadster.prototype.cabin=function(){
  B.box(this.nickel,[0,.797,.093],[1.469,.014,.021],.006);
  B.box(trim,[0,.787,.087],[1.446,.005,.007],.0022);
  for(let s of [1,-1]){
+  yield;
   B.box(black,[s*.613,.862,.392],[.171,.014,.123],.006);
   for(let j=0;j<6;j++)B.box(dark,[.613*s,.869,.348+.018*j],[.15,.003,.009]);
   B.box(black,[.361*s,.864,.541],[.343,.007,.046],.003);
@@ -102,6 +105,7 @@ SLRoadster.prototype.cabin=function(){
    vent.tube(this.chrome,[0,0,-.059],[0,0,-.051],.0104,.0113,10)
   }
  }
+ yield;
  // Instrument binnacle and portrait centre screen.
  const hood=B.child('SL · instruments',[.37,.807,.089],[.248,0,0]);
  hood.box(leather,[0,.003,.028],[.367,.136,.193],.042);
@@ -123,6 +127,7 @@ SLRoadster.prototype.cabin=function(){
  display(hood,.31,.111,-.073,0,.61);
  display(center,.184,.23,-.021,.615,1);
  this.drawScreen(0,850,1);
+ yield;
  // D-shaped double-spoke steering wheel on the same axis as the driver's wrists.
  const wheel=B.child('SL · steering shaft',[.37,.793,-.066],[.3491,0,0]);
  this.steering=wheel.child('steering_wheel').node;

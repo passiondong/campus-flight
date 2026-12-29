@@ -1,5 +1,7 @@
 """Rebuild GitHub Pages from src/web and the exported data in docs."""
+import base64
 import csv
+import gzip
 import json
 from html import escape
 from pathlib import Path
@@ -25,11 +27,15 @@ def garage():
     from src.fleet_files import models
     page=SRC/'portal'
     html=read(page/'garage.html')
-    script=lambda name:read(SRC/'web'/(name+'.js')).replace('</script','<\\/script')
-    parts='\n'.join('<script>\n'+script(name)+'\n</script>' for name in models+['vehicle-stage','studio-probe','vehicle-glb'])
+    # Keep the stage a single portable document. Compress the exact sources
+    # together, including Three.js, with stable input order and timestamp.
+    names=['three.min',*models,'vehicle-stage','studio-probe','vehicle-glb']
+    scripts=[read(SRC/'web'/(name+'.js')) for name in names]
+    scripts.insert(1,'const T=THREE;')
+    scripts.append(read(page/'garage.js'))
+    packed=gzip.compress(json.dumps(scripts,ensure_ascii=False,separators=(',',':')).encode(),9,mtime=0)
     html=(html.replace('__CSS__',read(page/'garage.css'))
-          .replace('__LIB__',script('three.min')).replace('__PARTS__',parts)
-          .replace('__SCRIPT__',read(page/'garage.js')))
+          .replace('__PROGRAMS__',base64.b64encode(packed).decode('ascii')))
     save(DOCS/'garage.html',html)
 
 def guide():
@@ -72,7 +78,7 @@ def portal():
     from src.kent_directory import build as kent_directory
     kent_directory(DOCS)
     for feature in ('expressions.html','district.html','portraits.html','walkthrough.html',
-                    'jiulong.html','jiulong-map.html','jiulong-sources.html','museum.html'):
+                    'jiulong.html','jiulong-map.html','jiulong-sources.html','museum.html','streets.html'):
         save(DOCS/feature,read(directory/feature))
     html = html.replace("/*PORTAL_STYLE*/",read(directory/"home.css")+"\n"+read(directory/"extra.css"))
     html = html.replace("<!--JOURNEYS-->",read(directory/"extra.html"))

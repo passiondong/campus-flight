@@ -190,11 +190,14 @@ def run():
                 tab.goto(origin+"jiulong.html")
                 assert tab.locator("a.place").count()==216
                 assert tab.locator("a.film").count()==23
+                assert tab.evaluate("""Array.from(document.querySelectorAll('a.place,a.film'))
+                    .every(a=>!new URL(a.href).searchParams.has('q'))""")
                 assert tab.locator("#all option").count()==47
                 tab.wait_for_function("document.getElementById('revised').naturalWidth===1440")
                 starts=tab.eval_on_selector_all("a.place","items=>items.map(a=>new URL(a.href).searchParams.get('walk'))")
                 tab.goto(origin+"jiulong-map.html#valley")
                 assert "walk=valley&" in tab.locator("#launch").get_attribute("href")
+                assert "q=" not in tab.locator("#launch").get_attribute("href")
                 assert sorted(starts)==sorted(tab.evaluate("sites.flatMap(s=>s.starts.map(p=>p.key))"))
                 tab.goto(origin+"jiulong-sources.html#r-food")
                 assert tab.locator("article").count()==512
@@ -214,7 +217,30 @@ def run():
                     assert tab.locator("#pair").get_attribute("href")=="museum.html"
                     assert "博物馆" in tab.locator("#pair").inner_text()
                 print("Museum guide, seven observation stops, eight routes and Kent Ridge links OK")
-                for name in ("","museum.html","jiulong.html","jiulong-map.html","jiulong-sources.html","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html","kent.html","portraits.html","walkthrough.html"):
+                tab.goto(origin+"streets.html#ridgebus")
+                tab.wait_for_selector("#stage:not(.loading)")
+                for width in [320, 390, 820, 1440]:
+                    tab.set_viewport_size({"width":width,"height":795})
+                    tab.locator("#slider").focus()
+                    tab.keyboard.press("Home")
+                    assert tab.locator("#slider").input_value()=="0"
+                    tab.locator('[data-pct="45"]').click()
+                    assert tab.locator("#slider").input_value()=="45"
+                    assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+                tab.locator("#fps").check()
+                for n,(campus,point) in enumerate([
+                    ("seu","lakewalk"), ("xdu","qiuzhen"), ("xdu","houde"),
+                    ("nus","ridgebus"), ("nus","engdrive2"), ("ntu","nanave"), ("ntu","circlebend")
+                ]):
+                    tab.locator("#places button").nth(n).click()
+                    tab.wait_for_function("""p=>document.getElementById('go').href.includes('walk='+p+'&') &&
+                        !document.getElementById('stage').classList.contains('loading')""",arg=point)
+                    url=urllib.parse.urlsplit(tab.locator("#go").get_attribute("href"))
+                    params=urllib.parse.parse_qs(url.query)
+                    assert url.fragment==campus and params=={"walk":[point],"avatar":["0"],"q":["0"],"meter":["1"]}
+                    assert tab.evaluate("Array.from(document.images,i=>i.naturalWidth)") == [896,896]
+                print("Seven street comparisons, quality links and keyboard controls OK")
+                for name in ("","streets.html","museum.html","jiulong.html","jiulong-map.html","jiulong-sources.html","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html","kent.html","portraits.html","walkthrough.html"):
                     tab.goto(origin+name)
                     urls=tab.evaluate("""()=>Array.from(document.querySelectorAll('a[href],img[src],video[src]'),x=>x.href||x.src)""")
                     for url in urls:

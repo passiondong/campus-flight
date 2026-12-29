@@ -67,6 +67,11 @@ function initStreetUI(){
   b.onlostpointercapture=()=>{key.delete(b.dataset.throttle);b.classList.remove('held')}
  }
 }
+// Reassigning hidden or textContent to the same value still creates DOM
+// mutations, even when the entire street label layer is out of sight.
+function hudHidden(node,state){
+ if(node.hidden!==!!state)node.hidden=!!state
+}
 function writeDial(id,text){
  const node=$(id);
  if(node.textContent!==text)node.textContent=text

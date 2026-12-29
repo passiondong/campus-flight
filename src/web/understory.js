@@ -52,11 +52,31 @@ const Understory=(()=>{
   treeParts.push({material:mat});resources={geo:g,mat,distance:82};
   return resources
  }
+ // Match the broad base, bright crown and dark lower half of a two-lobed
+ // shrub with a single indexed hull. Only used below a small screen radius.
+ function canopy(){
+  const g=new T.BufferGeometry(),p=[0,.933,0,0,-.814,0],idx=[],rgb=[];
+  for(let j=0;j<2;j++)for(let i=0;i<5;i++){
+   const a=(i+j*.5)*tau/5,r=j?.949:.842;
+   p.push(Math.sin(a)*r,j?-.269:.444,Math.cos(a)*r)
+  }
+  for(let i=0;i<5;i++){
+   const a=i+2,b=(i+1)%5+2,c=a+5,d=b+5;
+   idx.push(0,a,b,a,c,b,b,c,d,1,d,c)
+  }
+  for(let i=1;i<p.length;i+=3){
+   const light=.763+p[i]*.362;
+   rgb.push(light,light,light)
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+  g.setIndex(idx);g.computeVertexNormals();return g
+ }
  function row(rows,options={}){
   if(!rows.length)return;
   let geo=clusterGeometry([[0,.292,0,.87,.736,.86,1.152],[0,-.134,0,1.016,.784,.931,.73]]);
   let mat=new T.MeshLambertMaterial({vertexColors:true});
-  tileRows(rows,geo,mat,{cast:false,type:'hedge',span:122,max:390,lowDetail:true,detail:nursery(),...options});
+  tileRows(rows,geo,mat,{cast:false,type:'hedge',span:122,max:390,lowDetail:true,detail:nursery(),canopy,...options});
   treeParts.push({material:mat})
  }
  // Clipped foliage is a continuous crown. A sprig atlas makes a topiary

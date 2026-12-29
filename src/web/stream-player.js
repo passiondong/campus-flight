@@ -79,6 +79,11 @@ window.cfStream=(()=>{
   });
   campuses.set(k,get);get.catch(()=>campuses.delete(k));return get
  }
+ async function study(){
+  // Embedded pages use the same data-URI representation as the cover art.
+  const url=manifest.study;
+  assets['look-study.webp']=url.startsWith('data:')?url.slice(url.indexOf(',')+1):await read(url)
+ }
  async function setup(){
   if(!embedded&&location.protocol==='file:')throw Error('这是在线分享版，请使用网页链接或打开离线版');
   if(!window.DecompressionStream)throw Error('请用新版 Chrome、Edge、Safari 或 Firefox 打开');
@@ -87,7 +92,7 @@ window.cfStream=(()=>{
    for(let [k,data] of Object.entries(lookup))if(k!==first)window.maps[k]=data
   };
   const [common,local]=await Promise.all([
-   json(manifest.common),json(manifest.code),init(),
+   json(manifest.common),json(manifest.code),init(),study(),
    Promise.all(manifest.assets.map(pack)),
    vehicle(({sedan:'family-sedan',sport:'supercar'})[params.get('drive')])
   ]);
@@ -96,12 +101,14 @@ window.cfStream=(()=>{
   for(const name of manifest.order){
    if(!all[name])throw Error('缺少组件 · '+name);
    const node=document.createElement('script');node.textContent=all[name]+'\n//# sourceURL='+name;
-   document.head.append(node);node.remove();delete all[name]
+   document.head.append(node);node.remove();delete all[name];
+   if(name==='frame-pace.js')await FramePace.prepare()
   }
  }
  function error(e){
   console.error(e);
   if(window.showLoadError)showLoadError(e);
+  if(document.querySelector('.graphicsError'))return;
   const el=document.getElementById('loading');
   if(el){
    el.hidden=false;el.textContent=e.message||String(e);

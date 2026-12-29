@@ -2,7 +2,7 @@
 // Spatial index of motor roads. On intersecting streets trim both kerbs and markings.
 let streetGrid=new Map();
 function indexStreets(){
- streetGrid.clear();
+ streetGrid.clear();Curbside.prepare();
  roadsideClear=D.k==='seu'?manualPlantingClear(true):null;
  for(let [type,w,ps,flag] of D.roads){
   if(type!=='road'||flag===1)continue;
@@ -68,7 +68,7 @@ function roadSurface(){
   const g=mk(material),pedestrian=from>0&&material==='seuStone'||material==='sidewalk'||material==='seuWalk'||material==='seuCityWalk';
   let dist=0;
   function strip(kit,A,B,C,E,len){
-   let col=0xffffff;
+   let col=material==='asphalt'||material==='lane'?Curbside.paint(ps,(A[0]+C[0])*.5,(A[2]+C[2])*.5):0xffffff;
    let v=material==='lane'?9:material==='path'?5:6;
    let t=dist/v,l=t+len/v;
    kit.tri(A,B,C,col,[0,t,1,t,1,l]);
@@ -163,6 +163,7 @@ function roadSurface(){
    }
    continue
   }
+  Curbside.pave(ps,pts,mk);
   const half=detail?.circle?5.746:w/2;
   if(detail?.bays)for(const p of pts)p.bay=SEULoop.shift(detail.bays,p.x,p.z);
   if(street){

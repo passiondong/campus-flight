@@ -78,11 +78,11 @@ const FleetArt=(()=>{
 })();
 const CarFinish=[0x095660,0xc45529,0xeee9df,0x263047,0x832e38,0x706c62];
 class PlayerVehicle{
- constructor(data,car,paint=0){
+ constructor(data,car,paint=0,prepared=null){
   const p=car.spec;
   this.spec=p;
   this.root=new T.Group();this.root.name='Player vehicle';
-  const sl=this.roadster=car.type==='sl63'?new SLRoadster({low:quality===0,color:paint,closed:new URLSearchParams(location.search).get('roof')==='closed'}):null;
+  const sl=this.roadster=car.type==='sl63'?prepared??new SLRoadster({low:quality===0,color:paint,closed:new URLSearchParams(location.search).get('roof')==='closed'}):null;
   this.body=sl?sl.body:data.scene.clone(true);this.root.add(this.body);
   this.owned=sl?sl.form.owned:[];this.paint=[];this.head=[];this.tail=[];this.windows=[];this.reverse=[];this.indicators=[];
   this.selected=paint;

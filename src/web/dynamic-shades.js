@@ -10,7 +10,7 @@ const ContactLight=(()=>{
  const mode={value:0},floorY={value:0};
  let target=null,cache=new WeakMap(),N=0;
  function reset(){
-  mask.clear();cache=new WeakMap();level.value=0;
+  mask.clear();VergeShade.reset();cache=new WeakMap();level.value=0;
   if(target){target.dispose();target=null;buffer.value=null;N=0}
  }
  function project(s,indoor=false){
@@ -67,7 +67,8 @@ const ContactLight=(()=>{
   const room=Venues.current;
   const indoors=walking&&!!room;
   if(!indoors&&pos.y-height(pos.x,pos.z)>19)return;
-  const size=[512,1024,1536][quality],radius=indoors?15:[16.5,26,38][quality];
+  const modest=FramePace.budget>=2;
+  const size=modest?512:[512,1024,1536][quality],radius=indoors?15:modest?21:[21,26,38][quality];
   if(!target||N!==size){
    target?.dispose();target=new T.WebGLRenderTarget(size,size,{magFilter:T.LinearFilter,minFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});
    target.texture.name='Nearby shadow coverage';target.texture.generateMipmaps=false;
@@ -98,6 +99,7 @@ const ContactLight=(()=>{
    if(!close(p,1.12)||indoors!==!!p.indoor||indoors&&Math.abs(p.y-floorY.value)>2.9)continue;
    body(p.rig)
   }
+  if(!indoors)VergeShade.cast(mask,center,radius);
   if(!mask.children.length)return;
   const dir=indoors?new V(-.35,1,-.19):lights==='night'?new V(-.34,1,.53):lightAxis.clone();
   dir.normalize();

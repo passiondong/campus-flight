@@ -8,6 +8,22 @@
 
 想先看看季节变化，在出发页点**夏冬对照**。选择「路上」「空中」或「昼夜」，左右拖动分界线，点图片下方的链接就能出发。新加坡的两所大学显示**晴雨对照**。
 
+## 在街上试试流畅度
+
+从[四校街景对照](streets.html)选择一个地点，拖动白线看更新前后的游戏画面。勾选「进游戏显示帧率」，再点「从这里漫步」。也可以直接[从东大东门发车](CampusFlight.html?drive=sl63&q=0&meter=1#seu)。
+
+- **自动**会随设备与持续帧率调整渲染尺寸和远处细节。菜单和文字保持原尺寸。
+- **流畅**优先降低图形负载。高分屏笔记本、集成显卡或远程桌面可以先试这一档。
+- **标准、精细**使用固定档位。需要检查建筑和材质细节时可以切换。硬件抗锯齿和部分底图配置在打开游戏时确定，重新载入可完整应用当前档位。
+- 在「环境与画质」的「性能显示」一栏打开或关闭计数器。右上角显示近一秒的平均 FPS 和 3D 画布尺寸。暂停测量时显示「待机」。手动选择保存在当前浏览器，带画质或显示参数的链接优先采用链接设置。
+
+| 校区 | 第一人称街景 |
+| --- | --- |
+| 东大九龙湖 | [湖畔慢行道](CampusFlight.html?walk=lakewalk&avatar=0&q=0#seu) |
+| 西电南校区 | [求真路](CampusFlight.html?walk=qiuzhen&avatar=0&q=0#xdu) · [厚德路](CampusFlight.html?walk=houde&avatar=0&q=0#xdu) |
+| NUS 肯特岗 | [中央图书馆站](CampusFlight.html?walk=ridgebus&avatar=0&q=0#nus) · [Engineering Drive 2](CampusFlight.html?walk=engdrive2&avatar=0&q=0#nus) |
+| NTU 云南园校区 | [南洋大道](CampusFlight.html?walk=nanave&avatar=0&q=0#ntu) · [Nanyang Circle 岔口](CampusFlight.html?walk=circlebend&avatar=0&q=0#ntu) |
+
 ## 九龙湖与无线谷
 
 [打开实景导览](jiulong.html) · [在位置图上选起点](jiulong-map.html) · [查看实景资料](jiulong-sources.html)

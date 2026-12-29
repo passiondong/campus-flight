@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1616">
+<title>同一条路 · 四校街景对照 | 云游校园</title>
+<meta name="description" content="沿着九龙湖步道、求真路、肯特岗和南洋大道，看七处游戏街景的变化。从同一个路口出发，亲自走一段。">
+<meta property="og:title" content="云游校园 · 四校街景对照">
+<meta property="og:image" content="https://passiondong.github.io/campus-flight/gallery/streets/lakewalk-new.webp">
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--bg:#0b1616;--ink:#f2f7f3;--muted:#afc4bd;--mint:#a0f5d0;--rule:#29413e;--soft:#132623}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,'PingFang SC','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a,button{touch-action:manipulation}
+a:hover{color:var(--mint)}
+button{background:none;font:inherit;color:inherit;border:0;cursor:pointer}
+button:hover{background:#233e3a}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+[hidden]{display:none!important}
+svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;vertical-align:middle}
+.shell{width:min(1352px,92%);margin:auto}
+header,.brand,.toolbar,.views,.toggle,#go,#source,nav button,footer,.heading{display:flex;align-items:center}
+header{height:76px;justify-content:space-between;border-bottom:1px solid var(--rule)}
+.brand{gap:11px;font-weight:720;font-size:17px}.brand svg{width:24px;height:24px}
+.brand span{display:grid;place-items:center;width:34px;height:34px;background:var(--mint);border-radius:11px;color:#102721}
+header>a:last-child{color:var(--muted);font-size:14px}header>a:last-child:hover{color:var(--mint)}
+.heading{justify-content:space-between;margin:clamp(21px,4.9vh,56px) 0 clamp(19px,3.9vh,42px);align-items:end}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(26px,3.4vw,48px);letter-spacing:-.055em;line-height:1.22}
+.heading p,footer,#status{color:var(--muted);font-size:14px}
+.heading small,nav span,.kicker,#serial{font:600 12px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--mint)}
+.heading small{display:block;margin-bottom:9px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(267px,24vw,348px);gap:clamp(26px,4vw,60px);align-items:start}
+.viewer{min-width:0}
+#stage{--split:45%;position:relative;isolation:isolate;overflow:hidden;border-radius:18px;aspect-ratio:896/525;background:var(--soft);user-select:none;-webkit-user-select:none}
+#stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#updated{clip-path:inset(0 0 0 var(--split))}
+#stage.loading :is(img,.bar,.tag){visibility:hidden}
+#stage:focus-within{box-shadow:0 0 0 3px var(--mint)}
+#status{position:absolute;inset:0;display:grid;place-items:center;padding:18px;text-align:center}
+#stage input{position:absolute;inset:0;z-index:3;opacity:.001;padding:0;border:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:pan-y;appearance:none;background:transparent}
+#stage input::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+#stage input::-moz-range-thumb{background:none;border:0;width:1px;height:100%}
+.bar{display:grid;place-items:center;position:absolute;left:var(--split);top:0;height:100%;width:2px;transform:translateX(-1px);background:#fff;box-shadow:0 0 6px #031b1d69;pointer-events:none}
+.bar span{display:grid;place-items:center;position:absolute;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:#f7fcf7;color:#132623;box-shadow:0 3px 12px #001b234d}
+.bar svg{width:26px;height:26px}
+.tag{position:absolute;top:16px;left:16px;padding:5px 10px;border-radius:8px;background:#0c1b1aCC;font-size:13px;font-weight:640;letter-spacing:.045em;backdrop-filter:blur(7px)}
+.tag.new{color:#10231e;background:var(--mint);right:16px;left:auto}
+.toolbar{justify-content:space-between;padding:18px 0;gap:12px;flex-wrap:wrap}
+.views{padding:4px;background:#162b28;border-radius:12px;gap:2px}
+.views button{border-radius:9px;padding:6px 14px;font-size:14px;color:var(--muted)}
+.views button[aria-pressed=true]{color:var(--mint);background:#285047}
+.toggle{gap:9px;font-size:14px;color:var(--muted);cursor:pointer;min-height:38px}
+.toggle input{accent-color:var(--mint);width:17px;height:17px;margin:0}
+nav{display:grid;grid-template-columns:repeat(12,1fr);border-block:1px solid var(--rule);padding:11px 0;gap:4px}
+nav button:nth-child(-n+3){grid-column:span 4}
+nav button{grid-column:span 3;font-size:14px;text-align:left;gap:9px;padding:11px 10px;border-radius:9px;min-width:0}
+nav button[aria-current=true]{color:var(--mint);background:#1b3934;font-weight:650}
+nav span{color:#87aaa2;font-size:12px}
+.kicker{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:4px 0 15px}
+#serial{color:#9ab3ac}
+h2{font-size:clamp(25px,2.34vw,38px);line-height:1.22;letter-spacing:-.035em;text-wrap:balance}
+#location{font-size:15px;margin:8px 0 17px;color:var(--muted)}
+#detail{font-size:16px;line-height:1.9;color:#d7e3de;min-height:5.7em}
+#go{justify-content:space-between;padding:14px 17px;border-radius:12px;margin:24px 0 9px;background:var(--mint);color:#09231b;font-weight:720;font-size:16px}
+#go:hover{background:#c8ffe5}
+#go svg{width:22px}
+.hint{color:var(--muted);font-size:13px}
+aside .links{margin-top:26px;padding-top:21px;border-top:1px solid var(--rule)}
+.links h3{font-size:13px;margin:0 0 7px;color:var(--muted);font-weight:550}
+#source{flex-wrap:wrap;gap:5px 17px}
+#source a{min-height:32px;display:flex;align-items:center;gap:5px;color:#c3f4df;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#487465}
+#source a:hover{color:white}
+#source svg{width:14px;height:14px}
+#coverage{font-size:13px;color:var(--muted);margin-top:7px}
+footer{gap:16px;justify-content:space-between;padding:27px 0 37px;font-size:13px}
+footer a{color:var(--mint);white-space:nowrap}
+@media(max-width:1010px){
+ .layout{gap:25px}nav button{gap:5px;font-size:13px;padding-inline:5px}
+ .heading p{max-width:290px;text-align:right}
+}
+@media(max-width:790px){
+ header{height:62px}.layout{display:flex;flex-direction:column;gap:18px}.viewer,aside{width:100%}
+ .heading{align-items:start;flex-direction:column;gap:8px;margin:20px 0 14px}
+ .heading p{font-size:13px;text-align:left;max-width:none}.heading small{display:none}
+ #stage{border-radius:12px}.bar span{width:35px;height:35px}
+ .toolbar{padding:10px 0}.tag{top:10px;left:10px;font-size:12px;padding:3px 7px}.tag.new{right:10px}
+ nav{padding:8px 0}
+ nav button{display:block;line-height:1.35;min-height:46px;padding:6px 2px;text-align:center}
+ nav span{display:block;font-size:10px;margin-bottom:2px}
+ .views button{padding:7px 12px}.toggle{font-size:13px}
+ .kicker{margin:0 0 7px}#location{margin:6px 0 10px}#detail{font-size:15px;min-height:0}
+ #go{margin-top:15px}aside .links{margin-top:20px;padding-top:14px}
+ footer{display:block;padding:24px 0}footer a{display:inline-block;margin-top:10px}
+}
+@media(max-width:418px){nav button{font-size:13px}.views button{padding:7px 8px;font-size:13px}.toolbar{gap:4px}.toggle{gap:6px;font-size:12px}}
+@media(max-width:352px){nav button{font-size:12px}.toggle input{width:14px;height:14px}.views button{padding-inline:5px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <a class="brand" href="index.html"><span><svg viewBox="0 0 24 24"><path d="m4 16 8-11 8 11-8-3Z" fill="currentColor"/><path d="m5 20 7-3 7 3"/></svg></span>云游校园</a>
+ <a href="index.html#departures">返回出发页 <span aria-hidden="true">↗</span></a>
+</header>
+<main>
+<div class="heading"><div><small>CAMPUS FLIGHT　 /　 STREET VIEWS</small><h1>四校街景对照</h1></div><p>拖动白线，对照同一机位的新旧游戏画面。</p></div>
+<div class="layout">
+ <section class="viewer" aria-label="街景图片">
+  <figure id="stage" class="loading">
+   <span id="status" role="status">载入街景…</span>
+   <img id="previous" alt="" draggable="false"><img id="updated" alt="" draggable="false">
+   <div class="tag old">更新前</div><div class="tag new">更新后</div>
+   <div class="bar"><span><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4"/></svg></span></div>
+   <input type="range" min="0" max="100" value="45" id="slider" aria-label="更新前画面的占比，使用左右方向键调整">
+  </figure>
+  <div class="toolbar">
+   <div class="views" aria-label="显示方式" role="group"><button data-pct="100">更新前</button><button data-pct="45">对照</button><button data-pct="0">更新后</button></div>
+   <label class="toggle"><input id="fps" type="checkbox">进游戏显示帧率</label>
+  </div>
+  <nav id="places" aria-label="选择街景"></nav>
+ </section>
+ <aside aria-label="出发信息">
+  <div aria-live="polite" aria-atomic="true">
+   <div class="kicker"><span id="campus"></span><span id="serial"></span></div>
+   <h2 id="name"></h2><p id="location"></p><p id="detail"></p>
+  </div>
+  <a id="go">从这里漫步<svg viewBox="0 0 24 24"><path d="M3 12h17M14 5l7 7-7 7"/></svg></a>
+  <p class="hint">第一人称 · 流畅画质 · 来回拖动可环视</p>
+  <div class="links"><h3>实景参考</h3><div id="source"></div>
+   <p id="coverage" hidden>Google 地图会尝试匹配附近的全景，覆盖范围与拍摄年份可能不同。</p>
+  </div>
+ </aside>
+</div>
+</main>
+<footer><p>预览由游戏引擎渲染。路缘、绿化、行人和校车路线均为场景示意。切换地点时仅载入所选的一组图片。</p><a href="street.html">建模资料与来源 ↗</a></footer>
+</div>
+<noscript>请启用 JavaScript 来选择街景和打开游戏。</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const refs={
+ junction:['2024 年 7 月街景参考 · 第 9–10 页','https://cdn5.f-cdn.com/files/download/241506020/work-29.pdf#page=9'],
+ lake:['东南大学校方图文','https://zwc.seu.edu.cn/2018/1022/c60881a243520/pagem.htm'],
+ north:['西电校园道路图文','https://m.thepaper.cn/newsDetail_forward_32872796'],
+ clb:['中央图书馆和 IT 站','https://theisbman.home.blog/2018/12/07/isb1101-the-central-forum-clb-and-it/'],
+ d1:['D1 校车照片','https://landtransportguru.net/nus-isb-d1/'],
+ ntu:['南洋理工校园绿化','https://www.ntu.edu.sg/alumni/alumni-stories-news/detail/the-call-of-nature'],
+ loop:['蓝线校车照片','https://landtransportguru.net/ntu-campus-loop-blue/']
+};
+const entries=[
+ ['seu','lakewalk','九龙湖','九龙湖滨水步道','东南大学 · 九龙湖校区','沿着红色慢行道向东走。留意水边的树影、成段铺设的路缘，以及步道与林荫小径交会处的开口。',['lake']],
+ ['xdu','qiuzhen','求真路','求真路','西安电子科技大学 · 南校区','在教学楼旁沿树篱往前走。行道树的树干刷了白，树下留出一排单车位，车道中央加上了分向线。',['north']],
+ ['xdu','houde','厚德路','厚德路','西安电子科技大学 · 南校区','从北环出发。沿车道看白色的路缘线和行驶方向标记，再抬头看树冠如何遮住路面。',['north']],
+ ['nus','ridgebus','图书馆站','中央图书馆站','新加坡国立大学 · Kent Ridge Crescent','沿台阶外侧看向校车弯道。红色车道贴着站台转弯，黑白路缘把它与绿地隔开。等一会儿，能看到校车进站和驶离。',['clb','d1'],'1.296460%2C103.772388',242],
+ ['nus','engdrive2','工程区','Engineering Drive 2','新加坡国立大学 · 肯特岗校区','沿连廊走到工程区的斑马线。观察弯道内侧的黑白路缘、路口的琥珀色警示灯和贴合坡面的白色标线。',['d1','clb'],'1.298535%2C103.770932',150],
+ ['ntu','nanave','南洋大道','南洋大道','南洋理工大学 · 华裔馆附近','朝过街标志走去。路面画着 SLOW 和锯齿形减速提示，右侧是遮雨连廊。蓝色校车也会经过这里。',['ntu','loop'],'1.343114%2C103.683127',83],
+ ['ntu','circlebend','环路岔口','Nanyang Circle','南洋理工大学 · 南洋大道西行','从绿底路牌下方的红褐色矮篱看向两侧。左边是下坡的减速预告，右边的双黄线沿坡道延伸。路灯上有倾斜的太阳能板。',['junction','ntu'],'1.3434505%2C103.6866189',263]
+];
+const pad=n=>String(n).padStart(2,'0');
+let index=0,version=0;
+const pct=$('slider'),frame=$('stage');
+function update(v){
+ pct.value=v;
+ frame.style.setProperty('--split',v+'%');
+ pct.setAttribute('aria-valuetext','更新前 '+v+'%，更新后 '+(100-v)+'%');
+ frame.querySelector('.old').hidden=v<23;
+ frame.querySelector('.new').hidden=v>77;
+ frame.querySelector('.bar').hidden=v===0||v===100;
+ for(const b of document.querySelectorAll('[data-pct]')){
+  const n=Number(b.dataset.pct);
+  b.setAttribute('aria-pressed',n===45?v>0&&v<100:n===v)
+ }
+}
+pct.addEventListener('input',()=>update(+pct.value));
+for(const b of document.querySelectorAll('[data-pct]'))b.onclick=()=>update(+b.dataset.pct);
+function action(){
+ const [k,walk]=entries[index];
+ $('go').href='CampusFlight.html?walk='+walk+'&avatar=0&q=0&meter='+Number($('fps').checked)+'#'+k
+}
+$('fps').onchange=action;
+function source(name,href){
+ const a=document.createElement('a');a.href=href;
+ a.target='_blank';a.rel='noopener noreferrer';a.textContent=name;
+ a.insertAdjacentHTML('beforeend',' <svg viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg>');
+ $('source').append(a)
+}
+async function show(i){
+ const ticket=++version;
+ index=i;
+ const [k,walk,short,title,school,note,links,point,heading]=entries[i];
+ $('serial').textContent=pad(i+1)+' / '+pad(entries.length);
+ $('campus').textContent=k.toUpperCase()+'　/　'+(k==='seu'?'南京':k==='xdu'?'西安':'新加坡');
+ $('name').textContent=title;$('location').textContent=school;$('detail').textContent=note;
+ for(const [j,b] of Array.from($('places').children).entries())b.setAttribute('aria-current',String(i===j));
+ $('source').replaceChildren();
+ for(const l of links)source(...refs[l]);
+ $('coverage').hidden=!point;
+ if(point)source('附近的 Google 街景','https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+point+'&heading='+heading+'&pitch=0&fov=83');
+ action();frame.classList.add('loading');
+ $('status').textContent='正在载入'+short+'…';$('status').hidden=false;
+ let faces=[$('previous'),$('updated')];
+ for(const [j,img]of faces.entries()){
+  img.alt=title+' · 游戏画面'+(j?'更新后':'更新前');
+  img.src='gallery/streets/'+walk+(j?'-new.webp':'-old.webp')
+ }
+ try{
+  await Promise.all(faces.map(img=>img.decode()));
+  if(ticket!==version)return;
+  frame.classList.remove('loading');$('status').hidden=true
+ }catch{
+  if(ticket===version)$('status').textContent='预览图片载入失败。仍可直接进入游戏。'
+ }
+}
+for(const [i,row] of entries.entries()){
+ const a=document.createElement('button');
+ a.innerHTML='<span>'+pad(i+1)+'</span>'+row[2];
+ a.onclick=()=>{
+  if(location.hash==='#'+row[1])show(i);
+  else location.hash=row[1]
+ };
+ $('places').append(a)
+}
+function route(){const key=location.hash.slice(1);show(Math.max(0,entries.findIndex(x=>x[1]===key||x[0]===key)))}
+window.addEventListener('hashchange',route);
+update(45);route();
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ SLRoadster.prototype.emblem=function(node,p,r,rotation=null,disc=true){
   group.panel(this.chrome,[ll,rr,centre])
  }
 };
-SLRoadster.prototype.face=function(){
+SLRoadster.prototype.face=function*(){
  const A=SLRoadster,B=this.frame,L=this.low;
  const {list,loop,mix,cat,interp,smooth,dye}=VehicleForm;
  const {exp,PI,sin,cos,abs}=Math;
@@ -39,11 +39,13 @@ SLRoadster.prototype.face=function(){
  const cap=t=>[.514*(2*t-1),.598-.103*Math.abs(2*t-1)**3.69-.061*Math.abs(2*t-1)**14];
  const sill=t=>[.514*(2*t-1),.324+.018*Math.abs(2*t-1)**2+.069*Math.abs(2*t-1)**14];
  layer(1,front,black,cap,sill,[[this.piano,.011,.021],[this.chrome,.022,.0042]],.0057);
+ yield;
  for(let j=0;j<5;j++){
   let v=.093+.187*j;
   stroke(this.carbon,list(20,u=>mix(sill(u),cap(u),v)),front,.008,.0027,23)
  }
  for(let side of [-1,1]){
+  yield;
   for(let i=0;i<7;i++){
    const angle=.038+.0716*i;
    const upright=(t,w=0)=>{
@@ -60,6 +62,7 @@ SLRoadster.prototype.face=function(){
  const chin=t=>[.412*(2*t-1),.282-.032*abs(2*t-1)**4];
  const below=t=>[.484*(2*t-1),.163+.004*abs(2*t-1)**5];
  layer(1,front,this.felt,chin,below,[[this.piano,.018,.012]],.006);
+ yield;
  for(let i=-3;i<=3;i++){
   const x=.114*i;
   stroke(c,[[x,.16],[x*.935,.278]],front,.011,.005,2)
@@ -83,10 +86,12 @@ SLRoadster.prototype.face=function(){
  }
  const binTop=t=>[.243*(2*t-1),.611];
  const binLow=t=>[.313*(2*t-1),.414];
+ yield;
  layer(-1,back,this.steel,binTop,binLow,[[this.carbon,.015,.006]],.012);
  this.emblem(B,[0,.744,-2.357],.052,[0,PI,0],false);
  strip(back,this.seam,x=>.644-.031*x*x,5,.007,-.244,.244,.0036);
  for(let s of [1,-1]){
+  yield;
   const intakeTop=t=>[s*(.463+.238*t),.295+.126*t+.052*sin(t*PI)-.028*t**10];
   const intakeFloor=t=>[s*(.52+.146*t),.162+.018*t-.003*sin(t*PI)];
   layer(s,front,black,intakeTop,intakeFloor,[[this.piano,.016,.019],[c,.033,.005]],.006);
@@ -121,9 +126,11 @@ SLRoadster.prototype.face=function(){
   }
   const end=A.side(-2.238,.342,s,.0026).slice(0,3);
   B.wire(c,[back(.623*s,.462,.007),back(.688*s,.431,.009),back(.701*s,.414,.008),end],.0039,5,12);
+  yield;
   // Upper lamp surface rolls from the face around the corners.
   this.lighting(s)
  }
+ yield;
  // Small badges are vector drawn so that there are no extra images to load.
  const badge=(name,text,x,w)=>{
   const mat=this.form.decal(name,320,60,(ctx)=>{

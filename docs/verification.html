@@ -12,6 +12,67 @@ main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 </style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>四校模型验证记录</h1>
+<h2>2026 年 12 月 29 日 · 帧率与四校街景</h2>
+<p><a href="CampusFlight.html?drive=sl63&amp;q=0&amp;meter=1#seu">流畅档试驾并显示帧率</a> · <a href="streets.html">七处同机位对照</a> · <a href="street.html">街景与照片资料</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/BUILD.md">复测步骤</a></p>
+<p>这轮测试关注两个问题。行驶和转身时能不能持续出帧，走到人多的地方会不会越玩越慢。表格取同一台 Windows 电脑的两次构建，显卡为 Intel UHD Graphics 770，使用 Chrome 无头模式、图形加速、1320 × 763 窗口和 1 倍像素密度。使用本地单文件游戏，载入时间单列。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th style="text-align: right;">旧版 FPS</th>
+<th style="text-align: right;">新版 FPS</th>
+<th style="text-align: right;">超过 100 毫秒的帧数（旧 → 新）</th>
+<th style="text-align: right;">最长一帧（毫秒，旧 → 新）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="CampusFlight.html?drive=sl63&amp;q=0&amp;meter=1#seu">东大 · 东门开车</a></td>
+<td style="text-align: right;">27.17</td>
+<td style="text-align: right;">44.85</td>
+<td style="text-align: right;">2 → 0</td>
+<td style="text-align: right;">1046 → 88</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=juyuan&amp;avatar=1&amp;q=0&amp;meter=1#seu">东大 · 橘园食堂</a></td>
+<td style="text-align: right;">25.69</td>
+<td style="text-align: right;">49.15</td>
+<td style="text-align: right;">5 → 2</td>
+<td style="text-align: right;">2163 → 112</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=tower&amp;avatar=1&amp;q=0&amp;meter=1#xdu">西电 · 钟塔</a></td>
+<td style="text-align: right;">55.45</td>
+<td style="text-align: right;">58.04</td>
+<td style="text-align: right;">2 → 0</td>
+<td style="text-align: right;">133 → 52</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=engsign&amp;avatar=1&amp;q=0&amp;meter=1#nus">NUS · 工学院</a></td>
+<td style="text-align: right;">4.36</td>
+<td style="text-align: right;">39.59</td>
+<td style="text-align: right;">13 → 0</td>
+<td style="text-align: right;">1224 → 54</td>
+</tr>
+<tr>
+<td><a href="CampusFlight.html?walk=hivecourt&amp;avatar=1&amp;q=0&amp;meter=1#ntu">NTU · 蜂巢</a></td>
+<td style="text-align: right;">18.86</td>
+<td style="text-align: right;">35.52</td>
+<td style="text-align: right;">3 → 2</td>
+<td style="text-align: right;">2184 → 131</td>
+</tr>
+</tbody>
+</table>
+<p><strong>怎样看表</strong>　旧版为 <code>7105664</code>，进入后游戏自动选到了 0 档。新版使用流畅档 <code>q=0</code>。两版的 3D 渲染成本不同。旧版使用抗锯齿和 1056 像素的画布宽度。新版关闭硬件多重采样，按负载调整分辨率和远景，测试时观察到的画布宽度约为 916 至 1148 像素。界面文字保持原有尺寸。</p>
+<p>驾驶先加速再刹车，步行先前进再跑动转向。每个地点各取一段，目标时长为 5.4 到 6.9 秒。用浏览器动画帧回调总数除以实际经过时间，包含长帧。卡顿会改变实际行进距离。NUS 旧版该段只有 27 帧，不能拿这个数推算全校普遍速度。橘园、蜂巢还可能遇到短暂停顿。图形驱动、功耗、初次编译、视角和人流都会影响结果，结果不代表其他设备或整段游玩。</p>
+<p><strong>首次进入</strong>　这五次新版测试在本地载入约需 11 至 24 秒。游戏会预先准备常用模型和材质，部分场景首次进入比旧版慢。联网时还需下载资源。整套离线游戏约 30.1 MB，网页从东大启动的游戏资源约 19.8 MB，浏览器的实际内存占用会更大。</p>
+<ul>
+<li>修复街头道具重复创建的问题。旧版在新国大工学院入口运行 184 帧后，场景中同款电吉他、书和长椅各有 187 份。修复后在同一入口以标准画质连续检查 2200 帧，按每 220 帧采样，每种均保持一份。</li>
+<li>七组前后对照均由游戏渲染，检查了相机位置、朝向、视场和图像比例。选取四校 17 段道路，以约一米的间隔检查跑车在 6523 个道路中心位置的通行情况。采样点均能通过。结果不覆盖变道、动态车流和任意角度的转弯。</li>
+<li>复测九龙湖 219 个步行起点和 23 条漫游，以及肯特岗的 715 个入口。从网页保存单文件游戏，断网后进入四校，核对文件摘要和渲染状态。</li>
+<li>电脑高分屏和触屏布局另外在 Windows 上做了双倍像素密度与浏览器兼容性检查。未在真实 MacBook Air 或实体手机上测帧率。画质菜单支持自动调节和手动选择，从带有 <code>meter=1</code> 的链接进入可以查看本机表现。</li>
+<li>静态 GLB、历史影片和早期图鉴保持原版本。新街景、校车和画质调节在网页和单文件游戏内可用。</li>
+</ul>
 <h2>2026 年 12 月 29 日 · 李光前自然历史博物馆</h2>
 <p><a href="museum.html">实机画面与入口</a> · <a href="kent.html#lkdino">肯特岗导览</a> · <a href="sources.html">建模依据</a></p>
 <ul>

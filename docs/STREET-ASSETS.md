@@ -2,6 +2,17 @@
 
 这个项目使用开源的 [Three.js r160](https://github.com/mrdoob/three.js/tree/r160)。画面由浏览器实时绘制。所有任务和对白均为游戏创作。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 [地理数据来源](SOURCES.md)。
 
+## 四校街景的实景参照
+
+[街景对照](streets.html)中的图片来自本项目更新前后、相同视场和机位的第一人称渲染。图中行人和车流会移动。街景参考只用于核对可见特征，未将网页照片、全景瓦片或第三方 3D 模型嵌入游戏。道路空间以项目地图为基础，颜色、路面文字、绿植密度、校车站位和班次都有艺术处理。
+
+- **东南大学**　参考[校方的校园建设图文](https://zwc.seu.edu.cn/2018/1022/c60881a243520/pagem.htm)调整九龙湖红色慢行道、林荫、路缘、绿篱和灯具。
+- **西安电子科技大学**　[校方发布的校园道路图文](https://m.thepaper.cn/newsDetail_forward_32872796)用于核对原外环北路、内环北路与厚德路、求真路的对应关系及街道特征。[校园建筑照片](https://talent.sciencenet.cn/index.php?s=Info%2Findex%2Fid%2F22300)辅助观察教学楼外观。单车位和绿篱按游戏道路净空布置。
+- **NUS**　[中央图书馆、中央广场与 IT 站的历史记录](https://theisbman.home.blog/2018/12/07/isb1101-the-central-forum-clb-and-it/)包含历史街景和站点照片。[D1 校车照片](https://landtransportguru.net/nus-isb-d1/)用于观察车身色带、车窗、车门和线路牌。游戏中的进站、停靠和离站为短环线演示。工程区以本地路网和新加坡过街设施的视觉特征补足标线。
+- **NTU**　[南洋大道路侧记录，第 9–10 页](https://cdn5.f-cdn.com/files/download/241506020/work-29.pdf#page=9)收录了 2024 年 7 月 Google Street View 画面。路名牌、低矮红篱、护栏、灯杆、分岔口标线和减速提示均据此重新建模。[校园绿化介绍](https://www.ntu.edu.sg/alumni/alumni-stories-news/detail/the-call-of-nature)及[蓝线校车照片](https://landtransportguru.net/ntu-campus-loop-blue/)补充植被和车辆外观。
+
+新加坡地点另附[Google Maps 街景链接](https://developers.google.com/maps/documentation/urls/get-started)，点击后才会打开外部网站。地图服务按位置选择附近可用的全景，拍摄日期、朝向和覆盖范围可能变化。游戏内路线适合探索，不适合现实导航。
+
 ## 角色与衣橱
 
 - 新增的复古球衫、都市针织、机能工装和水洗丹宁使用 MakeHuman 系统服装网格 `male_casualsuit04`、`male_casualsuit03`、`male_casualsuit02` 和 `male_casualsuit05`。原作者 Data Collection AB、Joel Palmius、Jonas Hauquier。四份资产于 2020 年 9 月以 CC0 发布。本项目重新适配到十二个角色，制作了版型变化、布料图案、配色、配饰和动作。
@@ -20,7 +31,7 @@
 ## 引擎与运行资源
 
 - [Three.js MIT 许可](THREE-LICENSE.txt) 覆盖引擎及相关加载器。附带的 glTF、RGBE 等组件已改写为可直接加载的本地脚本。[Meshoptimizer](https://github.com/zeux/meshoptimizer) 解码器的 [MIT 许可](MESHOPT-LICENSE.txt) 随程序提供。独立网页内保留了两份许可文字。
-- 数据放在源码的 `web/street-assets.js` 中，使用 Base64 内嵌浏览器运行版本。`web/street-vendor.js` 包含加载器和解码器。网页不需要联网请求这些资源。下列链接用于追溯来源，不参与游戏加载。
+- 数据放在源码的 `web/street-assets.js` 中，使用 Base64 内嵌浏览器运行版本。`web/street-vendor.js` 包含加载器和解码器。在线版按内容摘要加载本站资源，离线版把同一批资源内嵌在 HTML 中。下列链接用于追溯来源，不参与游戏加载。
 - 以下素材作者以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供对应资源。引擎、地图、学校公开资料、程序代码和新制作的游戏内容各有独立来源，不能由素材的 CC0 推断整个项目的许可。
 
 ## 车与人

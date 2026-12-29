@@ -40,9 +40,11 @@ const StreetView=(()=>{
   for(const t of items){
    const m=t.near.instanceMatrix.array;
    const cols=t.projection=new Float32Array(2*t.near.count);
+   const area=bank.form?t.area=new Float32Array(t.near.count):null;
    for(let j=0;j<t.near.count;j++){
     const a=16*j,w=m[a]**2+m[a+2]**2,h=m[a+5]**2,d=m[a+8]**2+m[a+10]**2;
     const max=Math.sqrt(Math.max(w,h,d));
+    if(area)area[j]=Math.sqrt(w*h+w*d+h*d);
     cols[j*2]=bank.form?.56*Math.sqrt(w+h+d):radius*max;
     cols[j*2+1]=bank.form?Math.max(105,Math.min(1040,max*68+Math.sqrt(Math.min(w,h,d))*112)):1
    }
@@ -50,33 +52,86 @@ const StreetView=(()=>{
   // A source group contains only unanimated, identity-transform tiles.
   // The GPU proxies replace it for colour passes, including the mirror.
   // When visible (shadow pass or export) it still updates as usual.
-  if(D.k==='seu')parent.updateMatrixWorld=function(force){
+  parent.updateMatrixWorld=function(force){
    if(this.visible)T.Group.prototype.updateMatrixWorld.call(this,force)
   };
   banks.push(bank)
+ }
+ // From any perspective view at most three of six opaque box faces can
+ // contribute. Use just the positive faces, rotate them towards this lens
+ // in the vertex shader, preserving winding even for an odd number of flips.
+ // Per-pass evaluation keeps the image correct between cached head turns.
+ function facade(bank,template){
+  if(bank.facade)return bank.facade;
+  const g=template.geometry,m=template.material;
+  if(!bank.form||g.type!=='BoxGeometry'||g.index?.count!==36||m.side!==T.FrontSide||m.map||m.transparent)return template;
+  const geo=g.clone(),idx=g.index.array,faces=[];
+  for(const offset of [0,12,24])for(let j=0;j<6;j++)faces.push(idx[offset+j]);
+  geo.setIndex(faces);geo.clearGroups();
+  const mat=m.clone(),base=m.onBeforeCompile;
+  mat.name='Street · masonry';mat.userData.streetHalf=true;
+  mat.customProgramCacheKey=()=>m.customProgramCacheKey()+'-visible-box';
+  mat.onBeforeCompile=(shader,gl)=>{
+   base.call(m,shader,gl);
+   shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',`
+    #include <beginnormal_vertex>
+    vec3 eyeFromCenter=(-viewMatrix[3].xyz)*mat3(viewMatrix)-instanceMatrix[3].xyz;
+    vec3 signs=2.*step(vec3(0.),eyeFromCenter*mat3(instanceMatrix))-1.;
+    bool swapXZ=signs.x*signs.y*signs.z<0.;
+    objectNormal=(swapXZ?objectNormal.zyx:objectNormal)*signs;
+   `).replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    transformed=(swapXZ?transformed.zyx:transformed)*signs;
+   `)
+  };
+  return bank.facade={geometry:geo,material:mat,receiveShadow:template.receiveShadow}
  }
  function make(bank,view){
   const first=bank.items[0],root=new T.Group();
   root.visible=false;root.name='Street view';world.add(root);
   const proxy=template=>{
    if(!template||!template.material.visible)return null;
-   const o=new T.InstancedMesh(template.geometry,template.material,bank.count);
+   // A mirror often sees hundreds of props from a bank of 240,000.
+   // Allocate for the visible set, with room to grow at an aerial viewpoint.
+   const cap=Math.min(bank.count,Math.max(768,Math.ceil(bank.count*(view?.022:.072))));
+   const o=new T.InstancedMesh(template.geometry,template.material,cap);
+   o.userData.limit=bank.count;
    o.name='View '+(bank.type||'props')+' / '+template.geometry.id;
-   o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(bank.count*3),3);
+   o.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);
    o.userData.transient=true;o.count=0;o.frustumCulled=false;
    o.receiveShadow=template.receiveShadow;o.castShadow=false;
    o.instanceMatrix.setUsage(T.DynamicDrawUsage);
    o.instanceColor.setUsage(T.DynamicDrawUsage);
    root.add(o);return o
   };
-  const entry={root,a:proxy(first.near),b:proxy(first.far),c:proxy(first.detail),mid:proxy(bank.options.middle)};
+  root.updateMatrixWorld=bank.parent.updateMatrixWorld;
+  // A small hull reuses the hedge material and the visible instance
+  // stream. Do not allocate a second copy of the entire garden.
+  let far=first.far;
+  if(!far&&bank.options.canopy){
+   bank.hull??={geometry:bank.options.canopy(),material:first.near.material,receiveShadow:first.near.receiveShadow};
+   far=bank.hull
+  }
+  const entry={root,a:proxy(view?first.near:facade(bank,first.near)),b:proxy(far),c:proxy(first.detail),mid:proxy(bank.options.middle)};
   bank.cache[view]=entry;return entry
  }
+ function grow(o){
+  const cap=Math.min(o.userData.limit,o.count*2);
+  function enlarge(attr){
+   const a=new Float32Array(cap*attr.itemSize);a.set(attr.array);
+   return new T.InstancedBufferAttribute(a,attr.itemSize).setUsage(T.DynamicDrawUsage)
+  }
+  const matrices=enlarge(o.instanceMatrix),colours=enlarge(o.instanceColor);
+  // Retire only the two instance buffers. Source geometry is shared.
+  o.dispose();o.instanceMatrix=matrices;o.instanceColor=colours
+ }
  function put(o,m,c,j){
-  const to=o.count,a=o.instanceMatrix.array,b=o.instanceColor.array;
+  const to=o.count;
+  if(to===o.instanceMatrix.count)grow(o);
+  const a=o.instanceMatrix.array,b=o.instanceColor.array;
   const u=to*16,p=j*16;
   a[u]=m[p];a[u+2]=m[p+2];a[u+5]=m[p+5];a[u+8]=m[p+8];a[u+10]=m[p+10];
-  a[u+12]=m[p+12];a[u+13]=m[p+13];a[u+14]=m[p+14];
+  a[u+12]=m[p+12];a[u+13]=m[p+13];a[u+14]=m[p+14];a[u+15]=1;
   b[to*3]=c[j*3];b[to*3+1]=c[j*3+1];b[to*3+2]=c[j*3+2];
   o.count++
  }
@@ -99,46 +154,61 @@ const StreetView=(()=>{
   // Reuse immutable instance buffers across slow head turns. Extra margins
   // below cover .9 m translation and a .032 rad rotation, also at the sides
   // of the viewport. Never share proxies across cameras or oblique mirrors.
-  const cache=D.k==='seu'&&!view;
+  const load=FramePace.budget,level=FramePace.level;
+  const cache=!view&&!RoomDepth.active&&!window.CampusAction?.active;
+  if(!cache&&entry.pose)entry.pose.camera=null;
   if(cache){
    const q=entry.pose??={p:new V(),look:new T.Quaternion()};
-   if(q.camera===cam&&q.quality===quality&&q.fov===cam.fov&&q.aspect===cam.aspect&&
+   if(q.camera===cam&&q.load===load&&q.quality===quality&&q.fov===cam.fov&&q.aspect===cam.aspect&&
       q.zoom===cam.zoom&&q.snow===!!snowAmount.value&&q.p.distanceToSquared(pos)<.81&&
       1-Math.abs(q.look.dot(cam.quaternion))<.000125)return;
-   q.camera=cam;q.quality=quality;q.fov=cam.fov;q.aspect=cam.aspect;q.zoom=cam.zoom;
+   q.camera=cam;q.quality=quality;q.load=load;q.fov=cam.fov;q.aspect=cam.aspect;q.zoom=cam.zoom;
    q.snow=!!snowAmount.value;q.p.copy(pos);q.look.copy(cam.quaternion)
   }
   const {a,b,c,mid}=entry;
   const id=RoomDepth.stamp;
-  if(id&&entry.id===id&&entry.quality===quality&&entry.snow===snowAmount.value)return;
-  entry.id=id;entry.quality=quality;entry.snow=snowAmount.value;
+  if(id&&!cache&&entry.id===id&&entry.load===load&&entry.quality===quality&&entry.snow===snowAmount.value)return;
+  entry.id=id;entry.quality=quality;entry.load=load;entry.snow=snowAmount.value;
   if(a)a.count=0;if(b)b.count=0;if(c)c.count=0;if(mid)mid.count=0;
   const {type}=bank,trees=['pine','elm','limbs','fir','trunk','palm'].includes(type);
-  const f=view?.365:[.64,1,1.51][quality];
+  // Lower costly intermediate tiers gradually on high-density displays.
+  // Leave close geometry, the player's rig and fixed presets intact.
+  const blend=FramePace.outdoor;
+  const range=(low,normal,high)=>quality===1?normal+(low-normal)*blend:quality===0?low:high;
+  const f=view?.365:range(.64,1,1.51)*(1-.081*level);
   const alt=Math.max(0,pos.y-height(pos.x,pos.z));
   const airborne=view?0:T.MathUtils.smoothstep(alt,43,254);
   const crown=type==='elm'||type==='pine'||type==='palm';
   const max=view?Math.min(328,bank.max*.47):lerp(
-   Math.min(bank.max*f,trees?[525,845,1200][quality]:[710,1220,1610][quality]),
-   crown?D.r*2.89:bank.form?bank.max*1.18:bank.max*f,airborne);
+   Math.min(bank.max*f,trees?range(525,845,1200):range(710,1220,1610)),
+   crown?D.r*2.89:bank.form?bank.max*(1.18-.064*level):bank.max*f,airborne);
   let nearRange=trees?Math.min(265*f,bank.threshold):bank.threshold*f;
-  if(bank.options.grove)nearRange=view?54:[112,174,255][quality];
+  if(bank.options.grove)nearRange=view?54:range(112,174,255);
   const specimen=!!bank.options.species;
-  const spriteRange=specimen?max+17:mid?[420,647,965][quality]*(1.-.44*airborne):0;
+  const spriteRange=specimen?max+17:mid?range(420,647,965)*(1.-.44*airborne)*(1-.103*level):0;
   let detail=bank.detail*f;
   switch(type){
-   case 'elm':case 'pine':detail=[42,76,125][quality];break;
-   case 'limbs':case 'fir':detail=[21,36,74][quality];break;
-   case 'trunk':detail=[24,47,88][quality];break;
+   case 'elm':case 'pine':detail=range(42,76,125);break;
+   case 'limbs':case 'fir':detail=range(21,36,74);break;
+   case 'trunk':detail=range(24,47,88);break;
   }
   if(specimen&&type==='limbs'){
-   nearRange=view?20:snowAmount.value&&bank.options.species!=='camphor'?[166,252,384][quality]:[42,76,125][quality]
+   nearRange=view?20:snowAmount.value&&bank.options.species!=='camphor'?[166,252,384][quality]:range(42,76,125)
   }
   if(view)detail=Math.min(detail,19.5);
-  if(!quality&&!bank.options.lowDetail)detail=0;
+  else if(level&&trees){detail*=1-.104*level;nearRange*=1-.098*level}
+  if((!quality||blend>=.75)&&!bank.options.lowDetail)detail=0;
   const stems=type==='limbs'&&!specimen&&(!snowAmount.value||tropic);
-  const twigRange=view?34:[68,126,202][quality];
-  const forms=bank.form?Math.max(f,f+airborne*.372):f;
+  const twigRange=view?34:range(68,126,202);
+  const forms=bank.form?f+airborne*.372:f;
+  // Bound projected area from the three pairs of orthogonal sides.
+  // Retain small details nearby and keep fine mode entirely unthresholded.
+  const pixels=.5*Math.abs(cam.projectionMatrix.elements[5])*(renderer.getRenderTarget()?.height||renderer.domElement.height);
+  const areaScale=(Math.max(370,pixels)/(view?2.7:quality===0?2.16+.3*level:1.23+.529*level))**2;
+  const canopy=!!bank.hull;
+  const smallLeaf=canopy&&FramePace.adaptive&&!CampusLens.active&&quality<2;
+  const leafScale=smallLeaf?(pixels/(view?18:load>=2?12:8))**2:Infinity;
+  if(canopy)nearRange=55;
   const reach=(max+bank.span*.91+24)**2;
   for(const t of bank.items){
    if((t.x-pos.x)**2+(t.z-pos.z)**2>reach)continue;
@@ -149,11 +219,12 @@ const StreetView=(()=>{
     const x=m[16*j+12],y=m[16*j+13],z=m[16*j+14],r=project[2*j];
     const d=(x-pos.x)**2+(y-pos.y)**2+(z-pos.z)**2;
     if(d>(max+r)**2||bank.form&&d>(project[j*2+1]*forms+r+46)**2||stems&&d>twigRange*twigRange)continue;
+    if(t.area&&quality!==2&&d>44*44&&t.area[j]*areaScale<d)continue;
     if(!inFrustum(x,y,z,r+1.28+(cache?.034*Math.sqrt(d):0))||RoomDepth.hidden(x,y,z,r+1.28))continue;
-    if(type==='tassel'&&d>(view?19:[42,76,125][quality])**2)continue;
+    if(type==='tassel'&&d>(view?19:range(42,76,125))**2)continue;
     const dst=c&&d<detail*detail?c:
      mid&&d<spriteRange*spriteRange&&(specimen||d>alt*alt*1.76)?mid:
-     b&&d>nearRange*nearRange?b:a;
+     b&&d>nearRange*nearRange&&(!canopy||d>r*r*leafScale)?b:a;
     if(dst)put(dst,m,col,j)
    }
   }
@@ -198,7 +269,7 @@ const StreetView=(()=>{
   }
   const hi=layer(source.geometry);
   const lo=seated?layer(ActorDetail.reduce(source.geometry,.042,ActorDetail.distant)):null;
-  return {hi,lo,cloud,blocks:Array.from(bins.values())}
+  return {hi,lo,cloud,blocks:Array.from(bins.values()),count:source.count,version:source.instanceMatrix.version}
  }
  // Tiny batches are cheaper to submit intact, but a dozen different
  // materials behind a solid partition still cost a dozen draw calls.
@@ -235,6 +306,9 @@ const StreetView=(()=>{
  function sliceRoom(r,at,view,box=null){
   const items=r.root.children;
   const level=view?9:[12,18,27][quality];
+  const budget=FramePace.budget;
+  const threshold=view?6.9:budget>2?4.35:budget?3.2:0;
+  const trim=(threshold/Math.max(430,renderer.domElement.height))**2;
   for(let k=items.length-1;k>=0;k--){
    const src=items[k];
    if(!src.visible||!src.isInstancedMesh||!src.instanceColor||src.userData.transient)continue;
@@ -243,6 +317,8 @@ const StreetView=(()=>{
     continue
    }
    if(!src.name.startsWith('室内 · ')&&src.name!=='餐厅 · 同学')continue;
+   if(src.userData.live||src.position.lengthSq()>0||src.scale.x!==1||src.scale.y!==1||src.scale.z!==1||
+     src.quaternion.x||src.quaternion.y||src.quaternion.z)continue;
    if(src.boundingSphere){
     const p=src.boundingSphere.center;
     if(!inFrustum(r.site.x+p.x*r.site.c-p.z*r.site.s,p.y+r.site.base,r.site.z+p.x*r.site.s+p.z*r.site.c,src.boundingSphere.radius+.281)){
@@ -250,16 +326,23 @@ const StreetView=(()=>{
     }
    }
    hide(src);
-   if(!rooms.has(src))rooms.set(src,interior(r,src));
+   const earlier=rooms.get(src);
+   if(!earlier||earlier.version!==src.instanceMatrix.version||earlier.count!==src.count){
+    if(earlier){
+     // The old layers own only the two instancing buffers.
+     for(const mesh of [earlier.hi,earlier.lo])if(mesh){mesh.removeFromParent();mesh.dispose()}
+    }
+    rooms.set(src,interior(r,src))
+   }
    const cache=rooms.get(src),{hi,lo,blocks,cloud}=cache;
    const stamp=RoomDepth.stamp;
-   if(stamp&&cache.stamp===stamp&&cache.level===level&&!src.userData.live&&
+   if(stamp&&cache.stamp===stamp&&cache.level===level&&cache.trim===trim&&!src.userData.live&&
     cache.color===src.instanceColor.version&&cache.pose===src.instanceMatrix.version){
     temporary.push(hi);hi.visible=hi.count>0;
     if(lo){temporary.push(lo);lo.visible=lo.count>0}
     continue
    }
-   cache.stamp=stamp;cache.level=level;
+   cache.stamp=stamp;cache.level=level;cache.trim=trim;
    cache.color=src.instanceColor.version;cache.pose=src.instanceMatrix.version;
    hi.count=0;if(lo)lo.count=0;
    const matrix=src.instanceMatrix.array,color=src.instanceColor.array;
@@ -273,6 +356,7 @@ const StreetView=(()=>{
       if(u+d<box[0]||u-d>box[1]||v+d<box[2]||v-d>box[3]||h+d<box[4]||h-d>box[5])continue
      }
      const sq=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2;
+     if(trim&&sq>22*22&&d*d<sq*trim)continue;
      const dst=lo&&sq>level*level?lo:hi;
      const h=dst.count++,a=dst.instanceMatrix.array,b=dst.instanceColor.array;
      for(let n=0;n<16;n++)a[16*h+n]=matrix[16*i+n];
@@ -296,13 +380,13 @@ const StreetView=(()=>{
   try{renderer.setRenderTarget(shadowTarget);renderer.render(scene,shadowCamera)}
   finally{renderer.setRenderTarget(active)}
  }
- function draw(cam){
-  WarmView.queueVisible(cam);renderer.render(scene,cam)
+ function draw(cam,view){
+  WarmView.queueVisible(cam);SurfaceStream.draw(cam,view)
  }
  function render(cam,view=0){
   const at=cam.position;
-  if(!view&&!window.ready){
-   draw(cam);return
+  if(!view&&!Journey.ready){
+   draw(cam,view);return
   }
   // The cached directional map needs off-camera casters too. Bake it from the
   // original world once, then always draw the same street LOD on the colour pass.
@@ -318,7 +402,7 @@ const StreetView=(()=>{
     for(const o of world.children)if(o!==hall.root&&o!==Venues.library?.wayline)hide(o);
     for(const p of StreetLife.people)if(p.rig&&(!p.indoor||follow&&atLens(p,at)||!inFrustum(p.x,p.y+.921,p.z,1.911)))hide(p.rig.root);
     for(const o of hall.shutters){o.visible=true;o.material.color.set(lights==='night'?0x1e3140:lights==='gold'?0xffd8aa:0xe4f5ff)}
-    draw(cam)
+    draw(cam,view)
    }finally{
     for(const item of suppressed)item.visible=true;suppressed.length=0;
     for(const o of hall.shutters)o.visible=false
@@ -335,7 +419,7 @@ const StreetView=(()=>{
      const s=Venues.local(room.site,p);
      if(s.x<box[0]-.45||s.x>box[1]+.45||s.z<box[2]-.45||s.z>box[3]+.45||s.y<box[4]-.73||s.y>box[5]||follow&&atLens(p,at)||!inFrustum(p.x,p.y+.921,p.z,1.922))hide(p.rig.root)
     }
-    sliceRoom(room,at,view,box);draw(cam);return
+    sliceRoom(room,at,view,box);draw(cam,view);return
    }
    for(const r of Venues.rooms){
     if(!r.root.visible||r===Venues.current)continue;
@@ -345,7 +429,7 @@ const StreetView=(()=>{
     const [cx,cy,cz,x,z]=r.viewBounds||[0,4.6,0,r===Venues.library?23:44,r===Venues.library?52:r===Venues.pool?21:39];
     const dist=Math.hypot(Math.max(0,Math.abs(q.x-cx)-x),Math.max(0,Math.abs(q.z-cz)-z));
     const overhead=Math.abs(q.y-cy);
-    if(dist>(view?36:[47,65,102][quality])||overhead>38)hide(r.root);
+    if(dist>(view?30:[43,65,102][quality]*(1-.093*FramePace.level))||overhead>38)hide(r.root);
     if(dist>(view?22:[32,51,79][quality]))for(const d of r.doors)for(const [,o] of d.parts)hide(o)
    }
    if(view!==3&&D.k==='nus'){
@@ -355,7 +439,8 @@ const StreetView=(()=>{
    }
    RoomDepth.begin(cam,view);
    StreetIndex.draw(cam,view,hide,inFrustum);
-   for(const r of Venues.rooms)if(r.root.visible&&(r.viewBounds||RoomDepth.active&&r===Venues.engineering))sliceRoom(r,at,view);
+   for(const r of Venues.rooms)if(r.root.visible&&(r.viewBounds||RoomDepth.active&&r===Venues.engineering||
+     quality<2&&r.root.position.x===r.site.x&&r.root.position.z===r.site.z))sliceRoom(r,at,view);
    for(const bank of banks){
     if(!bank.parent.visible)continue;
     hide(bank.parent);
@@ -377,7 +462,7 @@ const StreetView=(()=>{
     hide(meadow?.flower);hide(meadow?.grass);hide(meadow?.tips);
     for(const r of Venues.rooms)if(!r.viewBounds&&(r.site.x-at.x)**2+(r.site.z-at.z)**2>104**2)hide(r.root)
    }
-   draw(cam)
+   draw(cam,view)
   }finally{
    for(const item of suppressed)item.visible=true;suppressed.length=0;
    for(const o of temporary)o.visible=false;temporary.length=0;

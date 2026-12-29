@@ -228,16 +228,22 @@ const VehicleForm=(()=>{
    return this.material(name,0xffffff,.49,.09,{map:tex,alphaTest:.38,...options})
   }
   finish(animated=[]){
+   const steps=this.flatten(animated);while(!steps.next().done){}
+   return this.root
+  }
+  *flatten(animated){
    // Rigid subassemblies are flattened once. Retain original attachment
    // transforms for the signals, hinges and live instrumentation.
    this.root.updateMatrixWorld(true);
    const keep=new Map(this.sets.filter(b=>b.node===this.root||animated.includes(b.node)).map(b=>[b.node,b]));
+   let n=0;
    for(const b of this.sets)if(!keep.has(b.node)){
     let ancestor=b.node.parent;
     while(!keep.has(ancestor))ancestor=ancestor.parent;
-    b.finish(keep.get(ancestor),ancestor.matrixWorld.clone().invert().multiply(b.node.matrixWorld))
+    b.finish(keep.get(ancestor),ancestor.matrixWorld.clone().invert().multiply(b.node.matrixWorld));
+    if(!(++n%10))yield
    }
-   for(let b of keep.values())b.finish();
+   for(let b of keep.values()){b.finish();yield}
    this.sets.length=0;this.root.updateMatrixWorld(true);
    return this.root
   }
@@ -245,6 +251,9 @@ const VehicleForm=(()=>{
   // reflectance colours need less precision. Unpacked floats are available
   // to offline tools that expect unquantized glTF normals.
   compact(){
+   const steps=this.compress();while(!steps.next().done){}
+  }
+  *compress(){
    let before=0,after=0;
    for(const geo of this.owned){
     if(!geo.isBufferGeometry)continue;
@@ -265,6 +274,7 @@ const VehicleForm=(()=>{
      after+=geo.attributes[k].array.byteLength
     }
     if(geo.index){before+=geo.index.array.byteLength;after+=geo.index.array.byteLength}
+    yield
    }
    this.bytes={before,after}
   }

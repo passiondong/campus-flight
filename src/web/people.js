@@ -165,7 +165,7 @@ function figure(t,x,y,z,c,s,walkTime){
  }
 }
 function setPeople(){
- people={};groupsOfPeople=[];footPaths();personParts();if(D.k==='seu')GardenHalls.parked();if(!activity)for(let [o] of trafficGroups)o.visible=false;stroll(0)
+ people={};groupsOfPeople=[];footPaths();personParts();Curbside.parked();if(D.k==='seu')GardenHalls.parked();if(!activity)for(let [o] of trafficGroups)o.visible=false;stroll(0)
 }
 // A conservative frustum around the player admits both shoulder views.
 // The main actor simulation still runs outside it for traffic and dialogue.

@@ -87,8 +87,9 @@ function bridges(f){
      barSlope(p,q,y,v,w+.46,over?.27:.5,over?0xb6c2c2:walk?0xc8bfa4:0x7b8185);
      for(let sign of [-1,1]){
       const u=at(d,w*.49*sign),t=at(n,w*.49*sign);
-      if(over)f.post(u[0],y-1.85,u[1],.106,3.7,0xd8d8ce);
-      else{
+      if(over){
+       if(!tropic||!motorRoad(u[0],u[1],null,.241))f.post(u[0],y-1.85,u[1],.106,3.7,0xd8d8ce)
+      }else{
        if(smallBridge)SEUStream.rail(u,t,y,v);
        barSlope(u,t,y+1.15,v+1.15,.2,.18,pearl);barSlope(u,t,y+.45,v+.45,.16,.12,stone);
        const posts=smallBridge?1:3;
@@ -141,6 +142,7 @@ function bridges(f){
       }
      }
     }else{
+     if(D.k==='ntu'&&(index===1733||index===1734))continue;
      if(!SEUAvenues.lamp(f,foot,x,z,a,i%2?1:-1,pts))mark(f,x,z,a,'street');
      queueStreetSign(x,z,a,name)
     }
@@ -183,7 +185,7 @@ function bridges(f){
     mark(f,x,z,angle,t);queueStreetSign(x,z,angle,name,true)
    }
   }
-  else if(best<4){
+  else if(best<4&&!Curbside.crossings.has(j)){
    for(let j=-2;j<=2;j++){
     let a=x+ox+j*.88*Math.cos(angle),b=z+oz-j*.88*Math.sin(angle);
     f.box(a,height(a,b)+.07,b,.44,.05,4.6,0xe5e4d7,angle)
@@ -205,6 +207,7 @@ function bridges(f){
   }
  }
  if(D.k==='seu'){SEULoop.furniture(f);SEUWays.build(f)}
+ Curbside.fixtures(f,foot);
  paintStreetNames(f);equipCourts(f);
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  foot.build(mat);

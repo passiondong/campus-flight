@@ -31,6 +31,18 @@ const Arrival=(()=>{
    for(const [j,line] of lines.entries())line.className=i===j?'running':i>j?'complete':''
   }
  };
+ // Give input, window painting and asset decoders a task boundary even
+ // on a long construction pass. Avoid waiting on animation frames in a
+ // background tab. Counts are physical records processed, not a time estimate.
+ const detail=document.createElement('span');detail.setAttribute('aria-hidden','true');
+ function part(label){
+  if(label&&!card.hidden){
+   if(!detail.isConnected)byId('arrivalStatus').append(detail);
+   detail.textContent=' · '+label
+  }else if(label)byId('loading').textContent='正在构建'+school.title+' · '+label+'…';
+  if(globalThis.scheduler?.yield)return globalThis.scheduler.yield();
+  return new Promise(r=>setTimeout(r,0))
+ }
  const pause=()=>new Promise(r=>setTimeout(r,24));
  byId('arrivalImage').style.backgroundImage='url('+arrivalPhotos[key]+')';
  byId('arrivalEn').textContent=key.toUpperCase();
@@ -38,7 +50,7 @@ const Arrival=(()=>{
  byId('arrivalPlace').textContent=names[key][1];
  byId('arrivalHint').textContent=guide;
  card.hidden=false;show(0);
- return {stage:show,pause,done(){
+ return {stage:show,part,pause,done(){
   window.openTime=Math.round(performance.now());
   card.hidden=true
  }}

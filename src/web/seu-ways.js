@@ -770,8 +770,12 @@ const SEUWays=(()=>{
     faces.push([s,q,atlas.get(key).n])
    }
   }
-  const W=2048,H=2**Math.ceil(Math.log2(192*Math.ceil(atlas.size/4)));
-  const c=canvas(W,H),buf=new Batch();
+  // An atlas can end at the final row on WebGL 2. Keep text sharp and
+  // avoid storing a large blank mip chain below the last road name.
+  const W=2048,atlasHeight=192*Math.max(1,Math.ceil(atlas.size/4));
+  const H=renderer.capabilities.isWebGL2?atlasHeight:2**Math.ceil(Math.log2(atlasHeight));
+  const scale=FramePace.adaptive&&renderer.capabilities.isWebGL2?.75:1;
+  const c=canvas(W*scale,H*scale),buf=new Batch();c.scale(scale,scale);
   for(let {n,name,pos,dest}of atlas.values()){
    c.save();c.translate(n%4*512,Math.floor(n/4)*192);
    const text=(v,x,y,size,width,color=ivory)=>{

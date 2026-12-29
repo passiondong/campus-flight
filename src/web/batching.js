@@ -43,14 +43,14 @@ let lightAxis=new V(),shadowCenter=new V(1e6,0,1e6),shadowExtent=0;
 function trackSun(force=false){
  if(!renderer.shadowMap.enabled)return;
  const p=camera.position,above=p.y-height(p.x,p.z);
- const wide=above>365?1190:above>145?1030:above>50?786:above>16?(quality===2?380:535):quality===2?125:211;
+ const wide=above>365?1190:above>145?1030:above>50?786:above>16?(quality===2?380:535):quality===2?125:FramePace.adaptive?162:211;
  const x=p.x+Math.sin(yaw)*wide*.31,z=p.z-Math.cos(yaw)*wide*.31;
  if(!force&&Math.hypot(shadowCenter.x-x,shadowCenter.z-z)<wide*.47&&wide===shadowExtent)return;
  const snap=wide*.22;shadowCenter.set(Math.round(x/snap)*snap,0,Math.round(z/snap)*snap);
  shadowExtent=wide;
  sun.target.position.copy(shadowCenter);sun.position.copy(shadowCenter).add(lightAxis);
  const c=sun.shadow.camera;c.left=-wide;c.right=wide;c.bottom=-wide;c.top=wide;c.updateProjectionMatrix();
- sun.shadow.normalBias=clamp(wide/4460,.032,.33);
+ sun.shadow.normalBias=clamp(wide/4460*4096/sun.shadow.mapSize.x,.032,.33);
  sun.shadow.bias=-clamp(wide/10400000,.000012,.00015);
  renderer.shadowMap.needsUpdate=true
 }

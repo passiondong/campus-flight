@@ -468,13 +468,13 @@ const Promenade=(()=>{
   }
   sound.volume(mic?mic.x-camera.position.x:0,mic?mic.z-camera.position.z:0,nearest,quiet||!mic);
   const box=sound.box;
-  if(quiet||!seen){box.hidden=true;return}
+  if(quiet||!seen)return hudHidden(box,true);
   const sing=seen.habit==='singer';
   const label=sing?'♪  '+seen.name+'　·　《下课以后》':seen.name+'　·　同行闲聊';
-  box.hidden=false;
+  hudHidden(box,false);
   if(label!==sound.title.textContent)sound.title.textContent=label;
   if(caption!==sound.note.textContent)sound.note.textContent=caption;
-  sound.button.hidden=!sing;
+  hudHidden(sound.button,!sing);
   sound.caption()
  }
  // Direct "read / run / music" links land near a small group. Prefer

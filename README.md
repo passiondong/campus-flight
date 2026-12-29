@@ -10,6 +10,14 @@
 
 [玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [实机短片，约 57 秒](docs/CampusFlight.mp4)
 
+## 先试一段街景
+
+[东大流畅试驾，显示帧率](https://passiondong.github.io/campus-flight/CampusFlight.html?drive=sl63&q=0&meter=1#seu)　·　[新国大图书馆站](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=ridgebus&avatar=0&q=0#nus)　·　[四校街景对照](https://passiondong.github.io/campus-flight/streets.html)
+
+出发页的「流畅街景」会从当前学校的街道开始。街景对照页按需加载七个地点的同机位截图，可以拖动分界线，再从对应地点走进游戏。页面附有[道路与照片来源](docs/STREET-ASSETS.md)。
+
+默认画质为「自动」。游戏会在持续掉帧时降低远景开销、调整 3D 分辨率，负载减轻后逐步恢复。在「环境与画质」里选「流畅」可以进一步减负，也能显示实时帧率和实际绘图尺寸。保留「标准」与「精细」两个固定档。第一次进入新场景仍需准备模型和材质。
+
 ## 九龙湖与无线谷
 
 [打开实景导览](https://passiondong.github.io/campus-flight/jiulong.html) · [在位置图上选起点](https://passiondong.github.io/campus-flight/jiulong-map.html) · [查看实景资料](https://passiondong.github.io/campus-flight/jiulong-sources.html)
@@ -48,7 +56,7 @@
 
 ![COM1 通往地下自习区的楼梯](docs/gallery/kent/cblook.webp)
 
-地图有 12 个片区、85 个主题和 713 个可选位置。按 **/** 可以搜楼名、教室或活动，复制链接能邀请朋友从同一位置出发。公开实景图用于校准外观和空间关系。游戏内的高差、门牌、办公室与通行安排有估算，不能当作现实导航。
+地图有 12 个片区、85 个主题和 715 个可选位置。按 **/** 可以搜楼名、教室或活动，复制链接能邀请朋友从同一位置出发。公开实景图用于校准外观和空间关系。游戏内的高差、门牌、办公室与通行安排有估算，不能当作现实导航。
 
 ## 从照片到校园
 
@@ -87,7 +95,7 @@
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 29 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
+**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 30 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
 
 ## 换一种出发方式
 

@@ -37,12 +37,11 @@ Object.assign(StreetLife,{
    document.querySelector('.hud').append(tag)
   }
   const p=this.hold||this.closest();
-  tag.hidden=true;
-  if(!p||mapOpen||which&&which!=='talk'||this.hold||!p.rig)return;
+  if(!p||mapOpen||which&&which!=='talk'||this.hold||!p.rig)return hudHidden(tag,true);
   const a=new V(p.x,p.y+2.06*(p.s||1),p.z).project(Avatar.camera);
   const x=(a.x+1)*innerWidth*.5,y=(1-a.y)*innerHeight*.5;
-  if(a.z<0||a.z>1||x<63||x>innerWidth-63||y<82||y>innerHeight-118)return;
-  tag.hidden=false;tag.style.left=x+'px';tag.style.top=y+'px';
+  if(a.z<0||a.z>1||x<63||x>innerWidth-63||y<82||y>innerHeight-118)return hudHidden(tag,true);
+  hudHidden(tag,false);tag.style.left=x+'px';tag.style.top=y+'px';
   const mission=p.id==='lin'&&LibraryGame.card.task!=='done'||p.id==='host'&&FieldNotes.count<3;
   tag.classList.toggle('story',mission);
   const value=mission?'◇  '+p.name:p.name;

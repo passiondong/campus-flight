@@ -91,9 +91,12 @@ function paintStreetNames(f){
   }
   const small=s.shuttle||s.compact,h=small?.373:stop?.506:.55,offset=small?.078:stop?.194:.139,co=Math.cos(a),si=Math.sin(a);
   if(!stop){
+   if(s.island){f.box(x,y,z,w+.024,h+.021,.126,0xc6d1cf,a)}
+   else{
    f.box(x,y,z,w+.042,h+.036,.262,0xd2dcda,a);
    f.box(x,y-.385,z,.28,.14,.24,0x4e676c,a);
    f.box(x,y+.36,z,.28,.14,.24,0x4e676c,a)
+   }
   }
   for(let sign of q){
    let pos=(i,j)=>[x+sign*(co*w*.5*i+si*offset),y+j*h*.5,z+sign*(co*offset-si*w*.5*i)];

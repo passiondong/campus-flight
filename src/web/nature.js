@@ -108,7 +108,8 @@ function woodland(){
    decid.push([x,y+h*.73,z,w,h*.39,w,color,angle]);
    twigs.push([x,y+h*.36,z,w,h*.51,w,0x685644,angle])
   }
-  trunks.push([x,y+h*.28,z,s*.235,h*.64,s*.235,0x71553d,0])
+  const avenue=D.k==='xdu'&&!pine&&motorRoad(x,z,null,4.812);
+  trunks.push([x,y+h*.28,z,s*.235,h*.64,s*.235,avenue?0x715513:0x71553d,0])
  }
  for(let t of D.trees)add(...t);
  planted=planted.filter(manualPlantingClear());
@@ -120,6 +121,7 @@ function woodland(){
   seed=before
  }
  if(D.k==='nus'){NaturalHistory.trees(rows);EducationCentre.trees(rows);CreateCampus.outdoorTrees(add,rows);TechnoEdge.trees(add);E7Lab.trees(add)}
+ Curbside.plant(add);
  if(custom)Planting.bind(rows);
  const broad=decid.length?Grove.broad():null,pine=ever.length?Grove.conifer():null;
  function group(rows,geo,leaf){
@@ -148,7 +150,9 @@ function woodland(){
   tileRows(palms,g,mat,{detail:{geo:palmMesh(),mat:close,distance:203},type:'palm'});
   treeParts.push({material:mat},{material:close})
  }
- tileRows(trunks,new T.CylinderGeometry(.55,1,1,5,1,true),new T.MeshLambertMaterial(),{cast:true,max:660,detail:Grove.trunks(),span:162,lowDetail:true,type:'trunk'});
+ const bark=Grove.trunks();
+ Curbside.lime(bark.mat,true);
+ tileRows(trunks,new T.CylinderGeometry(.55,1,1,5,1,true),Curbside.lime(new T.MeshLambertMaterial(),false),{cast:true,max:660,detail:bark,span:162,lowDetail:true,type:'trunk'});
  if(twigs.length){
   broad.limbs.geo.scale(1,.39/.51,1);broad.limbs.geo.translate(0,.37/.51,0);
   tileRows(twigs,branches(),new T.MeshLambertMaterial({side:T.DoubleSide}),{cast:true,max:375,detail:broad.limbs,span:162,lowDetail:true,type:'limbs'})

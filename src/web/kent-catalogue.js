@@ -3,7 +3,7 @@
 // static campus directory. Paths here refer to WalkIn ids, never URLs.
 const KentCatalogue=[
  ["engineering","工程学院","Engineering",[
-  ["engsign","E4 工程四号楼","从雨树下的红白字牌走进庭院，乘电梯到七层，沿走廊找 E4-07-06。","engsign e4 e40706 office e4court e4stairs e4shade e4ramp e40404 ecubes cuberoom clubwall westwalk bakery"],
+  ["engsign","E4 工程四号楼","从雨树下的红白字牌走进庭院，乘电梯到七层，沿走廊找 E4-07-06。","engsign engdrive2 e4 e40706 office e4court e4stairs e4shade e4ramp e40404 ecubes cuberoom clubwall westwalk bakery"],
   ["cdetour","E1、E2 与 E2A","从 E2 地下层走到学习区，沿连桥看设计与创新中心，再去 E1 打台球。","cdetour e2lift techhub edic edicbridge ediclab ediclift pitstop spacebar pooltable bluecafe"],
   ["common","E3 与 E5","从 E3 的圆桌教室出来，穿过打印区和玻璃连廊，再到 E5 外廊看工程区的高差。","common activeclass e3hall e3bridge e3print cheers e5drop e5hall e5lane engbridge"],
   ["faceng","EA 与 E7","站在草坪上看白色螺旋雕塑，沿着三角形玻璃雨棚往门厅走。","faceng coil spaceframe engseven e7hall e7stair"],
@@ -52,7 +52,7 @@ const KentCatalogue=[
   ["rc4lift","RC4 · 高层公共客厅","坐电梯到不同楼层，经过彩色相册墙和木饰面客厅。走到十七楼朝东的落地窗旁看看。","rc4lift rc4read rc4aquila rc4noctua rc4draco rc4view"]
  ]],
  ["library","图书馆与文社","Libraries & Arts",[
-  ["clfoyer","中央图书馆","从 Forum 正门入馆，走上木构书桥，再去楼上找张安静的书桌。","clfoyer central clguide books bookbridge cllift clforumlift clstudy cldigital clstack clquiet clpark clp3 cltech"],
+  ["clfoyer","中央图书馆","从 Forum 正门入馆，走上木构书桥，再去楼上找张安静的书桌。","clfoyer ridgebus central clguide books bookbridge cllift clforumlift clstudy cldigital clstack clquiet clpark clp3 cltech"],
   ["chlib","雲茂潮中文图书馆","在中文阅览区坐下，或沿着有盖连廊往返工程学院。","chlib chlreading chlcase librarywalk e4return lunchwalk bookwalk"],
   ["as8","AS8 与咖啡馆","蓝色横窗下藏着大台阶和中庭。走上露台，能看到街对面的图书馆。","as8 asentrance ascourt assteps asramp asview aslift aslab asart ascoffee astcr asbrew ascafe asrest aslink aswalk"],
   ["as4hall","AS1、AS4 与 AS6","沿坡上的长廊探索文社学院，看看心理学展柜，再去课室或食堂。","as4hall as4psy as4illusion as4deck as4stair as4lift as4drive as1 as1lower as6 asbridge asbench asforum"],

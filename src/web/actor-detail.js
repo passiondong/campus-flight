@@ -3,7 +3,7 @@
 // Each cluster uses an original vertex, preserving rig weights and UVs. Close-ups,
 // the player, swimmers and seated drivers keep all source geometry.
 const ActorDetail={
- cache:new WeakMap(),distant:new WeakMap(),
+ cache:new WeakMap(),distant:new WeakMap(),wearer:new WeakMap(),
  reduce(g,space,cache=this.cache){
   if(cache.has(g))return cache.get(g);
   if(!g.index||g.index.count<(cache===this.distant?900:3500))return g;
@@ -169,6 +169,7 @@ const ActorDetail={
     // Three checks these in mesh coordinates for each lens, including mirrors.
     o.boundingSphere=new T.Sphere(new V(0,.862,0),1.494);
     const g=o.geometry,name=o.material.name;
+    if(o.material.userData.garment)this.wearer.set(o,actor);
     const pitch=name.endsWith('-skin')?.0124:name==='hands'?.0129:.023;
     actor.cuts.push([o,g,pitch,name.endsWith('-skin')?1:0])
    }else if(o.name==='Fine locks')actor.details.push(o);
@@ -178,11 +179,13 @@ const ActorDetail={
     actor.cuts.push([o,o.geometry,.0086,3]);actor.details.push(o)
    }else if(['brow','lash'].includes(Expressions.kind(o.material))||['Eyewear','Lenses'].includes(o.material.name))actor.details.push(o)
   });
-  actor.simple=false;actor.distant=false;actor.macro=false;actor.street=false
+  // StreetPose owns actor.street (book, bench and instruments). Its
+  // lifetime is the actor lease, completely independent of lens LOD.
+  actor.simple=false;actor.distant=false;actor.macro=false;actor.midDetail=false
  },
  choose(actor,small=false,distant=false,macro=false,street=false){
-  if(!actor.cuts||actor.simple===small&&actor.distant===distant&&actor.macro===macro&&actor.street===street)return;
-  actor.simple=small;actor.distant=distant;actor.macro=macro;actor.street=street;
+  if(!actor.cuts||actor.simple===small&&actor.distant===distant&&actor.macro===macro&&actor.midDetail===street)return;
+  actor.simple=small;actor.distant=distant;actor.macro=macro;actor.midDetail=street;
   for(const [o,g,pitch,kind] of actor.cuts)o.geometry=distant?this.reduce(g,pitch*2.04,this.distant):small||street&&kind===0?this.reduce(g,pitch):macro&&kind?this.refine(g,kind,actor):g;
   for(const o of actor.details)o.visible=!small&&(!street||o.name!=='Fine locks')&&(o.name!=='Race / trim'||actor.outfit===1||(actor.outfit===2||actor.outfit===12||actor.outfit===13)&&actor.fit==='kai')
  },
@@ -201,7 +204,7 @@ const ActorDetail={
    const eye=lens.position;
    const scale=clamp(1.56*Math.tan(lens.fov*Math.PI/360),.61,1.38);
    const range=((eye.x-p.x)**2+(eye.z-p.z)**2+(eye.y-p.y-1.27)**2)*scale*scale;
-   const locks=[4.11,5.41,9.52][quality]-((actor.street||actor.simple)?.73:0);
+   const locks=[4.11,5.41,9.52][quality]-((actor.midDetail||actor.simple)?.73:0);
    const small=range>radius*radius;
    this.choose(actor,small,range>far*far,false,!small&&range>locks*locks);return
   }

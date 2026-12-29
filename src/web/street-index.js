@@ -3,12 +3,36 @@
 // selection, sunlight and GLB export. Visible cells share each material's vertex
 // attributes, and only a compact index stream changes between street views.
 const StreetIndex={
+ // Large campus envelopes contain thousands of small fittings. Split only
+ // the short, non-structural faces by projected area. Each tier omits at
+ // most half a pixel per triangle beyond its conservative cell depth.
+ // Keep all vertices and the full index for close-ups and manual presets.
+ fittings(cell,attr){
+  const ix=cell.ii,detail=[[],[],[]],main=[];
+  for(let j=0;j<ix.length;j+=3){
+   const p=ix[j]*3,q=ix[j+1]*3,r=ix[j+2]*3;
+   const a=attr[q]-attr[p],b=attr[q+1]-attr[p+1],c=attr[q+2]-attr[p+2];
+   const d=attr[r]-attr[p],e=attr[r+1]-attr[p+1],f=attr[r+2]-attr[p+2];
+   const len=Math.max(a*a+b*b+c*c,d*d+e*e+f*f,(a-d)**2+(b-e)**2+(c-f)**2);
+   const area=(b*f-c*e)**2+(c*d-a*f)**2+(a*e-b*d)**2;
+   const list=len<=.72**2&&area<.34**4?detail[0]:
+    len<=1.14**2&&area<.75**4?detail[1]:len<=1.78**2&&area<1.24**4?detail[2]:main;
+   list.push(ix[j],ix[j+1],ix[j+2])
+  }
+  if(main.length>ix.length*.95)return;
+  let n=main.length;const cuts=[ix.length,0,0,n];
+  ix.set(main);
+  for(let j=2;j>=0;j--){
+   ix.set(detail[j],n);n+=detail[j].length;cuts[j]=n
+  }
+  cell.cuts=cuts
+ },
  setup(){
-  this.banks=[];this.active=[];this.plates=[];
+  this.banks=[];this.active=[];this.plates=[];this.lettering=[];
   // The SEU lettering, photographs and route plates each have a distinct
   // texture. Keep the full-size originals for shadows, picking and export.
   // They are single quads parented directly to the world, in metres.
-  if(D.k==='seu')for(const o of world.children){
+  for(const o of world.children){
    const p=o.geometry?.parameters;
    if(o.geometry?.type!=='PlaneGeometry'||!o.material?.map||o.isInstancedMesh||
       p.widthSegments!==1||p.heightSegments!==1)continue;
@@ -30,12 +54,28 @@ const StreetIndex={
    if(!mat||objects.some(o=>o.material!==mat))continue;
    let count=0;
    for(const m of objects)count+=m.geometry.index?.count||b.count;
-   if(count<12000&&objects.length<4)continue;
+   if(count<12000&&objects.length<4){
+    // Raised characters are individual extrusions. A distant line of text
+    // can cost thousands of triangles while each letter is a fraction of a
+    // pixel. Check the full bounds, including the baseline and end caps.
+    if(count>=780&&objects.length===1&&source.userData.staticBatch&&!source.geometry.index){
+     const g=source.geometry;
+     if(!g.boundingBox)g.computeBoundingBox();
+     const size=g.boundingBox.getSize(new V());
+     const length=Math.hypot(size.x,size.z);
+     if(size.y<1.81&&length<=18){
+      const point=g.boundingBox.getCenter(new V());
+      this.lettering.push({o:source,point,length,height:size.y})
+     }
+    }
+    continue
+   }
    const terrain=mat===groundMaterial;
    const tiled=!!source.userData.renderTile;
    const building=mat===roofMat||wallMaterials.includes(mat);
    const surface=mat.userData.surface;
-   const span=source.userData.rainStand?23:terrain?D.r*.071:building?74:surface?69:84;
+   const trim=/clipped hedges|creeper|fern|topiary|rosettes|wildflowers|ground cover|broad leaves|understory|shrub/i.test(source.name);
+   const span=source.userData.rainStand?23:terrain?D.r*.071:trim?32:building?count>220000?43:74:surface?69:84;
    const groups=[];
    // Group once by spatial bin. Bounds include the full triangles, so long
    // bridges, footpaths and façade strips are never clipped at cell edges.
@@ -69,16 +109,31 @@ const StreetIndex={
     for(const a of map.values()){
      const x=.5*(a.x+a.X),y=.5*(a.y+a.Y),z=.5*(a.z+a.Z);
      const radius=Math.hypot(x-a.x,y-a.y,z-a.z)+1;
-     bins.push({x,y,z,radius,ii:new Storage(a.indices)})
+     const cell={x,y,z,radius,ii:new Storage(a.indices)};
+     if(mat===roofMat&&cell.ii.length>144)this.fittings(cell,attr);
+     bins.push(cell)
     }
     groups.push({object,bins})
    }
    const reach=source.userData.rainRange||(terrain?[1190,1830,3190]:building?[1060,1680,2960]:surface?[385,657,955]:[680,1140,2170]);
-   this.banks.push({groups,source,terrain,tiled,reach,mat,surface,building,count,Storage,cache:[]})
+   this.banks.push({groups,source,terrain,tiled,reach,mat,surface,building,trim,count,Storage,cache:[]})
   }
  },
  stream(b){
   const g=new T.BufferGeometry();
+  // Even with frustumCulled=false, Three needs a centre for draw order.
+  // Every lens shares the same underlying positions. Union the conservative
+  // cell bounds once, instead of scanning millions of vertices per lens.
+  if(!b.bounds){
+   const box=new T.Box3(),corner=new V();
+   for(const group of b.groups)for(const cell of group.bins){
+    const {x,y,z,radius:r}=cell;
+    box.expandByPoint(corner.set(x-r,y-r,z-r));
+    box.expandByPoint(corner.set(x+r,y+r,z+r))
+   }
+   b.bounds=box.getBoundingSphere(new T.Sphere())
+  }
+  g.boundingSphere=b.bounds.clone();
   for(const [id,a] of Object.entries(b.source.geometry.attributes))g.setAttribute(id,a);
   const idx=new T.BufferAttribute(new b.Storage(b.count),1);idx.setUsage(T.DynamicDrawUsage);
   g.setIndex(idx);
@@ -86,14 +141,23 @@ const StreetIndex={
   o.userData.transient=true;o.visible=false;
   o.renderOrder=b.terrain?27:b.surface?18:0;o.name='Street · '+(b.terrain?'terrain':b.mat.name||b.source.name||b.surface||b.mat.type);
   world.add(o);
-  return {o,g,idx,keep:[],start:new V(1e6,1e6,1e6),look:new T.Quaternion(),fov:0,slope:0,option:-1,n:0}
+  return {o,g,idx,keep:[],bins:[],sizes:[],start:new V(1e6,1e6,1e6),look:new T.Quaternion(),fov:0,slope:0,option:-1,n:0}
  },
  draw(cam,view,hide,inFrustum){
   const p=cam.position;
+  const load=FramePace.budget,level=FramePace.level,pressure=FramePace.outdoor;
+  const above=p.y-height(p.x,p.z),reveal=T.MathUtils.smoothstep(above,44,265);
   if(!this.banks?.length)return;
+  const pixels=Math.abs(cam.projectionMatrix.elements[5])*(renderer.getRenderTarget()?.height||renderer.domElement.height)*.5;
+  if(FramePace.adaptive&&load&&!CampusLens.active){
+   for(const text of this.lettering){
+    if(!text.o.visible)continue;
+    const reach=Math.max(94,pixels*Math.max(text.height*.44,text.length*.049)+text.length);
+    if(p.distanceToSquared(text.point)>reach*reach)hide(text.o)
+   }
+  }
   if(this.plates.length){
-   const pixels=Math.abs(cam.projectionMatrix.elements[5])*(renderer.getRenderTarget()?.height||renderer.domElement.height)*.5;
-   const min=view?61:quality===2?260:148;
+   const min=view?52:quality===2?260:load>=2?72:148;
    for(const {o,short,long} of this.plates){
     if(!o.visible)continue;
     const d2=p.distanceToSquared(o.position);
@@ -115,19 +179,29 @@ const StreetIndex={
    // The expanded frustum allows slow head movement to reuse the index buffer.
    const angle=1-Math.abs(cam.quaternion.dot(s.look));
    const refresh=changed||RoomDepth.rev!==s.frameID||cam.position.distanceToSquared(s.start)>4.4||angle>.000221||
-    s.option!==quality||s.fov!==cam.fov||s.slope!==cam.aspect;
+    s.option!==quality||s.pixels!==pixels||s.load!==load||s.fov!==cam.fov||s.slope!==cam.aspect;
    if(refresh){
     s.frameID=RoomDepth.rev;
-    s.start.copy(p);s.look.copy(cam.quaternion);s.fov=cam.fov;s.slope=cam.aspect;s.option=quality;
-    let n=0;
-    const above=p.y-height(p.x,p.z);
-    const reveal=T.MathUtils.smoothstep(above,44,265);
+    s.start.copy(p);s.look.copy(cam.quaternion);s.fov=cam.fov;s.slope=cam.aspect;s.option=quality;s.pixels=pixels;s.load=load;
+    // Bins are immutable. While turning, previously visible cells often
+    // form a common prefix. Only upload from the first changed cell. A
+    // shorter list with the same prefix needs a new draw range only.
+    let n=0,k=0,dirty=-1;
     const horizon=b.source.userData.rainRange?b.reach[quality]:b.terrain||b.building?D.r*2.98:b.surface?1580:2375;
-    const reach=lerp(b.reach[quality],horizon,reveal);
-    const highFidelity=[422,712,1016][quality],errorScale=[725,1214,2257][quality];
-    const mapLimit=view===3?137:view?263:highFidelity;
+    let reach=lerp(lerp(b.reach[quality],b.reach[0],pressure),horizon,reveal);
+    if(load){
+     if(b.trim)reach=Math.min(reach,load>=3?108:load>=2?151:275);
+     else if(!b.terrain&&!b.building&&!b.surface)reach=Math.min(reach,load>=4?340:load>=2?520:840);
+     else if(b.surface)reach*=1-.061*level;
+     else if(b.building)reach*=1-level*.055*(1-reveal)
+    }
+    const highFidelity=lerp([422,712,1016][quality],422,pressure);
+    const errorScale=lerp([725,1214,2257][quality],725,pressure);
+    const mapLimit=view===3?137:view?263:highFidelity*(1-.086*level);
     const far=b.source.userData.rainRange?Math.min(view?83:1e5,reach):view===1?(b.building?427:319):view===3?(b.building?402:216):view?561:reach;
     const array=s.idx.array;
+    const reduce=FramePace.adaptive&&quality!==2&&(view||load);
+    const focal=Math.max(1,pixels*Math.SQRT2);
     for(let i=0;i<b.groups.length;i++){
      if(!s.keep[i])continue;
      for(const bin of b.groups[i].bins){
@@ -137,12 +211,26 @@ const StreetIndex={
       if(!inFrustum(x,y,z,radius+4.1+Math.sqrt(d2)*.068))continue;
       if(RoomDepth.hidden(x,y,z,radius))continue;
       const small=bin.small&&d2>(mapLimit+radius+bin.loss*errorScale)**2;
-      const list=small?bin.small:ii;
-      array.set(list,n);n+=list.length
+      let list=small?bin.small:ii;
+      if(reduce&&bin.cuts){
+       const distance=(Math.sqrt(d2)-radius-4)/focal;
+       const cut=distance>1.24?3:distance>.75?2:distance>.34?1:0;
+       if(cut)list=ii.subarray(0,bin.cuts[cut])
+      }
+      if(dirty<0&&(s.bins[k]!==bin||s.sizes[k]!==list.length))dirty=n;
+      if(dirty>=0){
+       array.set(list,n);s.bins[k]=bin;s.sizes[k]=list.length
+      }
+      n+=list.length;k++
      }
     }
+    s.bins.length=s.sizes.length=k;
     s.g.setDrawRange(0,n);s.n=n;
-    if(n>0){s.idx.clearUpdateRanges();s.idx.addUpdateRange(0,n);s.idx.needsUpdate=true}
+    if(dirty>=0){
+     // A hidden pass can leave an earlier range pending on the GPU.
+     if(s.idx.updateRanges.length)dirty=Math.min(dirty,s.idx.updateRanges[0].start);
+     s.idx.clearUpdateRanges();s.idx.addUpdateRange(dirty,n-dirty);s.idx.needsUpdate=true
+    }
    }
    if(!s.n)continue;
    s.o.visible=true;this.active.push(s.o)

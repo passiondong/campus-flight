@@ -10,9 +10,10 @@ const WarmView={
  queueVisible(cam){
   const key=renderer.getRenderTarget()?'seenTarget':'seenScreen';
   if(this[key])return;
+  if(key==='seenTarget'&&quality<2&&!CampusLens.active&&SurfaceStream.ready)return;
   this[key]=true;
   if(contextLost||!renderer.extensions.has('KHR_parallel_shader_compile'))return;
-  const items=[],seen=new Set(),frustum=new T.Frustum(),pv=new T.Matrix4();
+  const items=[],warm=[],walkup=[],seen=new Set(),frustum=new T.Frustum(),pv=new T.Matrix4();
   scene.updateMatrixWorld();cam.updateMatrixWorld();
   frustum.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   scene.traverseVisible(o=>{
@@ -22,32 +23,126 @@ const WarmView={
    if(o.frustumCulled&&!frustum.intersectsObject(o))return;
    seen.add(m);items.push(o)
   });
-  if(!items.length)return;
-  const list=new T.Group();list.children=items;
-  try{renderer.compile(list,cam,scene);renderer.getContext().flush()}
-  finally{list.children=[]}
+  // A street performance may be just outside the first field of view.
+  // Link nearby skin, costume and instrument shaders with the first view
+  // instead of waiting for the camera to pan across them.
+  if(quality<2&&StreetLife.active){
+   let count=0;
+   if(walking||Journey.driving)for(const p of StreetLife.extras){
+    if(!p.site||(p.x-camera.position.x)**2+(p.z-camera.position.z)**2>(Journey.driving?55:39)**2)continue;
+    if(count++>=6)break;
+    if(!p.rig){
+     Promenade.day(p);
+     const actor=ActorArt.get(p.model,p);
+     actor.style(p);ActorDetail.choose(actor,true,false);walkup.push(actor)
+    }
+    const actor=p.rig||walkup.at(-1);
+    actor.root.traverseVisible(o=>{
+     const m=o.material;
+     if(!o.isMesh||!m||!m.visible||seen.has(m)||!o.geometry?.attributes?.position)return;
+     if(actor.simple&&FramePace.budget>=2&&m.userData.garment)return;
+     seen.add(m);items.push(o);warm.push(o)
+    })
+   }
+   if(count){const stage=StageKit.preview();if(stage&&!seen.has(stage.material)){items.push(stage);warm.push(stage)}}
+  }
+  const list=new T.Group();
+  try{
+   if(!items.length)return;
+   list.children=items;
+   renderer.compile(list,cam,scene);
+   if(key==='seenScreen'&&quality<2)this.secondary(cam);
+   renderer.getContext().flush();
+   if(warm.length&&!contextLost&&key==='seenScreen')this.preroll(cam,warm)
+  }finally{
+   list.children=[];
+   for(const a of walkup)ActorArt.release(a)
+  }
+ },
+ // Reversing and driving onto a wet road each open a second view. Compile
+ // custom effects for that colour space while the first view is linking.
+ secondary(cam){
+  if(!reflectionTarget||!SurfaceStream.ready)return;
+  const target=renderer.getRenderTarget(),group=new T.Group(),seen=new Set();
+  const add=o=>{
+   if(!o?.material?.isShaderMaterial||seen.has(o.material)||!o.geometry?.attributes?.position)return;
+   seen.add(o.material);group.children.push(o)
+  };
+  for(const o of scene.children)if(o!==world)o.traverse(add);
+  add(sky);add(precipitation);add(TyreTraces.marks);add(TyreTraces.dust);
+  try{
+   renderer.setRenderTarget(reflectionTarget);
+   renderer.compile(group,cam,scene)
+  }finally{group.children=[];renderer.setRenderTarget(target)}
+  if(DriverCab.dash&&Journey.driving){
+   const reverse=DriverCab.dash.parking??=new ParkingCamera(DriverCab.dash);
+   renderer.compile(reverse.plane,reverse.flat)
+  }
+ },
+ // ANGLE can defer translating a linked shader until the first draw.
+ // Use the same colour space, geometry, attributes and lamps as the street.
+ // The following full frame replaces this scissor before presentation.
+ preroll(cam,items){
+  const stage=new T.Scene(),culled=items.map(o=>o.frustumCulled);
+  stage.fog=scene.fog;stage.environment=scene.environment;stage.matrixWorldAutoUpdate=false;
+  const scissor=renderer.getScissor(new T.Vector4()),test=renderer.getScissorTest();
+  const dirty=renderer.shadowMap.needsUpdate;
+  try{
+   stage.children=[sun,skyLight,roadLamp,...items];
+   for(const o of items)o.frustumCulled=false;
+   renderer.setScissor(0,0,3,3);renderer.setScissorTest(true);
+   renderer.shadowMap.needsUpdate=false;renderer.render(stage,cam)
+  }finally{
+   renderer.setScissor(scissor);renderer.setScissorTest(test);renderer.shadowMap.needsUpdate=dirty;
+   for(let i=0;i<items.length;i++)items[i].frustumCulled=culled[i];
+   stage.children=[]
+  }
  },
  // While the vehicle and wardrobe assets are decoding, submit the three
  // expensive, shared wall/roof/terrain programs for the active colour spaces.
  surfaces(){
+  SurfaceStream.reset();SurfaceStream.warm(camera);
   if(contextLost||!renderer.extensions.has('KHR_parallel_shader_compile'))return;
   const seen=new Set(),g=new T.Group(),normal=renderer.getRenderTarget();
   world.traverse(o=>{
    const m=o.material;
    if(!o.isMesh||!m||seen.has(m)||!o.geometry?.attributes?.position)return;
-   if(m!==roofMat&&m!==groundMaterial&&!wallMaterials.includes(m))return;
+   if(m!==roofMat&&m!==groundMaterial&&!wallMaterials.includes(m)&&o!==waterMesh&&!m?.isShaderMaterial)return;
    seen.add(m);g.children.push(o)
   });
-  if(!g.children.length)return;
+  g.children.push(sky);
+  if(precipitation)g.children.push(precipitation);
   try{
-   if(quality<2)renderer.compile(g,camera,scene);
-   if(quality>0&&reflectionTarget){
+   if(quality<2){
+    // Submit the shared opaque campus materials before the actor work.
+    // Compile only a representative for identical material signatures.
+    const letters=new Set(),common=new T.Group();
+    world.traverse(o=>{
+     const m=o.material;
+     if(!o.isMesh||!m||seen.has(m)||!(m.isMeshLambertMaterial||m.isMeshBasicMaterial)||!o.geometry?.attributes?.position)return;
+     const key=[m.type,+!!o.isInstancedMesh,+!!o.instanceColor,m.side,+m.transparent,+!!m.alphaTest,
+      +!!m.map,+!!m.vertexColors,m.customProgramCacheKey()].join('/');
+     if(letters.has(key)||letters.size>=49)return;
+     letters.add(key);common.children.push(o)
+    });
+    renderer.compile(g,camera,scene);
+    if(common.children.length)renderer.compile(common,camera,scene);
+    common.children=[]
+   }
+   if(reflectionTarget){
     renderer.setRenderTarget(reflectionTarget);renderer.compile(g,camera,scene)
    }
    renderer.getContext().flush()
   }finally{renderer.setRenderTarget(normal);g.children=[]}
  },
- ticket:0,car:null,
+ ticket:0,car:null,assembly:null,
+ drop(){
+  if(this.assembly){
+   this.assembly.steps.return();
+   this.assembly.part.form?.release();
+   this.assembly=null
+  }
+ },
  clear(){
   this.ticket++;this.seenScreen=this.seenTarget=false;
   // The last indoor frame can still be linking when a map is replaced.
@@ -59,7 +154,7 @@ const WarmView={
     if(p.program&&p.isReady&&!p.isReady())gl.getProgramParameter(p.program,gl.LINK_STATUS)
    }
   }
-  this.car?.dispose();this.car=null
+  this.drop();this.car?.dispose();this.car=null
  },
  launch(){
   const id=++this.ticket;
@@ -99,18 +194,35 @@ const WarmView={
       seen.add(o.material);use.push(o)
      }
     });
+    for(const o of [TyreTraces.dust,TyreTraces.marks])if(o?.material)use.push(o);
     batch(use);
-    if(!Journey.car&&!Journey.busy)queue(()=>{
-     if(Journey.car||Journey.busy||quality<1||this.car)return;
-     const draft=new Motor.Car('sl63',0,0,0);
-     const car=this.car=new PlayerVehicle(null,draft,0);
-     const list=[];add(car.root,list,seen);batch(list)
-    })
+    const assemble=()=>{
+     if(Journey.car||Journey.busy||quality<1||this.car){this.drop();return}
+     const job=this.assembly??=SLRoadster.preview({low:false,color:0,closed:new URLSearchParams(location.search).get('roof')==='closed'});
+     const end=performance.now()+3.5;
+     do{
+      if(job.steps.next().done){
+       this.assembly=null;
+       const draft=new Motor.Car('sl63',0,0,0);
+       this.car=new PlayerVehicle(null,draft,0,job.part);
+       const list=[];add(this.car.root,list,seen);batch(list);
+       return
+      }
+     }while(performance.now()<end);
+     queue(assemble)
+    };
+    if(!Journey.car&&!Journey.busy&&quality>0)queue(assemble)
    })
   })
  },
  take(car,paint){
-  if(car.type!=='sl63'||this.car?.roadster?.low!==(quality===0))return;
+  if(car.type!=='sl63')return;
+  if(this.assembly&&quality>0){
+   const {part,steps}=this.assembly;this.assembly=null;
+   while(!steps.next().done){}
+   this.car=new PlayerVehicle(null,car,0,part)
+  }
+  if(this.car?.roadster?.low!==(quality===0))return;
   const temp=this.car;this.car=null;temp.color(paint);return temp
  }
 };

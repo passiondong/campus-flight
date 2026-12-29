@@ -346,20 +346,21 @@ const Journey={
   const b=this.car;
   writeDial('kmh',String(Math.round(Math.abs(b.v)*3.6)));
   writeDial('gear',b.gear<0?'R':'D'+b.ratio);
-  $('dash').dataset.turn=this.pulse||0;
+  const turn=String(this.pulse||0);
+  if($('dash').dataset.turn!==turn)$('dash').dataset.turn=turn;
   $('dash').toggleAttribute('data-rev',b.gear<0);
   writeDial('paintModel',Crossings.alert?'斑马线 · 礼让行人':b.spec.name+(this.auto?' · 巡航':''));
   writeDial('km',b.mileage<1000?Math.round(b.mileage)+' m':(b.mileage/1000).toFixed(2)+' km');
   $('tacho').style.setProperty('--cut',Math.round(100-Math.min(100,b.rpm/59))+'%');
   $('lightToggle').classList.toggle('active',this.wantLamps);
   document.body.classList.toggle('cockpit',this.cam===1);
-  $('cruise').hidden=!this.route||!this.objective;
+  hudHidden($('cruise'),!this.route||!this.objective);
   $('cruise').classList.toggle('piloting',this.auto);
   const cruiseText=this.auto?'接管':'巡航';
   if($('cruise').lastChild.textContent!==cruiseText)$('cruise').lastChild.textContent=cruiseText;
-  $('junctionToast').hidden=!b.stopReason;
+  hudHidden($('junctionToast'),!b.stopReason);
   if(b.stopReason)writeDial('junctionToast','前后留意'+b.stopReason+'　·　换向或按 R 回正');
-  $('gearHint').hidden=this.hint<=0||!!b.stopReason
+  hudHidden($('gearHint'),this.hint<=0||!!b.stopReason)
  },
  updateInteraction(){
   let action=Lifts.action()||FieldNotes.action()||Venues.action()||window.StreetLife?.interaction();
@@ -392,7 +393,7 @@ const Journey={
   // Boarding has its own F / Enter prompt, separate from X interactions.
   if(Riding.active&&Riding.speed>.48)action=null;
   this.action=action;
-  $('talkKey').hidden=!action||!!which||mapOpen;
+  hudHidden($('talkKey'),!action||!!which||mapOpen);
   if(action)writeDial('talkCaption',action.name)
  },
  interact(){

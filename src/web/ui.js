@@ -49,7 +49,12 @@ function settings(){
  }
  options('光照',['晴昼','日落','夜航'],['day','gold','night'].indexOf(lights),i=>{lights=['day','gold','night'][i];weather()});
  options('天气选择',['随校区','飘雪','阵雨'],shower?2:+snowOverride,i=>{snowOverride=i===1;shower=i===2;winter=!shower;weather()});
- options('渲染质量',['流畅','标准','精细'],quality,i=>{quality=i;resize();renderer.shadowMap.enabled=i>0;renderer.shadowMap.needsUpdate=true;weather();visibility(true)});
+ options('渲染质量',['自动','流畅','标准','精细'],(FramePace.choice+1)%4,i=>FramePace.select((i+3)%4));
+ panel.lastElementChild.classList.add('qualityChoice');
+ const qualityNote=document.createElement('p');qualityNote.className='qualityNote';
+ qualityNote.textContent=['优先帧率，按负载调整远景与分辨率。','固定标准画质，保留环境阴影。','固定高画质，增加近景和光影细节。','根据设备和帧率调整远景与分辨率。'][FramePace.choice]+' 选择会保存在这台设备上。';
+ panel.append(qualityNote);
+ options('性能显示',['关闭','帧率与分辨率'],+FramePace.meter,i=>FramePace.show(i));
  options('环境声',['静音','轻柔','标准'],fieldSound.volume,i=>{soundLevel(i)});
  if(D.k==='seu')for(const v of CourtPark.venues)button(panel,v.title+' · '+v.theme.title+'主场 ('+(v.i+7)+')',()=>CourtDay.open(v.i),'row','5 对 5 全场比赛 · 两轮对手');
  button(panel,'我的角色 (F2)',()=>PlayerStyle.menu(),'row');
@@ -127,16 +132,22 @@ function display(){
  refreshFilm();
  if(tour)routeStatus();
  let p=camera.position;
- $('alt').textContent=Math.round(QuickTravel.active?QuickTravel.jet.y-height(QuickTravel.jet.x,QuickTravel.jet.z):p.y-height(p.x,p.z));$('speed').textContent=Math.round(QuickTravel.active?QuickTravel.jet.v.length():speed);
+ writeDial('alt',String(Math.round(QuickTravel.active?QuickTravel.jet.y-height(QuickTravel.jet.x,QuickTravel.jet.z):p.y-height(p.x,p.z))));
+ writeDial('speed',String(Math.round(QuickTravel.active?QuickTravel.jet.v.length():speed)));
  let deg=((Math.round(yaw/rad)%360)+360)%360;
- $('heading').textContent=['北','东北','东','东南','南','西南','西','西北'][Math.round(deg/45)%8]+'　'+String(deg).padStart(3,'0')+'°';
+ writeDial('heading',['北','东北','东','东南','南','西南','西','西北'][Math.round(deg/45)%8]+'　'+String(deg).padStart(3,'0')+'°');
  $('needle').style.transform='rotate('+-deg+'deg)';
  if(performance.now()-lastMap>90){drawMap();lastMap=performance.now()}
- let used=[],above=p.y-height(p.x,p.z);
+ const above=p.y-height(p.x,p.z);
+ if(!showLabels||mapOpen||above<7){
+  for(const pin of pins)hudHidden(pin.b,true);
+  return
+ }
+ const used=[];
  for(let pin of pins){
   let {b,v}=pin;
   const d=v.distanceTo(p),a=v.clone().project(Avatar.camera),x=(1+a.x)*innerWidth/2,y=(1-a.y)*innerHeight/2;
-  b.hidden=!showLabels||mapOpen||a.z>1||a.z<0||x<75||x>innerWidth-75||y<123||y>innerHeight-115||!pinVisible(pin,p,d,above)||used.some(([u,w])=>Math.abs(u-x)<135&&Math.abs(w-y)<55);
+  hudHidden(b,a.z>1||a.z<0||x<75||x>innerWidth-75||y<123||y>innerHeight-115||!pinVisible(pin,p,d,above)||used.some(([u,w])=>Math.abs(u-x)<135&&Math.abs(w-y)<55));
   if(!b.hidden){b.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-100%)';used.push([x,y])}
  }
 }
@@ -192,8 +203,6 @@ window.addEventListener('hashchange',()=>{let k=location.hash.slice(1);if(Object
 async function launchFlight(){
  const query=new URLSearchParams(location.search);
  const k=Object.hasOwn(schools,location.hash.slice(1))?location.hash.slice(1):'seu';
- const requested=Number(query.get('q'));
- if(query.has('q')&&[0,1,2].includes(requested))quality=requested;
  winter=['winter','snow'].includes(query.get('season'));
  snowOverride=query.get('season')==='snow';
  shower=query.get('season')==='rain'||query.get('weather')==='rain';

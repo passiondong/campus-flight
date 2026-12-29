@@ -106,6 +106,8 @@ const ArtsCorner=(()=>{
    const a=Math.atan2(Z-z,X-x),w=Math.hypot(X-x,Z-z)/n;
    for(let j=0;j<n;j++){
     const t=(j+.5)/n,u=lerp(x,X,t),v=lerp(z,Z,t);
+    // Leave the full mapped bus lane and its new continuous kerb clear.
+    if(motorRoad(...s.pt(u,v),null,.988))continue;
     trim(s,u,local(u,v)-.037,v,w+.007,.347,.293,(j+offset)%2?0xf6f4e8:0x2e3033,a)
    }
   }

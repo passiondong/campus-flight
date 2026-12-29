@@ -3,10 +3,67 @@
 // and distant models share the same bays and lane positions at every detail level.
 const StreetCoach=(()=>{
  const cache=new Map(),names=['hatchback','suv','estate-car'];
+ // At a distance the tyre bevels and panel folds are smaller than a
+ // pixel. Keep a shared intermediate shell for each traffic type. Axles
+ // stay isolated from the body, including where a tyre meets the wing.
+ // Neighbouring paint and trim use the same position but keep separate
+ // material, normals and brake-light attributes at the shared edge.
+ const pitch=.045;
+ function streetShell(full,parts){
+  const attrs=full.attributes,p=attrs.position.array,n=attrs.position.count;
+  const cells=new Map(),anchors=new Uint32Array(n),error=new Float32Array(n);
+  const cellOf=new Uint32Array(n),ids=new Uint32Array(n),pick=[];
+  const indices=[],ix=full.index.array;
+  let head=0;
+  for(const [end,wheel,light] of parts){
+   const size=light?.014:wheel?.035:pitch;
+   for(let j=head;j<end;j++){
+    const x=p[3*j]/size,y=p[3*j+1]/size,z=p[3*j+2]/size;
+    const a=Math.round(x),b=Math.round(y),c=Math.round(z);
+    const key=(((light?6:wheel)*512+a)*512+b)*512+c;
+    let i=cells.get(key);
+    const cost=(x-a)**2+(y-b)**2+(z-c)**2;
+    if(i===undefined){i=cells.size;cells.set(key,i);anchors[i]=j;error[i]=cost}
+    else if(cost<error[i]){anchors[i]=j;error[i]=cost}
+    cellOf[j]=i
+   }
+   head=end
+  }
+  const group=new Map(),normal=attrs.normal.array;
+  head=0;
+  for(const [end] of parts){
+   group.clear();
+   for(let j=head;j<end;j++){
+    const base=j*3;
+    const axis=(Math.round(normal[base])+1)*9+(Math.round(normal[base+1])+1)*3+Math.round(normal[base+2])+1;
+    const key=cellOf[j]*27+axis;
+    let i=group.get(key);
+    if(i===undefined){i=pick.length;group.set(key,i);pick.push(j)}
+    ids[j]=i
+   }
+   head=end
+  }
+  for(let j=0;j<ix.length;j+=3){
+   const a=ix[j],b=ix[j+1],c=ix[j+2];
+   if(cellOf[a]===cellOf[b]||cellOf[b]===cellOf[c]||cellOf[c]===cellOf[a])continue;
+   indices.push(ids[a],ids[b],ids[c])
+  }
+  const out=new T.BufferGeometry();
+  for(const key of Object.keys(attrs)){
+   const old=attrs[key].array,arr=new Float32Array(pick.length*3);
+   for(let j=0;j<pick.length;j++){
+    const i=3*(key==='position'?anchors[cellOf[pick[j]]]:pick[j]);
+    arr[3*j]=old[i];arr[3*j+1]=old[i+1];arr[3*j+2]=old[i+2]
+   }
+   out.setAttribute(key,new T.BufferAttribute(arr,3))
+  }
+  out.setIndex(indices);out.boundingSphere=full.boundingSphere;
+  return out
+ }
  async function load(name){
   const data=await FleetArt.model(name),o=data.scene;
   o.updateMatrixWorld(true);
-  const hull={p:[],n:[],i:[],t:[],a:[],c:[]},windowPane={p:[],n:[],i:[]};
+  const parts=[],axes=new Map(),hull={p:[],n:[],i:[],t:[],a:[],c:[]},windowPane={p:[],n:[],i:[]};
   const v=new V(),norm=new T.Matrix3(),color=new T.Color(),pivot=new V();
   o.traverse(m=>{
    if(!m.isMesh)return;
@@ -25,6 +82,10 @@ const StreetCoach=(()=>{
    if(kind===3)color.set(0xe0e8e5);
    if(axis)axis.getWorldPosition(pivot);
    else pivot.set(0,0,0);
+   if(!glass){
+    if(axis&&!axes.has(axis))axes.set(axis,axes.size+1);
+    parts.push([start+position.count,axes.get(axis)||0,kind>1||/^(reflector|lens)/.test(key)])
+   }
    for(let j=0;j<position.count;j++){
     v.fromBufferAttribute(position,j).applyMatrix4(m.matrixWorld);bucket.p.push(v.x,v.y,v.z);
     v.fromBufferAttribute(normal,j).applyMatrix3(norm).normalize();bucket.n.push(v.x,v.y,v.z);
@@ -43,7 +104,8 @@ const StreetCoach=(()=>{
    }
    out.setIndex(bucket.i);out.computeBoundingSphere();return out
   }
-  return {frame:combine(hull),glass:combine(windowPane)}
+  const frame=combine(hull);
+  return {frame,street:streetShell(frame,parts),glass:combine(windowPane)}
  }
  async function prepare(){
   for(const name of names)if(!cache.has(name))cache.set(name,load(name));
@@ -85,7 +147,7 @@ const StreetCoach=(()=>{
  class DetailedCar{
   constructor(record,library,parent){
    const idx=(record.id+Math.floor(record.color/257))%3;
-   const obj=library[idx];this.name=names[idx];
+   const obj=this.model=library[idx];this.name=names[idx];
    const root=this.root=new T.Group();root.matrixAutoUpdate=false;
    root.name='Street · '+this.name;
    const body=this.body=new T.Group();
@@ -102,6 +164,10 @@ const StreetCoach=(()=>{
   }
   display(t,d){
    this.root.matrix.copy(t.matrix);this.root.matrixWorldNeedsUpdate=true;
+   const body=this.model;
+   const scale=Math.abs(camera.projectionMatrix.elements[5])*renderer.domElement.height*.5;
+   const threshold=Math.max(27,scale*.053)+(this.hull.geometry===body.street?0:4);
+   this.hull.geometry=FramePace.adaptive&&!CampusLens.active&&!SocialView.active&&d>threshold*threshold?body.street:body.frame;
    this.u.angle.value=t.spin||0;
    this.u.lock.value=Motor.blend(this.u.lock.value,t.lock||0,.44,1);
    const nc=night.value,k=t.parked?0:1;

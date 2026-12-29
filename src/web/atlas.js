@@ -116,8 +116,8 @@ function drawMap(){
  c.fillStyle='#08383760';c.beginPath();c.moveTo(0,0);c.arc(0,0,mapOpen?42:27,-PI*.67,-PI*.33);c.closePath();c.fill();
  poly(c,[[[0,-13],[9,10],[0,6],[-9,10]]],'#01e8c2','#153945',2);
  c.restore();
- $('scale').textContent=mapOpen&&sketch.editing?routeHint():mapOpen&&metric?(w<395?'楼高参考 · 米':'点选建筑 · 模型高度单位为米'):mapOpen?(satelliteMap?'Sentinel-2 · '+(winter&&D.winterSatDate||D.satDate||'2021'):'缩放或拖动 · 点按飞往目的地'):'M　展开地图'
- if(Journey.driving||Journey.pickGoal)$('scale').textContent=mapOpen?'点按选择导航目的地':Journey.road?.e.name||'校内道路'
+ const hint=mapOpen&&sketch.editing?routeHint():mapOpen&&metric?(w<395?'楼高参考 · 米':'点选建筑 · 模型高度单位为米'):mapOpen?(satelliteMap?'Sentinel-2 · '+(winter&&D.winterSatDate||D.satDate||'2021'):'缩放或拖动 · 点按飞往目的地'):'M　展开地图'
+ writeDial('scale',Journey.driving||Journey.pickGoal?(mapOpen?'点按选择导航目的地':Journey.road?.e.name||'校内道路'):hint)
 }
 function atlasSetup(){
  routeMapSetup();metricSetup();

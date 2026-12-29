@@ -75,14 +75,17 @@ def build(dest,offline=None):
     def js(name):
         return ('/* '+source('THREE-LICENSE.txt')+' */\n' if name=='three.min.js' else '')+source(name)
     media=assets()
+    # The art guide and the renderer share the exact same original study.
+    # Keep a single cacheable WebP, also used by both offline builders.
+    study=asset('look-study',media.pop('look-study.webp'),'webp',False)
     core=set('sky.webp gold.webp road-light.bin bitumen.webp bitumen-normal.webp pavers.webp lawn.webp'.split())
-    people=set('profile.bin uniform.bin pace.bin summer.bin speech.bin tailored.bin collection.bin looks.bin look-study.webp'.split())
+    people=set('profile.bin uniform.bin pace.bin summer.bin speech.bin tailored.bin collection.bin looks.bin'.split())
     people.update(k for k in media if k.startswith(('cast-','casual-')))
     cars={k[:-4]:asset(k[:-4],media[k]) for k in ('family-sedan.glb','supercar.glb')}
     extra=set(media)-core-people-{k+'.glb' for k in cars}
     # Avoid one character download too large for a small browser memory
     # cache. Retouching a face also leaves the rig and textile packs valid.
-    looks={'looks.bin','look-study.webp'} | {k for k in people if k.endswith('-skin.webp')}
+    looks={'looks.bin'} | {k for k in people if k.endswith('-skin.webp')}
     clothes={'collection.bin','summer.bin'} | {k for k in people if k.startswith('casual-')}
     hair={k for k in people if k.startswith('cast-')}-looks
     roles={'people':people-looks-clothes-hair,'portrait':looks,'wardrobe':clothes,'hair':hair}
@@ -95,7 +98,7 @@ def build(dest,offline=None):
         d=data(k+'.js');look[k]=lookup(d);maps[k]=asset(k,compact(d))
     index=asset('lookup',compact(look))
     photos={k:asset('cover-'+k,base64.b64decode(url.split(',')[1]),'webp',False) for k,url in data('arrival.js').items()}
-    manifest={'assets':campusPacks,'maps':maps,'cars':cars,'index':index}
+    manifest={'assets':campusPacks,'study':study,'maps':maps,'cars':cars,'index':index}
     campusBody=source('index.html')
     line=r'<script src="([^"]+)"></script>'
     ignore={k+'.js' for k in SCHOOLS}|{'boarding.js','arrival.js','arboretum.js','pace-pack.js','collection-pack.js','stage-pack.js','courtyard-song.js','street-assets.js'}
@@ -118,7 +121,7 @@ def build(dest,offline=None):
         if '<script src=' in html or '/*FILES*/{}' in html:raise ValueError(name)
         save(dest/name,html)
         need=files['assets']+[common,files['code']]
-        need.extend([index,photos['seu'],maps['seu']])
+        need.extend([index,study,photos['seu'],maps['seu']])
         print(name,'shell',len(html.encode()),'cold',len(html.encode())+sum((dest/k).stat().st_size for k in need))
     compile('CampusFlight.html',campusBody,manifest)
     if offline:

@@ -53,7 +53,10 @@ function field(c,rect,sport,kind){
  c.restore()
 }
 function paint(img){
- const n=4096,c=canvas(n),r=D.r,scale=n/(2*r);
+ // This is the wide-area ground wash. Road paint, pavers, tree shadows
+ // and close-up grass have their own independent full-detail surfaces.
+ const n=FramePace.adaptive&&renderer.capabilities.isWebGL2?(quality?3072:2560):4096;
+ const c=canvas(n),r=D.r,scale=n/(2*r);
  c.drawImage(img,360-360*r/2900,360-360*r/2900,720*r/2900,720*r/2900,0,0,n,n);
  c.translate(n/2,n/2);c.scale(scale,scale);
  c.fillStyle=tropic?'#84ac71a3':'#acc47fa6';c.fillRect(-r,-r,2*r,2*r);
@@ -151,9 +154,9 @@ function instances(rows,g,mat,cast=true){
  rows.forEach(([x,y,z,w,h,d,c,angle],i)=>{m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.y=angle;m.updateMatrix();o.setMatrixAt(i,m.matrix);o.setColorAt(i,new T.Color(c))});
  o.castShadow=cast;o.receiveShadow=true;world.add(o);return o
 }
-function buildings(forms){
+async function buildings(forms){
  let walls=(D.k==='nus'?fronts:fronts.slice(0,9)).map(()=>new Batch()),tops=new Batch();
- D.b.forEach((b,id)=>{
+ const place=(b,id)=>{
   delete b.gateways;
   if(b.s===2&&b.l>1&&b.h/b.l>6.4){b.h=Math.round(b.l*4.1*10)/10;b.s=1}
   let pts=b.p[0],ys=pts.map(([x,z])=>height(x,z)),min=Math.min(...ys)-.6,max=Math.max(...ys);
@@ -205,7 +208,17 @@ function buildings(forms){
    else{tops.quad(e,f,g,h,roof,1,1,id);forms.post(x,(y+height(x,z))/2,z,.16,Math.max(1,y-height(x,z)),0xaaa696)}
    if(l>2&&b.k!=='cover'&&b.i)forms.bar([x,z],[a,c],y,.36,.74,0xe2dfd2);
   });
- });
+ };
+ let next=performance.now()+164,report=0;
+ for(let i=0;i<D.b.length;i++){
+  place(D.b[i],i);
+  const now=performance.now();
+  if(now>=next){
+   const label=now>=report?'楼宇 '+(i+1)+' / '+D.b.length:null;
+   if(label)report=now+352;
+   await Arrival.part(label);next=performance.now()+164
+  }
+ }
  let opts={vertexColors:true,side:T.DoubleSide};
  wallMaterials=walls.map((batch,i)=>{let m=new T.MeshLambertMaterial({...opts,map:facade(i)});m.name=fronts[i];batch.build(m,true);return m});
  roofMat=new T.MeshLambertMaterial(opts);tops.build(roofMat,true)
@@ -228,10 +241,18 @@ function surroundings(){
  faces.forEach((b,i)=>{const o=b.build(wallMaterials[i],false,false);if(o)o.name='Neighbourhood walls'});
  const o=roofs.build(roofMat,false,false);if(o)o.name='Neighbourhood roofs'
 }
-function makeWorld(img){
+async function makeWorld(img){
  resetContact();setupTiles();treeParts=[];seasonNodes=[];targets=[];directTargets=[];dial=null;seed=12345;tropic=['ntu','nus'].includes(D.k);
  world=new T.Group();scene.add(world);
- GardenLamps.reset();Nantah.prepare(D);AdmCourt.prepare(D);TownGreen.level(D);Riady.level(D);CreateCampus.level(D);KentGallery.level(D);ArtsForum.level(D);DeckHouse.prepare(D);ComputingOne.prepare(D);ComputingTwo.prepare(D);BusinessSchool.prepare(D);HonBuilding.prepare(D);BizTwo.prepare(D);ShawHouse.prepare(D);KentGuild.prepare(D);ArtsFour.prepare(D);MedLibrary.prepare(D);Tahir.prepare(D);Frontier.prepare(D);CollegeSouth.prepare(D);CollegeNorth.prepare(D);DesignFour.level(D);DesignCourt.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);GardenHalls.prepare(D);SEUFields.prepare(D);SEUWays.prepare(D);ValleyLayout.prepare(D);indexStreets();terrain(img);const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();buildings(forms);CollegeGarden.finish();SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();RainTree.finish();forms.build();woodland();roadSurface();waterBodies();climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
+ GardenLamps.reset();Nantah.prepare(D);AdmCourt.prepare(D);TownGreen.level(D);Riady.level(D);CreateCampus.level(D);KentGallery.level(D);ArtsForum.level(D);DeckHouse.prepare(D);ComputingOne.prepare(D);ComputingTwo.prepare(D);BusinessSchool.prepare(D);HonBuilding.prepare(D);BizTwo.prepare(D);ShawHouse.prepare(D);KentGuild.prepare(D);ArtsFour.prepare(D);MedLibrary.prepare(D);Tahir.prepare(D);Frontier.prepare(D);CollegeSouth.prepare(D);CollegeNorth.prepare(D);DesignFour.level(D);DesignCourt.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);GardenHalls.prepare(D);SEUFields.prepare(D);SEUWays.prepare(D);ValleyLayout.prepare(D);indexStreets();terrain(img);
+ await Arrival.part("楼宇");
+ const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();await buildings(forms);
+ await Arrival.part("街道");
+ CollegeGarden.finish();SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();
+ await Arrival.part("树木与铺装");
+ RainTree.finish();forms.build();woodland();roadSurface();waterBodies();
+ await Arrival.part("灯光与视野");
+ climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
 }
 // Retire renderer handles before context restoration. Three will build
 // fresh buffers and maps from the same scene graph. Only GPU-side state

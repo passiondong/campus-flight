@@ -354,14 +354,14 @@ const CourtDay=(()=>{
    if(which===2&&!plum&&!this.watching){
     if(this.view){this.view.dispose();this.view=null}
     this.near=d<36?which:-1;
-    this.el.hidden=true;
-    this.hint.hidden=!walking||this.near<0||mapOpen||Journey.driving||Hoops.active||Riding.active||!!window.Conversation?.active;
+    hudHidden(this.el,true);
+    hudHidden(this.hint,!walking||this.near<0||mapOpen||Journey.driving||Hoops.active||Riding.active||!!window.Conversation?.active);
     if(!this.hint.hidden&&this.hint.textContent!=='X　梅园南林地 · 开启临时球场观战')this.hint.textContent='X　梅园南林地 · 开启临时球场观战';
     return
    }
    if(d>246){
     if(this.view){this.view.dispose();this.view=null}
-    this.near=-1;this.el.hidden=this.hint.hidden=true;return
+    this.near=-1;hudHidden(this.el,true);hudHidden(this.hint,true);return
    }
    const v=venues[which],g=this.games[which];
    if(!this.view||this.view.v!==v){
@@ -378,8 +378,8 @@ const CourtDay=(()=>{
     this.lastPaint=d<55?0:d<89?.044:d<145?.076:.144
    }
    const quiet=!this.watching&&(!walking||which!==this.near||mapOpen||Journey.driving||Hoops.active||Riding.active||!!window.Conversation?.active);
-   this.el.hidden=!this.watching;
-   this.hint.hidden=this.watching||quiet;
+   hudHidden(this.el,!this.watching);
+   hudHidden(this.hint,this.watching||quiet);
    if(this.temp<=0||force){
     this.temp=.072;
     if(this.watching||!quiet)this.display(g,v)

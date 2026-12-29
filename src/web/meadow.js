@@ -156,10 +156,10 @@ function updateMeadow(){
  const visible=!snowAmount.value&&!Venues.current&&above<[8,19,31][quality];
  if(!visible){grass.visible=tips.visible=flower.visible=false;field.last=null;return}
  lens.getWorldDirection(forward);
- if(last&&last.q===quality&&Math.abs(last.fov-lens.fov)<2&&last.aspect===lens.aspect&&
+ if(last&&last.q===quality&&last.load===FramePace.level&&Math.abs(last.fov-lens.fov)<2&&last.aspect===lens.aspect&&
   forward.dot(last.dir)>.996&&last.pos.distanceToSquared(p)<.323)return;
- field.last={q:quality,fov:lens.fov,aspect:lens.aspect,pos:p.clone(),dir:forward.clone()};
- const L=extent.value=[10.2,21.7,34.1][quality],step=.439,bound=Math.ceil(L/step)+2;
+ field.last={q:quality,load:FramePace.level,fov:lens.fov,aspect:lens.aspect,pos:p.clone(),dir:forward.clone()};
+ const L=extent.value=([10.2,21.7,34.1][quality]-11.5*FramePace.outdoor)*(1-.109*FramePace.level),step=.439,bound=Math.ceil(L/step)+2;
  const cx=Math.floor(p.x/step),cz=Math.floor(p.z/step),rr=(bound-.2)**2;
  const h=Math.hypot(forward.x,forward.z),a=Math.atan(lens.aspect*Math.tan(lens.fov*PI/360));
  const limit=h*Math.cos(Math.min(PI,a+.226+Math.abs(forward.y)*1.61));

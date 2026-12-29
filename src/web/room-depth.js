@@ -109,6 +109,10 @@ const RoomDepth=(()=>{
  }
  function begin(cam,view){
   on=false;stamp=0;
+  // Outside, rebuilding the software depth map also invalidates every
+  // instance and index buffer on each footstep. Keep static street buffers
+  // reusable there. The full occlusion pass is valuable inside buildings.
+  if(!Venues.current&&quality<2&&!CampusLens.active)return;
   if(view||D.k!=='nus'||!cam.isPerspectiveCamera||window.CampusAction?.active||cam.position.y>145)return;
   current.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
   near=cam.near+.039;

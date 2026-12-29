@@ -6,23 +6,14 @@ const schools={
  ntu:{title:'南洋理工大学',sub:'云南园校区',city:'新加坡',en:'NTU',home:[463,241,898,-42,390]}
 };
 for(let [code,poi] of Object.entries(itineraries))schools[code].poi=poi;
-function createRenderer(){
- const safe=new URLSearchParams(location.search).get('aa')==='0';
- const opts={canvas:$('view'),antialias:false,powerPreference:'default',preserveDrawingBuffer:false};
- if(!safe){
-  try{return new T.WebGLRenderer({...opts,antialias:true,powerPreference:'high-performance'})}
-  catch(e){console.warn('正在用默认图形设备与较低采样率重试。',e.message)}
- }
- return new T.WebGLRenderer(opts)
-}
-const renderer=createRenderer();
+const renderer=FramePace.create();
 renderer.toneMapping=T.CustomToneMapping;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.65,5600);
 camera.rotation.order='YXZ';
 const sun=new T.DirectionalLight(0xfff3db,2.05),skyLight=new T.HemisphereLight(0xe0f2ff,0xffe8d5,1.75);
-sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+sun.castShadow=true;sun.shadow.mapSize.setScalar(FramePace.adaptive?2048:4096);
 Object.assign(sun.shadow.camera,{left:-880,right:880,top:880,bottom:-880,near:1,far:3500});
 sun.shadow.bias=-.00012;sun.shadow.normalBias=.48;
 // Allocate one fixed lighting slot from the first frame. Moving to the
@@ -40,10 +31,10 @@ const sky=new T.Mesh(new T.SphereGeometry(4500,48,24),new T.ShaderMaterial({
 }));sky.renderOrder=999;scene.add(sky);
 atmosphere();
 const key=new Set(),velocity=new V(),joy={x:0,y:0},clock=new T.Clock();
-let yaw=0,pitch=0,school,travel=null,tour=false,tourTime=0,tourIndex=0,quality=matchMedia('(pointer:coarse)').matches?0:1,winter=false,snowOverride=false,shower=false,lights='day',manualTime=0,activeId=-1,loading=false;
+let yaw=0,pitch=0,school,travel=null,tour=false,tourTime=0,tourIndex=0,quality=FramePace.base(),winter=false,snowOverride=false,shower=false,lights='day',manualTime=0,activeId=-1,loading=false;
 function resize(){
  const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=(w<h?73:58)+[-13,0,13][sight];camera.updateProjectionMatrix();
- renderer.setPixelRatio(Math.min(devicePixelRatio,quality===2?2:quality===1?1.4:1)*[.8,1,1][quality]);renderer.setSize(w,h,false)
+ FramePace.size(w,h)
 }
 window.addEventListener('resize',resize);resize();
 function weather(){
@@ -88,7 +79,7 @@ function nextStop(){
  goto(v,clamp(v.p.distanceTo(camera.position)/138+1.35,2,5.5));routeStatus()
 }
 function manual(){
- stopTour();manualTime=performance.now();$('tips').classList.add('away')
+ stopTour();manualTime=performance.now();$('tips').classList.toggle('away',true)
 }
 function step(dt){
  if(CampusAccess.active){CampusAccess.step(dt);return}
@@ -129,17 +120,18 @@ renderer.domElement.addEventListener('webglcontextlost',event=>{
  retireLostContext()
 });
 renderer.domElement.addEventListener('webglcontextrestored',()=>{
- contextLost=false;resize();
+ contextLost=false;resize();SurfaceStream.reset();SurfaceStream.warm(camera);
  if(window.ready){renderer.shadowMap.needsUpdate=true;visibility(true);weather();$('loading').hidden=true}
 });
 function frame(now){
  requestAnimationFrame(frame);
  if(loading||contextLost||!window.ready)return;
+ SurfaceStream.prime();
  const dt=Math.min(clock.getDelta(),.08);
  QuickTravel.dock.update();
- if(QuickTravel.dock.open||Lookbook.open)return;
+ if(QuickTravel.dock.open||Lookbook.open){FramePace.suspend();return}
  if(QuickTravel.active&&(walking||Journey.driving||RotorFlight.active||tour||travel||CourtDay.watching))QuickTravel.leave();
- if(CampusLens.active){CampusLens.update(now,dt);return}
+ if(CampusLens.active){FramePace.suspend();CampusLens.update(now,dt);return}
  if(!CampusAccess.active)pollGamepad();
  if(RotorFlight.active&&(travel||tour))RotorFlight.dismiss();
  if(Journey.driving&&(travel||tour))Journey.closeMode();
@@ -147,7 +139,9 @@ function frame(now){
  phase.value=now*.001;step(dt);followTraces();visibility();trackSun();if(activity)drive(dt);stroll(dt);speed=lerp(speed,prev.distanceTo(camera.position)/Math.max(.001,dt),.2);prev.copy(camera.position);
  Journey.onFrame(dt);CourtDay.draw(dt);CampusAccess.prompt(dt);
  if(now-lastFrame>40){refreshDial();display();audioFrame();lastFrame=now}
- if(window.CampusAction?.frame(dt)||QuickTravel.active||CampusAccess.active||CampusAccess.blend||CourtDay.watching||CourtDay.nearby||RotorFlight.active||Journey.driving||Journey.door>0||walking||speed>.05||manualTime>now-300||tour||travel||winter||now-(window.lastRender||0)>95||(renderer.shadowMap.enabled&&renderer.shadowMap.needsUpdate)){
+ const continuous=window.CampusAction?.frame(dt)||QuickTravel.active||CampusAccess.active||CampusAccess.blend||CourtDay.watching||CourtDay.nearby||RotorFlight.active||Journey.driving||Journey.door>0||walking||speed>.05||manualTime>now-300||tour||travel||winter;
+ if(continuous||now-(window.lastRender||0)>95||(renderer.shadowMap.enabled&&renderer.shadowMap.needsUpdate)){
+  FramePace.sample(now,continuous);
   reflectWater(now);drawScene(CampusAccess.view(dt));DriverCab.dash?.parking?.show();window.lastRender=now
  }
 }
@@ -167,7 +161,7 @@ async function load(k,direct=false){
  }
  window.CampusAction?.stop();
  if(CampusLens.active)CampusLens.leave();
- WarmView.clear();
+ WarmView.clear();FramePace.reset();resize();
  const resumeAir=RotorFlight.active,resumeJet=QuickTravel.active;QuickTravel.drop();
  CampusAccess.reset();CourtDay.clear();RotorFlight.destroy();
  Journey.resetWorld();
@@ -176,14 +170,19 @@ async function load(k,direct=false){
  school=schools[k];D=maps[k];location.hash=k;
  $('loading').textContent='正在构建'+school.title+' · '+school.sub+'…';
  let img=new Image();img.src=D.sat;await Promise.all([img.decode(),Grove.prepare()]);
+ if(direct)window.StreetLife?.preload();
  Arrival.stage(1);
  if(direct)await Arrival.pause();
- if(world)destroyWorld();makeWorld(img);indexBuildings();indexSurfaces();setPeople();reset(false);renderer.shadowMap.enabled=quality>0;weather();setupUI();prev.copy(camera.position);
+ if(world)destroyWorld();await makeWorld(img);indexBuildings();indexSurfaces();setPeople();reset(false);renderer.shadowMap.enabled=quality>0;weather();setupUI();prev.copy(camera.position);
  WarmView.surfaces();Arrival.stage(2);
  if(direct)await Arrival.pause();
- await Journey.setup(k);CourtDay.setup();
+ await Journey.setup(k);CourtDay.setup();SurfaceStream.prepare();
  step(0);visibility(true);
- if(!direct){reflectWater(performance.now(),true);drawScene();display()}
+ if(!direct){
+  // Resolve the first aerial view before the first colour pass, exactly as
+  // during flight. Hidden room atlases must never all upload on a map change.
+  Venues.step(0);reflectWater(performance.now(),true);drawScene();display()
+ }
  $('loading').hidden=true;loading=false;window.ready=true;
  if(!direct)WarmView.launch();
  if(resumeAir)RotorFlight.enter({height:39});

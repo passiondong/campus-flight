@@ -2,7 +2,7 @@
 // Lettering on all eight floors shares a small atlas and one draw call.
 // Office number as requested. Other labels are in-game wayfinding.
 class E4Letters{
- constructor(root){this.root=root;this.c=canvas(2048,2048);this.mesh=new Batch();this.x=2;this.y=2;this.row=0;this.tiles=new Map()}
+ constructor(root){this.root=root;this.c=CampusPrint.borrow();this.mesh=new Batch();this.x=2;this.y=2;this.row=0;this.tiles=new Map()}
  slot(w,h,key){
   if(this.compact){
    // Fill the shortest available skyline. A tall floor map followed
@@ -51,21 +51,18 @@ class E4Letters{
   this.profile=null;
   // Most wayfinding boards use just the first two rows. Store only
   // occupied texels, retaining the same pixel centres and padding.
-  if(!this.mesh.uv.length){this.c=this.mesh=this.tiles=null;return}
+  if(!this.mesh.uv.length){CampusPrint.release(this.c);this.c=this.mesh=this.tiles=null;return}
   let u=0,v=0;
   const q=this.mesh.uv;
   for(let i=0;i<q.length;i+=2){u=Math.max(u,q[i]);v=Math.max(v,1-q[i+1])}
   const size=t=>Math.min(2048,Math.ceil((2048*t+5)/16)*16);
   const w=size(u),h=size(v);
-  if(w*h<2048*1916){
-   const crop=canvas(w,h);
-   crop.drawImage(this.c.canvas,0,0,w,h,0,0,w,h);
-   this.c.canvas.width=1;this.c.canvas.height=1;this.c=crop;
-   for(let i=0;i<q.length;i+=2){q[i]*=2048/w;q[i+1]=1-(1-q[i+1])*2048/h}
-  }
+  const map=CampusPrint.atlas(this.c,w,h);
+  CampusPrint.release(this.c);
+  for(let i=0;i<q.length;i+=2){q[i]*=2048/w;q[i+1]=1-(1-q[i+1])*2048/h}
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(this.mesh.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(q,2));
-  const mat=new T.MeshBasicMaterial({map:CampusPrint.make(this.c),alphaTest:this.cutLetters?.36:0});
+  const mat=new T.MeshBasicMaterial({map,alphaTest:this.cutLetters?.36:0});
   const o=new T.Mesh(g,mat);CampusPrint.bind(o);o.name=this.root.name+' · gallery signs';this.root.add(o);this.mesh=this.c=this.tiles=null
  }
 }

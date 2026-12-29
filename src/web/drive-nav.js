@@ -158,7 +158,7 @@ Object.assign(Journey,{
   writeDial('turnSub',to.name+extra);
   const deg=guide.az-(driving?this.car.h:yaw);
   $('turnIcon').firstChild.style.transform='rotate('+deg+'rad)';
-  $('nextTurn').hidden=false;
+  hudHidden($('nextTurn'),false);
   if(arrive&&this.lastArrival!==(driving?'car':'walk')){
    this.lastArrival=driving?'car':'walk';
    if(this.auto){this.auto=false;this.autoBrake=true}
@@ -172,15 +172,16 @@ Object.assign(Journey,{
   const place=driving?guide.to:to;
   const show=!to.inside&&guide.left<340&&!mapOpen&&!which;
   const tag=$('navPin');
-  tag.hidden=true;
   if(show){
    const v=new V(place.x,place.y??height(place.x,place.z)+3.65,place.z).project(Avatar.camera);
    const x=innerWidth*(1+v.x)*.5,y=innerHeight*(1-v.y)*.5;
    if(v.z<1&&v.z>0&&x>95&&x<innerWidth-95&&y>116&&y<innerHeight-94){
-    tag.firstChild.textContent=(driving?'停车点':to.name)+' · '+Math.round(guide.left)+' m';
-    tag.style.left=x+'px';tag.style.top=y+'px';tag.hidden=false
+    const value=(driving?'停车点':to.name)+' · '+Math.round(guide.left)+' m';
+    if(tag.firstChild.textContent!==value)tag.firstChild.textContent=value;
+    tag.style.left=x+'px';tag.style.top=y+'px';hudHidden(tag,false);return
    }
   }
+  hudHidden(tag,true)
  },
  drawRoadMap(c,w,h,x,z,s){
   if(!(walking||this.driving)||sketch.editing)return;

@@ -85,7 +85,7 @@ const Grove=(()=>{
    const a=j*tau/8+.16*noise();
    const count=g.p.length;
    g.wood(polar(a,.56,-8.97),polar(a,2+noise()*1.4,-11.67),.42+.16*noise(),.159,5,.85,.118);
-   for(let i=count+1;i<g.p.length;i+=3)g.p[i]/=25
+   for(let i=count+1;i<g.p.length;i+=3)g.p[i]=D.k==='xdu'?-.4375+(g.p[i]+10.94)*.019:g.p[i]/25
   }
   return hardwood(g,122)
  }

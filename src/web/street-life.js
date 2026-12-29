@@ -1,9 +1,17 @@
 'use strict';
 window.StreetLife={
  active:false,actors:new Set(),people:[],extras:[],hold:null,clock:0,actorsSeen:[],conversations:0,
+ preload(){
+  if(!this.pending){
+   this.pending=Promise.all([ActorArt.load(),StageKit.prepare()]);
+   // init() joins this promise and reports any load failure.
+   this.pending.catch(()=>{})
+  }
+  return this.pending
+ },
  async init(roads){
   this.roads=roads;
-  await Promise.all([ActorArt.load(),StageKit.prepare()]);
+  try{await this.preload()}finally{this.pending=null}
   this.clock=0;this.actors=new Set();this.people=[];this.hold=null;this.extras=[];
   this.ambientCount=0;this.group=new T.Group();this.group.name='Campus life';
   scene.add(this.group);
@@ -133,9 +141,14 @@ window.StreetLife={
   for(const p of this.extras){
    if(p.aboard||(p.cross||p.site)&&!activity){if(p.rig)this.hide(p);continue}
    const d=(pos.x-p.x)**2+(pos.z-p.z)**2+(pos.y-p.y)**2;
-   const range=p.site?[22,35,47][quality]:p.indoor?55:[38,61,89][quality];
+   // Passers-by outside a facade need not animate every floor behind it.
+   // Keep the current room, nearby windows, companions and interactions live.
+   const outside=p.indoor&&!p.inTalk&&!p.companion&&!CampusLens.active&&!SocialView.active&&
+    (!Venues.current||p.homeHall&&p.homeHall!==Venues.current.title);
+   const indoorRadius=outside&&FramePace.budget>=2?21:outside&&FramePace.choice===3?31:55;
+   const range=p.site?[22,35,47][quality]+(p.rig?3:0):p.indoor?indoorRadius+(p.rig&&indoorRadius<55?3:0):[38,61,89][quality];
    const keep=RoadReaction.items.has(p)||RoadReaction.nearby(p.x,p.y,p.z)||window.CampusAction?.crowd?.states.has(p)&&d<99**2;
-   if(!keep&&(p.site&&d>11**2&&window.ready&&!p.inTalk&&!crowdInView(p.x,p.y,p.z,5)||p.meal&&(Math.abs(p.y-pos.y+1.63)>3.36||d>[18.6,25.7,35.4][quality]**2)||d>range*range||p.indoor&&Math.abs(p.y-pos.y)>8&&!Venues.current)){
+   if(!keep&&(p.site&&d>(p.rig?23:19)**2&&window.ready&&!p.inTalk&&!crowdInView(p.x,p.y,p.z,p.rig?8:5)||p.meal&&(Math.abs(p.y-pos.y+1.63)>3.36||d>[18.6,25.7,35.4][quality]**2)||d>range*range||p.indoor&&Math.abs(p.y-pos.y)>8&&!Venues.current)){
     if(p.rig)this.hide(p);
     continue
    }

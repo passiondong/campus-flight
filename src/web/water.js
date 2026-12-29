@@ -41,7 +41,7 @@ function waterBodies(){
   if(Venues.lapPool&&name==='KRGH · Pool')continue;
   if(pool&&D.k==='nus'&&['Main Pool','Training Pool','USC Indoor Pool'].includes(name)){const b=D.b.find(b=>b.id===730956214);fixed=b.y-b.h-2.71}
   if(Venues.pool&&name==='Jiulonghu indoor lanes')continue;
-  if(pool&&D.k==='nus'&&name==='UTown Pool'){fixed=Riady.pool;reflectSites.push([-344.8,-793.5,fixed,.976])}
+  if(pool&&D.k==='nus'&&name==='UTown Pool'){fixed=Riady.pool;reflectSites.push([-344.8,-793.5,fixed,.976,area])}
   const points=ps.map(r=>r.map(([x,z])=>new T.Vector2(x,z)));
   const ix=T.ShapeUtils.triangulateShape(points[0],points.slice(1));
   let raw=points.flat().map(t=>[t.x,t.y]);
@@ -54,7 +54,7 @@ function waterBodies(){
    let path=segments([...ps[0],ps[0][0]]);
    for(let s=0;s<path.length;s+=17.5){
     let [x,z]=path.at(s);
-    reflectSites.push([x,z,level??height(x,z)+.049,Math.min(1.2,Math.pow(area/5000,.3))])
+    reflectSites.push([x,z,level??height(x,z)+.049,Math.min(1.2,Math.pow(area/5000,.3)),area])
    }
   }
   for(let [i,j,k] of ix){
@@ -219,20 +219,38 @@ function reflectWater(time,force=false){
  uniform.uFade.value=scene.fog.density;
  if(Venues.current&&Venues.current===Venues.arena||!pool&&(quality===0||p.y>216||!reflectSites.length)||mapOpen){uniform.uMix.value=0;return}
  const dir=lens.getWorldDirection(new V());
- let bestScore=1e9,heightAt=0,distance=0;
- for(let [x,z,h,w] of reflectSites){
+ // A distant strip of water at grazing incidence often covers less than
+ // one screen row. Its analytic sky, sun and waves are always drawn. Spend
+ // a second scene pass only where reflected buildings can be resolved.
+ const adaptive=FramePace.adaptive&&!pool;
+ const focal2=.25/(lens.aspect*Math.tan(lens.fov*Math.PI/360)**2);
+ const pressure=FramePace.outdoor;
+ let bestScore=1e9,heightAt=0,distance=0,weight=1;
+ for(let [x,z,h,w,area] of reflectSites){
   const d=(x-p.x)**2+(z-p.z)**2+(p.y-h)**2;
   if(d>102400||h>p.y-.45)continue;
   let look=(x-p.x)*dir.x+(z-p.z)*dir.z+(h-p.y)*dir.y;
   if(look<Math.sqrt(d)*.38)continue;
-  const score=d/(w*look+.001);
-  if(score<bestScore){bestScore=score;heightAt=h;distance=Math.sqrt(d)}
+  const reach=Math.sqrt(d);
+  let coverage=1;
+  if(adaptive){
+   const ratio=area*(p.y-h)*focal2/(d*reach+.01);
+   const min=.00064+pressure*.0016;
+   const size=clamp((ratio-min)/(min*1.75),0,1);
+   const far=220+clamp((p.y-h)*1.7,0,97)-pressure*54;
+   coverage=size*clamp((far-reach)/42,0,1);
+   if(coverage<=0)continue
+  }
+  const score=d/(w*look*coverage+.001);
+  if(score<bestScore){bestScore=score;heightAt=h;distance=reach;weight=coverage}
  }
  if(pool){heightAt=r.waterY;distance=7}
- else if(bestScore===1e9){uniform.uMix.value=0;return}
- if(!force&&uniform.uMix.value>0&&Math.abs(heightAt-uniform.uWaterHeight.value)<.018&&time-lastReflect<(pool?[99,60,32][quality]:quality===2?22:46))return;
- lastReflect=time;uniform.uMix.value=clamp((317-distance)/113,0,1);
- const w=pool?[368,704,1136][quality]:quality===2?1056:672;
+ else if(bestScore===1e9||distance>=317){uniform.uMix.value=0;return}
+ const reuse=uniform.uMix.value>0&&Math.abs(heightAt-uniform.uWaterHeight.value)<(adaptive?.24:.018);
+ uniform.uMix.value=weight*clamp((317-distance)/113,0,1);
+ if(!force&&reuse&&time-lastReflect<(pool?[99,60,32][quality]:quality===2?22:65+FramePace.level*32))return;
+ lastReflect=time;
+ const w=pool?[368,704,1136][quality]:quality===2?1056:FramePace.budget>=2?432:640;
  const h=Math.min(1000,Math.max(208,Math.round(w/lens.aspect)));
  if(reflectionTarget.width!==w||reflectionTarget.height!==h)reflectionTarget.setSize(w,h);
  const cam=mirrorCam,up=new V(0,1,0).applyQuaternion(lens.quaternion);

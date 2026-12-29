@@ -29,6 +29,16 @@
   if(places.includes(snap.key))active=snap.key;
   for(const id of controls)if([...get(id).options].some(o=>o.value===snap[id]))get(id).value=snap[id]
  }catch{}
+ // The old landing page persisted "standard" even on first visit.
+ // Migrate that default once. Keep explicit settings made in the game.
+ function syncGraphics(){
+  try{
+   const q=localStorage.getItem('cf.graphics');
+   if(['auto','0','1','2'].includes(q))get('quality').value=q;
+   else if(get('quality').value==='1')get('quality').value='auto'
+  }catch{}
+ }
+ syncGraphics();
  if(places.includes(location.hash.slice(1)))active=location.hash.slice(1);
  for(const key of places){
   const [name,district,city,en,,,,,cover,label]=schools[key];
@@ -88,6 +98,10 @@
   }
  }
  for(const id of controls)get(id).onchange=refresh;
+ get('quality').onchange=()=>{
+  try{localStorage.setItem('cf.graphics',get('quality').value)}catch{}
+  refresh()
+ };
  const comparison=get('seasons'),divider=get('divide');
  const positions={xdu:1,seu:2,nus:14,ntu:1};
  let comparisonMode=0;

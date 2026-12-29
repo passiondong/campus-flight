@@ -147,7 +147,11 @@ function lecturePavilions(s,cx,cz,side,top){
   s.box(x(mid),4.83,z,w+.15,.66,d,0x868e97);
   s.block(x(mid),z,w,d,5.12,H-5.12,0,panel,0xdde2de);
   for(const k of [a+.32,mid-3.57,mid+3.57,b-.32]){
-   s.box(x(k),1.81,front+1.10,.48,5.72,.49,0xc3c7c9);
+   // All columns stay outside the 5 m carriageway under the cantilever.
+   const col=front+.208;
+   s.box(x(k),1.81,col,.48,5.72,.49,0xc3c7c9);
+   for(let band=0;band<3;band++)
+    at(k,.39+band*.28,col,.511,.14,.516,band===1?0x384048:0xe0aa43);
    at(k,4.4,front+3.54,.66,.28,6.94,0xb1babf);
    at(k,4.21,front+3.94,.24,.084,3.14,0xfff4d8)
   }
@@ -162,12 +166,19 @@ function lecturePavilions(s,cx,cz,side,top){
   for(let i=0;i<=14;i++)at(a+w*i/14,H+.05,z,.066,.136,d,0xf3f3eb);
   for(let v of [front,-17.04])at(mid,H+.109,v,w+.24,.21,.34,trim)
  }
- s.block(x(35.6),-25.86,6.26,17.54,-1.14,13.22,3,0xb6cbd1,steel,2);
+ // The previous glazed infill sealed both portals on Inner Ring North.
+ // Preserve the roof and silhouette; model the service spine behind the
+ // same setback as the neighbouring ground-floor rooms.
+ s.block(x(35.6),-22.52,6.26,11.33,-1.14,5.65,1,0xb6cbd1,steel,2);
+ s.block(x(35.6),-25.86,6.26,17.54,4.51,7.57,2,0xb6cbd1,steel,2);
+ at(35.6,4.52,-31.46,6.29,.326,6.68,0xd2d2cb);
+ at(35.6,4.323,-31.36,.355,.075,3.76,0xffedba);
+ for(const i of [32.845,38.335])at(i,4.266,-31.46,.181,.218,6.66,0x727f83);
  for(let i=-2;i<=2;i++){
-  at(35.6+i*1.225,6,-34.65,.086,12.15,.18,0x4a5258);
+  at(35.6+i*1.225,8.37,-34.65,.086,7.41,.18,0x4a5258);
   at(35.6+i*1.225,12.17,-25.95,.076,.198,17.8,0x8ba3ae)
  }
- for(let j=0;j<=5;j++)at(35.6,2.4*j,-34.62,6.18,.11,.25,0x545b5f);
+ for(let j=2;j<=5;j++)at(35.6,2.4*j,-34.62,6.18,.11,.25,0x545b5f);
  at(35.6,12.145,-25.86,5.81,.057,17.6,0x658695);
  // A pair of open pergolas over recessed ground-level passages.
  const reach=4.73,mid=27.12;

@@ -64,7 +64,7 @@
     <label>环境<select id="weather">
      <option value="day">夏日</option><option value="gold">日落</option><option value="night">夜间</option><option value="winter">冬日</option><option value="snow">飘雪</option><option value="rain">阵雨</option>
     </select></label>
-    <label>画质<select id="quality"><option value="0">流畅</option><option value="1" selected>标准</option><option value="2">精细</option></select></label>
+    <label>画质<select id="quality"><option value="auto" selected>自动</option><option value="0">流畅</option><option value="1">标准</option><option value="2">精细</option></select></label>
    </div>
   </div>
   <a id="start" href="CampusFlight.html?drive=sl63#seu"><span>进入驾驶</span><svg><use href="#arrow"/></svg></a>
@@ -73,8 +73,21 @@
  </aside>
 </main>
 <footer><span>按实物外观独立建模，非官方模型。仅用于虚拟校园体验。</span><span><svg><use href="#panel"/></svg><b id="measure">1 : 1</b></span></footer>
-<script>__LIB__</script>
-<script>const T=THREE;</script>
-__PARTS__
-<script>__SCRIPT__</script>
+<!-- Three.js © 2010-2023 Three.js Authors · MIT · THREE-LICENSE.txt -->
+<script>
+(async()=>{
+ const bytes=Uint8Array.from(atob('__PROGRAMS__'),c=>c.charCodeAt(0));
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+ const parts=await new Response(stream).json();
+ for(const code of parts){
+  const s=document.createElement('script');
+  s.textContent=code;document.head.appendChild(s);s.remove()
+ }
+})().catch(()=>{
+ const hint=document.getElementById('center');
+ hint.textContent='展厅加载失败。请用新版浏览器重新打开，或直接进入校园。';
+ hint.hidden=false;hint.className='retry';
+ document.getElementById('save').disabled=true
+});
+</script>
 </body></html>

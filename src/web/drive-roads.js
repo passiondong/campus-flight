@@ -21,7 +21,7 @@ class StreetCourse {
   };
   const lim=D.r-63;
   for(const [index,[mode,w,line,flag,name,kind]] of D.roads.entries()){
-   const [one,minor,extra]=SEUWays.route(D,index)||StreetJunctions[D.k][index]||D.valley?.junctions[index]||[0,0,null],ps=extra||line;
+   const [one,minor,extra]=SEUWays.route(D,index)||StreetJunctions[D.k][index]||D.valley?.junctions[index]||[0,0,null],ps=Curbside.line(index,extra||line);
    if(D.valley?.decks[index]||mode!=='road'||w<2.95||ps.length<2)continue;
    // Leave space for the offset of the outer lane at the two short SEU
    // streets that end at the south map limit. Otherwise a route can end

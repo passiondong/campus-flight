@@ -190,7 +190,7 @@ footer{flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);margin:22px 0;pad
 <div class="coord"><b class="walk"><i class="loc"></i>步行起点</b><span><strong id="origin"></strong><span id="walkgeo"></span></span></div>
 </div>
 <div aria-live="polite"><p id="metric"></p><p id="relation"></p></div>
-<a href="CampusFlight.html?walk=juyuan&amp;q=1&amp;avatar=0#seu" id="launch">从这里进入游戏 <span>→</span></a>
+<a href="CampusFlight.html?walk=juyuan&amp;avatar=0#seu" id="launch">从这里进入游戏 <span>→</span></a>
 </aside>
 <aside id="records" hidden aria-label="建筑与设施资料">
 <div class="row"><label for="lotSearch">查建筑和设施</label><span class="sub" id="hits"></span></div>
@@ -273,7 +273,7 @@ function update(){
   $('post').src=start.pic;$('post').alt=start.caption+' · 游戏画面'
   $('pic').textContent='看图　'+start.caption+' ↗'
  }
- $('launch').href='CampusFlight.html?walk='+start.key+'&q=1&avatar=0#seu'
+ $('launch').href='CampusFlight.html?walk='+start.key+'&avatar=0#seu'
 
 }
 // Game footprints. The reference key is local to the offline evidence index.
@@ -322,7 +322,7 @@ function locate(key,zoom=true,share=true){
   x.href='jiulong-sources.html#r-'+id;x.textContent=title+' ↗';list.append(x)
  }
  $('nearby').textContent='附近起点　'+a.step+'　·　直线约 '+Math.round(a.distance)+' 米'
- $('enter').href='CampusFlight.html?walk='+a.walk+'&q=1&avatar=0#seu'
+ $('enter').href='CampusFlight.html?walk='+a.walk+'&avatar=0#seu'
  $('enter').title=a.step
  $('activeShape').setAttribute('d',a.d)
  $('activeShape').setAttribute('stroke-dasharray',a.retired?'5 4':'none')

@@ -80,6 +80,14 @@ window.StreetFX=(()=>{
    float fall=1.-smoothstep(95.,415.,dView);
    vec3 oldColor=diffuseColor.rgb;
    float stripe=smoothstep(.075,.33,oldColor.r-oldColor.b);
+   #ifdef USE_COLOR
+    // Vertex paint delineates the CLB red bus lane and the arcade at XDU.
+    vec3 marker=vColor.rgb;
+    float bus=1.-step(.014,dot(abs(marker-vec3(1.,.521,.604)),vec3(1.)));
+    float shade=1.-step(.014,dot(abs(marker-vec3(.665,.947,1.)),vec3(1.)));
+    tar*=mix(vec3(1.),vec3(1.78,.698,.635),bus)*(1.-.405*shade);
+    stripe*=1.-bus;
+   #endif
    float sideline=step(.453,edge)*(1.-smoothstep(.462,.478,edge));
    float worn=smoothstep(.1,.58,grain)*(.76+.24*clamp(noise2(asphaltPos*5.),0.,1.));
    vec3 line=mix(vec3(.70,.70,.63),vec3(.98,.81,.41),stripe);

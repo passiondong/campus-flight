@@ -1,6 +1,6 @@
 'use strict';
 const paints=[0xe8eceb,0xe1e3df,0x526778,0x95999c,0x293640,0x2b4a66,0xf8f2e8,0x94989c,0xddd2bf,0xb54233,0x426868];
-const shuttleLivery={xdu:0x326c9e,seu:0xffffff,ntu:0x943137,nus:0xe77c46};
+const shuttleLivery={xdu:0x326c9e,seu:0xffffff,ntu:0x1564be,nus:0xf77f19};
 function laneLevel(x,z,hint){
  const high=SeaDrive.level(x,z,hint);
  if(high!==null)return high-.057;
@@ -96,13 +96,15 @@ function cars(){
    traffic.push({d,route,speed,shuttle,color:shuttle?shuttleLivery[D.k]:pick(paints)})
   }
  }
+ if(D.k==='nus')traffic.push(CampusShuttle.loop());
  window.RoadFleet?.spawn();
- for(let [id,t] of traffic.entries())Object.assign(t,{id,v:t.speed,spin:0,w:t.shuttle?1.15:.94,l:t.shuttle?4.51:2.23,matrix:new T.Matrix4()});
+ for(let [id,t] of traffic.entries())Object.assign(t,{id,v:t.v??t.speed,spin:0,w:t.shuttle?1.15:.94,l:t.shuttle?4.51:2.23,matrix:new T.Matrix4()});
  for(let shuttle of [false,true]){
   const rows=traffic.filter(v=>v.shuttle===shuttle);
   if(!rows.length)continue;
   const coach=shuttle&&D.k==='seu',copies=coach?rows.concat({color:0xffffff}):rows;
-  const geo=coach?SEUCoach.model():vehicleModel(shuttle);
+  const local=shuttle&&(D.k==='ntu'||D.k==='nus');
+  const geo=coach?SEUCoach.model():local?CampusShuttle.model():vehicleModel(shuttle);
   const layer=[];
   for(let key of ['body','trim','light']){
    let mat=key==='light'?new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}):new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
@@ -111,10 +113,10 @@ function cars(){
    o.instanceMatrix.setUsage(T.DynamicDrawUsage);
    o.frustumCulled=false;trafficGroups.push([o]);layer.push(o)
   }
-  if(coach){
-   const panel=SEUCoach.panel();
+  if(coach||local){
+   const panel=coach?SEUCoach.panel():CampusShuttle.panel();
    const o=instances(copies.map(()=>[0,0,0,1,1,1,0xffffff,0]),panel.geo,panel.mat,false);
-   SEUCoach.parked(o,rows.length);
+   if(coach)SEUCoach.parked(o,rows.length);
    o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;
    trafficGroups.push([o]);layer.push(o)
   }
@@ -137,6 +139,7 @@ function drive(dt){
  for(let {rows,layer} of fleet){
   for(let [i,t] of rows.entries()){
    const {point,total}=t.route;
+   if(t.stop!==undefined)CampusShuttle.approach(t,dt);
    t.d=(t.d+t.v*dt)%total;
    t.spin=(t.spin+t.v*dt/.336)%tau;
    let d=t.d,look=t.shuttle?2.6:1.36;

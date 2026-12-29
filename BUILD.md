@@ -50,6 +50,34 @@ python smoke_test.py
 
 脚本在本机临时端口托管 `docs`。它检查出发页的 144 张车型天气预览、四校驾驶与地图入口、顺风车、卫星图、航线和地标数、预览片播放、资料链接，以及手机和桌面排版。结束时关闭浏览器和服务。离线版的测试结果见[验证记录](docs/验证报告.md)。
 
+## 复测帧率和街景
+
+先执行 `python site_build.py`。使用与 `src/test_museum.py` 相同的 Playwright 和浏览器配置，从仓库根目录执行下面的命令。两次运行保持窗口、供电、浏览器、图形加速和后台负载一致。输出记录浏览器报告的渲染器、初始加载时间、实际画布宽度、平均 FPS、帧间隔分位数及超过 100 毫秒的帧数。
+
+```sh
+python src/test_smooth.py --quality auto --scale 2 --seconds 6 seu nus ntu xdu clb
+python src/test_smooth.py --quality 0 --scale 2 --seconds 6 seu nus ntu xdu clb
+python src/test_smooth.py --street --quality 0 --scale 2 --seconds 6
+```
+
+`--street` 遍历七个第一人称街景。也可以单独测试 `lake`、`qiuzhen`、`houde`、`clb`、`eng`、`nanyang`、`circle`。默认使用 Chromium 系列浏览器，设置 `CAMPUS_CHROME` 可指定浏览器路径。已安装 Playwright 的 WebKit 运行时可加 `--browser webkit` 做兼容性检查。
+
+以下参数近似复测四校的短路线。启动和加载时间单独记录。加上 `--settle` 后，车辆先加速 0.9 秒，步行先在原地等待约一个测试周期再向前 0.4 秒。采样开始后驾驶会加速再刹车，步行会跑动并向左转。原测试还在同一个进程内记录了其他视角的绘制调用，机器负载和动画时序会影响结果。
+
+```sh
+python src/test_smooth.py --size 1320x763 --settle --quality 0 --seconds 5.4 seu nus
+python src/test_smooth.py --size 1320x763 --settle --quality 0 --seconds 5.5 ntu xdu
+python src/test_smooth.py --size 1320x763 --settle --quality 0 --seconds 6.9 juyuan
+```
+
+`--source` 直接打开开发版。默认测试打包后的离线游戏。浏览器动画帧回调间隔包含主线程和显示调度的等待。倍率 2 只模拟像素密度，无法复现另一台电脑的 GPU 驱动和散热。帧率对比要同时看引擎渲染尺寸和卡顿长帧。测试报告只输出到命令行。
+
+- `src/web/frame-pace.js` 管理 WebGL 2 启动、画质、动态分辨率和可选性能显示。URL 支持 `q=auto`、`q=0`、`q=1`、`q=2` 和 `meter=1`。没有显式参数时读取浏览器偏好。
+- `src/web/street-visibility.js` 和 `street-index.js` 处理可见范围、距离细节和几何缓冲。`surface-stream.js`、`warm-view.js` 处理渲染程序的准备和复用。
+- `src/web/curbside.js`、`nanyang-corner.js`、`campus-shuttle.js` 与 `verge-shade.js` 负责街道、校车和路边植被。`src/web/scenic-start.js` 与 `src/portal/extra.js` 共同维护步行入口。
+- `src/portal/streets.html` 的场景名与 `docs/gallery/streets/` 中的 WebP 文件对应。更新对比图时在前后版本使用相同的第一人称相机和视场，导出为 896 × 525。原始参考照片不进入构建。
+- 车展页的脚本在构建时按依赖顺序打包为压缩的 JSON 数组。衣橱美术页和游戏共用 `docs/play/look-study.*.webp`。源文件变动后应运行完整构建并核对 `docs/play/files.json`，避免手动挪动带摘要的文件。
+
 ## 发布到 GitHub Pages
 
 1. 先在本机检查 `docs/index.html` 和 `docs/atlas.html`，确认键鼠、地图和短片工作正常。请保留 `docs/.nojekyll`、署名、数据文件和第三方许可。只上传本仓库，不包含额外的模型压缩包、浏览器资料或个人存档。

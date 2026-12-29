@@ -83,3 +83,10 @@
  #collegeTable{grid-column:1;grid-row:1 / span 7;width:min(55vh,229px)!important}
  #panel:has(#collegeTable) button.row{width:100%;margin:2px 0!important}
 }
+
+#frameMeter{position:absolute;top:calc(var(--pad) + 62px);right:var(--pad);padding:6px 10px;font:600 12px/1.2 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:.025em;white-space:pre;color:#a1ffe5;border-radius:11px;pointer-events:none!important}
+#frameMeter[data-load=busy]{color:#ffd290}
+#panel .qualityChoice button{min-width:0;white-space:nowrap;padding:0 4px}
+#panel p.qualityNote{font-size:12px;line-height:1.55;margin:-4px 3px 12px;color:#c0d7d8}
+@media(max-width:720px){#frameMeter{top:calc(env(safe-area-inset-top) + 122px);right:12px;font-size:10px;padding:5px 7px}}
+@media(max-height:490px){#frameMeter{top:64px;font-size:10px}}

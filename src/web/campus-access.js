@@ -24,7 +24,7 @@ const CampusAccess={
  prompt(dt){
   this.mount();
   if(this.active||!walking||which||mapOpen||Riding.active||CourtDay.watching||Aquatics.active||Hoops.active||CampusLens.active||!window.ready){
-   this.hint.hidden=true;return
+   hudHidden(this.hint,true);return
   }
   if((this.timer-=dt)>0)return;
   this.timer=.11;
@@ -35,12 +35,12 @@ const CampusAccess={
   const near=this.nearby();
   // Leave the football pitch visible until the visitor requests a flight.
   if(!near&&natural&&!RotorFlight.model&&range<6.68){
-   this.hint.hidden=false;
+   hudHidden(this.hint,false);
    const label='F / Enter　呼叫直升机';
    if(this.hint.textContent!==label)this.hint.textContent=label;
    return
   }
-  this.hint.hidden=!near;
+  hudHidden(this.hint,!near);
   const find=$('findCar');
   if(find){
    const action=!near?'找车':near.kind==='air'?'登机':'上车';

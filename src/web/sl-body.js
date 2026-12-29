@@ -19,6 +19,15 @@ class SLRoadster{
   [2.084,.884,.704,.72],[2.235,.843,.666,.664],[2.311,.804,.638,.621],[2.35,.76,.603,.569]
  ];
  constructor(opts={}){
+  // Studio, export and an explicit vehicle request construct the same mesh
+  // synchronously. A spare roadster may be assembled across idle periods.
+  const jobs=this.assemble(opts);while(!jobs.next().done){}
+ }
+ static preview(opts){
+  const part=Object.create(SLRoadster.prototype);
+  return {part,steps:part.assemble(opts)}
+ }
+ *assemble(opts){
   const {Form,dye}=VehicleForm;
   const low=this.low=!!opts.low;
   const f=this.form=new Form('Mercedes-AMG SL 63 · Roadster',low);
@@ -54,16 +63,17 @@ class SLRoadster{
   this.doors=[];this.wheels=[];this.slots=[];
   this.frame=this.form.body;
   this.parts=new Map();
-  this.makeBody();
-  this.face();
-  this.decks();
-  this.wheelset();
-  this.trim();
-  this.cabin();
-  this.canopy();
-  f.finish([this.steering,this.aero,this.sourceWheel,this.sourceWheel.children[0],
+  yield;
+  yield* this.makeBody();yield;
+  yield* this.face();yield;
+  this.decks();yield;
+  this.wheelset();yield;
+  this.trim();yield;
+  yield* this.cabin();yield;
+  this.canopy();yield;
+  yield* f.flatten([this.steering,this.aero,this.sourceWheel,this.sourceWheel.children[0],
    ...this.doors.map(d=>d.node),...this.leaves,...this.quarters.flatMap(p=>[p.front,p.quarter])]);
-  if(!opts.raw)f.compact();
+  if(!opts.raw)yield* f.compress();
   this.cloneWheels();this.setRoof(this.roof);this.setOpen(0);
   this.light({parked:true})
  }
@@ -123,7 +133,7 @@ class SLRoadster{
   const g=VehicleForm.smooth;
   return (.846+.014*g(-.85,.6,z))*Math.sqrt(g(-1.407,-1.209,z)*g(.69,.479,z))
  }
- makeBody(){
+ *makeBody(){
   const B=this.frame,A=SLRoadster;
   const {list,smooth,mix,interp}=VehicleForm;
   const low=this.low,p=this.paint;
@@ -149,11 +159,13 @@ class SLRoadster{
     const a=warp?l(1):l,e=warp?r(1):r;
     top(b,u=>interp(a,e,u),n)
    };
+   yield;
    for(const [a,b,n] of [fixed[0],fixed[3]])patch(B,a,b,n);
    patch(B,v=>-.934,v=>A.port(v,0),4,true);
    patch(door,v=>A.port(v,0),v=>A.port(v,1),24,true);
    patch(B,v=>A.port(v,1),v=>.972,10,true);
    for(const z0 of [A.front,A.back]){
+    yield;
     const wheelZ=u=>z0-A.arc*Math.cos(Math.PI*u);
     const row=(u,r,dy=0)=>[z0-r*Math.cos(u*Math.PI),.36+dy+r*.993*Math.sin(u*Math.PI)];
     const arch=(u,r,dx)=>{let [z,y]=row(u,r);return A.side(z,y,s,dx)};
@@ -182,6 +194,7 @@ class SLRoadster{
     }
     B.oval(this.felt,[s*.593,.395,z0],[.06,.359,.421],null,14,7)
    }
+   yield;
    for(const j of [0,1]){
     const points=list(15,u=>A.skin(A.port(u,j),u,s,.001));
     points.push(...list(6,u=>A.top(A.port(1,j),1-u*.141,s,.00155)).slice(1));
@@ -212,6 +225,7 @@ class SLRoadster{
   }
   B.box(this.felt,[0,.174,0],[1.529,.088,3.864],.025);
   for(const side of [1,-1]){
+   yield;
    let zEnd=side*2.35;
    B.patch(this.paint,low?30:54,low?9:17,(u,v)=>{
     const signed=u*2-1,t=Math.abs(signed),s=Math.sign(signed)||1;
