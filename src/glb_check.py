@@ -1,6 +1,6 @@
 """Load the exported GLB through a separate, unmodified glTF 2.0 reader.
 For this optional check run npm install --no-save three@0.160.1 in the project directory.
-Only the three reader files and the four models are served, on loopback for the duration of the test.
+Only the three reader files and the five models are served, on loopback for the duration of the test.
 """
 from test import *
 import json,threading,urllib.parse
@@ -13,7 +13,7 @@ files={
 for path,file in files.items():
  if not file.exists():files[path]=fallback/file.name
  assert files[path].is_file(),files[path]
-maps=json.loads(Path('release/data/index.json').read_text(encoding='utf8'))['maps']
+maps=json.loads(Path('../docs/data/index.json').read_text(encoding='utf8'))['maps']
 for k in maps:files['/'+k+'.glb']=Path('release/models')/(k+'.glb')
 doc="""<!doctype html><meta charset='utf-8'><link rel='icon' href='data:,'><body style='margin:0'><script type='importmap'>{"imports":{"three":"/three.module.js"}}</script>
 <script type='module'>
@@ -29,15 +29,15 @@ const reader=new GLTFLoader();
 window.verify=async k=>{
  const gltf=await reader.loadAsync('/'+k+'.glb');
  scene.add(gltf.scene);
- let total=0,ids=[],count=0,bad=0;
+ let total=0,ids=[],count=0,bad=0,shared=0;
  gltf.scene.traverse(o=>{
-  if(o.userData.sceneId&&o.userData.insideOrIntersecting)ids.push(o.userData.sceneId);
+  if(o.userData.sceneId&&o.userData.insideOrIntersecting){ids.push(o.userData.sceneId);if(o.userData.geometryScope==='shared')shared++;else if(!o.isMesh&&!o.children.length)bad++}
   if(!o.isMesh)return;
   let g=o.geometry,a=g.getAttribute('position');
   total+=(g.index?g.index.count:a.count)/3;count++;
-  if(!a.array.every(Number.isFinite))bad++
+  for(const field of Object.values(g.attributes))if(!field.array.every(Number.isFinite))bad++
  });
- return {count,total,ids,bad}
+ return {count,total,ids,bad,shared}
 };
 window.shot=v=>{
  let [x,y,z,tx,tz,ty]=v;cam.position.set(x,y,z);
@@ -62,22 +62,23 @@ def validate():
  report={}
  try:
   with sync_playwright() as p:
-   browser=launch(p)
+   browser=launch(p,['--enable-unsafe-swiftshader'])
    try:
     for k,meta in maps.items():
+     if len(sys.argv)>1 and k not in sys.argv[1:]:continue
      pg=browser.new_page(viewport={'width':1280,'height':768})
      pg.on('pageerror',lambda e:print(e,e.stack))
      pg.on('console',lambda e: print(e.text[:170],flush=True) if e.type=='error' else None)
      pg.goto('http://127.0.0.1:'+str(http.server_address[1])+'/')
      pg.wait_for_function('window.ready',timeout=90000)
      m=pg.evaluate('k=>verify(k)',k)
-     ids=set(m.pop('ids'))
-     records=json.loads(Path('release/data/'+k+'.geojson').read_text(encoding='utf8'))['features']
-     names={f['id'] for f in records if '并入' not in f['properties']['model_type']}
+     ids=m.pop('ids');assert len(set(ids))==len(ids);ids=set(ids)
+     records=json.loads(Path('../docs/data/'+k+'.geojson').read_text(encoding='utf8'))['features']
+     names={f['id'] for f in records}
      m['number_of_ids']=len(ids);m['unmatched']=sorted(ids^names)
      h=meta['campus']['home'][:]
      m['render_error']=pg.evaluate('h=>shot(h)',h)
-     pg.screenshot(path='qa/model-'+k+'.jpg',type='jpeg',quality=92)
+     pg.screenshot(timeout=120000,path='qa/model-'+k+'.jpg',type='jpeg',quality=92)
      report[k]=m
      print(k,m,flush=True)
      assert not m['bad'] and not m['render_error'] and not m['unmatched'] and m['total']>100000

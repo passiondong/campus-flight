@@ -5,7 +5,7 @@
 // Adaptation: quantized vertices and shared texture atlases. One indexed
 // draw per instrument. Finger and mic placement use the original GLB axes.
 const StageKit=(()=>{
- const shapes=new Map();
+ const shapes=new Map(),street=new WeakMap(),balcony=new WeakMap();
  let loading,mat;
  function surface(map,normalMap,cols,rows){
   map.flipY=normalMap.flipY=false;
@@ -72,6 +72,14 @@ const StageKit=(()=>{
    shapes.set(name,g)
   }
   if(at!==bytes.byteLength)throw Error('Instrument data truncated');
+  // The same four props appear on every campus. Form each pair of
+  // indexed views while the two atlases decode. No simplification on
+  // the first frame in which the player passes a street performance.
+  if(FramePace.adaptive)for(const [key,g] of shapes){
+   const stand=key==='microphone';
+   ActorDetail.reduce(g,stand?.009:.011,street);
+   ActorDetail.reduce(g,stand?.014:.021,balcony)
+  }
   mat=surface(...await maps,header.cols,header.rows);
   return true
  }
@@ -81,7 +89,7 @@ const StageKit=(()=>{
  }
  function part(key){
   const o=new T.Mesh(shapes.get(key),mat);
-  o.name=shapes.get(key).name;o.receiveShadow=true;
+  o.name=shapes.get(key).name;o.receiveShadow=true;o.userData.fullStage=shapes.get(key);
   return o
  }
  function mount(a,p,u){
@@ -112,6 +120,19 @@ const StageKit=(()=>{
  }
  function level(a,p,u,d){
   if(!u.mic)return;
+  // Only four shared geometries. Preserve the UV atlas, paint boundaries
+  // and the exact hand placement when a stage recedes down the road.
+  const lens=Avatar.active&&Avatar.ready?Avatar.lens:camera;
+  const adaptive=FramePace.adaptive&&quality<2&&!p.inTalk&&!CampusLens.active&&!SocialView.active;
+  const away=adaptive?Math.hypot(lens.position.x-p.x,lens.position.z-p.z,lens.position.y-p.y-1)*(quality?.715+.067*Math.min(4,FramePace.budget):1):0;
+  for(const prop of [u.guitar,u.amp,u.mic]){
+   const source=prop.userData.fullStage;
+   const limit=prop===u.amp?2.126:prop===u.guitar?3.016:3.442;
+   const far=away>limit*(prop.geometry!==source?.876:1);
+   const tiny=far&&FramePace.budget>=2&&away>(prop===u.guitar?7.436:5.137);
+   prop.geometry=tiny?ActorDetail.reduce(source,prop===u.mic?.014:.021,balcony):
+    far?ActorDetail.reduce(source,prop===u.mic?.009:.011,street):source
+  }
   u.base.visible=d<22.6;
   u.amp.visible=u.shadow.visible=d<15.28;
   if(d>16.6)return;

@@ -90,7 +90,7 @@
     "northwater": 2,
     "valleywater": 1,
     "road_segments": 65,
-    "campus_roads": 710,
+    "campus_roads": 714,
     "park_roads": 144,
     "campus_render": 200,
     "park_render": 40,
@@ -336,19 +336,19 @@
       "best": [
         0,
         10,
-        0.6405
+        0.6406
       ],
       "local": [
         0,
         10,
-        0.6405
+        0.6406
       ],
       "far": [
         40,
         1240,
-        0.2164
+        0.2167
       ],
-      "origin": 0.4367
+      "origin": 0.437
     },
     "park_roads": {
       "best": [
@@ -436,9 +436,9 @@
       "far": [
         3900,
         -3030,
-        0.1961
+        0.1962
       ],
-      "origin": 0.7754
+      "origin": 0.7755
     },
     "park_render_full": {
       "best": [

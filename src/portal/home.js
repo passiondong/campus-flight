@@ -6,6 +6,7 @@
  const schools={
   seu:['东南大学','九龙湖校区','南京','NANJING','南工路 · 东门','从东门开上南工路，穿过树荫，去环岛旁的体育馆。','林夏','court','gate','东南大学'],
   xdu:['西安电子科技大学','南校区','西安','XI’AN','内环南路','沿梧桐大道寻找钟塔，跟黎阳去图书馆拍一组照片。','黎阳','library','zhong','西安电子科技大学'],
+  nwpu:['西北工业大学','长安校区','西安','XI’AN','东门 · 启真湖','沿着何尊广场走到启真湖，进图书馆找个靠窗的座位。傍晚去启翔湖看黑天鹅和远处的秦岭。','秦晓','sail','nwpu','西北工业大学'],
   nus:['新加坡国立大学','肯特岗校区','新加坡','SINGAPORE','Kent Ridge Crescent','穿过 E4 的庭院，搭电梯去七层，或去大学城看一场日落。','Priya','library','utown','新加坡国立大学'],
   ntu:['南洋理工大学','云南园校区','新加坡','SINGAPORE','Nanyang Drive','从南洋大道出发，和 Ryan 一起找蜂巢的天井。','Ryan','hive','hive','南洋理工大学']
  };
@@ -45,9 +46,17 @@
   const b=document.createElement('button');
   b.className='station';b.id='choose-'+key;b.type='button';b.setAttribute('aria-label',name+' '+district);
   b.innerHTML='<img alt="" src="'+asset+cover+'.webp"><span><em>'+key.toUpperCase()+'　/　'+city+'</em><b>'+label+'</b></span><i>'+icon('check')+'</i>';
-  b.onclick=()=>{active=key;refresh()};
+  b.onclick=()=>{
+   active=key;
+   if(location.hash!=='#'+key)try{history.replaceState(null,'','#'+key)}catch{}
+   refresh()
+  };
   get('campuses').append(b)
  }
+ addEventListener('hashchange',()=>{
+  const key=location.hash.slice(1);
+  if(places.includes(key)&&active!==key){active=key;refresh()}
+ });
  for(let i=0;i<cards.length;i++){
   const [art,kicker,title,text,query]=cards[i],a=document.createElement('a');
   a.className='take';a.id='pick-'+art;
@@ -103,7 +112,7 @@
   refresh()
  };
  const comparison=get('seasons'),divider=get('divide');
- const positions={xdu:1,seu:2,nus:14,ntu:1};
+ const positions={xdu:1,seu:2,nus:14,ntu:1,nwpu:1};
  let comparisonMode=0;
  function split(){
   const n=+divider.value;

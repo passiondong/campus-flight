@@ -7,9 +7,9 @@ const Grove=(()=>{
  const polar=(a,r,h)=>new V(Math.sin(a)*r,h,Math.cos(a)*r);
  const vertical=new V(0,1,0);
  async function prepare(){
-  [bark,leaves,crowns]=await Promise.all([FleetArt.image('plane.webp'),FleetArt.image('boughs.webp'),FleetArt.image('canopies.webp')]);
+  [bark,leaves,crowns]=await Promise.all([FleetArt.image('plane.webp'),FleetArt.image('boughs.webp'),FleetArt.image('canopies.webp'),
+   typeof Arbor!=='undefined'?Arbor.load():null]);
   leaves.anisotropy=4;bark.anisotropy=4;
-  if(typeof Arbor!=='undefined'&&typeof D!=='undefined'&&['seu','nus'].includes(D?.k))await Arbor.load()
  }
  class MeshBuilder{
   constructor(){this.p=[];this.n=[];this.c=[];this.t=[];this.i=[]}

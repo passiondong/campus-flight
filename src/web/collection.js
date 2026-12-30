@@ -191,7 +191,7 @@ const Collection=(()=>{
       ao=.998-.116*band-.085*sm(.047,.113,below)*(1-sm(.113,.226,below))
      }
     }
-    const source=[v.getX(i),v.getY(i),v.getZ(i)].map(q=>Math.round(q*15000)).join('.');
+    const source=FaceStudio.seam(v,i,15000);
     if(corners.has(source))seams.push([corners.get(source),start+i]);else corners.set(source,start+i);
     P.push(x,y,z);R.push(r,s,t,ao);TEX.push(uv.getX(i),uv.getY(i))
    }
@@ -243,7 +243,7 @@ const Collection=(()=>{
    }
   }
   function sampler(region,axis=2,sign=1){
-   const horizontal=axis===0?2:0,vertical=axis===1?2:1,facets=[];
+   const horizontal=axis===0?2:0,vertical=axis===1?2:1,strips=new Map();
    for(let k=0;k<baseTriangles;k+=3){
     const a=F[k],b=F[k+1],c=F[k+2];
     if(!region.includes(R[4*a])||P[3*a+axis]*sign<.014)continue;
@@ -251,9 +251,17 @@ const Collection=(()=>{
     const yA=P[3*a+vertical],yB=P[3*b+vertical],yC=P[3*c+vertical];
     const area=(yB-yC)*(xA-xC)+(xC-xB)*(yA-yC);
     if(Math.abs(area)<1.e-9)continue;
-    facets.push([a,b,c,xC,yC,(yB-yC)/area,(xC-xB)/area,(yC-yA)/area,(xA-xC)/area])
+    // Preserve face order and exact barycentric tests inside each
+    // horizontal strip. Two coordinates can be -.0004 at a corner.
+    const facet=[a,b,c,xC,yC,(yB-yC)/area,(xC-xB)/area,(yC-yA)/area,(xA-xC)/area];
+    const lo=Math.min(yA,yB,yC),hi=Math.max(yA,yB,yC),pad=(hi-lo)*.00081+1e-8;
+    for(let row=Math.floor((lo-pad)*26);row<=Math.floor((hi+pad)*26);row++){
+     let list=strips.get(row);if(!list)strips.set(row,list=[]);
+     list.push(facet)
+    }
    }
    return (x,y)=>{
+    const facets=strips.get(Math.floor(y*26));if(!facets)return null;
     let high=-10,blend=null;
     for(const row of facets){
      const u=x-row[3],v=y-row[4];
@@ -523,7 +531,7 @@ const Collection=(()=>{
   const attr=(key,data,size)=>g.setAttribute(key,new T.Float32BufferAttribute(data,size));
   attr('position',P,3);attr('trim',R,4);attr('uv',TEX,2);
   attr('skinWeight',W,4);g.setAttribute('skinIndex',new T.Uint8BufferAttribute(B,4));
-  g.setIndex(F);FaceStudio.normals(g);g.computeBoundingSphere();
+  g.setIndex(F);FaceStudio.normals(g);
   return g
  }
  function cut(spec,only=''){

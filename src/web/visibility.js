@@ -4,7 +4,8 @@ let tiles=[],weatherLayers=[],treesInWinter=false,cacheCenter=new V(1e6,1e6,1e6)
 function tileRows(rows,g,mat,options={}){
  let bins=new Map(),span=options.span||260;
  for(let row of rows){
-  let i=Math.floor(row[0]/span),j=Math.floor(row[2]/span),key=i+'_'+j;
+  const anchor=options.triples&&row[8]||row;
+  let i=Math.floor(anchor[0]/span),j=Math.floor(anchor[2]/span),key=i+'_'+j;
   if(!bins.has(key))bins.set(key,{x:(i+.5)*span,z:(j+.5)*span,rows:[]});
   bins.get(key).rows.push(row)
  }
@@ -21,12 +22,14 @@ function tileRows(rows,g,mat,options={}){
    const {geo,mat}=options.detail;
    detail=instances(bin.rows,geo,mat,options.cast!==false);parent.add(detail);detail.computeBoundingSphere()
   }
-  tiles.push({x:bin.x,z:bin.z,near,far,detail,pad:span*.595,basic:options.lowDetail,range:options.detail?.distance||0,max:options.max||3600,threshold:options.threshold||500})
+  const lobes=options.triples?.(bin.rows);
+  tiles.push({lobes,x:bin.x,z:bin.z,near,far,detail,pad:span*.595,basic:options.lowDetail,range:options.detail?.distance||0,max:options.max||3600,threshold:options.threshold||500})
  }
  StreetView.source(parent,tiles.slice(start),options);
  return parent
 }
 function visibility(reset=false){
+ Hinterland.adjust();
  if(!reset&&cacheCenter.distanceToSquared(camera.position)<625&&quality===lastQuality)return;
  lastQuality=quality;cacheCenter.copy(camera.position);updateSectors();
  let f=[.57,1,1.46][quality],{x,y,z}=camera.position;

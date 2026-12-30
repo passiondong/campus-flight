@@ -47,27 +47,52 @@ class E4Lift{
   r.wall(-14.44,-9.52,4.99,-3*r.H,31.496,.228,frame);
   const cab=this.cab=new T.Group();cab.name='E4 · lift A';cab.visible=false;cab.userData.live=true;r.root.add(cab);
   cab.position.set(-12,r.level(1),9.038);
+  this.panels=[];this.inner=[];
   const box=(x,y,z,w,h,d,c)=>{
-   const part=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));part.position.set(x,y,z);cab.add(part)
+   const part=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));part.position.set(x,y,z);cab.add(part);return part
   };
   for(let side of [-1,1]){
-   box(side*1.52,1.389,0,.176,2.941,3.686,0x758182);
+   this.panels.push(box(side*1.52,1.389,0,.176,2.941,3.686,0x758182));
    box(side*1.411,.946,0,.065,.066,3.496,0xd1d6d2);
    box(side*1.434,1.64,.002,.075,1.09,3.438,0x37494f);
-   // Keep the inner door clear of the fixed lintels as the car moves.
-   box(0,1.386,side>0?1.519:-1.795,3.19,2.915,.074,side<0?0x5c6e74:0x8a9490);
+   // The car doors slide behind the fixed jambs. Their clearance
+   // is shared with the corresponding pair at the landing.
+   const door=box(side*.555,1.067,1.511,1.116,2.198,.06,0x849092);
+   this.inner.push(door);this.panels.push(door);
+   const strip=box(0,0,0,.017,2.198,.067,0x24363f);
+   door.add(strip);strip.position.x=-side*.55;
+   this.panels.push(box(side*1.292,1.103,1.439,.405,2.28,.067,0x899395));
    box(side*.556,2.698,-.022,.363,.038,2.621,0xfff6de)
   }
-  this.front=cab.children[8];
+  this.panels.push(box(0,1.386,-1.795,3.19,2.915,.074,0x5c6e74));
+  box(0,2.436,1.447,3.11,.597,.113,0x546368);
+  box(0,2.135,1.386,2.215,.017,.035,0xffe7b8);
   box(0,-.052,0,3.137,.111,3.648,0x4a595f);box(0,2.756,0,3.122,.077,3.649,0x879697);
   box(0,1.517,-1.749,2.011,1.33,.071,0x214355);
   box(0,1.623,-1.708,1.891,.034,.03,0xdc9646);
-  const sign=this.screen=canvas(512,288);this.map=texture(sign);
+  const sign=this.screen=canvas(640,360);this.map=texture(sign);
+  this.cabinLevel={value:1};
+  const display=new T.MeshBasicMaterial({map:this.map,toneMapped:false});
+  display.customProgramCacheKey=()=>'e4-position';
+  display.onBeforeCompile=s=>{
+   s.uniforms.cabinLevel=this.cabinLevel;
+   s.fragmentShader='uniform float cabinLevel;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    #include <map_fragment>
+    vec2 at=vMapUv*vec2(512.,288.)-vec2(39.+62.*(cabinLevel-1.),57.);
+    float d=length(at);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,1.,.859),1.-smoothstep(5.1,6.6,d));
+    diffuseColor.rgb+=vec3(.042,.291,.207)*exp(-d*d*.0056);`)
+  };
   for(let i of [-1,1]){
-   const scale=i>0?.859:1;
-   const o=new T.Mesh(new T.PlaneGeometry(1.731*scale,.966*scale),new T.MeshBasicMaterial({map:this.map}));
-   o.position.set(0,i>0?1.643:1.628,i>0?1.46:-1.648);o.rotation.y=i>0?PI:0;
-   cab.add(o);if(i>0)this.frontLabel=o
+   const scale=i>0?.515:1;
+   const o=new T.Mesh(new T.PlaneGeometry(1.731*scale,.966*scale),display);
+   o.position.set(0,i>0?2.431:1.628,i>0?1.355:-1.648);o.rotation.y=i>0?PI:0;
+   cab.add(o);
+   if(i>0){
+    this.frontLabel=o;
+    const frame=box(0,0,0,.929,.532,.029,0x11222b);
+    o.add(frame);frame.position.set(0,0,-.016)
+   }
   }
   this.screenAt(1);
  }
@@ -81,12 +106,78 @@ class E4Lift{
   this.doors.instanceMatrix.needsUpdate=true
  }
  screenAt(n){
-  if(this.last===n)return;this.last=n;
+  const to=this.moving?.to||n,from=this.moving?.from||n;
+  if(this.last===n&&this.shownTo===to&&this.shownFrom===from)return;
+  this.last=n;this.shownTo=to;this.shownFrom=from;
   const m=this.screen;
-  m.fillStyle='#112936';m.fillRect(0,0,512,288);m.textBaseline='middle';m.textAlign='center';
-  m.fillStyle='#f2b650';m.font='600 24px Arial';m.fillText('ENGINEERING   4      /      LIFT   A',256,39);
-  m.fillStyle='#f4f6eb';m.font='700 156px Arial';m.fillText('0'+n,256,146);
-  m.font='600 25px Arial';m.fillStyle='#9ddace';m.fillText(n===7?'OFFICE     E4-07-06     →':n===4?'COURTYARD    /    WAY OUT':'LEVEL   0'+n,256,250);this.map.needsUpdate=true
+  m.save();m.scale(1.25,1.25);
+  const g=m.createLinearGradient(0,0,204,292);
+  g.addColorStop(0,'#203947');g.addColorStop(.48,'#112732');g.addColorStop(1,'#0c1e2d');
+  m.fillStyle=g;m.fillRect(0,0,512,288);
+  m.fillStyle='#456572';m.fillRect(29,57,454,1);
+  const amber='#ffbd67',ink='#f7f7ee',mint='#91e9da';
+  m.textBaseline='middle';
+  const type=(v,x,y,size,colour=ink,weight=600,align='left')=>{
+   m.font=weight+' '+size+'px Arial';m.fillStyle=colour;m.textAlign=align;m.fillText(v,x,y)
+  };
+  type('ENGINEERING  4',30,32,19,ink);
+  type('LIFT   A',482,32,18,amber,600,'right');
+  m.shadowColor='#baf8ff24';m.shadowBlur=9;
+  type('0'+n,27,149,150,ink,700);
+  m.shadowBlur=0;
+  const delta=to>from?-1:1;
+  type(n===to?'ARRIVING':'TO  LEVEL  0'+to,289,110,17,amber,700);
+  type(to===7?'E4-07-06':to===4?'Courtyard':'Level  0'+to,288,153,31);
+  type(to===7?'Exit to left':to===4?'Way out':'Engineering 4',290,188,18,mint,500);
+  m.lineCap=m.lineJoin='round';m.strokeStyle=mint;m.lineWidth=6;
+  m.beginPath();
+  if(n!==to||to!==7){
+   m.moveTo(224,151-20*delta);m.lineTo(224,151+20*delta);
+   m.moveTo(210,151+5*delta);m.lineTo(224,151+20*delta);m.lineTo(238,151+5*delta)
+  }else{
+   m.moveTo(240,151);m.lineTo(208,151);
+   m.moveTo(222,137);m.lineTo(208,151);m.lineTo(222,165)
+  }
+  m.stroke();
+  m.fillStyle='#46636c';m.fillRect(39,230,434,2);
+  for(let i=1;i<=8;i++){
+   const x=39+62*(i-1);
+   m.beginPath();m.arc(x,231,i===to?6:3,0,PI*2);m.fillStyle=i===to?amber:'#6c8b94';m.fill();
+   type(i,x,260,17,i===n?ink:i===to?amber:'#9ab0bc',600,'center')
+  }
+  const glare=m.createLinearGradient(82,0,341,287);
+  glare.addColorStop(0,'#b3e6ff0d');glare.addColorStop(.48,'#b3e6ff00');glare.addColorStop(.5,'#a6dcff0c');glare.addColorStop(.9,'#b5e5ff00');
+  m.fillStyle=glare;m.fillRect(0,0,512,288);
+  m.restore();this.map.needsUpdate=true
+ }
+ finishCab(){
+  if(this.finished)return;
+  this.finished=true;
+  // The brushed finish and the soft light around the ceiling are baked
+  // once on boarding. The moving car doesn't require a second scene pass.
+  const metal=canvas(512),g=metal.createLinearGradient(0,0,512,0);
+  const shade=(t,col)=>g.addColorStop(t,col);
+  for(const [t,col] of [[0,'#43515a'],[.08,'#91a1a7'],[.25,'#c5c9c6'],[.34,'#b1bcbd'],
+   [.53,'#84989e'],[.78,'#d1cec4'],[.85,'#c3bfb3'],[1,'#465763']])shade(t,col);
+  metal.fillStyle=g;metal.fillRect(0,0,512,512);
+  for(let i=0;i<512;i++){
+   metal.fillStyle='rgba(30,50,57,'+(.058+.043*Math.sin(i*206.9)+.028*Math.cos(i*107.38))+')';
+   metal.fillRect(i,0,1,512)
+  }
+  const light=metal.createLinearGradient(0,0,0,512);
+  for(const [t,col] of [[0,'#243037d9'],[.046,'#ffefd1e3'],[.159,'#ffebc538'],
+    [.36,'#f8d3960a'],[.68,'#21354157'],[.69,'#ffffff18'],[1,'#0a1c2c94']])light.addColorStop(t,col);
+  metal.fillStyle=light;metal.fillRect(0,0,512,512);
+  for(const x of [63,447]){
+   metal.fillStyle='#243941';metal.fillRect(x,0,2,512);
+   metal.fillStyle='#fff4d991';metal.fillRect(x+2,0,1,512)
+  }
+  metal.fillStyle='#253438';metal.fillRect(0,473,512,39);
+  metal.fillStyle='#cad0ca';metal.fillRect(0,475,512,2);
+  const finish=texture(metal);
+  for(const o of this.panels){
+   o.material.map=finish;o.material.color.set(0xffffff);o.material.needsUpdate=true
+  }
  }
  menu(){
   const p=Venues.local(this.r.site,camera.position),n=this.r.floor(p);
@@ -109,8 +200,8 @@ class E4Lift{
   closePanel();manual();Journey.clearInput();Journey.abortRoute(true);
   const walkIn=clamp(Math.hypot(p.x+12,p.z-9)/2.25,1.31,3.82);
   this.moving={from,to,onward,p,elapsed:0,dir:yaw,pitch,walkIn,ride:1.451+.339*Math.abs(to-from)};
+  this.finishCab();this.cabinLevel.value=from;
   this.cab.visible=true;this.cab.position.y=this.r.level(from);this.screenAt(from);
-  this.front.visible=this.frontLabel.visible=false;
   this.step(0);notice('进入电梯　·　前往 '+to+' 层')
  }
  step(dt){
@@ -123,8 +214,10 @@ class E4Lift{
   this.open(to,ease(arrive,arrive+.692)*(1-ease(end-.91,end)));
   const y=lerp(r.level(from),r.level(to),a);
   this.cab.position.y=y;
-  this.front.visible=this.frontLabel.visible=t>=go-.023&&t<=arrive+.007;
-  this.screenAt(Math.round(lerp(from,to,a)));
+  const slide=.555+1.098*Math.max(this.slot[from],this.slot[to]);
+  this.inner[0].position.x=-slide;this.inner[1].position.x=slide;
+  this.cabinLevel.value=lerp(from,to,a);
+  this.screenAt(Math.round(this.cabinLevel.value));
   const z=lerp(p.z,9.092,f)+g*6.204;
   // Converge on the door before crossing its threshold. Slow travel is
   // continuous, so sprint keys or low frame rates cannot skip a storey.
@@ -134,7 +227,8 @@ class E4Lift{
   camera.position.copy(pos);velocity.set(0,0,0);
   const north=r.site.angle,turn=Motor.turn(m.dir,north);
   yaw=m.dir+turn*ease(0,.573)+PI*ease(close-.203,go+.581)-(to===7?PI*.5:0)*ease(end-1.118,end-.055);
-  pitch=lerp(m.pitch,-.034,ease(0,.625))-.06*ease(end-.91,end);
+  const look=ease(close+.15,go+.82)*(1.-ease(arrive-.39,arrive+.42));
+  pitch=lerp(m.pitch,-.034,ease(0,.625))-.06*ease(end-.91,end)+.262*look;
   if(t>=end){
    this.stop();Journey.clearInput();Avatar.range=0;
    if(m.onward)EngineeringWalk.start('office');

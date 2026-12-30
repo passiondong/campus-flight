@@ -93,7 +93,7 @@ const Journey={
   if(walking)walkMode(false);
   this.driving=true;this.autoBrake=false;this.clearInput();this.aim=this.tilt=0;this.glanceTime=0;
   this.door=fresh?0:.56;this.hint=7;this.routeTime=0;this.impactLine='';
-  this.head=this.car.h;this.eyeLift=0;this.zoom=1;this.camDistance=7.9;
+  this.head=this.car.h;this.eyeLift=this.queueLift=0;this.zoom=1;this.camDistance=7.9;
   this.flashing=this.beacon=0;this.cancels=false;this.beaconTime=this.indicatorTime=0;
   this.ridePitch=0;this.rideBank=0;this.airCam=false;
   this.wantLamps=lights!=='day'||winter||shower;
@@ -211,6 +211,41 @@ const Journey={
   this.wantLamps=this.lightMode>0||this.lightMode===0&&(lights!=='day'||winter||shower);
   this.display.pose(this.car.visual(),this.roads,dt,{driving:this.driving,parked:!this.driving,lamps:this.wantLamps,open:this.door>0,inside:this.cam===1&&this.driving})
  },
+ // Reserve the sight line to the boot as other vehicles approach the
+ // camera. Estimate the near roof edge in projection along the boom, not
+ // along the player's heading. Side fades keep adjacent lanes from
+ // repeatedly tugging the camera when driving parallel to other cars.
+ trafficClearance(t,sn,cs,arm,y){
+  const fleet=window.RoadFleet;
+  if(!fleet?.active||arm<3.4)return 0;
+  const low=this.display.bodyY,tail=Math.min(t.spec.end-.22,arm*.48);
+  const blend=T.MathUtils.smoothstep;
+  let rise=0;
+  const test=v=>{
+   if(v.hidden||!Number.isFinite(v.y)||Math.abs(low-v.y)>3.31)return;
+   const X=v.x-t.x,Z=v.z-t.z;
+   if(X*X+Z*Z>(arm+7.4)**2)return;
+   const along=Z*cs-X*sn;
+   if(along<1.38)return;
+   const dx=v.parked?v.matrix.elements[0]:v.dx,dz=v.parked?v.matrix.elements[2]:v.dz;
+   const c=Math.abs(dz*cs-dx*sn),s=Math.abs(dx*cs+dz*sn);
+   const coach=!!v.shuttle,w=v.w||.969,l=v.l||2.27;
+   const side=Math.abs(X*cs+Z*sn)-w*c-l*s;
+   if(side>.91)return;
+   // Bonnet and roof have different extents on a passenger car.
+   const edge=along-l*c-w*s,roof=edge+(coach?.18:.69)*c;
+   if(edge>arm+1.81)return;
+   const near=(1.-blend(side,-.18,.91))*(1.-blend(edge,arm-.079,arm+1.81));
+   const top=v.y+(coach?3.52:1.789);
+   const anchor=low+.452;
+   const scale=(arm-tail)/Math.max(.83,roof-tail);
+   const target=anchor+(top-anchor)*scale;
+   rise=Math.max(rise,near*clamp(target-y,0,coach?3.44:2.51))
+  };
+  if(activity)for(const v of fleet.nearby)test(v);
+  for(const v of fleet.shown)if(v.parked)test(v);
+  return rise
+ },
  camera(dt,snap=false){
   const t=this.car.visual(),spec=t.spec,mesh=this.display;
   const mix=(v,target,r)=>snap?target:Motor.blend(v,target,r,dt);
@@ -238,6 +273,8 @@ const Journey={
    let arm=((spec===Motor.profiles.sl63?6.42:7.64)+look*.78+(spec===Motor.profiles.suv?.38:0))*this.zoom;
    const lift=spec.view*.79+arm*(.243+Math.sin(this.tilt)*.7);
    let y=mesh.bodyY+lift-this.ridePitch*arm;
+   const targetLift=this.trafficClearance(t,sn,cs,arm,y);
+   this.queueLift=mix(this.queueLift,targetLift,targetLift>this.queueLift?9.5:3.75);
    // Pull the camera in at walls, avoiding terrain and abrupt cuts.
    for(let d=1.7;d<arm;d+=.68){
     const x=t.x-sn*d,z=t.z+cs*d;
@@ -246,16 +283,29 @@ const Journey={
    }
    this.camDistance=Math.min(arm,mix(this.camDistance,arm,5));
    const dist=this.camDistance;
-   let x=t.x-sn*dist,z=t.z+cs*dist;
+   // Swing in on a shallow arc. Simply lifting over a bus roof can
+   // still leave half of the roadster hidden by the bus fascia.
+   const rise=this.queueLift*T.MathUtils.smoothstep(dist,3.3,5.24);
+   const boom=dist-Math.max(0,dist-3.68)*T.MathUtils.smoothstep(rise,1.77,3.44);
+   let x=t.x-sn*boom,z=t.z+cs*boom;
    const floor=height(x,z)+.63;
    this.eyeLift=mix(this.eyeLift,Math.max(0,floor-y),8);
    const cap=ceilingAt(x,z,y);
-   const cy=clamp(y+this.eyeLift+sway,Math.min(floor,cap),cap);
+   const base=clamp(y+this.eyeLift+sway,Math.min(floor,cap),cap);
+   const cy=Math.min(cap,base+rise);
    const forward=3.35+look*1.2;
    const offset=clamp(this.tilt,-.32,.7);
    const target=mesh.bodyY+spec.view*.86+this.ridePitch*forward+
     Math.max(0,4-dist)*.22+offset*.6;
    camera.position.set(x,cy,z);yaw=a+(reverser?0:eyes.yaw*.476);pitch=Math.atan2(target-cy,dist+forward);
+   if(cy>base+.001){
+    // Tilt towards the car as the boom lifts. Preserve the tyre margin
+    // at the bottom of the frame without jumping in and out of a zoom.
+    const back=mesh.bodyY+spec.view*.48;
+    const down=Math.atan2(back-cy,boom-1.23)-Math.atan2(back-base,dist-1.23);
+    pitch=Math.atan2(target-base,dist+forward)+.927*down;
+    fov+=Math.min(4.3,(cy-base)*2.17)
+   }
    if(dist<3.8)pitch=Math.max(-.38,pitch)
   }else{
    const cockpit=p===1;

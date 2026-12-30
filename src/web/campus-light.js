@@ -163,8 +163,7 @@ const CampusLight=(()=>{
   }
  `;
 
- const glazing=String.raw`
-  varying float suiteNumber;
+ const windowProbe=String.raw`
   // Trace a ray in the actual metres of this street. A roughness rolloff
   // limits coverage to the near view, where parallax and occluders matter.
   vec3 streetReflection(vec3 p,vec3 r,vec3 n,float nearView){
@@ -224,6 +223,8 @@ const CampusLight=(()=>{
    }
    return mix(light,light*(1.-cover)+result,nearView);
   }
+ `;
+ const glazing='varying float suiteNumber;\n'+windowProbe+String.raw`
   vec3 roomShade(vec2 loc,vec3 beam,float room,float lit,float brightness){
    vec3 face=vec3(loc,0.);
    vec3 edge=step(vec3(0.),beam);
@@ -342,7 +343,8 @@ const CampusLight=(()=>{
     float lettering=deflect(x-20.311,7.46)*deflect(z-x*1.224+2.531,2.4)*deflect(y-10.011,1.253);
     float pinhead=deflect(y-3.1,1.13)*deflect(abs(x)-6.67,2.34)*deflect(z+1.8,10.72);
     bounce+=vec3(1.,.599,.257)*evening*(rooms*2.251+work*2.43+head*1.38+lettering*.476+pinhead*.617);
-    sunlit+=diffuseColor.rgb*brushed*bounce;
+    // Local lights replace the uniform wash above the glazed seats.
+    sunlit+=diffuseColor.rgb*brushed*bounce*(1.-.182*evening);
    }
   }
   // Warm soffit downlights and the two independent entrance stairs at SDE1.
@@ -470,6 +472,47 @@ const CampusLight=(()=>{
    float amount=.147+.092*kick-.126*capital*gate+.123*deflect(vPlace.y-4.04,3.);
    float light=amount*gate+.191*memorial;
    sunlit+=vec3(1.,.983,.887)*diffuseColor.rgb*light*(1.-evening);
+  }
+  // Indirect daylight from the open well, plus the slatted soffit at The Arc.
+  if(ntGarden>.5&&abs(vPlace.x+147.3)<39.&&abs(vPlace.z-104.4)<39.){
+   vec2 f=vPlace.xz-vec2(-151.05,99.7);
+   float rad=length(f),h=vPlace.y-25.993;
+   float well=1.-smoothstep(9.3,15.4,rad);
+   float low=1.-smoothstep(4.85,6.448,h);
+   float deck=smoothstep(-2.9,-1.181,h)*(1.-smoothstep(19.14,19.84,h));
+   float wrap=deflect(rad-9.342,5.627);
+   float spot=deflect(rad-2.788,2.11)*deflect(h,.984);
+   vec3 flare=mix(vec3(1.,.95,.884),vec3(1.,.791,.628),evening);
+   float wash=well*(.214+.147*low)+wrap*.232+.342*spot;
+   sunlit+=diffuseColor.rgb*brushed*flare*wash*deck;
+  }
+  // Bounce from the two sky courts of Wee Cho Yaw Plaza. Project the
+  // bent central spine rather than brightening a box across the road.
+  if(ntGarden>.5&&abs(vPlace.x-34.)<66.&&abs(vPlace.z-714.6)<111.){
+   vec2 f=vPlace.xz-vec2(34.,714.6);
+   float t=dot(f,vec2(.235873,.971784)),z=dot(f,vec2(-.971784,.235873));
+   float q=length(vec2(t,z+327.225))-327.225;
+   float y=vPlace.y-11.151;
+   float a=abs(q-2.107);
+   float openCourt=deflect(abs(t)-49.,9.);
+   float lobby=deflect(t,13.);
+   float under=1.-smoothstep(7.9,9.09,a);
+   float openDoor=lobby*(1.-smoothstep(2.4,4.52,y));
+   float endMask=(1.-smoothstep(84.,92.,abs(t)))*(1.-smoothstep(23.7,24.95,y));
+   float atrium=max(under,openDoor)*endMask*smoothstep(-1.17,-.3,y);
+   float trim=(deflect(q+20.,2.837)+deflect(q-28.246,2.317))*(1.-smoothstep(95.,101.,abs(t)));
+   float mask=deflect(q+32.,14.2)*deflect(t,13.8)*(1.-smoothstep(1.38,1.82,y));
+   float beam=deflect(a-5.49,1.32);
+   float rowY=fract((y+.51)/4.1+.5)-.5;
+   float cove=deflect(rowY,.176);
+   float fall=.406+.36*cove+.175*beam+.127*openCourt;
+   vec3 amber=vec3(1.,.737,.516);
+   vec3 inside=mix(vec3(1.,.928,.826)*(.348+openCourt*.13+.19*beam),amber*fall,evening);
+   vec3 canopy=vec3(1.,.718,.41)*mask*(.244+.693*evening);
+   float post=smoothstep(5.033,5.411,a)*deflect(a-5.7,1.131);
+   float atFloor=deflect(y,.212);
+   float ao=1.-.317*atFloor*post;
+   sunlit+=brushed*diffuseColor.rgb*(inside*atrium*ao+canopy+trim*amber*(.156+.286*evening));
   }
   // The heritage centre faces the bright granite court. Diffuse return
   // keeps the lime render and tile work distinct even under the roof.
@@ -715,15 +758,111 @@ const CampusLight=(()=>{
   for(let i=0;i<ids.length;i++)a[i*3]=a[i*3+1]=a[i*3+2]=ids[i]===adm?-21:ids[i]===timber?-22:ids[i]===auditorium||ids[i]===hill?-23:ids[i]===e7?-24:ids[i]===uh||ids[i]===uh2?-25:ids[i]===sbs?-26:ids[i]===emb?-27:ids[i]===spms||ids[i]===rtp||ids[i]===tan?-28:ids[i]===wee?-29:ids[i]===east||ids[i]===tower?-30:ids[i]===arts?-31:ids[i]%128;
   g.setAttribute('suite',new T.BufferAttribute(a,1))
  }
+ // Forward glass uses the same scene probes as the solid facades. This
+ // avoids a render pass per window. Thin glazing bars on the clock are
+ // area-filtered here, including at angles where geometry was subpixel.
+ function glass(m,origin=null){
+  m.forceSinglePass=true;
+  m.customProgramCacheKey=()=>origin?'clock-curtain-glass-1':'exterior-laminated-glass-1';
+  m.onBeforeCompile=s=>{
+   uniforms(s);
+   Object.assign(s.uniforms,{campusRadius:{value:D.r},rainfall:rainAmount,snowfall:snowAmount});
+   if(origin)s.uniforms.archCentre={value:origin};
+   s.vertexShader='varying vec3 vSheet;\n'+s.vertexShader.replace('#include <project_vertex>',
+    'vSheet=(modelMatrix*vec4(transformed,1.)).xyz;\n#include <project_vertex>');
+   const common=String.raw`
+    varying vec3 vSheet;
+    uniform vec3 archCentre;
+    uniform float campusRadius,rainfall,snowfall;
+    float rnd(vec2 p){vec3 v=fract(vec3(p.xyx)*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
+    float noise2(vec2 p){
+     vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
+     return mix(mix(rnd(i),rnd(i+vec2(1,0)),u.x),mix(rnd(i+vec2(0,1)),rnd(i+1.),u.x),u.y);
+    }
+   `+definitions+windowProbe;
+   const start=String.raw`
+    vec3 dir=cameraPosition-vSheet;
+    vec3 eye=normalize(dir),N=normalize(vNormal*mat3(viewMatrix));
+    N=dot(N,eye)<0.?-N:N;
+    float dist=length(dir),night=climateKey.z;
+    float fresnel=pow(1.-clamp(dot(eye,N),.0,1.),3.);
+    float nearView=1.-smoothstep(32.,climateKey.x<.5?114.:208.,dist);`;
+   const shaft=String.raw`
+    vec3 pt=vSheet-archCentre;
+    vec2 xu=vec2(.886533,.462666);
+    bool isSide=abs(dot(xu,N.xz))>.714;
+    float along=isSide?dot(pt.xz,vec2(-xu.y,xu.x)):dot(pt.xz,xu);
+    float y=pt.y;
+    vec2 scale=vec2(.69417,1.22975);
+    vec2 grid=vec2(along,y+.79)/scale;
+    vec2 pixels=clamp(fwidth(grid),vec2(.0001),vec2(1.5));
+    vec2 edge=abs(fract(grid+.5)-.5);
+    vec2 cut=vec2(.026,.016);
+    vec2 bars=(1.-smoothstep(cut*.45,cut+pixels*.62,edge))*min(vec2(1.),2.2*cut/pixels);
+    float warp=rnd(floor(grid*vec2(.5,.5)))-.5;
+    vec3 ray=reflect(-eye,normalize(N+vec3(N.z,.53,-N.x)*.012*warp));
+    vec3 sky=streetReflection(vSheet,ray,N,nearView);
+    vec3 base=mix(vec3(.036,.071,.069),vec3(.121,.162,.141),step(0.,along));
+    float steel=max(bars.x,bars.y);
+    vec3 paint=vec3(.034,.041,.052);
+    vec3 panel=sky*vec3(.473,.532,.481)*(.736+.26*fresnel+.14*warp)+base*(.364-.236*night);
+    outgoingLight=mix(panel,paint*(1.-.68*night),steel);
+   `;
+   const sheet=String.raw`
+    vec2 gid=vec2(dot(vSheet.xz,vec2(.823,.568)),vSheet.y);
+    float ripple=rnd(floor(gid*vec2(.5,.35)))-.5;
+    vec3 ray=reflect(-eye,normalize(N+vec3(N.z,.372,-N.x)*.004*ripple));
+    vec3 mirror=streetReflection(vSheet,ray,N,nearView);
+    vec3 tint=mix(vec3(.53,.747,.883),diffuseColor.rgb,.253);
+    vec3 surface=mirror*tint*(.824+.294*fresnel)+.059*diffuseColor.rgb*(1.-.87*night);
+    outgoingLight=surface+outgoingLight*.062;
+    float glassWeight=.558+.513*smoothstep(2.8,22.,dist);
+    float attenuation=1.-.537*night;
+    diffuseColor.a=clamp((diffuseColor.a*glassWeight+fresnel*.481+.08*rainfall)*attenuation,.047,.968);
+   `;
+   s.fragmentShader=s.fragmentShader.replace('void main() {',common+'\nvoid main() {')
+    .replace('#include <opaque_fragment>',start+(origin?shaft:sheet)+'\n#include <opaque_fragment>')
+  };
+  return m
+ }
  // A continuous curtain wall has no apartment grid. Trace the same street
  // and sky as the other panes, but keep the theatre curtain behind them.
  function theatre(m,polished=false){
   const surface=panel(m).onBeforeCompile;
-  m.customProgramCacheKey=()=>polished==='pane'?'campus-transparent-lantern-01':polished?'polished-campus-steel-01':'utown-auditorium-02';
+  m.customProgramCacheKey=()=>polished==='valleyTower'?'valley-office-01':polished==='pane'?'campus-transparent-lantern-01':polished?'polished-campus-steel-01':'utown-auditorium-02';
   m.onBeforeCompile=s=>{
    surface(s);
    s.fragmentShader=s.fragmentShader.replace('void main() {',glazing.replace('varying float suiteNumber;','float noise2(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(rnd(i),rnd(i+vec2(1,0)),u.x),mix(rnd(i+vec2(0,1)),rnd(i+1.),u.x),u.y);}')+'\nvoid main() {')
-    .replace('#include <opaque_fragment>',polished==='pane'?String.raw`
+    .replace('#include <opaque_fragment>',polished==='valleyTower'?String.raw`
+     // The west faces have tall blue-green office lights between deep
+     // spandrels. The return has stronger vertical caps. Keep the moving
+     // sky/ground line in the reflection, independent of the blind pattern.
+     vec3 eye=normalize(surfaceEye);
+     vec3 N=surfaceN*sign(dot(eye,surfaceN));
+     float west=1.-smoothstep(-.91,-.47,N.x);
+     float edge=pow(1.-abs(dot(N,eye)),2.);
+     vec2 cell=vMapUv*24.;
+     // 1857 is the centre line of the gap. Keep the seed constant
+     // across an individual pane on each of the eight vertical faces.
+     float seed=step(1857.,vPlace.z)*47.+3.*floor(.5+N.x)+11.*floor(.5+N.z);
+     float pane=rnd(floor(cell)+vec2(seed,13.));
+     float bank=rnd(floor(cell*vec2(.34,1.))+vec2(47.,seed));
+     vec3 bounce=reflect(-eye,normalize(N+vec3(-N.z,.642,N.x)*.019*(pane-.5)));
+     vec3 sky=streetReflection(vPlace,bounce,N,nearView);
+     float up=smoothstep(-.12,.145,bounce.y+.057*(pane-.5));
+     float high=smoothstep(.647,.821,vMapUv.y+.074*(pane-.5));
+     float glass=clamp(.24*up+.45*high+.41*edge+.073*rainfall,.086,.92);
+     float sun=1.-max(rainfall,snowfall)*.36;
+     vec3 haze=mix(vec3(.166,.424,.607),vec3(.575,.859,.99),up*.47+high*.44);
+     vec3 sheen=sky*haze;
+     vec3 enamel=vec3(.005,.037,.055)*mix(.72,1.15,pane);
+     vec3 shade=diffuseColor.rgb*(.24+.139*pane+.201*up);
+     float light=smoothstep(.56,.84,bank)*smoothstep(.074,.21,diffuseColor.g)*(.62+.52*pane);
+     vec3 office=mix(vec3(.60,.844,.96),vec3(1.,.637,.283),step(.61,pane))*light;
+     float blinds=.33+.6*west;
+     vec3 inner=(shade*blinds+enamel)*sun*(1.-.94*evening)+office*evening*.593;
+     outgoingLight=inner*(1.-.46*glass)+sheen*(.125+glass*.89)+outgoingLight*.028;
+     #include <opaque_fragment>`:polished==='pane'?String.raw`
      vec3 eye=normalize(surfaceEye);
      vec3 N=surfaceN*sign(dot(eye,surfaceN));
      float edge=pow(1.-abs(dot(N,eye)),3.);
@@ -762,5 +901,5 @@ const CampusLight=(()=>{
   };
   return m
  }
- return {setup,refresh,dispose,retire(){field.value?.dispose();rooms.value?.dispose()},ground,coat,panel,address,theatre}
+ return {setup,refresh,dispose,retire(){field.value?.dispose();rooms.value?.dispose()},ground,coat,panel,address,theatre,glass}
 })();

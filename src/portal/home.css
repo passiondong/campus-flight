@@ -53,7 +53,31 @@ h1.long{font-size:clamp(38px,4vw,65px)}
 .frame{font-variant-numeric:tabular-nums;letter-spacing:.12em}
 .frame span{color:#fff;font-size:16px}
 #campuses,.gallery,.resources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-#campuses{margin-top:16px}
+#campuses{margin-top:16px;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,.93vw,14px)}
+#campuses .mobileMap{display:none;order:6}
+#campuses b,#campuses em{white-space:nowrap}
+.air-starts,.air-starts div,.air-starts a{display:flex;align-items:center}
+.air-starts{margin-top:12px;gap:12px;flex-wrap:wrap}
+.air-starts div,.air-starts #visorNow{border:1px solid #334846;border-radius:13px;background:#132827}
+.air-starts div{flex:1 1 auto;padding:3px 10px;gap:6px;flex-wrap:wrap}
+.air-starts a{gap:8px;font-size:14px;font-weight:570;min-height:40px;padding:0 10px;color:#ccdedc}
+.air-starts a:hover,.air-starts b{color:var(--mint)}
+.air-starts #visorNow{min-height:48px;padding:0 19px;background:#0d3035;border-color:#2f5760;color:#a6f1ff}
+.air-starts svg{width:17px;height:17px;flex-shrink:0}
+.air-starts #visorNow:hover{border-color:#84deed}
+.air-starts #campusWalks{margin-right:auto}
+.air-starts div a:not(#campusWalks){background:#203e39;border-radius:9px}
+@media(max-width:815px){
+ .air-starts{gap:8px}
+ .air-starts #visorNow,.air-starts div{width:100%}
+ .air-starts #visorNow svg:last-child{margin-left:auto}
+}
+@media(max-width:502px){
+ .air-starts div{padding:5px 8px 8px}
+ .air-starts #campusWalks{width:100%}
+ .air-starts #campusWalks svg{margin-left:auto}
+ .air-starts div a:not(#campusWalks){justify-content:center;flex:1}
+}
 .station{position:relative;gap:clamp(10px,1vw,19px);padding:9px;text-align:left;border-radius:15px;background:#142321;border:1px solid #253732;isolation:isolate;min-width:0}
 .station img{width:32%;max-width:105px;aspect-ratio:1.42;object-fit:cover;border-radius:9px}
 .station em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin:0 0 4px}
@@ -203,6 +227,8 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
  h1 span{display:inline-block}
  .actions svg{width:18px}
  #campuses{grid-template-columns:1fr 1fr}
+ #campuses .mobileMap{display:flex;gap:11px;border:1px solid #32544a;border-radius:11px;align-items:center;justify-content:center;min-height:46px;color:var(--mint);font-size:13px}
+ #campuses .mobileMap svg{width:22px;height:22px}
  .station{padding:6px;gap:9px;border-radius:11px}
  .station img{display:block;width:min(28%,49px);aspect-ratio:1.05;border-radius:7px}
  .station b{font-size:clamp(12px,3.22vw,14px);letter-spacing:-.02em}
@@ -237,6 +263,24 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
  .stations{font-size:11px}
  .stations span+span:before{width:6px;margin:0 4px}
  .onboard span:nth-child(5){display:none}
+}
+@media(min-width:591px) and (max-width:1280px){
+ #campuses .station[aria-pressed=true] i{display:none}
+ #campuses .station{justify-content:center}
+}
+@media(min-width:591px) and (max-width:795px){
+ #campuses .station{padding:12px 2px}
+ #campuses .station b{font-size:clamp(12px,1.9vw,14px)}
+}
+@media(min-width:1001px) and (max-width:1160px){
+ #campuses .station{padding:8px 4px;gap:6px}
+ #campuses .station img{width:28%}
+}
+@media(min-width:1281px){
+ #campuses .station[aria-pressed=true] i{top:6px;right:6px;width:17px;height:17px}
+}
+@media(max-width:502px){
+ .air-starts div a:not(#campusWalks){font-size:13px;padding-inline:4px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
 .onboard #meet{color:var(--mint);font-weight:640}

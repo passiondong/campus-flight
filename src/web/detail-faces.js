@@ -15,14 +15,22 @@ const FaceStudio=(()=>{
  const female=id=>['lin','lan','ye','maya'].includes(id);
  const peak=(v,m,w)=>Math.exp(-(((v-m)/w)**2));
  const fade=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
+ // Three signed 17-bit coordinates form an exact integer key, even
+ // on seams shared by separate UV islands. Keep uncommon oversize
+ // props out of that key space.
+ function seam(p,i,scale){
+  const x=Math.round(p.getX(i)*scale),y=Math.round(p.getY(i)*scale),z=Math.round(p.getZ(i)*scale);
+  if(Math.abs(x)>=65536||Math.abs(y)>=65536||Math.abs(z)>=65536)return x+'/'+y+'/'+z;
+  return (x*131072+y)*131072+z
+ }
  function normals(g){
   // Rejoin UV islands when calculating vertex normals. Keep the UVs intact.
   g.computeVertexNormals();
   const p=g.attributes.position,n=g.attributes.normal,h=new Map(),vertices=[];
   for(let i=0;i<p.count;i++){
-   const key=[p.getX(i),p.getY(i),p.getZ(i)].map(k=>Math.round(k*20000)).join('/');
-   if(!h.has(key))h.set(key,new V());
-   vertices[i]=h.get(key);vertices[i].add(new V().fromBufferAttribute(n,i))
+   const key=seam(p,i,20000);
+   let v=h.get(key);if(!v)h.set(key,v=new V());
+   vertices[i]=v;v.x+=n.getX(i);v.y+=n.getY(i);v.z+=n.getZ(i)
   }
   for(let i=0;i<n.count;i++){
    const v=vertices[i].normalize();n.setXYZ(i,v.x,v.y,v.z)
@@ -211,5 +219,5 @@ const FaceStudio=(()=>{
    }
   }
  }
- return {apply,female,normals,surfaceAt,proportions}
+ return {apply,female,normals,seam,surfaceAt,proportions}
 })();

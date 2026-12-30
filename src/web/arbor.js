@@ -247,5 +247,82 @@ const Arbor=(()=>{
   mat.userData.leafCards='elm';mat.userData.sway=1;
   return {geometry:g.build(),material:mat,receiveShadow:true}
  }
- return {build,names,size,portrait,load,frame}
+ // At long range a tree can occupy less than ten pixels. Use a single
+ // rounded cap facing its own sightline. Reuse the atlas of this species
+ // and the original instance colours, without drawing three intersecting
+ // silhouettes (or the full faceted crown) into the same handful of pixels.
+ function skyline(kind){
+  if(!sheets)return;
+  const natural=kind==null;
+  const type=kind||(tropic?'rain':'plane'),i=names.indexOf(type);
+  if(i<0)return;
+  const [radius,lo,hi]=size[i];
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0,0,0,1],3));
+  geometry.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);
+  const material=new T.ShaderMaterial({
+   name:'Canopy · distant profile',fog:true,
+   uniforms:{...T.UniformsUtils.clone(T.UniformsLib.fog),
+    portrait:{value:sheets},level:{value:new T.Vector4(natural?1.57:radius,natural?1.22:(hi-lo)*.5,natural?.12:(hi+lo)*.5,(5-i)/6)},
+    daylight:{value:new T.Color()},overcast:{value:new T.Color()},solar:{value:new V()},winter:snowAmount,dark:night,ordinary:{value:natural?1:0}},
+   vertexShader:`
+    #include <common>
+    #include <fog_pars_vertex>
+    uniform vec4 level;
+    uniform vec3 daylight,overcast,solar;
+    uniform float dark,ordinary;
+    varying vec2 st;
+    varying vec3 tint;
+    void main(){
+     vec3 centre=instanceMatrix[3].xyz;
+     float height=abs(instanceMatrix[1].y);
+     centre.y+=level.z*height;
+     vec3 eye=normalize(cameraPosition-centre);
+     float horizontal=max(.00001,length(eye.xz));
+     vec3 right=horizontal>.001?vec3(eye.z,0.,-eye.x)/horizontal:vec3(1.,0.,0.);
+     vec3 up=cross(eye,right);
+     float radius=level.x*sqrt(length(instanceMatrix[0].xyz)*length(instanceMatrix[2].xyz));
+     float tall=length(vec2(radius*eye.y,level.y*height*horizontal));
+     vec3 leaf=centre+right*(position.x*radius*1.092)+up*(position.y*tall*1.086)+eye*(position.z*radius*.282);
+     vec4 mvPosition=viewMatrix*vec4(leaf,1.);
+     gl_Position=projectionMatrix*mvPosition;
+     #include <fog_vertex>
+     float variation=fract(.1381*centre.x+.5273*centre.z);
+     float page=abs(eye.y)>.57+.181*variation?2.:step(.5,variation);
+     st=vec2((page+.5+position.x*.481)/3.,level.w+(.5+position.y*.483)/6.);
+     vec3 n=normalize(vec3(0.,1.34,0.)+right*(position.x*.94)+up*(position.y*.37)+eye*.313);
+     float shine=.135+.613*smoothstep(.31,1.,-dot(eye,solar));
+     vec3 base=vec3(.43,.58,.94)+instanceColor*vec3(.91,1.19,.77);
+     float contrast=.917+variation*.148;
+     tint=base*(overcast+daylight*max(0.,dot(n,solar))+shine*(1.-.912*dark))*contrast*
+          (1.017+position.y*.192+position.z*.176)*vec3(1.039,1.,1.222);
+     tint*=mix(vec3(1.),vec3(.828,1.064,1.159),ordinary);
+    }`,
+   fragmentShader:`
+    #include <common>
+    #include <fog_pars_fragment>
+    uniform sampler2D portrait;
+    uniform float winter;
+    varying vec2 st;
+    varying vec3 tint;
+    void main(){
+     vec4 col=texture2D(portrait,st);
+     if(col.a<.187)discard;
+     // Restore a little of the leaf colour lost to transparent texels in
+     // the distant mip levels, avoiding an ink outline on the horizon.
+     col.rgb*=1.+.236*(1.-col.a);
+     gl_FragColor=vec4(mix(tint*col.rgb,vec3(.385,.433,.512),winter*.526),1.);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+     #include <fog_fragment>
+    }`
+  });
+  const u=material.uniforms;
+  return {geometry,material,receiveShadow:false,refresh(){
+   u.daylight.value.copy(sun.color).multiplyScalar(sun.intensity/PI);
+   u.overcast.value.copy(skyLight.color).lerp(skyLight.groundColor,.177).multiplyScalar(skyLight.intensity/PI);
+   u.solar.value.copy(sun.position).sub(sun.target.position).normalize()
+  }}
+ }
+ return {build,names,size,portrait,load,frame,skyline}
 })();

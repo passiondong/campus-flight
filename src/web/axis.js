@@ -34,6 +34,7 @@ function clockTower(s){
  // secondary mullions do not need separate collision volumes.
  const steel=0x3e494d,edge=0x89928e,silver=0xcbccc0;
  const bar=(u,y,v,w,h,d,c)=>s.f.box(...t.v(u,y,v),w,h,d,c,-t.angle);
+ XidianSquare.dial(t);
  const shaft=new Batch();
  // The mirrored half of each bay sits a little outward from the
  // pale spine. The opaque grey wall and rails remain visible through it.
@@ -42,27 +43,16 @@ function clockTower(s){
   t.block(cx,0,w-.351,d-.35,y,h,0,0x586366,steel);
   for(const side of [-1,1]){
    const z=hd*side,x=cx+hw*side;
-   const dark=side<0?0x5b747a:0x668188,light=side<0?0xabb4a5:0xb3bcac;
    for(let j=0;j<n;j++){
-    const a=y+h*j/n,b=y+h*(j+1)/n;
+    const a=y+h*j/n;
     if(side>0)bar(cx,a,0,w+.35,.213,d+.35,0x222e30);
     if(side>0)bar(cx,a+.104,0,w+.371,.041,d+.371,edge);
-    for(const [left,right,clr] of [[lo,cx,light],[cx,hi,dark]]){
-     bar((left+right)/2,(a+b)/2,z-.146*side,right-left-.035,b-a-.115,.051,clr)
-    }
-    for(let o of [-1,1])bar(x-side*.146,(a+b)/2,o*hd*.497,.053,b-a-.119,hd-.033,o===side?light:dark);
-    for(let m=1;m<4;m++){
-     const H=a+(b-a)*m/4;
-     bar(cx,H,z,w,.046,.083,0x526063);
-     bar(x,H,0,.082,.046,d,0x5e696c);
-     if(m===1)bar(cx+hw*.485,H+.031,z-side*.079,hw*.969,.111,.034,0x869890)
-    }
    }
    shaft.quad(t.v(lo,y,z),t.v(hi,y,z),t.v(hi,y+h,z),t.v(lo,y+h,z),0x9ec9d6);
    shaft.quad(t.v(x,y,-hd),t.v(x,y,hd),t.v(x,y+h,hd),t.v(x,y+h,-hd),0xa3c9d3);
    const bays=Math.ceil(w/1.359)*2;
-   for(let i=0;i<=bays;i++){
-    const width=(i===bays/2||i===0||i===bays)?.115:i%2?.023:.037;
+   for(let i of [0,bays/2,bays]){
+    const width=.115;
     bar(lerp(lo,hi,i/bays),y+h/2,z+.044*side,width,h,.156,steel);
     bar(x+.045*side,y+h/2,lerp(-hd,hd,i/bays),.156,h,width,steel)
    }
@@ -72,14 +62,15 @@ function clockTower(s){
  tier(0,8.33,8.33,-.79,49.19,10);
  tier(-1.294,5.681,8.281,48.43,5.754,2);
  tier(-.638,2.738,5.925,54.161,3.941,2);
- glassPanelMesh(shaft,'西电钟塔 · 反光玻璃',.274);
+ const curtain=CampusLight.glass(new T.MeshLambertMaterial({side:T.DoubleSide}),new V(x,base,z));
+ const shell=shaft.build(curtain,false,false);shell.name='西电钟塔 · 反光玻璃';
  for(let i of [-1,1]){
   for(let j=0;j<4;j++)bar(-3.86+1.4*j,54.75,3.89*i,.053,1.16,.053,steel);
   bar(-1.31,55.31,3.89*i,5.42,.083,.09,steel);
   for(let j=0;j<5;j++)bar(1.761+j*.56,48.969,3.984*i,.057,1.121,.053,steel);
   bar(2.853,49.523,3.984*i,2.629,.095,.07,steel)
  }
- t.post(-.548,63.358,0,.082,10.61,silver);t.post(-.548,70.824,0,.042,4.846,0xb7bdb5);
+ t.post(-.548,63.358,0,.142,10.61,silver);t.post(-.548,70.824,0,.098,4.846,0xb7bdb5);
  const dx=4.18,[cx,cz]=t.pt(dx,0);
  t.box(dx,41,0,6.95,6.42,9.1,0x1c2a35);
  for(let i of [-1,1]){

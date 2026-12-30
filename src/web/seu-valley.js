@@ -7,6 +7,13 @@ const ValleyLayout=(()=>{
  // Lots visible south of the research wings. Use the game's own vehicle,
  // shadow and collision data. A couple of aisles remain open to all modes.
  const parking=[],fixtures=[];
+ // Vehicles visible along the lab drop-off, with the entrance kept open.
+ // Leave over 4 m to the edge of the live service road. Reuse the local
+ // parking fleet so that lights, shadows and walking contacts stay aligned.
+ for(const [x,z,yaw] of [[84.67,1865.38,1.57],[109.72,1860.94,.06],
+  [117.14,1861.03,-.053],[129.45,1861.16,.027],[136.214,1861.02,.049]]){
+  parking.push([x,z,yaw,1,'wv-lab'])
+ }
  for(const [x,n]of [[175,14],[222,9],[256,8],[301,7],[338,4]]){
   for(let j=0;j<n;j++)parking.push([x+j*2.785,1943.117,Math.PI/2,(x+j*11)%7>1?1:0])
  }
@@ -97,7 +104,8 @@ const ValleyLayout=(()=>{
   for(let i=0;i<27;i++){
    const x=168.773+6.668*i;
    if(Math.min(...[181,249,319,331.88,195.742,293.36].map(t=>Math.abs(t-x)))<5.602)continue;
-   plant(x,1925.997+.885*Math.sin(i*2.344),98+(11*i)%22,5.27)
+   const size=98+(11*i)%22;
+   plant(x,1925.997+.885*Math.sin(i*2.344),x>306&&x<311?size*.539:size,5.27)
   }
   // The tree line along Mozhou East Road is taller than the inner
   // parking trees. It is interrupted at the main gate and east drive.
@@ -107,6 +115,9 @@ const ValleyLayout=(()=>{
    const z=1968.352+.0052*(x-180)+.417*Math.cos(i*2.177);
    plant(x,z,127+i*5%29,4.539)
   }
+  for(const [x,z,size] of [[472.65,1961.181,98],[479.006,1957.298,112],
+   [484.399,1954.522,86],[470.112,1951.628,123],[461.825,1950.963,104],
+   [452.727,1955.181,103],[462.513,1960.766,97],[465.149,1943.167,95]])plant(x,z,size,4.591)
  }
  function apron(p){return aprons.has(p)}
  // Close the asphalt continuously around the grass island, without
@@ -143,12 +154,28 @@ const ValleyLayout=(()=>{
   return z>1976&&z<2017&&((x>76.78&&x<147.15)||(x>469.76&&x<508.825))||
    x>945.714&&x<1002.614&&z>1971.438&&z<2028.471
  }
+ // Shared road, kerb and paving radii around the F building. The centre
+ // line is the existing road 679. The other side of each corner is unchanged.
+ const researchAxis=z=>34.4+(1838.5-z)*.002623;
+ const researchBends=[[1827.486,7.974,1],[1741.524,6.627,1],[1759.207,5.01,-1]]
+  .map(([z,r,q])=>[researchAxis(z)-3.037-r,z,r,q]);
  function driveway(buf){
   if(!aprons.has(D.roads[673]?.[2]))return;
   const at=(x,z,h=.079)=>[x,height(x,z)+h,z];
   function quad(a,b,c,d){
    const uv=(p,q,t)=>[p[0],p[2],q[0],q[2],t[0],t[2]].map(v=>v/7.521);
    buf.tri(a,b,c,0xffffff,uv(a,b,c));buf.tri(a,c,d,0xffffff,uv(a,c,d))
+  }
+  // Only fill the triangles behind the curves, with the road's asphalt
+  // texture. A circular flat-colour patch would end across the near lane.
+  for(const [x,z,r,q]of researchBends){
+   const P=(u,v)=>at(x+u,z+q*v,.082);
+   const rim=j=>P((r-.062)*Math.cos(j*PI/24),(r-.062)*Math.sin(j*PI/24));
+   for(let i=0;i<12;i++){
+    const a=rim(i),b=rim(i+1),c=P(r+.168,r+.166);
+    const pts=q>0?[a,b,c]:[b,a,c];
+    buf.tri(...pts,0xffffff,pts.flatMap(p=>[p[0]/6,p[2]/6]))
+   }
   }
   // Cut out the oval turf bed. A continuous quad underneath the grass
   // won the depth test in high oblique views at the old road offset.
@@ -334,6 +361,7 @@ const ValleyLayout=(()=>{
   }
  }
  function covered(x,z){
+  if(x>28.755&&x<31.588&&z>1668&&z<1831)return true;
   return (x>891&&x<927&&z>1975&&z<2026)||(x>940&&x<1005&&z>1967&&z<2031)||
    (x>73&&x<160&&z>1970&&z<2018)||(x> -183&&x<28&&z>1745&&z<1757)||(x>68&&x<125&&z>1938&&z<1980)||(x>303&&x<359&&z>1920&&z<1962)||
     (x>145&&x<167&&z>1879&&z<1918)||(x>144&&x<353&&z>1936&&z<1948)
@@ -341,6 +369,7 @@ const ValleyLayout=(()=>{
  // In the obliques the lower blades are partly exposed above the
  // irregular crowns. Keep taller trees further out in the same garden.
  function courtHeight(x,z,size){
+  if(x>16.8&&x<23.7&&z>1757.6&&z<1832.227)return Math.min(size,65+4*Math.cos(z*1.37));
   if(x<190||x>311||z<1670||z>1922)return size;
   // Lower crowns along the two open cross-bays preserve the
   // south-facing view of the gallery and the flight down the walk.
@@ -369,6 +398,10 @@ const ValleyLayout=(()=>{
  // The two aerials and the view looking east along the bar buildings agree
  // on three pairs and a perpendicular gallery. The last gap is a garden.
  const plans={
+  // Fit the red roof title, the eight main bays and the projecting glass
+  // corner in the south views. Datum and footprint axes stay in SEU metres.
+  'wv-pml':[94.8,1836,90,30,24.36,5,'hall'],
+  'wv-forum':[64.152,1858.943,28.542,14.981,15.162,2,'forum'],
   'wv-n1':[99,1621,89,54,47.5,10,'north'],
   'wv-n2':[238,1620,151,54,47.5,10,'north'],
   'wv-n3':[410,1667,76.3,183.25,44.4,12,'residences'],
@@ -417,6 +450,11 @@ const ValleyLayout=(()=>{
   const byID=new Map(d.b.map(b=>[b.id,b]));
   if(!Object.keys(plans).every(id=>byID.has(id)))return;
   ready.add(d);
+  // The new flag plinth is south of road 692. Split the footpath around
+  // the east end of the plinth, preserving both original endpoints.
+  const walk=d.roads[706];
+  if(walk?.[0]==='walk'&&walk[2]?.[0]?.[1]===1886&&walk[2].length===2)
+   walk[2].splice(1,0,[100.56,1884.542],[100.56,1878.499],[95,1871.036]);
   for(const id of ['wv-northgarden','wv-northgarden2']){
    const b=byID.get(id);
    if(b)Object.assign(b,{k:'garden',h:1.06,l:0,i:0})
@@ -429,6 +467,10 @@ const ValleyLayout=(()=>{
    const b=byID.get(id);
    Object.assign(b,{x,z,p:[rect(x,z,w,q)],a:w*q,h,l,valley,sourceLabel:'江宁无线谷周边 · 公开实景与楼间关系估算'});
    if(details[id])[b.n,b.alias]=details[id];
+   if(valley==='hall'||valley==='forum'){
+    b.sourceLabel='紫金山实验室官网相册和南京日报正面照 · 层高、檐口和玻璃厅随照片估算';
+    b.sourceUrl='https://www.pmlabs.com.cn/8/list.htm'
+   }
    if(valley==='wing')b.sourceLabel='无线谷东区科研楼 · 按西侧、南侧实拍和屋顶相对位置估计';
    if(valley==='tower')b.sourceLabel='悠湖西侧双塔 · 屋顶按俯视轮廓，幕墙分格与高度由照片估计';
    if(valley==='centre')NetworkCentre.prepare(b);
@@ -603,7 +645,10 @@ const ValleyLayout=(()=>{
   for(let u of [181,249,319]){
    for(const [du,g,h] of [[-8.735,1.307,1.489],[-2.369,1.084,1.684],[-.333,1.198,1.528],[1.71,1.075,1.476],[7.666,1.266,1.63],[9.242,.833,1.264]])
     shrub(u+du,1918.713,g,h,u===249?0x7b913c:0x889b3e);
-   for(let dx of [3.833,5.72])planted.push([u+dx,1918.864,44+(u%10),1,undefined,true]);
+   for(let dx of [3.833,5.72])planted.push([u+dx,1918.864,u===319?32+dx:44+(u%10),1,undefined,true]);
+   if(u===319)for(const [du,g,h]of [[-1.15,1.245,1.385],[.717,1.136,1.411],[2.77,1.224,1.678],[5.351,1.229,1.432]]){
+    shrub(u+du,1919.514,g,h,0x778d37)
+   }
    pave(u-5.821,1919.62,3.24,7.226,0xbbb3a2);
    for(const [x,w]of [[-9.164,3.341],[3.639,15.621]]){
     pave(u+x,1918.982,w,3.819,0x83a451,.119);
@@ -618,5 +663,5 @@ const ValleyLayout=(()=>{
    specular:0xc6d9dd,shininess:44,transparent:true,opacity:.795,depthWrite:false}),false,false);
   pane.name='CENI · translucent courtyard roofs';partition(pane,121,537)
  }
- return {prepare,garden,courtHeight,courtWalk,northOutline,parking,parkingLane,shade,labRow,eastX,apron,atEntry,driveway,covered,fixtures,avenue,span,junction,paint,edge}
+ return {prepare,garden,researchAxis,researchBends,courtHeight,courtWalk,northOutline,parking,parkingLane,shade,labRow,eastX,apron,atEntry,driveway,covered,fixtures,avenue,span,junction,paint,edge}
 })();

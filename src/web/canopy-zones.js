@@ -32,8 +32,8 @@ const Planting=(()=>{
   angsa:[0x688f37,0x759446,0x629d45,0x4c9043,0x3d8147,0x57873b],
   ginkgo:[0x8bb453,0x94b74d,0xa7bb4b,0x84aa5e,0x9cb053]
  };
- function add(rows,x,y,z,deck,form,size,h,w,angle){
-  const kind=species(x,z,form,select(x,z,0));
+ function add(rows,x,y,z,deck,form,size,h,w,angle,speciesName){
+  const kind=speciesName||species(x,z,form,select(x,z,0));
   const broad=kind==='rain',hang=kind==='willow',yellow=kind==='ginkgo';
   const speciesColors=colors[kind],col=speciesColors[(select(x,z,1)*speciesColors.length)|0];
   const n=select(x,z,2),tilt=select(x,z,3);

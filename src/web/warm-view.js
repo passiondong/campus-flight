@@ -50,7 +50,7 @@ const WarmView={
    }
    if(count){const stage=StageKit.preview();if(stage&&!seen.has(stage.material)){items.push(stage);warm.push(stage)}}
   }
-  const list=new T.Group();let sample;
+  const list=new T.Group();let sample,crown;
   try{
    if(key==='seenScreen'&&quality<2&&StreetLife.active&&(walking||Journey.driving))
     this.warmClothes(items,warm,walkup);
@@ -78,6 +78,25 @@ const WarmView={
       seen.add(m);items.push(patch);warm.push(patch)
      }
     }
+    // A drive can pass a glazed lobby before the first stop. These
+    // two shared surface tiles are already decoded. Keep the hundreds
+    // of individual room textures lazy, including the bookstore maps.
+    if(Journey.driving&&Venues.rooms.length){
+     const eye=cam.position;
+     if(Venues.rooms.some(r=>Math.hypot(r.site.x-eye.x,r.site.z-eye.z)<164))
+      for(const tile of ['terrazzo','birch']){
+       const tex=StreetFX.maps[tile];
+       if(tex?.image)renderer.initTexture(tex)
+      }
+    }
+    // Warm only one instance and a four-vertex depth patch. The real
+    // index banks and distant instances stay untouched until visible.
+    crown=StreetView.warmCrown();
+    if(crown&&!seen.has(crown.material)){items.push(crown);warm.push(crown)}
+    if(StreetIndex.front&&!seen.has(StreetIndex.mask)){
+     const cover=new T.Mesh(sample??=new T.PlaneGeometry(1,1),StreetIndex.occluder());
+     items.push(cover);warm.push(cover)
+    }
     const jets=new Set();
     for(const o of StreetIndex.waterFx||[]){
      const fade=o.userData.waterFade;
@@ -94,7 +113,7 @@ const WarmView={
    renderer.getContext().flush();
    if(warm.length&&!contextLost&&key==='seenScreen')this.preroll(cam,warm)
   }finally{
-   list.children=[];sample?.dispose();
+   list.children=[];sample?.dispose();crown?.dispose();
    for(const a of walkup)ActorArt.release(a)
   }
  },
@@ -125,6 +144,38 @@ const WarmView={
    }
    for(const {obj}of rig.layers||[])if(obj.visible&&obj.material.userData.training){
     items.push(obj);warm.push(obj);break
+   }
+  }
+  // A walking pair may first enter view just beyond the gate. Linking
+  // alone does not force ANGLE to translate a new cloth program. Prime
+  // the nearest few actual cuts with the current skeleton and sun, and
+  // return these rigs to the normal street pool before presenting.
+  if(Journey.driving&&quality===1&&FramePace.adaptive&&!snowAmount.value){
+   const eye=camera.position,fwd=camera.getWorldDirection(new V());
+   const candidates=[];
+   for(const p of residents){
+    if(!p.route||!p.face||!(p.outreach>=5)||Atelier.training(p.outreach))continue;
+    const path=p.route;
+    const [x,z]=path.point((p.offset+ambientTime*p.pace)%path.total);
+    const dx=x-eye.x,dz=z-eye.z,depth=fwd.x*dx+fwd.z*dz;
+    if(depth< -9||depth>105||Math.abs(dx*fwd.z-dz*fwd.x)>38)continue;
+    candidates.push({p,d:dx*dx+dz*dz})
+   }
+   candidates.sort((a,b)=>a.d-b.d);
+   const selected=new Set();let added=0;
+   for(const {p}of candidates){
+    if(added>=4)break;
+    const key=p.outreach+'-'+FaceStudio.female(p.face);
+    if(selected.has(key))continue;
+    selected.add(key);
+    const rig=p.rig||ActorArt.get(p.model,p);
+    if(!p.rig){Atelier.change(rig,p);walkup.push(rig)}
+    rig.body.traverse(o=>{
+     if(!o.isSkinnedMesh||!o.visible||!o.material.userData.collection)return;
+     const code=o.material.customProgramCacheKey();
+     if(styles.has(code))return;
+     styles.add(code);items.push(o);warm.push(o);added++
+    })
    }
   }
   if(quality!==1||D.k==='seu'||Venues.current?.exitSight)return;
@@ -171,7 +222,16 @@ const WarmView={
   // Link the lake in the parking camera's colour space before reversing.
   add(waterMesh);add(sky);add(precipitation);add(TyreTraces.marks);add(TyreTraces.dust);
   const reverse=DriverCab.dash&&Journey.driving?(DriverCab.dash.parking??=new ParkingCamera(DriverCab.dash)):null;
-  if(reverse)group.children.push(reverse.tracks);
+  if(reverse){
+   group.children.push(reverse.tracks);
+   // Prepare the linear-output lane, terrace and paving variants
+   // alongside the guide. A first shift into reverse should not
+   // start a second link for each road material in the same frame.
+   if(FramePace.adaptive)for(const b of StreetIndex.banks){
+    if(!b.surface||seen.has(b.mat))continue;
+    group.children.push(b.source);seen.add(b.mat)
+   }
+  }
   try{
    renderer.setRenderTarget(reflectionTarget);
    renderer.compile(group,cam,scene)
@@ -231,6 +291,18 @@ const WarmView={
      }
     }
     StreetView.warmFacades(common.children);
+    if(FramePace.adaptive){
+     const crown=StreetView.warmCrown();
+     if(crown){
+      common.children.push(crown);
+      renderer.initTexture(crown.material.uniforms.portrait.value)
+     }
+     if(StreetIndex.front){
+      // compile() only needs a static position attribute here, no draw.
+      const g=StreetIndex.banks.find(b=>b.building)?.source.geometry;
+      if(g)common.children.push(new T.Mesh(g,StreetIndex.occluder()))
+     }
+    }
     renderer.compile(g,camera,scene);
     if(common.children.length)renderer.compile(common,camera,scene);
     common.children=[]
@@ -317,7 +389,9 @@ const WarmView={
      }while(performance.now()<end);
      queue(assemble)
     };
-    if(!Journey.car&&!Journey.busy&&quality>0)queue(assemble)
+    // Do not assemble and link the complete cockpit behind a walker.
+    // Defer that speculative pass to free flight or fixed quality.
+    if(!Journey.car&&!Journey.busy&&quality>0&&!(walking&&FramePace.adaptive))queue(assemble)
    })
   })
  },

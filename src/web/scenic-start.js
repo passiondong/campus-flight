@@ -16,13 +16,14 @@ const WalkIn={
    salon:['人文社科楼 · 水岸展廊',-513.4119,-357.481,-487.8536,-373.1269,10.21],
    gatewalk:['南门 · 景观大道',-107.5058,597.3006,-111.9314,508.404,2.953],
    parterre:['图书馆 · 西花园',-183.061,47.2861,-169.255,-18.732,10],
+   starshow:['至善亭 · 毕业星空',-171.148,-364.61,-162.68,-384,6.31],
    zhishan:['至善亭 · 北草坪',-172.8114,-361.5777,-162.3003,-384.016,5.911],
    oculus:['至善亭 · 八角穹顶',-161.9079,-386.2171,-162.6928,-383.8201,11.5],
    bookwall:['李文正图书馆 · 挑空书墙',-149.3765,-86.0782,-137.2897,-87.5312,4.484],
    // Walk-up views grouped by the same names as the public guide.
-   westgate:['九龙湖西门',-862.624,99.966,-838.7,98.34,3.44],
+   westgate:['九龙湖西门',-868.918,100.25,-838.434,98.41,3.477],
    westin:['西门 · 通向南工路',-816,97,-838,98.35,3.21],
-   eastgate:['九龙湖东门',902.1,-10.943,881,-9.84,1.47],
+   eastgate:['九龙湖东门',916.43,-11.574,879.468,-9.8,2.27],
    northgate:['九龙湖北门',228.29,-737.611,236.728,-711.04,1.738],
    northlane:['北门 · 人行与非机动车道',243.51,-728.178,248.3,-715.342,1.97],
    southstone:['南门 · 校名墙',-97.811,687.893,-100.88,651.149,4.69],
@@ -42,7 +43,7 @@ const WalkIn={
    taohall:['桃园操场 · 看台下室内跑道',760.6061,-396.9694,760.3023,-357.0203,1.894,3.105],
    meirun:['梅园操场 · 西侧直道',788.361,400.299,787.02,322.311,1.85],
    jurun:['橘园操场 · 跑道',-554.446,678.939,-559.102,605.085,1.89],
-   jusand:['橘园操场 · 跳远沙坑',-496.333,699.883,-517.012,700.556,3.911],
+   jusand:['橘园操场 · 跳远沙坑',-494.663,702.544,-520.93,704.2,3.911],
    tennis:['梅园网球场',816.932,254.461,816.232,223.416,1.86],
    handball:['桃园手球场',783.863,-544.741,778.785,-532.8,-0.14],
    volley:['橘园排球场',-439.2,671.642,-402.52,668.38,1.93],
@@ -109,7 +110,7 @@ const WalkIn={
    taoskate:['桃园轮滑场',834.368,-571.179,806.365,-535.697,-1.26],
    taoarch:['桃园射箭场',859.312,-538.34,856.625,-570.315,1.817],
    jutennis:['橘园网球场',-425.76,706.232,-431.361,690.326,1.748],
-   moat:['护校河 · 橘园南侧',-525.383,751.512,-462.458,745.869,0.91],
+   moat:['护校河 · 橘园南侧',-525.211,752.688,-462.286,747.045,0.91],
    meibank:['护校河 · 梅园操场东侧',906.824,359.09,909.31,313.117,0.94],
    metro2:['地铁 3 号线 · 东大九龙湖校区站 2 号口',893.75,-901.25,892.992,-914.238,3.639],
    metrogate:['从地铁口步行去东北门',901.834,-879.411,910.148,-795.15,1.138],
@@ -162,6 +163,7 @@ const WalkIn={
    meiapt:['梅园宿舍 · 门廊',447,516,472.8,516.5,6.57],
    taoapt:['桃园宿舍 · 林荫路',574,-255,599,-256,8.5],
    taonew:['桃园 9–10 舍',326,-472,352.1,-474.7,8.45],
+   tao910:['桃园 9–10 舍 · 南侧门厅',410,-378.891,406.42,-398.1523,7.667],
    engcourt:[InstituteSite.active?'工科综合科研楼 · 施工中庭（2026 年 11 月）':'工科综合科研楼 · 中庭（设计示意）',-331.97,325.691,-371.513,303.212,17.7],
    engfront:[InstituteSite.active?'工科综合科研楼 · 施工外观（2026 年 11 月）':'工科综合科研楼 · 草坪（设计示意）',-162.606,279.592,-389.776,284.358,21.4],
    trialhall:['土木交通 · 四联跨试验大厅',223.7243,-325.9752,209.352,-333.62,9.94],
@@ -180,14 +182,21 @@ const WalkIn={
    purple:['紫金山实验室 · 入口',100.2851,1871.2418,94,1852,5.6],
    wvcourt:['无线谷 · 科研连廊',153.34,1826.56,155.86,1799,9.21],
    wvnorth:['紫金山实验室 · 北广场',99,1713,99,1648,21.15],
-   wvsign:['无线谷 · 入口名石',95.35,1976.78,95.34,1959.35,3.361],
+   wvsign:['紫金山实验室 · 南门门廊',112.58,1969.54,94.17,1944.67,3.595],
+   wvtown:['无线谷 · 未来网络小镇街角',482.072,1968.619,477.42,1961.55,3.972],
+   netentry:['未来网络科技中心 · 东入口',471.249,2040.198,462.151,2053.724,4.61],
    wvtwin:['无线谷 · 双塔',331.88,1939.42,414,1857,40],
-   wvwing:['无线谷 · 科研楼',195.7415,1938.9754,181,1914,9.823],
-   valley:['江宁无线谷 · 南广场',95,1923,94.8,1842,10.4],
+   wva5:['无线谷 · A5 楼转角',154.162,1930.51,172.811,1916.462,16.81],
+   wvpool:['紫金山实验室 · 镜池',94.665,1920.745,94.814,1854.543,8.923],
+   wvwing:['无线谷 · 科研楼',179.145,1939.178,181,1916,9.669],
+   wva1:['无线谷 · A1 楼端立面',309.145,1938.692,319,1916,10.996],
+   valley:['江宁无线谷 · 南广场',95.317,1942.461,94.8,1851.72,13.134],
    library:['李文正图书馆',-133.73,26.92,-141.21,-50,11.14],
    humanities:['人文社科综合楼 · 湖畔',-521.168,-354.144,-440.23,-362.94,21.1],
    jiao:['焦廷标馆',469.833,-109.877,499.433,-135.438,6.124],
    foyer:['大学生活动中心',492.947,-111.883,491.252,-137.726,6.467],
+   starlane:["教学区 · 星空走廊",170.0591,-17.4601,169.4038,-27.6852,14.958,12.39,1],
+   smartroom:["教一 · 智慧教室",173.2835,-24.3264,184.3701,-25.0941,11.996,12.39,1],
    lecture:['教学区',247.52,-33.75,306,-59,9.7],
    taoroof:['桃园篮球场 · 北侧拱棚',792.7476,-235.3211,814.824,-214.999,3.547],
    taoopen:['桃园篮球场 · 南侧露天区',828.96,-120,821.114,-180.22,4.025],
@@ -243,6 +252,10 @@ const WalkIn={
    cipher:["网安大楼 · 网安天下",202.3173,81.9006,194.9146,96.0851,3.523],
    cyport:["网络安全创新研究大楼",207.4066,72.1487,183.8106,117.3619,16],
    rotunda:["图书馆 · 环窗圆厅",-60.683,-79.4604,-49.5282,-99.2784,7.55],
+   xtype:XidianLibrary.place('图书馆 · 机械打字机',-2.297,10.17,-2.468,8.86,1.362),
+   xprint:XidianLibrary.place('图书馆 · 3D 打印演示',2.307,10.193,2.468,8.841,1.376),
+   xinfo:XidianLibrary.place('图书馆 · 读者服务台',.025,6.137,.084,3.96,1.748),
+   xbikes:XidianLibrary.place('图书馆 · 单车泊位',31.683,39.67,6.56,12.057,6.948),
    studyroom:["图书馆 · 阅览区",-53.6464,-91.0828,-46.8666,-104.2972,2.67],
    librarywall:["图书馆 · 弧廊",-28.2977,-83.2224,-20.7487,-95.8756,15],
    east:["东门校名石",618.191,167.1022,594.9869,154.9924,3.658],
@@ -301,6 +314,7 @@ const WalkIn={
    circlebend:["Nanyang Circle · 岔路口",402.743,558.347,377.92,561.32,.79],
    nanave:["南洋大道 · 华裔馆路口",14.08,595.61,55.3,590.3,1.702],
    moongate:["云南园 · 月门",263.5461,638.7532,206.4977,634.3049,2.246],
+   lakebench:['南洋湖 · 临水凉亭',210.623,380.5281,211.642,381.2132,13.521,14.44,true],
    nanyanglake:["南洋湖 · 水上栈桥",183.2417,397.8132,209.274,380.9383,3.24],
    butterfly:["南洋湖 · 蝴蝶园花架",215.2649,447.2218,224.9984,458.1295,3.714],
    adm:["艺术、设计与媒体学院",113.16,-104.52,96.2,-110.82,9.193],
@@ -1056,7 +1070,12 @@ const WalkIn={
   // Leave a clear sight line past the player's right shoulder, including
   // when a visitor opens a shared third-person link on a narrow screen.
   const sign=code==='uob'&&camera.aspect<.851;
-  const side=sign?(Avatar.pick()?.144:.101):code==='engsign'&&camera.aspect<.852?(Avatar.pick()?.101:.031):street&&Avatar.pick()?(code==='read'?.969:.912)/Math.max(.74,Math.hypot(tx-x,tz-z)):0;
+  // In portrait framing, keep the whole bilingual panel and the opening
+  // in view. The entrance and the player's position stay fixed.
+  const portal=D.k==='seu'&&code==='wvsign'&&camera.aspect<.93;
+  const side=portal
+   ? (Avatar.pick() ? .3 : Math.min(.17,(.93-camera.aspect)*.31))
+   : sign?(Avatar.pick()?.144:.101):code==='engsign'&&camera.aspect<.852?(Avatar.pick()?.101:.031):street&&Avatar.pick()?(code==='read'?.969:.912)/Math.max(.74,Math.hypot(tx-x,tz-z)):0;
   // In the atrium, show the skylight at eye level and the terraces when
   // following a character so the floor does not push the lens into them.
   const aim=code==='hivecourt'&&Avatar.pick()?6.55:code==='chcwell'&&Avatar.pick()?5.26:ty;
@@ -1068,6 +1087,7 @@ const WalkIn={
   const point=E4Visit.place(code)||view(x,(pedestrianY(x,z,true,level)??height(x,z))+1.78,z,tx+side*(tz-z),tz-side*(tx-x),focus??height(tx,tz)+aim);
   goto(point,0);walkMode(true);pitch=point.pitch;
   step(0);prev.copy(camera.position);Venues.step(1);visibility(true);trackSun(true);
+  if(D.k==='seu'&&code==='starshow'){ZhishanShow.toggle(true);return true}
   if(D.k==='nus'&&Object.hasOwn(ScienceWalk.guide,code)){EngineeringWalk.start(code);return true}
   if(D.k==='nus'&&code.startsWith('lk')){
    const help=matchMedia('(pointer:coarse)').matches?'点互动键':'按 X';
@@ -1097,6 +1117,11 @@ const WalkIn={
    const touch=matchMedia('(pointer:coarse)').matches;
    const tip=touch?'点按取餐或入座　·　导航里有楼层导览':'X 取餐、入座和品尝　·　N 楼层导览';
    notice(code==='juyuan'?'橘园食堂　·　直行进门，左边上二楼，右边是烘焙和饮品':tip);return true
+  }
+  if(D.k==='nwpu'){
+   const action=matchMedia('(pointer:coarse)').matches?'点互动键':'按 X';
+   const tip={nwdoor:'直行进门，左侧服务台，右侧沙盘',nwfoyer:'走上右侧扶梯去二层，左侧扶梯返回',nwstairs:'往前走上扶梯，松开移动键随梯上行',nwstudy:'走到空椅子旁'+action+'坐下',nwdesk:action+'和馆员交谈',nwstack:'一层藏书区 · 从中央扶梯上楼可到临窗座位'};
+   if(Object.hasOwn(tip,code)){notice(tip[code]);return true}
   }
   if(street){
    if(code!=='music')notice(title)

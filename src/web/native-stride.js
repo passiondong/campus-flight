@@ -96,7 +96,6 @@ const NativeStride=(()=>{
     b.quaternion.slerp(n.bones[key].quaternion,arms*rate)
    }
   }
-  a.root.updateMatrixWorld(true);
   return true
  }
  return {stage,setup,update,copy,frame,templates}

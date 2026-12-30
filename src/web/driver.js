@@ -2,9 +2,12 @@
 // Hands follow the rotating steering rim, feet rest on separate pedals. The two-link
 // solver keeps limbs the same length at full lock. Inputs are local to the vehicle.
 const Posture={
+ origin:new V(),scale:new V(),
  pos(rig,name){return rig.bones[name].getWorldPosition(new V())},
  solve(rig,a,b,c,wanted,pole){
-  const A=this.pos(rig,a),B=this.pos(rig,b),C=this.pos(rig,c);
+  const x=rig.bones[a],y=rig.bones[b],z=rig.bones[c];
+  x.updateWorldMatrix(true,false);y.updateWorldMatrix(y.parent!==x,false);z.updateWorldMatrix(z.parent!==y,false);
+  const A=new V().setFromMatrixPosition(x.matrixWorld),B=new V().setFromMatrixPosition(y.matrixWorld),C=new V().setFromMatrixPosition(z.matrixWorld);
   const l1=A.distanceTo(B),l2=B.distanceTo(C);
   const d=wanted.clone().sub(A);
   const dist=clamp(d.length(),Math.abs(l1-l2)+.008,l1+l2-.0002);
@@ -18,7 +21,7 @@ const Posture={
  },
  setPelvis(rig,pos){
   const hips=rig.bones.hips;
-  hips.position.copy(hips.parent.worldToLocal(pos.clone()));hips.updateMatrixWorld(true)
+  hips.position.copy(hips.parent.worldToLocal(pos.clone()));hips.updateWorldMatrix(false,false)
  },
  sit(rig,base,hip,heels,lean){
   rig.resetOffsets();rig.mix.update(0);

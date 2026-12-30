@@ -62,7 +62,13 @@ const PedestrianSpace={
    }
   }
   t.wait=!!(t.inTalk||t.partnerWait||t.greeting>0||stop);
-  t.glance=walking&&Math.abs(eye.y-y-1.78)<1.3&&(eye.x-x)**2+(eye.z-z)**2<3.82**2||reaction&&stop;
+  // Break eye contact after passing, even when the two routes run
+  // alongside one another. Safety stops and explicit replies take priority.
+  const ex=eye.x-x,ez=eye.z-z,r2=ex*ex+ez*ez;
+  const aware=walking&&!bike&&Math.abs(eye.y-y-1.78)<1.3&&r2<3.82**2;
+  if(!aware)t.glanceEnd=0;
+  else if(!t.glanceEnd)t.glanceEnd=StreetLife.clock+1.22+.45*Math.sin(t.step||0);
+  t.glance=!!(reaction&&stop||aware&&StreetLife.clock<t.glanceEnd&&ex*c+ez*s>-.22);
   let bias=left;
   if(!t.inTalk&&!t.greeting&&(Math.abs(need)>.001||Math.abs(left)>.001)){
    const test=h=>this.room(x-s*h,y,z+c*h,StreetLife.roads);

@@ -120,7 +120,7 @@ function jiaoScreen(g){
   [38.225,13.754],[38.304,12.999],[38.238,12.246],[36.331,6.611],[35.81,6.055],[35.045,5.876]];
  const outside=(a,b,d=0)=>[a[0]+d*(b[0]-a[0]),a[1]+d*(b[1]-a[1])];
  const inner=X.map(([x,y])=>[x+(x<13?1.015:x>30?-1.147:0),y+(y>15?-1.04:y<9?.807:0)]);
- const Z=32.18;
+ const Z=26.545;
  const flat=(p,z)=>s.v(p[0],p[1],z);
  const skin=(a,b,A,B,col)=>s.tops.quad(a,b,B,A,col,1,1,s.i);
  const panel=(p,q,z,t,c)=>skin(flat(p,z),flat(q,z),flat(p,t),flat(q,t),c);
@@ -134,16 +134,16 @@ function jiaoScreen(g){
   }
  };
  const rear=-11.35;
- s.block(-8.393,9.633,2.861,40.972,5.84,7.226,0,0xaaa9a2,0x9e9d98);
- recordPrism(s,[[-6.64,rear],[37.767,rear],[37.767,32.14],[-6.64,32.14]],5.913,20.52);
+ s.block(-8.393,7.166,2.861,36.024,5.84,7.226,0,0xaaa9a2,0x9e9d98);
+ recordPrism(s,[[-6.64,rear],[37.767,rear],[37.767,26.505],[-6.64,26.505]],5.913,20.52);
  // Glazed face sits behind both the metallic reveal and external blinds.
  for(let i=1;i<X.length-1;i++){
-  s.tops.tri(flat(X[0],31.176),flat(X[i],31.176),flat(X[i+1],31.176),i%5===1?0x344149:0x38474b,undefined,s.i);
+  s.tops.tri(flat(X[0],25.541),flat(X[i],25.541),flat(X[i+1],25.541),i%5===1?0x344149:0x38474b,undefined,s.i);
   s.tops.tri(flat(X[0],rear),flat(X[i],rear),flat(X[i+1],rear),0xa6a8a7,undefined,s.i)
  }
  for(let i=0;i<X.length;i++){
   const n=(i+1)%X.length,p=X[i],q=X[n],r=inner[i],b=inner[n];
-  panel(r,b,31.118,Z,0x676b6d);
+  panel(r,b,25.483,Z,0x676b6d);
   const steps=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/1.47);
   for(let j=0;j<steps;j++){
    const a=j/steps,c=(j+1)/steps,f=Math.min(c,a+.013/steps);
@@ -153,10 +153,10 @@ function jiaoScreen(g){
   panel(p,q,rear,Z,i===13?0x9c9b98:0x767d83);
   if(i<4||i===13)continue;
   const seam=[p[0]+.048,p[1]],tip=[q[0]+.048,q[1]];
-  side(seam,tip,28.53,Z,i);
+  side(seam,tip,22.895,Z,i);
   side(seam,tip,rear,-8.52,i);
   if(i<7||i===12){
-   panel(seam,tip,-8.570,27.9,0xd9d9d4)
+   panel(seam,tip,-8.570,22.265,0xd9d9d4)
   }
  }
  const crossings=(points,y)=>{
@@ -173,11 +173,11 @@ function jiaoScreen(g){
   const x=-5.022+1.441*j;
   const [a,b]=crossings(vertical,x);
   if(!Number.isFinite(a))continue;
-  s.box(x,(a+b)/2,31.402,.109,b-a,.376,shade);
-  if(j%5===2)s.box(x+.127,(a+b)/2,31.508,.173,b-a,.392,0x9ea2a0);
+  s.box(x,(a+b)/2,25.767,.109,b-a,.376,shade);
+  if(j%5===2)s.box(x+.127,(a+b)/2,25.873,.173,b-a,.392,0x9ea2a0);
   const end=x+1.391,[c,d]=crossings(vertical,end);
   if(!Number.isFinite(c))continue;
-  const t=(x,y)=>s.v(x,y,31.251);
+  const t=(x,y)=>s.v(x,y,25.616);
   for(let n=0;n<4;n++){
    const p=lerp(a,b,n/4),q=lerp(c,d,n/4),u=lerp(c,d,(n+1)/4),v=lerp(a,b,(n+1)/4);
    panes.quad(t(x,p),t(end,q),t(end,u),t(x,v),[0x648090,0x819494,0x7d979d,0x54636a][(n+(j%7===3?1:0))%4]);
@@ -189,8 +189,8 @@ function jiaoScreen(g){
   const y=6.86+j*.459;
   const [a,b]=crossings(inner,y);
   if(!Number.isFinite(a))continue;
-  s.box((a+b)/2,y,31.883,b-a,.077,.306,mat);
-  s.box((a+b)/2,y+.047,32.025,b-a,.031,.053,0xaeb1ae)
+  s.box((a+b)/2,y,26.248,b-a,.105,.323,mat);
+  s.box((a+b)/2,y+.047,26.39,b-a,.051,.067,0xd6d7d4)
  }
  // In both foundation photographs the high slit is separated from
  // the lower grille by a wide fold in the silver skin. Wrap the
@@ -209,13 +209,13 @@ function jiaoScreen(g){
    }
   }
  };
- folded(-8.57,27.945,6.128,6.913);
- folded(20.677,27.941,6.89,14.336);
+ folded(-8.57,22.31,6.128,6.913);
+ folded(16.129,22.306,6.89,14.336);
  folded(-8.56,-4.975,6.89,14.336);
- folded(-8.56,27.941,14.291,16.926);
- folded(-8.56,27.941,18.486,19.959);
- for(let [a,b]of [[-8.56,-7.425],[-4.991,-2.166],[19.786,27.941]])folded(a,b,16.915,18.507);
- for(let [a,b]of [[-7.447,-4.979],[-2.177,19.831]]){
+ folded(-8.56,22.306,14.291,16.926);
+ folded(-8.56,22.306,18.486,19.959);
+ for(let [a,b]of [[-8.56,-7.425],[-4.991,-2.166],[15.727,22.306]])folded(a,b,16.915,18.507);
+ for(let [a,b]of [[-7.447,-4.979],[-2.177,15.765]]){
   trim(16.894,18.527,a,b,.151,0x29373f);
   trim(16.871,17.011,a,b,.207,0x7e8483);
   trim(18.321,18.506,a,b,.196,0x1d2528);
@@ -223,73 +223,98 @@ function jiaoScreen(g){
  }
  for(let y of [7.102,9.026,10.902,12.777,14.294,15.568,16.919,18.452,19.642]){
   const full=y>14.123;
-  for(let [x,z]of (full?[[-8.575,27.922]]:[[-8.575,-4.986],[20.651,27.922]]))trim(y,y+.028,x,z,.152,0x969d9c)
+  for(let [x,z]of (full?[[-8.575,22.287]]:[[-8.575,-4.986],[16.118,22.287]]))trim(y,y+.028,x,z,.152,0x969d9c)
  }
- for(let z of [-8.722,28.214]){
+ for(let z of [-8.722,22.579]){
   for(let j=7;j<12;j++)trim(X[j+1][1],X[j][1],z-.264,z+.271,.153,0x405159);
   trim(14.429,19.93,z-.272,z+.269,.144,0x3f4b4f)
  }
+ // Behind the horizontal fins, the glazing breaks into setback panes.
+ for(let j=0;j<14;j++){
+  const z=-4.979+1.504*j;
+  trim(6.924,12.209,z,z+1.459,.089,[0x364b50,0x486067,0x4e686f,0x415559][j%4]);
+  trim(12.215,14.293,z,z+1.457,.094,[0x50676f,0x364b50,0x455e66][j%3])
+ }
  for(let j=0;j<8;j++){
   const y=7.121+.976*j,edge=crossings(X,y)[1];
-  const a=-4.971,b=20.643;
+  const a=-4.971,b=16.09;
   s.box(edge+.236,y,(a+b)/2,.577,.159,b-a,0xc8caca);
   s.box(edge+.52,y+.048,(a+b)/2,.086,.109,b-a,0xdfded8);
   if(j===0||j===7)s.box(edge+.09,y+.123,(a+b)/2,.316,.061,b-a,shade)
  }
- for(let z of [-4.959,-2.477,-.288,3.82,8.093,12.431,16.412,20.634]){
+ for(let z of [-4.959,-2.477,-.288,3.82,8.093,11.981,13.944,16.093]){
   brace(s,[36.591,6.944,z],[38.476,12.433,z],.102,shade,5);
   brace(s,[38.476,12.433,z],[38.423,14.389,z],.105,shade,5);
   for(let y of [8.097,10.049,12.001,13.952])s.box(crossings(X,y)[1]+.318,y-.197,z,.139,.364,.111,0x576569)
  }
  for(let j=0;j<16;j++){
   const z=-10.818+2.688*j;
-  if(z<30)s.box(34.791,19.191,z,.36,.176,.042,0x8b8f8f)
+  if(z<26)s.box(34.791,19.191,z,.36,.176,.042,0x8b8f8f)
  }
- for(let i=0;i<4;i++)solarRoof(s,19.522,-5.894+i*9.887,20.801,24.21,9.331,18,8);
- s.box(19.441,20.57,10.29,25.72,.182,41.92,0xcdc8ba);
- for(let j=0;j<2;j++)s.box(19.798,20.67,30.35+j*.65,24.18,.249,.343,0x909998)
+ for(let i=0;i<4;i++)solarRoof(s,19.522,-6.72+i*8.633,20.801,24.21,8.131,18,8);
+ s.box(19.441,20.57,7.452,25.72,.182,36.83,0xcdc8ba);
+ for(let j=0;j<2;j++)s.box(19.798,20.67,24.71+j*.65,24.18,.249,.343,0x909998)
 }
 
-// Rose-coloured blade to the right of the stair landing. The 2020
-// southwest view shows the four square plaques on its broad west face.
+// The red wall stops well short of the bowed end. A narrow window wraps
+// the radiused corner, below the four bronze panels and above the apron.
 function jiaoBlade(s){
- const t=setAxis(s,0,3.873,PI/2),pink=0xd77c89,rose=0xbd5965;
- t.box(14.866,7.321,5.281,22.187,16.14,2.462,pink);
- t.box(14.915,15.427,5.274,22.214,.146,2.441,rose);
- t.box(25.911,7.267,5.388,.333,16.103,2.171,rose);
- for(let j=0;j<5;j++){
-  const a=j*PI/10,b=(j+1)*PI/10;
-  const corner=(y,u)=>t.v(25.686+.628*Math.sin(u),y,5.89+.627*Math.cos(u));
-  t.tops.quad(corner(-.52,a),corner(-.52,b),corner(15.402,b),corner(15.402,a),j<3?pink:rose,1,1,t.i)
- }
+ const t=setAxis(s,1.522,-1.213,PI/2),red=0xc13136,end=0x9f2028;
  const trim=(x,y,z,w,h,d,col)=>t.f.box(...t.v(x,y,z),w,h,d,col,-t.angle);
- for(let j=0;j<14;j++)trim(4.377+1.521*j,7.664,6.518,.018,15.31,.021,0xbc6973);
- for(let j=0;j<10;j++)trim(14.823,.135+j*1.683,6.522,21.848,.018,.027,0xb46977);
- trim(22.746,3.687,6.563,4.314,.519,.098,0x344245);
- for(let j=0;j<5;j++)trim(20.756+j*.975,3.687,6.632,.056,.53,.036,0x879194);
- trim(22.781,3.373,6.617,4.469,.086,.144,0x816261);
- trim(26.314,3.667,5.215,.087,.538,1.141,0x2a363b);
- for(let i=0;i<4;i++){
-  const y=13.427-i*1.743;
-  trim(23.723,y,6.59,1.393,1.366,.133,0x411e1c);
-  trim(23.723,y+.691,6.673,1.364,.025,.047,0xba8767)
+ t.box(14.769,6.733,5.274,21.912,15.176,2.457,red);
+ t.box(14.774,14.351,5.274,21.911,.123,2.469,end);
+ t.box(25.989,6.734,4.946,.623,15.16,1.796,end);
+ const corner=(y,u,d=0)=>t.v(25.696+(.627+d)*Math.sin(u),y,5.871+(.647+d)*Math.cos(u));
+ for(let j=0;j<10;j++){
+  const a=j*PI/20,b=(j+1)*PI/20;
+  for(let [v,y,d,c] of [[-.53,3.344,0,j<6?red:end],[3.344,3.946,.018,0x5a747a],[3.946,14.361,0,j<6?red:end]]){
+   t.tops.quad(corner(v,a,d),corner(v,b,d),corner(y,b,d),corner(y,a,d),c,1,1,t.i)
+  }
  }
- columnSign(t,'焦廷标馆',23.723,10.817,6.711,1.491,6.972,'#edcb9c');
- // Recessed metal lintel over the gallery and dark glazing below.
- s.box(-2.172,3.096,24.317,.588,6.473,14.224,0x2c4246);
- for(let j=0;j<=11;j++)s.box(-2.488,3.121,18.47+j*1.146,.102,5.314,.061,0x9da7a1);
- for(let y of [1.11,2.63,3.84,5.21])s.box(-2.492,y,24.516,.138,.077,13.357,0x9ba3a2);
- s.box(-2.124,5.723,28.883,4.738,.466,4.641,0xc0c2be);
- s.box(-2.17,4.98,29.69,.391,1.411,3.415,0x919996);
- for(let x of [2.414,8.553,14.371])s.box(x,3.397,29.833,.764,5.384,.789,0xd3d4cf);
- s.box(5.537,5.871,31.307,19.948,.359,1.27,0xb9bec0);
+ for(let j=0;j<14;j++)trim(4.377+1.521*j,7.117,6.513,.013,14.269,.019,0xa83236);
+ for(let j=0;j<10;j++)trim(14.823,.135+j*1.557,6.52,21.848,.016,.027,0xb73236);
+ trim(23.438,3.659,6.539,4.532,.632,.058,0x27393f);
+ for(let j=0;j<5;j++){
+  trim(21.623+j*.904,3.663,6.576,.844,.501,.052,[0x47606b,0x3d5359,0x688088,0x4f656f,0x91a7ac][j]);
+  trim(21.189+j*.904,3.662,6.614,.052,.58,.062,0x353e47)
+ }
+ for(let y of [3.344,3.95])trim(23.431,y,6.582,4.564,.054,.141,0x39383a);
+ trim(26.333,3.655,4.962,.098,.636,1.822,0x293c41);
+ for(let j=0;j<2;j++)trim(26.407,3.648,4.497+j*.899,.061,.521,.816,j?0x6b838f:0x496067);
+ for(let i=0;i<4;i++){
+  const y=12.773-i*1.693;
+  trim(23.049,y,6.602,1.034,1.181,.145,0x532723);
+  trim(23.049,y+.59,6.701,1.047,.024,.043,0xb78d64)
+ }
+ columnSign(t,'焦廷标馆',23.049,10.234,6.738,1.231,6.629,'#cfac78');
+ // The wall returns to a darker metal screen, between the canopy and
+ // the theatre shell. Keep the landing clear in front of it.
+ s.box(-1.233,8.517,12.981,3.012,12.102,18.684,0x495056);
+ s.box(-1.194,5.581,24.347,2.772,.769,1.301,0x9e9f9d);
+ s.box(-2.172,3.096,23.91,.588,6.473,8.076,0x2c4246);
+ for(let j=0;j<=7;j++)s.box(-2.488,3.121,20.21+j*1.081,.102,5.314,.071,0x9da7a1);
+ for(let y of [1.11,2.63,3.84,5.21])s.box(-2.492,y,23.941,.138,.077,7.888,0x9ba3a2);
+ s.box(-.587,5.741,28.343,4.073,.398,3.78,0xa1a3a2);
+ for(let x of [2.414,8.553,14.371]){
+  s.box(x,3.4,29.833,1.008,5.38,1.039,0xd0d2d0);
+  for(let i=1;i<=5;i++)trimColumn(s,x,.872+i*.861,29.833,1.032,.027,1.071,0x898e8a)
+ }
+ function trimColumn(t,x,y,z,w,h,d,col){t.f.box(...t.v(x,y,z),w,h,d,col,-t.angle)}
+ s.box(7.786,5.871,31.307,15.409,.359,1.27,0xb9bec0);
  for(let j=0;j<13;j++){
   const x=-1.584+j*1.425;
-  elevationPanel(s,x,.911,27.786,1.388,4.485,j%4===1?0x3f5356:0x536d74);
+  elevationPanel(s,x,.911,27.786,1.388,4.485,j%4===1?0x526c73:0x3d555f);
   s.box(x-.695,3.143,27.889,.081,4.62,.134,0x97a197)
  }
- for(let y of [1.147,2.608,3.854,5.229])s.box(6.847,y,27.887,18.617,.093,.131,0xa8aeab)
+ for(let y of [1.147,2.608,3.854,5.229])s.box(6.847,y,27.887,18.617,.093,.131,0xa8aeab);
+ for(let k=0;k<6;k++){
+  const z=25.446+k*.396,h=.927-.193*k;
+  s.box(-3.744,h-.532,z,2.483,1.064,.401,0xc6c5bd);
+  trimColumn(s,-3.744,h-.033,z+.202,2.479,.046,.044,0x8f8b87)
+ }
+ recordStairs(s,-3.744,25.446,2.481,.927,6,.396,0,-.231)
 }
+
 
 function auditoriumComplex(s,unit){
  if(unit===2){roundTheatre(s);return}
@@ -308,13 +333,13 @@ function auditoriumComplex(s,unit){
  // standing room between the granite columns and the gallery doors.
  const floor=.927;
  s.block(14.674,6.157,34.056,43.103,-1.26,7.133,1,0xd8dddd,slate,2);
- deckSlab(s,15.13,7.2,40.32,48.15,floor,2.095,0xbab5aa);
+ deckSlab(s,16.398,7.2,37.784,48.15,floor,2.095,0xbab5aa);
  for(let i=0;i<6;i++){
   const h=floor-i*.201;
-  s.box(25.33,h-.335,31.335+.408*i,17.826,.67,.422,0xbebeb8);
-  s.box(25.33,h-.038,31.54+.408*i,17.84,.046,.041,0x858586)
+  s.box(18.461,h-.335,31.335+.408*i,31.566,.67,.422,0xbebeb8);
+  s.box(18.461,h-.038,31.54+.408*i,31.584,.046,.041,0x858586)
  }
- recordStairs(s,25.33,31.33,17.826,.927,6,.408,1,-.279);
+ recordStairs(s,18.461,31.33,31.566,.927,6,.408,1,-.279);
  for(let j=0;j<8;j++){
   const z=-14.79+j*6.293;
   s.box(33.797,3.34,z,.964,5.284,.998,silver);
@@ -348,14 +373,17 @@ function auditoriumComplex(s,unit){
   }
  }
  lobby(s,aisle,14.384,h,12.744,6,0xb3b8b4,0x507078,4.79);
- s.box(-15.927,9.756,18.982,27.948,.392,8.844,silver);
- s.box(-15.927,9.546,23.454,28.39,.161,.241,slate);
- for(let i of [-27.535,-22.29,-10.241,-3.785]){
+ deckSlab(s,-6.072,16.734,2.143,5.123,h,4.712,0xb4b5b1);
+ s.box(-5.986,2.128,19.197,2.167,3.587,.169,0x5c6463);
+ for(const y of [4.241,5.04])s.box(-6.084,y,19.031,1.872,.078,.117,0xabb3b4);
+ s.box(-17.391,9.756,17.696,25.024,.392,6.27,silver);
+ s.box(-17.391,9.546,20.934,25.46,.161,.241,slate);
+ for(let i of [-27.535,-22.29,-10.241,-6.061]){
   const x=i;
   s.post(x,6.737,18.898,.141,5.94,0xabb1b1);
-  s.box(x,9.492,18.931,.117,.14,8.741,0x818887)
+  s.box(x,9.492,17.681,.117,.14,6.241,0x818887)
  }
- for(let i=0;i<21;i++)s.box(-28.8+i*1.269,9.537,18.981,.057,.038,8.861,0x777981);
+ for(let i=0;i<19;i++)s.box(-28.8+i*1.269,9.537,17.641,.057,.038,6.261,0x777981);
  jiaoLanding(s,low)
 }
 
@@ -406,19 +434,19 @@ function jiaoPlaza(k){
 function jiaoLanding(s,low){
  const b=(x,y,z,w,h,d,c)=>s.f.box(...s.v(x,y,z),w,h,d,c,-s.angle);
  const silver=0xc4caca,metal=0x3b4b53,ash=0x8e9699;
- for(let j=0;j<14;j++){
+ for(let j=0;j<12;j++){
   const x=-29.23+j*2.066;
-  for(let k=0;k<4;k++)b(x,9.997,15.386+k*2.085,1.981,.079,1.986,[0xa7bcc0,0x849c9f,0x99b0b3][(3*k+j)%3]);
-  b(x-.97,10.02,18.698,.097,.122,8.706,silver)
+  for(let k=0;k<3;k++)b(x,9.997,15.386+k*2.085,1.981,.079,1.986,[0xa7bcc0,0x849c9f,0x99b0b3][(3*k+j)%3]);
+  b(x-.97,10.02,17.533,.097,.122,6.276,silver)
  }
- for(let j=0;j<5;j++){
-  b(-15.882,10.041,14.352+j*2.061,28.9,.126,.121,silver);
-  b(-15.891,9.524,15.368+j*1.813,28.181,.074,.138,0x6c7576)
+ for(let j=0;j<4;j++){
+  b(-17.436,10.041,14.352+j*2.101,25.327,.126,.121,silver);
+  b(-17.401,9.524,14.841+j*1.813,25.113,.074,.138,0x6c7576)
  }
- for(let x of [-27.535,-22.29,-10.241,-3.785]){
+ for(let x of [-27.535,-22.29,-10.241,-6.061]){
   for(let sign of [-1,1]){
-   brace(s,[x,8.646,18.898],[x,9.519,18.898+sign*2.71],.046,ash,6);
-   b(x,9.416,18.898+sign*2.7,.272,.132,.356,metal)
+   brace(s,[x,8.646,18.898],[x,9.519,18.898+sign*1.74],.046,ash,6);
+   b(x,9.416,18.898+sign*1.74,.272,.132,.356,metal)
   }
   s.f.post(...s.v(x,4.224,18.898),.233,.263,0x979695);
   s.f.post(...s.v(x,9.324,18.898),.208,.166,0xd6dddc)
@@ -455,7 +483,7 @@ function jiaoLanding(s,low){
 function jiaoParking(rows){
  // The photographed cars sit opposite the red blade. Keep the mapped
  // through-route for walkers and cyclists in front of the theatre clear.
- for(let [x,z,a,shade]of [[8.03,42.292,-1.62,0xf7f8f6],[11.214,42.408,1.573,0xc4b39a],[14.36,42.32,-1.61,0xf5f6f4]]){
+ for(let [x,z,a,shade]of [[-2.68,37.064,-1.62,0xf7f8f6],[.547,37.144,1.573,0xc4b39a],[3.694,37.176,-1.61,0xf5f6f4]]){
   const u=507+Math.cos(.04)*x+Math.sin(.04)*z,v=-155.1-Math.sin(.04)*x+Math.cos(.04)*z;
   const y=height(u,v)+.138,row=[u,y,v,1,1,1,shade,-a];
   row.detail={x:u,y,z:v,color:shade,id:garageRows.length,parked:true,parts:[]};

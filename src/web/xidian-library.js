@@ -12,6 +12,7 @@ const XidianLibrary=(()=>{
  }
  function ground(k){
   const s=k.site(-89.3,-146.4,a);
+  parking(k,s);
   k.pavement(s,57.34,42.553,64.33,10.474,0xccc9c2,.071,2.052);
   k.pavement(s,57.34,34.96,64.33,4.661,0xc6c8c1,.072);
   k.pavement(s,39.433,25.671,15.858,14.373,0xc4c2b2,.063);
@@ -135,7 +136,7 @@ const XidianLibrary=(()=>{
    t.box(16.717*Math.cos(a),25.809,16.717*Math.sin(a),6.949,.082,.103,0x9d9e99,a);
    if(i%3===0)t.box(11.614*Math.cos(a),24.448,11.614*Math.sin(a),3.281,.109,.132,0xbec5bd,a)
   }
-  atrium(t)
+  light(t);atrium(t)
  }
  // Short original stories live in the local reading room. The lending
  // desk and library card at Jiulonghu remain independent.
@@ -162,7 +163,7 @@ const XidianLibrary=(()=>{
   for(let j=0;j<36;j++){
    const z=2.275+j*.462;
    const w=Math.sqrt(r*r-(z+.461)**2);
-   R.part('floor',0,h-.085,z+.231,2*w,.17,.463,0xdad4c5);
+   R.part('floor',0,h-.085,z+.231,2*w,.17,.463,0x97a7a4);
    R.box(0,8.102,z+.232,2*w,.276,.47,0xe3e5db);
    if(j%4===0&&w>1)R.lamp(0,7.893,z,2*w-.931,.045,.141,0xf6f8ef)
   }
@@ -181,7 +182,7 @@ const XidianLibrary=(()=>{
     R.label(name,5.601*side,1.769,v,.581,.324,-side*PI/2,'#f7f8f5','#254d59');
     R.action(5.441*side,h,v,2.36,'翻阅书架 · '+name,()=>turnPages(name,side>0?Number(v>4):2))
    }
-   studyTable(R,side*6.421,h,10.927,side,side>0?{id:'xreadA',name:'唐妍'}:null);
+   studyTable(R,side*6.421,h,10.927,side,side>0?{id:'xreadA',name:'唐妍'}:{id:'xreadC',name:'宋桐'});
    readingSofa(R,side*4.162,h,15.286,side);
    indoorPot(R,side*12.22,h,11.184);
    indoorPot(R,side*4.421,h,7.238)
@@ -199,7 +200,60 @@ const XidianLibrary=(()=>{
    R.box(side*1.688,1.418,4.713,.122,.184,.166,al)
   }
   R.npcAt('xreadB',-7.428,h,4.742,-.223,'walker','小程','读者','look_around');
+  XidianArchive.build(R,h);
   R.finish()
  }
- return {letterWall,rotunda,ground,open}
+
+ // Along the right-hand curb, each pocket has a pair of different end
+ // spaces. Reuse the commuter mesh, preserving its near and far behaviour.
+ const racks=[[78.991,43.891,10],[79.212,47.177,11],[90.42,38.64,6]];
+ function parking(k,s){
+  for(const [u,v,n] of racks){
+   const width=.746*n+.048;
+   k.pavement(s,u,v,width+.35,2.449,0xa6ada5,.093);
+   k.shadow.add(s,u,v,width,2.031,.453,.502);
+   addShape(rectangle(u,v,width-.075,1.768).map(q=>s.pt(...q)),s.base-.61,s.base+1.043);
+   const b=k.siteAt(s,u,v);
+   for(const side of [-1,1]){
+    b.box(width*.5*side,.221,.662,.155,.412,.191,edge);
+    b.box(width*.5*side,.42,.662,.161,.028,.203,al)
+   }
+   b.box(0,.236,.662,width,.068,.103,al)
+  }
+ }
+ function parked(){
+  const rows=[],tones=[0x8ba899,0x5ac5d1,0x7cc2e5,0x586c7c,0xfcd240,0x4785c7,0xd9d5d8];
+  const c=Math.cos(a),s=Math.sin(a);
+  for(const [u,v,n] of racks)for(let j=0;j<n;j++){
+   if(j===3&&n===10||j===7&&n===11)continue;
+   const i=rows.length,ox=u+.746*(j-(n-1)*.5),oz=v+.084*Math.sin(14*i);
+   const x=-89.3+c*ox-s*oz,z=-146.4+s*ox+c*oz,scale=.916+.094*(i%4)/3;
+   rows.push([x,height(x,z)+.096,z,scale,scale,scale,tones[i%tones.length],-a+PI*.5-.11+Math.sin(i*2.361)*.106])
+  }
+  tileRows(rows,people.cycle.geometry,people.cycle.material,{max:105,span:98,cast:false})
+ }
+ function light(t){
+  const {group,strip,glow,finish}=ArchitecturalLight;
+  group();
+  const pt=(th,y,r)=>[r*Math.sin(th),y,r*Math.cos(th)];
+  for(let i=-9;i<9;i++){
+   const a=i*tau/32,b=(i+1)*tau/32;
+   for(let j=0;j<5;j++){
+    const y=8.956+3.22*j,bay=(j*7+i*13+2339)%11;
+    if(bay>=8)continue;
+    const start=bay%2?.131:.031;
+    strip(t,pt(a+start*.31,y+1.817,19.992),pt(b-.014,y+1.817,19.992),.926,
+     bay%3===0?0xffc47f:0xbce3fb,.428+bay*.052)
+   }
+   if(i<6&&i>=-6)strip(t,pt(a,4.166,23.27),pt(b,4.166,23.27),.324,0xffd392,.937);
+   strip(t,pt(a,25.592,20.289),pt(b,25.592,20.289),.495,0x82b9e0,.712)
+  }
+  for(let i=-2;i<=2;i++)glow(t,1.734*i,3.398,entry+.526,1.046,.822,0xffcc72,.195);
+  finish('西电图书馆 · 环窗')
+ }
+ function place(name,x,z,u,v,aim){
+  const c=Math.cos(a),s=Math.sin(a),pt=(x,z)=>[-89.3+(X+x)*c-(Z+z)*s,-146.4+(X+x)*s+(Z+z)*c];
+  return [name,...pt(x,z),...pt(u,v),aim]
+ }
+ return {letterWall,rotunda,ground,open,parked,place}
 })();

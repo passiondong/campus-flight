@@ -11,8 +11,75 @@ td,th{min-width:88px;border-bottom:1px solid #d2e1de;padding:9px}tr:nth-child(od
 main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
-</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>数据来源、处理和使用范围</h1>
-<p>本版基于 2026 年 12 月采集或核对的公开资料。各底图、建筑高度和设计资料的年份不同。人工复原使用公开平面、校方介绍、图片和设计说明作参照，网页中的三维几何和材质由程序绘制。原始照片、论文、第三方图纸未随包分发。项目未经四校官方认证。</p>
+</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">五校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>数据来源、处理和使用范围</h1>
+<p>本版基于 2026 年 12 月采集或核对的公开资料。各底图、建筑高度和设计资料的年份不同。人工复原使用公开平面、校方介绍、图片和设计说明作参照，网页中的三维几何和材质由程序绘制。原始照片、论文、第三方图纸未随包分发。项目由独立作者制作，未经五校官方认证。</p>
+<p><a href="https://github.com/passiondong/campus-flight/blob/main/references/five-campuses.md">五校实景笔记</a> · <a href="streets.html">街景对照</a> · <a href="references.html">逐栋建筑资料</a></p>
+<h2>五校地形、外围街道与天际线</h2>
+<p>西电和西工大共用一片秦岭地形，新国大和南洋理工共用新加坡及周边地形，东南大学采用南京南部的地形。详细校区位于中央，可以游玩。外围道路、楼群、山地和港口用于远眺。相邻校区的远景可能重叠，统计按每个校区的视野分别计算。</p>
+<ul>
+<li>© <a href="https://docs.overturemaps.org/attribution/">Overture Maps contributors</a>。建筑和道路数据源包括 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>、<a href="https://github.com/microsoft/GlobalMLBuildingFootprints">Microsoft Global ML Building Footprints</a>、<a href="https://communitymaps.arcgis.com/">Esri Community Maps contributors</a>、<a href="https://sites.research.google/gr/open-buildings/">Google Open Buildings</a> 和 <a href="https://doi.org/10.5281/zenodo.8174931">Qian Shi 等人，A First High-quality Vector Data of Buildings in East Asian Countries Based on a Comprehensive Large-scale Mapping Framework</a>（Zenodo，2023）。前两项来源采用 <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>，后三项含 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 资料。采用 2026-12-16.0 版本 的建筑和交通图层，保留地上建筑轮廓和带 OSM 来源的道路，裁剪、简化并转换到米制坐标。脚本将建筑外接矩形转换为有方向的体块，优先使用数据中的高度或层数。缺失的尺寸、窗格和照明由程序估算。</li>
+<li>可复用的外围数据库按 <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> 提供。<a href="https://raw.githubusercontent.com/passiondong/campus-flight/main/src/web/hinterland.js">区域数据</a> 的 <code>blocks</code> 存放建筑，<code>streets</code> 存放道路和建筑脚部投影。处理过程见 <a href="https://github.com/passiondong/campus-flight/blob/main/src/overture_clip.py">overture_clip.py</a>、<a href="https://github.com/passiondong/campus-flight/blob/main/src/skyline.py">skyline.py</a> 和 <a href="https://github.com/passiondong/campus-flight/blob/main/src/hinterland.py">hinterland.py</a>。地形和影像部分按其上游许可使用。</li>
+<li><a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> 提供 Terrarium 数字高程。Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">详细署名</a>。降低平原采样密度，保留秦岭山脊与坡度。新加坡海面经过平滑，河口与岛边形状有简化。</li>
+<li><a href="https://registry.opendata.aws/esa-worldcover-vito-composites/">ESA WorldCover Annual Composites</a> 的 2021 年 RGBNIR 年度合成数据用于区分水面、树木和建成区。取区域中值影像，裁剪、重采样并调整色调。© ESA WorldCover project 2021. Contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. <a href="https://esa-worldcover.org/en/data-access">数据说明</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。</li>
+<li>从肯特岗高处望向巴西班让时，远处的集装箱、桥吊和船只参考<a href="https://www.mpa.gov.sg/events-careers/events/event-details/sea-exploration-tour">新加坡海事及港务管理局</a>和<a href="https://www.vesselfinder.com/news/23963-Singapores-First-Energy-Storage-System-at-PSAs-Pasir-Panjang-Terminal">巴西班让码头照片</a>。岸线参照上面的卫星合成数据，港区用重复几何表现。船位、作业与灯光为游戏创作。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>视野</th>
+<th style="text-align: right;">外围体块</th>
+<th style="text-align: right;">高度缺失时估算</th>
+<th style="text-align: right;">由楼层换算</th>
+<th style="text-align: right;">有高度值</th>
+<th style="text-align: right;">道路片段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>西工大</td>
+<td style="text-align: right;">2,976</td>
+<td style="text-align: right;">2,968</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2,492</td>
+</tr>
+<tr>
+<td>西电</td>
+<td style="text-align: right;">3,500</td>
+<td style="text-align: right;">3,422</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">4,275</td>
+</tr>
+<tr>
+<td>东大</td>
+<td style="text-align: right;">4,360</td>
+<td style="text-align: right;">3,862</td>
+<td style="text-align: right;">114</td>
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">2,008</td>
+</tr>
+<tr>
+<td>新国大</td>
+<td style="text-align: right;">5,230</td>
+<td style="text-align: right;">2,376</td>
+<td style="text-align: right;">2,576</td>
+<td style="text-align: right;">278</td>
+<td style="text-align: right;">6,055</td>
+</tr>
+<tr>
+<td>南洋理工</td>
+<td style="text-align: right;">4,680</td>
+<td style="text-align: right;">2,944</td>
+<td style="text-align: right;">1,676</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">2,898</td>
+</tr>
+</tbody>
+</table>
+<h2>西北工业大学长安校区</h2>
+<p>105 条建筑和地标记录中，59 条有地图轮廓依据，46 条按影像或图纸估计。用 <a href="https://www.nwpu.edu.cn/info/1047/1051.htm">校区图</a>、<a href="https://xgdst.nwpu.edu.cn/tsgd.htm">图说工大</a>和 <a href="https://www.openstreetmap.org/way/273391732">OpenStreetMap 校界</a> 核对分区。坐标系为 WGS84，原点北纬 34.02980°、东经 108.76010°。夏、冬卫星图取同一幅宽约 5.8 千米的区域。</p>
+<p><a href="https://news.nwpu.edu.cn/info/1002/30095.htm">图书馆</a>、<a href="https://news.nwpu.edu.cn/info/1002/53742.htm">启真楼</a>、<a href="https://news.nwpu.edu.cn/info/1003/48994.htm">启翔楼</a>、<a href="https://jijian.nwpu.edu.cn/info/1059/6853.htm">2 号实验楼</a>、<a href="https://news.nwpu.edu.cn/info/1002/72342.htm">翱翔体育馆</a>和<a href="https://www.nwpu.edu.cn/info/1198/91178.htm">三航展区</a>采用校方公开的照片或楼层资料。图书馆内的服务台、上下行扶梯和两层可玩区域参考<a href="https://news.nwpu.edu.cn/info/1003/77831.htm">馆内照片</a>设计，座位、书架和通道按游戏动线安排。其余楼层表现外墙和灯光。</p>
 <h2>从照片到可走的校园</h2>
 <p><a href="walkthrough.html#nus-engsign">四校 92 组同机位对照</a> 的左右两张均由游戏渲染。照片、校园导览和设计单位的项目介绍用于判断建筑比例、材料、楼体关系和光线。下表按机位列出主要参考，点最右一列可去原网站查看。照片年代不同，树木、店面、路牌与施工状态可能和今天有差异。照片里看不到的尺寸、楼层关系和内部活动会按游戏需要补全。</p>
 <p><a href="kent.html">新国大漫游</a> 的地图由当前游戏中的道路和建筑轮廓简化生成，按片区选点。工程四号楼的七层走廊、办公室和互动家具属于游戏创作。对照 <a href="https://nus.edu.sg/oam/virtual-tour/cde/">工学院导览</a>、<a href="https://osa.nus.edu.sg/wp-content/uploads/2025/03/250224-FASS-Access-Route-Faculty-Map.pdf">文社学院无障碍路线图</a>、<a href="https://www.comp.nus.edu.sg/about/venues/">计算机学院场地照片</a>、<a href="https://www.sohu.com/a/589334802_121124015">校园参访图集</a>和<a href="https://bba.nus.edu.sg/wp-content/uploads/sites/51/2025/05/NUS-BIZ-School-Self-Guided-Walking-Tour-2025.pdf">商学院自助参观手册</a>安排楼间连接、公共区域和教室。游戏内的走线、开放范围和人物不表示现实情况。</p>
@@ -551,7 +618,7 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 </tbody>
 </table>
 <h2>第一辑 · 四校照片校准与游戏机位</h2>
-<p><a href="district.html">并排对照 20 组场景</a>　·　<a href="atlas.html">四校地图</a>　·　<a href="street.html">人物和街头表演</a></p>
+<p><a href="district.html">并排对照 20 组场景</a>　·　<a href="atlas.html">五校地图</a>　·　<a href="street.html">人物和街头表演</a></p>
 <p>以下资料于 2026 年 12 月核对。先根据游戏底图与地图轮廓摆放建筑，再对比地面照片、斜视图和航拍。重复的开间、楼板、门洞和阶梯给出比例参照。设计效果图只用于推测材料和改造意图。对照页左右均为三维游戏的截图，公开照片仅在原网站查看。场景会合并支架、栏杆、灯具等小构件，尺寸、植物与细部有估算。</p>
 <h3>东南大学九龙湖校区</h3>
 <ul>
@@ -598,7 +665,7 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 <p>模型中的照片参照主要影响几何、颜色和构件重复规律。网站预览与演示均由游戏渲染，未将上述网站照片用作游戏贴图。地图轮廓、高度与参考链接见<a href="references.html">逐栋建筑表</a>。</p>
 <h2>从地图到三维场景</h2>
 <ol>
-<li><strong>平面和校界</strong>　© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>，<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>。西电和东大用 OSM API 区域数据。新加坡从 <a href="https://download.geofabrik.de/asia/malaysia-singapore-brunei.html">Geofabrik 马来西亚、新加坡和文莱区域提取</a>。处理了轮廓内洞、多部件、道路、步道、运动场、林地与水域，并补画或调整若干缺失项。方法见 extract.py、build.py、parts.py、surround.py、lanes.py 和后续分校脚本。GeoJSON、CSV 及源码中从 OSM 派生的数据库按 ODbL 1.0 提供。独立数据源及软件保留各自许可和署名。</li>
+<li><strong>平面和校界</strong>　© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>，<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>。西电和东大用 OSM API 区域数据。西工大结合校界和可用的校内轮廓。新加坡从 <a href="https://download.geofabrik.de/asia/malaysia-singapore-brunei.html">Geofabrik 马来西亚、新加坡和文莱区域提取</a>。处理了轮廓内洞、多部件、道路、步道、运动场、林地与水域，并补画或调整若干缺失项。方法见 extract.py、build.py、parts.py、surround.py、lanes.py 和后续分校脚本。GeoJSON、CSV 及源码中从 OSM 派生的数据库按 ODbL 1.0 提供。独立数据源及软件保留各自许可和署名。</li>
 <li><strong>地势</strong>　<a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles on AWS</a> 的 Terrarium 高程瓦片，缩放级别 14，参见 <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen 地形署名与上游清单</a>。用 dem.py、build.py 取样、平滑并生成每校 321 × 321 的地形网格，对运动场、桥梁、道路和局部建筑基础另作处理。全球地形数据署名为 Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey。网格密度不代表测量分辨率。楼边台阶、地下空间、挡墙和山坡容易失真。</li>
 <li><strong>植被</strong>　© ESA WorldCover project 2021. Contains modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. 参见 <a href="https://esa-worldcover.org/en/data-access">WorldCover 数据页</a>，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。用 sat.py 采样 2021 年 RGB 和近红外合成图辅助估计绿量。landscape.py 等脚本结合绿地和空地布置树木，排除部分道路与球场。树种、栽植位置、座椅、灯杆及人车分布主要为程序生成。</li>
 <li><strong>近期影像</strong>　Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026). 近期图像来自 <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2 Level-2A COG</a>，通过 <a href="https://earth-search.aws.element84.com/v1">Earth Search STAC</a> 查询。recent.py、orthos.py 和 roofs.py 进行波段裁切、坐标变换、像元中心对齐、调色、合成和压缩。可见光与近红外分辨率约 10 米，无法辨别具体门窗。网页中雨雪、光照和天气均为绘制效果。</li>
@@ -621,6 +688,12 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 <td>S2B 49SBT，两期</td>
 </tr>
 <tr>
+<td>西工大</td>
+<td>北纬 34.02980°、东经 108.76010° 为中心，底图边长约 5.8 千米</td>
+<td>2026-07-21 / 2026-11-28</td>
+<td>S2 49SBT，两期底图，屋顶配色另作估计</td>
+</tr>
+<tr>
 <td>东大原校区</td>
 <td>118.800,31.876 至 118.831,31.902</td>
 <td>2026-10-07 / 2026-11-26</td>
@@ -640,17 +713,17 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 </tr>
 </tbody>
 </table>
-<p>“夏季”和“冬季”是视觉模式。上列日期指用于地表和小地图的卫星影像，南京夏季采用 10 月影像，新加坡两个季节共用 3 月底图。使用同一校区的两期影像对建筑轮廓内缩约 3.85 米后采样，剔除明显的植被、深色阴影和过亮像元。有效色样用于调整 307 个轮廓的屋顶材质。颜色经归一和变换，边缘混色、树冠和成像日期仍可能导致偏差。屋顶结构和材质类型有推测成分。</p>
+<p>“夏季”和“冬季”是视觉模式。上列日期指用于地表和小地图的卫星影像，南京夏季采用 10 月影像，新加坡两个季节共用 3 月底图。首批四校使用同一校区的两期影像对建筑轮廓内缩约 3.85 米后采样，剔除明显的植被、深色阴影和过亮像元。有效色样用于调整 306 个轮廓的屋顶材质。颜色经归一和变换，边缘混色、树冠和成像日期仍可能导致偏差。屋顶结构和材质类型有推测成分。</p>
 <h2>建筑高度和依据</h2>
 <ul>
 <li>Wanben Wu (2023), <a href="https://doi.org/10.5281/zenodo.7923866">CNBH-10 m，2020 年中国建筑高度</a>，CC BY 4.0。取 X109Y35 和 X119Y31，按地图轮廓与内缩区采样、去异常、分类型约束，主要见 heights.py、infer.py、calibrate.py。</li>
 <li>Yangzi Che 等 (2025), <a href="https://doi.org/10.5281/zenodo.15459025">3D-GloBFP，全球三维建筑轮廓数据</a>，CC BY 4.0。用 2020 年区域子集与地图叠置，取重叠匹配和高度特征。相关脚本为 globfiles.py、globbounds.py、compare.py。</li>
 <li>Google Research, <a href="https://sites.research.google/gr/open-buildings/temporal/">Open Buildings 2.5D Temporal v1</a>，采用 CC BY 4.0，使用 2023 年新加坡区域的高度和建筑存在信息。openbuild.py 取样，compare.py、height_fit.py 和 refine.py 结合已标层数、类型和轮廓尺度校准。不同来源的年份和观测对象有差异，校准没有独立测绘真值。</li>
 <li>以上 CC BY 数据的许可见 <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>。上游资料经裁剪、聚合、简化、对齐和部分校正。部分高楼分栋或连成一个大底盘，楼层和外形简化时会损失高差。</li>
-<li>1,144 个轮廓中，公开建筑高度 29，地图高度 16，公开资料层数换算 25，地图楼层换算 579，遥感辅助估计 184，体量估算 311。通用模型 868，专项构件或同类建筑系列 233，无线谷示意模型 29，地图多分部建筑 11，另有 3 个并入相邻楼体。以当版 buildings.csv 为准。</li>
-<li>573 处入口根据临近步道、墙长及前方空地推算，网页用「示意入口」标记。其他入口也有艺术化简化，门并不都能进入。可游览室内集中在礼堂、泳馆、球馆、部分餐厅、中庭、门廊、架空层和展厅等处。</li>
+<li><a href="data/buildings.csv">五校建筑表</a>共有 1,301 条记录。高度来源包括公开建筑高度 29 条、地图高度标注 8 条、公开资料换算 30 条、地图楼层换算 591 条、遥感辅助估算 175 条和体量估算 468 条。通用建筑模型 699 条，专用构件或家族模型 564 条，无线谷示意模型 25 条，地图建筑分部 10 条，另有 3 条并入相邻楼体。</li>
+<li>434 条建筑记录的入口根据临近步道、墙长及前方空地推算，网页用「示意入口」标记。其他入口也有艺术化简化，门并不都能进入。可游览室内包括长安校区图书馆、礼堂、泳馆、球馆、部分餐厅、中庭、门廊、架空层和展厅等处。</li>
 <li>路名和候车站名从 OSM 提取。补回了在首轮小建筑分类中丢失的部分雨棚与候车亭属性。对 46 个新加坡站点与邻近有顶结构进行匹配，在模型中增加独立柱、顶板、座椅和双面站牌。路牌选择路灯杆安装，位置、颜色和字体为设计示意，不能用作真实公交路线表。</li>
-<li>1,108 个基于 OSM 的轮廓来自 1,104 个不同 OSM 对象。另有 7 个手工补画轮廓。西电 23 号公寓两座楼、未来楼和测试分析中心参考图纸与影像配准，训练馆南侧浅色屋顶用途未核实。东大游泳馆参考航拍和图纸，工科综合科研大楼参考设计。表中 3 条「设计或施工阶段示意」记录不代表已经按图建成。</li>
+<li>1,167 个基于 OSM 的轮廓来自 1,163 个不同 OSM 对象。另有 109 个按影像或图纸估算的轮廓及 25 个相邻街区示意轮廓。西电 23 号公寓两座楼、未来楼和测试分析中心参考图纸与影像配准，训练馆南侧浅色屋顶用途未核实。东大游泳馆参考航拍和图纸，工科综合科研大楼参考设计。表中 2 条「设计或施工阶段示意」记录不代表已经按图建成。</li>
 </ul>
 <h2>校园和建筑参照</h2>
 <p>更多逐栋链接、模型编号和资料备注见 <a href="references.html">建筑参考资料</a> 和 <a href="data/buildings.csv">建筑表</a>。资料链接用于追溯位置、层数、造型或设计概念。对于没有街景或图纸的侧面、后立面、细部、钟面、牌匾和内饰，保留比例和识别特征，细节为示意。</p>
@@ -663,5 +736,5 @@ th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
 <h2>引擎与展示</h2>
 <p>使用 <a href="https://github.com/mrdoob/three.js/tree/r160">Three.js r160</a> 及其 MIT 许可，© 2010–2023 three.js authors。许可原文见 <a href="THREE-LICENSE.txt">Three.js MIT 许可</a> 和单页程序内。预览片用程序渲染并由 FFmpeg 编码。地面材质、光照、车辆、人物与动作的出处见<a href="street.html">街景素材与许可</a>。预览图与无声演示片均取自游戏场景。网页只在主动点开资料链接时访问外部网站。</p>
 <h2>扩展街区与新国大大学城</h2>
-<p>东南大学范围外的江宁无线谷采用 29 个示意建筑记录，建筑表以「校外相邻街区示意」标注。地理数据与主场景使用相同的署名方式。道路连接、层高、门窗、球场主题及室内动线按游戏需要简化。</p>
+<p>东南大学范围外的江宁无线谷采用 25 个示意建筑记录，建筑表以「校外相邻街区示意」标注。地理数据与主场景使用相同的署名方式。道路连接、层高、门窗、球场主题及室内动线按游戏需要简化。</p>
 <p>新国大大学城的场景参考 <a href="https://uci.nus.edu.sg/campus-life/campus-services/utown/education-resource-centre/">NUS 教育资源中心</a> 和 <a href="https://blog.nus.edu.sg/reslife/2015/04/12/exam-special-seven-great-study-spots-in-nus/">NUS 学习空间介绍</a>。草坪、自习桌、阅览室等为程序化构建，未嵌入参考网页的照片。</p></main></html>

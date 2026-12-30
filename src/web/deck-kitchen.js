@@ -433,5 +433,5 @@ const DeckKitchen=(()=>{
  function build(r){
   counters(r);furniture(r);header(r)
  }
- return {build,menu,chat,menuBoard,order,service,meal,drink,sit,stall,dish,sketch}
+ return {build,menu,chat,menuBoard,order,service,meal,drink,sit,stall,dish,sketch,tray}
 })();

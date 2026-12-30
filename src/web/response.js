@@ -1,7 +1,7 @@
 'use strict';
 // Apply the same highlight shoulder in both direct and detailed views.
-// Three's offscreen renders remain linear. No full-screen pass on low and
-// standard presets, and mirrors do not receive the display curve twice.
+// Three's offscreen renders remain linear. The optional edge pass copies the
+// display buffer. Mirrors do not receive the display curve twice.
 const filmResponse=`
 vec3 campusResponse(vec3 color){
  vec3 c=max(color,vec3(0.));

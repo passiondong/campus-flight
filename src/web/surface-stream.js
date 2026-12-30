@@ -65,14 +65,42 @@ const SurfaceStream=(()=>{
    void main(){
     vec4 col=tone;
     if(flags.y>.5)col*=texture2D(ink,st);
-    if(col.a<flags.z)discard;
+    // Ground is single-sided. From below a lake the two-sided preview
+    // would otherwise show the buried satellite wash until linking ends.
+    if(col.a<flags.z||(flags.z<0.&&!gl_FrontFacing))discard;
     float d=flags.w*range;
     gl_FragColor=vec4(mix(haze,col.rgb,exp(-d*d)),col.a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`
  });
+ // A 352/480 px monitor can see the back of an entire neighbourhood
+ // for the first time. Do not submit several full 2K atlases just for
+ // a few pixels there. Already-resident maps use their original mip
+ // chain. A disposable lower level serves the rear lens only.
+ const monitors=new Map();
+ function smallMap(a){
+  if(!a||!mirror||!FramePace.adaptive||a.isRenderTargetTexture||a.isVideoTexture)return a;
+  const img=a.image;
+  if(!img||img.width*img.height<250000||renderer.properties.get(a).__webglTexture||
+   !(img instanceof HTMLCanvasElement||img instanceof HTMLImageElement&&img.complete&&img.naturalWidth))return a;
+  let record=monitors.get(a);
+  if(record&&record.version===a.version)return record.texture;
+  if(record){record.texture.dispose();monitors.delete(a);return a}
+  if(monitors.size>=96)return a;
+  const f=256/Math.max(img.width,img.height);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.width*f));canvas.height=Math.max(1,Math.round(img.height*f));
+  const ctx=canvas.getContext('2d');if(!ctx)return a;
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const tex=new T.CanvasTexture(canvas);
+  tex.name='Parking monitor';tex.colorSpace=a.colorSpace;
+  tex.wrapS=a.wrapS;tex.wrapT=a.wrapT;tex.flipY=a.flipY;tex.premultiplyAlpha=a.premultiplyAlpha;
+  monitors.set(a,{version:a.version,texture:tex});return tex
+ }
  function reset(){
+  for(const r of monitors.values())r.texture.dispose();
+  monitors.clear();
   states=[];pending.length=tasks.length=started=0;
   available=!contextLost&&!renderer.getContext().isContextLost()&&!!renderer.extensions.has('KHR_parallel_shader_compile');
   if(proxy){proxy.uniforms.ink.value=null;proxy.dispose();proxy=null}
@@ -129,11 +157,15 @@ const SurfaceStream=(()=>{
  }
  const swatches={ivy:0x566574,noir:0x353844,denim:0x597894,studio:0x4c6161,club:0xe9e2ca,utility:0x73786c,tennis:0xdbdfd5,gig:0x465061};
  const accent=new T.Color(),pane=new T.Color(0x446173);
- function temporary(m,wearer){
+ function temporary(m,wearer,rear=false){
   const t=proxy,u=t.uniforms,a=m.map?.isTexture?m.map:null;
   const c=m.uniforms?.skyMap?pane:m.userData.collection?accent.setHex(swatches[m.userData.collection]||0x839495):m.color||white;
   u.base.value.set(c.r,c.g,c.b,m.transparent?Math.min(m.opacity,.75):m.opacity);
   u.trim.value.set(0,0,0,0);
+  if(shore&&m.emissive&&m.emissiveIntensity>0){
+   const e=m.emissive,k=m.emissiveIntensity;
+   u.base.value.x+=e.r*k;u.base.value.y+=e.g*k;u.base.value.z+=e.b*k
+  }
   if(wearer&&m.userData.collection){
    const style=m.userData.collection;
    if(style!=='noir'&&style!=='tennis')accent.lerp(wearer.clothing.value,.5);
@@ -141,8 +173,8 @@ const SurfaceStream=(()=>{
    accent.setHex(style==='tennis'?0xdce0d2:style==='denim'?0x305378:style==='gig'?0x292735:0x374150);
    u.trim.value.set(accent.r,accent.g,accent.b,1)
   }
-  u.flags.value.set(m.vertexColors?1:0,a?1:0,m.alphaTest||0,scene.fog.density);
-  u.ink.value=a;
+  u.flags.value.set(m.vertexColors?1:0,a?1:0,m===groundMaterial?-1.:m.alphaTest||0,scene.fog.density);
+  u.ink.value=rear?smallMap(a):a;
   if(a){if(a.matrixAutoUpdate)a.updateMatrix();u.tex.value.copy(a.matrix)}
   // Keep the compiled 'opaque' flag constant. Ordering still follows
   // the original render list. Blending can change without a new program.
@@ -157,15 +189,29 @@ const SurfaceStream=(()=>{
   const lens=Avatar.camera||camera;
   return center.distanceToSquared(lens.position)>(sphere.radius*o.matrixWorld.getMaxScaleOnAxis()+54)**2
  }
- function choose(o,m){
+ function rearAtlas(o,cam){
+  // Keep the road, people, wheels and nearby obstructions at original
+  // resolution. The sphere encloses the entire batch, not just its origin.
+  if(o.isSkinnedMesh||o.isInstancedMesh)return false;
+  const b=o.geometry?.boundingSphere;if(!b)return false;
+  const near=12+b.radius*o.matrixWorld.getMaxScaleOnAxis();
+  if(center.copy(b.center).applyMatrix4(o.matrixWorld).distanceToSquared(cam.position)>near*near)return true;
+  const g=o.geometry;
+  if(!g.boundingBox&&g.attributes.position?.count<12000)g.computeBoundingBox();
+  return !!g.boundingBox&&area.copy(g.boundingBox).applyMatrix4(o.matrixWorld).distanceToPoint(cam.position)>12
+ }
+ function choose(o,m,cam){
   // A small reversing monitor should not link a second set of every
   // campus surface. Retain the driver's geometry, tint, maps and alpha.
   if(mirror&&m!==groundMaterial&&m!==roofMat&&!m.userData.surface&&!wallMaterials.includes(m))
-   return temporary(m);
-  // The 432/640 px rippled lake can first enter view mid-turn. Keep the
-  // same moving silhouettes, skin and textures without compiling another
-  // lighting variant for every outfit reflected in a few pixels.
-  if(shore&&o.isSkinnedMesh)return temporary(m,ActorDetail.wearer.get(o));
+   return temporary(m,null,m.map&&rearAtlas(o,cam));
+  // A new shoreline may first enter the picture half way through a
+  // turn. Keep the linked terrain, facade and sky programs. For all
+  // smaller details, share a water-only lighting path instead of linking
+  // a linear-output variant of every sign, eyelash and sleeve. Retain
+  // their own geometry, textures, colour, cut-outs and skin weights.
+  if(shore&&m!==groundMaterial&&m!==roofMat&&!wallMaterials.includes(m)&&!m.uniforms?.skyMap)
+   return temporary(m,o.isSkinnedMesh?ActorDetail.wearer.get(o):null);
   // A distant outfit still uses its own rig, mesh, UVs and colour. The
   // cloth micro-pattern is subpixel there. Never substitute in close-ups.
   if(o.isSkinnedMesh&&m.userData.garment&&FramePace.budget>=2&&!SocialView.active){
@@ -222,8 +268,8 @@ const SurfaceStream=(()=>{
  function submit(cam,sc,g,m,o,part){
   if(mirror&&m.userData.parkingGuide)return direct.call(renderer,cam,sc,g,m,o,part);
   if(mirror&&sc===scene&&FramePace.adaptive&&!rearDetail(cam,o,g,m))return;
-  if(sc===scene&&o.isMesh&&m===o.material&&(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshBasicMaterial||m.isShaderMaterial&&m.uniforms.skyMap)&&
-     !m.userData.streetHalf&&!m.transmission&&!o.morphTargetInfluences&&!o.isBatchedMesh)m=choose(o,m);
+  if(sc===scene&&o.isMesh&&m===o.material&&m.colorWrite&&(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshBasicMaterial||m.isShaderMaterial&&m.uniforms.skyMap)&&
+     !m.userData.streetHalf&&!m.transmission&&!o.morphTargetInfluences&&!o.isBatchedMesh)m=choose(o,m,cam);
   return direct.call(renderer,cam,sc,g,m,o,part)
  }
  function draw(cam,view=0){
@@ -233,7 +279,7 @@ const SurfaceStream=(()=>{
    return
   }
   mirror=view===1&&!!renderer.getRenderTarget();
-  shore=view===2&&quality===1&&FramePace.adaptive&&D.k!=='seu';
+  shore=view===2&&FramePace.adaptive;
   channel=(renderer.getRenderTarget()?4:0)+(renderer.shadowMap.enabled?8:0);
   // The first reverse camera or reflection can appear mid-turn. Never
   // wait for a full mirror's worth of materials on the input thread.

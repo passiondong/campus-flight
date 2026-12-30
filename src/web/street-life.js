@@ -12,7 +12,7 @@ window.StreetLife={
  async init(roads){
   this.roads=roads;
   try{await this.preload()}finally{this.pending=null}
-  this.clock=0;this.actors=new Set();this.people=[];this.hold=null;this.extras=[];
+  this.clock=0;this.nextGreeting=1.15;this.actors=new Set();this.people=[];this.hold=null;this.extras=[];
   this.ambientCount=0;this.group=new T.Group();this.group.name='Campus life';
   scene.add(this.group);
   this.place();
@@ -71,6 +71,7 @@ window.StreetLife={
    guest('arrive2','李向南','校友','dog-walker',2.512,4.7,53.714,PI,0x3c6d68);
    const [x,z]=r.pt(-2.6,-113.2);
    add('roadside','高岚','摄影社同学','hiker',x,z,.4,0x7e383a);
+   ZhishanShow.audience(add);
   }else{
    if(D.k==='nus')Riady.readers(add);
    const [name,label,face,color]=FieldNotes.students[D.k];
@@ -108,11 +109,12 @@ window.StreetLife={
   if(!this.active||t.bike&&!Wardrobe.ready)return false;
   const cam=camera.position;
   const d=(x-cam.x)**2+(y-cam.y)**2+(z-cam.z)**2;
-  const radius=[30,46,69][quality];
+  const pressure=FramePace.outdoor;
+  const radius=[30,46,69][quality]-pressure*14;
   const projected=RoadReaction.items.has(t)||RoadReaction.nearby(x,y,z)||window.CampusAction?.crowd?.states.has(t);
   if(!projected&&d>Math.pow(radius+(t.rig?5:0),2))return false;
   if(!projected&&window.ready&&d>32**2&&!t.inTalk&&!t.wait&&!t.greeting&&!SocialView.active&&!crowdInView(x,y,z,11.8))return false;
-  if(!projected&&this.ambientCount>=[7,15,24][quality]&&d>14**2&&!t.inTalk)return false;
+  if(!projected&&this.ambientCount>=[7,15,24][quality]-pressure*6&&d>14**2&&!t.inTalk)return false;
   this.ambientCount++;
   if(!t.name)this.assign(t,i);
   Promenade.day(t);
@@ -124,6 +126,32 @@ window.StreetLife={
  carBounds(car,x,z,h){
   const a=x-car.x,b=z-car.z,c=Math.cos(h),s=Math.sin(h);
   return {lat:a*c+b*s,fwd:a*s-b*c}
+ },
+ // Paths, reactions, audio, captions and collisions stay on the live clock.
+ // A pedestrian well beyond the picture can defer a bone pass. Keep applying
+ // root translation, then consume the accumulated time before re-entry.
+ beginLens(){
+  const car=Journey.driving;
+  // Keep both sides of the car live in the cabin and reversing mirror.
+  if(!FramePace.adaptive||quality===2||(!walking&&!car)||SocialView.active||CampusLens.active||
+    car&&(Journey.cam===1||DriverCab.dash?.parking?.on)||
+    CourtDay.watching||Venues.seat||window.CampusAction?.active)return null;
+  const lens=!car&&Avatar.active&&Avatar.ready?Avatar.lens:camera;
+  lens.updateMatrixWorld();
+  const f=this.poseFrustum??=new T.Frustum(),m=this.projection??=new T.Matrix4();
+  f.setFromProjectionMatrix(m.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse));
+  return f
+ },
+ poseDue(actor,p,dt,frustum){
+  const elapsed=(actor.pendingPose||0)+dt;
+  actor.pendingPose=0;actor.deferred=false;
+  if(!frustum||!actor.posedOnce||!actor.fit||p.inTalk||p.companion||p.responding||p.aboard||p.inCar||p.greeting>0||
+     p.glance||actor.waving||actor.cycle||elapsed>=.079)return elapsed;
+  const ball=this.poseBounds??=new T.Sphere();
+  ball.center.set(p.x,p.y+.92,p.z);ball.radius=Journey.driving?4.5:p.site?2.74:2.31;
+  if(frustum.intersectsSphere(ball))return elapsed;
+  actor.root.position.set(p.x,p.y,p.z);actor.deferred=true;actor.pendingPose=elapsed;
+  return 0
  },
  step(dt){
   if(!this.active)return;
@@ -139,34 +167,48 @@ window.StreetLife={
   const pos=camera.position;
   for(const p of this.actors)if(p.walker&&(!p.present||!activity))this.hide(p);
   for(const p of this.extras){
-   if(p.aboard||(p.cross||p.site)&&!activity){if(p.rig)this.hide(p);continue}
+   if(p.aboard||(p.cross||p.site)&&!activity||p.graduate&&!(lights==='night'&&world.userData.graduation?.active)&&!p.inTalk){if(p.rig)this.hide(p);continue}
    const d=(pos.x-p.x)**2+(pos.z-p.z)**2+(pos.y-p.y)**2;
    // Passers-by outside a facade need not animate every floor behind it.
    // Keep the current room, nearby windows, companions and interactions live.
    const outside=p.indoor&&!p.inTalk&&!p.companion&&!CampusLens.active&&!SocialView.active&&
     (!Venues.current||p.homeHall&&p.homeHall!==Venues.current.title);
    const indoorRadius=outside&&FramePace.budget>=2?21:outside&&FramePace.choice===3?31:55;
-   const range=p.site?[22,35,47][quality]+(p.rig?3:0):p.indoor?indoorRadius+(p.rig&&indoorRadius<55?3:0):[38,61,89][quality];
+   const pressure=FramePace.outdoor;
+   const range=p.site?[22,35,47][quality]-pressure*12+(p.rig?3:0):p.indoor?indoorRadius+(p.rig&&indoorRadius<55?3:0):[38,61,89][quality]-pressure*19;
    const keep=RoadReaction.items.has(p)||RoadReaction.nearby(p.x,p.y,p.z)||window.CampusAction?.crowd?.states.has(p)&&d<99**2;
    if(!keep&&(p.site&&d>(p.rig?23:19)**2&&window.ready&&!p.inTalk&&!crowdInView(p.x,p.y,p.z,p.rig?8:5)||p.meal&&(Math.abs(p.y-pos.y+1.63)>3.36||d>[18.6,25.7,35.4][quality]**2)||d>range*range||p.indoor&&Math.abs(p.y-pos.y)>8&&!Venues.current)){
     if(p.rig)this.hide(p);
     continue
    }
-   p.glance=!p.site&&!p.cross?.active&&d<6.25**2&&(walking||Journey.driving);
    const rig=this.show(p);
+   const nearby=!p.site&&!p.cross?.active&&d<(p.graduate?2.79:6.25)**2&&Math.abs(p.y-pos.y+1.65)<1.37&&
+    (walking||Journey.driving)&&(!p.indoor||!!Venues.current);
+   // At a group, let a single greeter wave. Others glance over briefly
+   // then return to their original activity, even if the visitor stays.
+   if(!nearby){p.lookStart=0;p.glance=false}
+   else{
+    if(!p.lookStart)p.lookStart=this.clock+.16+.142*Math.cos((p.step||0)*7.18);
+    const focus=this.clock-p.lookStart;
+    p.glance=!!(rig.waving||focus>=0&&focus<(p.seated?.65:1.63)+.28*Math.sin(p.step||0))
+   }
    if(p.glance&&d<4.78**2&&!p.greeted&&!p.cross&&this.clock>1.15&&!p.vendor&&!p.seated&&p.job!=='读者'){
-    rig.wave();p.greeted=true
+    if(this.clock>=this.nextGreeting&&!p.inTalk&&!p.responding&&PlayerStyle.inSight(pos,p)){
+     rig.wave();this.nextGreeting=this.clock+4.17
+    }
+    p.greeted=true
    }else if(d>13**2)p.greeted=false;
    this.people.push(p)
   }
   if(activity)for(const t of this.actorsSeen)this.people.push(t);
   RoadReaction.step(dt,this.people);
   window.CampusAction?.crowd?.street(dt,this.people);
+  const frustum=this.beginLens();
   for(const p of this.people){
-   const actor=this.show(p);
+   const actor=this.show(p);actor.deferred=false;
    if(window.CampusAction?.crowd?.draw(p,actor,dt)||RoadReaction.draw(p,actor,dt))continue;
    if(actor.cycle)actor.cycle.step(dt,p);
-   else actor.frame(dt,p)
+   else{const next=this.poseDue(actor,p,dt,frustum);if(next){actor.frame(next,p);actor.posedOnce=true}}
   }
   Promenade.frame(dt);
   window.RoadFleet?.step(dt);

@@ -10,6 +10,7 @@ const ContactLight=(()=>{
  const mode={value:0},floorY={value:0};
  let target=null,cache=new WeakMap(),N=0;
  function reset(){
+  for(const g of outfits.values())g.dispose();outfits.clear();
   mask.clear();VergeShade.reset();cache=new WeakMap();level.value=0;
   if(target){target.dispose();target=null;buffer.value=null;N=0}
  }
@@ -54,10 +55,62 @@ const ContactLight=(()=>{
   if(copy.geometry!==g)copy.geometry=g;
   copy.matrix.copy(o.matrixWorld);copy.matrixWorldNeedsUpdate=true;mask.add(copy)
  }
+ // Clothes, shoes and skin share one skeleton and bind transform.
+ // A contact map needs only position and weights. Reuse each outfit across
+ // wearers, including changes of colour, until the campus is unloaded.
+ const outfits=new Map(),pieces=[];
+ function silhouette(list){
+  const key=list.map(x=>x.id).join('/');
+  let out=outfits.get(key);
+  if(out)return out;
+  const count=list.reduce((n,g)=>n+g.attributes.position.count,0);
+  const faces=list.reduce((n,g)=>n+g.index.count,0);
+  out=new T.BufferGeometry();
+  for(const what of ['position','skinIndex','skinWeight']){
+   const attr=list[0].attributes[what],size=attr.itemSize,Type=attr.array.constructor;
+   const data=new Type(size*count);
+   let p=0;
+   for(const g of list){
+    const a=g.attributes[what].array;data.set(a,p);p+=a.length
+   }
+   out.setAttribute(what,new T.BufferAttribute(data,size,attr.normalized))
+  }
+  const ix=count>65534?new Uint32Array(faces):new Uint16Array(faces);
+  let at=0,base=0;
+  for(const g of list){
+   const a=g.index.array;
+   for(let j=0;j<a.length;j++)ix[at++]=a[j]+base;
+   base+=g.attributes.position.count
+  }
+  out.setIndex(new T.BufferAttribute(ix,1));
+  outfits.set(key,out);return out
+ }
+ function fabric(a){
+  let source=null,first;
+  pieces.length=0;
+  a.body.traverseVisible(o=>{
+   if(!o.isSkinnedMesh){if(o===a.gear)cast(o);return}
+   const g=ActorDetail.caster.get(o),attr=g?.attributes;
+   if(!g?.index||!attr.skinWeight||!attr.skinIndex||o.morphTargetInfluences||
+      source&&(source.skeleton!==o.skeleton||!o.bindMatrix.equals(source.bindMatrix)||
+      !o.matrixWorld.equals(source.matrixWorld)||attr.skinWeight.array.constructor!==first.skinWeight.array.constructor||
+      attr.skinIndex.array.constructor!==first.skinIndex.array.constructor||
+      attr.skinWeight.normalized!==first.skinWeight.normalized||attr.skinIndex.normalized!==first.skinIndex.normalized)){
+    cast(o,!a.distant);return
+   }
+   if(!source){source=o;first=attr}
+   const code=o.material.name,pitch=code==='hands'?.026:code.endsWith('-skin')?.025:.047;
+   pieces.push(ActorDetail.reduce(g,pitch,ActorDetail.distant))
+  });
+  if(source)cast(source,false,pieces.length===1?pieces[0]:silhouette(pieces));
+  pieces.length=0
+ }
  function body(a){
   if(!a||!a.root.visible)return;
   a.root.updateMatrixWorld(true);
-  a.body.traverseVisible(o=>{if(o.isSkinnedMesh||o===a.gear)cast(o,!!a.fit&&!a.distant)});if(a.cycle){cast(a.cycle.bicycle);cast(a.cycle.helmet)}
+  if(a.fit&&FramePace.adaptive&&quality<2&&!CampusLens.active)fabric(a);
+  else a.body.traverseVisible(o=>{if(o.isSkinnedMesh||o===a.gear)cast(o,!!a.fit&&!a.distant)});
+  if(a.cycle){cast(a.cycle.bicycle);cast(a.cycle.helmet)}
   if(a.umbrella?.visible)cast(a.umbrella)
  }
  function step(){
@@ -121,5 +174,5 @@ const ContactLight=(()=>{
   }
   level.value=indoors?.32:lights==='night'?.24:winter?.37:lights==='gold'?.54:.515
  }
- return {step,project,reset}
+ return {step,project,reset,vegetation:{castLawnSpace:transform,castLawnMap:buffer,castLawn:level}}
 })();

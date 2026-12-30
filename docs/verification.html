@@ -11,7 +11,136 @@ td,th{min-width:88px;border-bottom:1px solid #d2e1de;padding:9px}tr:nth-child(od
 main img{display:block;width:100%;max-width:100%;height:auto;border-radius:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;background:#e5efec;border-radius:12px;padding:20px}
 th{color:white;background:#204d52}code{background:#e5efec;padding:1px 4px}
-</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>四校模型验证记录</h1>
+</style><nav><a href="index.html">← 云游校园</a><a href="atlas.html">五校地图</a><a href="manual.html">玩法手册</a><a href="sources.html">地理来源</a><a href="art.html">人物设计</a><a href="street.html">街景素材</a><a href="verification.html">验证报告</a><a href="references.html">建筑参考</a></nav><main><h1>五校模型验证记录</h1>
+<h2>2026 年 12 月 30 日 · 五校版</h2>
+<p><a href="CampusFlight.html?walk=nwdoor&amp;avatar=0&amp;q=auto&amp;meter=1#nwpu">从西工大图书馆出发</a> · <a href="walks.html">全部五校漫步</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/references/five-campuses.md">照片与同机位对照</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/references/five-frame-times.md">52 段帧率明细与复测命令</a></p>
+<p>在 Windows 的 Intel UHD Graphics 770 集显上，用无头 Chrome 和 WebGL 2（Direct3D 11）记录了 52 段移动，共 35,015 帧、约 10.6 分钟。设备像素比为 1。使用本机单文件，单独为每所学校打开页面，先在空白页初始化 WebGL，加载和网络用时另计。本次没有在 MacBook Air 或实体手机上测帧率。</p>
+<p>「流畅」用 1320 × 763 的窗口，「自动」用 1920 × 1080 的窗口。两档均会按负载调整内部渲染分辨率与远景细节。窗口大小和实际绘图尺寸会有差别。表中每项范围来自该组各段的独立统计。P95 表示约 95% 的帧间隔小于或等于该值，单位为毫秒。</p>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th style="text-align: right;">路段数</th>
+<th style="text-align: right;">各段平均 FPS 的范围</th>
+<th style="text-align: right;">P95 帧间隔范围（毫秒）</th>
+<th style="text-align: right;">最长一帧（毫秒）</th>
+<th style="text-align: right;">超过 100 毫秒的帧数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>流畅 · 步行及转身</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">47.21–59.87</td>
+<td style="text-align: right;">18.3–30.8</td>
+<td style="text-align: right;">67.0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>自动 · 步行及转身</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">42.76–59.12</td>
+<td style="text-align: right;">18.9–28.2</td>
+<td style="text-align: right;">80.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>自动 · 敞篷车</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">47.80–55.84</td>
+<td style="text-align: right;">22.5–31.4</td>
+<td style="text-align: right;">69.3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>自动 · 航拍</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">55.99–59.99</td>
+<td style="text-align: right;">18.7–23.1</td>
+<td style="text-align: right;">40.6</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>自动 · 直升机</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">55.39–57.79</td>
+<td style="text-align: right;">20.9–22.2</td>
+<td style="text-align: right;">75.8</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>另外在 Windows 的 Edge 和 WebKit 上核对了 2 倍像素密度的表现。WebKit 能进入五所学校，1440 × 900 窗口的两个实测步行点为 8.31 至 9.25 FPS。缩小到 800 × 500 后，同场景自动档为 16.66 和 20.19 FPS。详见<a href="https://github.com/passiondong/campus-flight/blob/main/references/five-frame-times.md">不同浏览器的实测记录</a>。</p>
+<p>想在自己的电脑上看帧率，打开「环境与画质」中的性能显示。帧率旁显示的是实际渲染宽高。可以从<a href="CampusFlight.html?drive=sl63&amp;q=auto&amp;meter=1#nwpu">西工大东门</a>试驾，也可以试试<a href="CampusFlight.html?walk=green&amp;avatar=1&amp;q=0&amp;meter=1#nus">新国大大学城草坪</a>或<a href="CampusFlight.html?walk=gaia&amp;avatar=1&amp;q=0&amp;meter=1#ntu">南洋理工的 Gaia 木廊</a>。</p>
+<h3>场景和离线检查</h3>
+<table>
+<thead>
+<tr>
+<th>校区</th>
+<th style="text-align: right;">建筑记录</th>
+<th style="text-align: right;">地标</th>
+<th style="text-align: right;">地图航线</th>
+<th style="text-align: right;">可定位步行点</th>
+<th style="text-align: right;">漫步页精选</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>西工大长安</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr>
+<td>东大九龙湖与无线谷</td>
+<td style="text-align: right;">283</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr>
+<td>西电南校区</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>新国大肯特岗</td>
+<td style="text-align: right;">445</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">723</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr>
+<td>南洋理工</td>
+<td style="text-align: right;">353</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align: right;">1,301</td>
+<td style="text-align: right;">141</td>
+<td style="text-align: right;">47</td>
+<td style="text-align: right;">1,086</td>
+<td style="text-align: right;">115</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>浏览器批量检查每个步行点能否到达、坐标是否有效，并对各条航线采样。另用键盘和触摸视口模拟检查菜单、离线文件、入口选择、车辆和飞行。测试覆盖功能与渲染。实景比例和室内布局仍有估算。</li>
+<li>核对离线下载文件内容与本机构建一致。断网后可在五校间切换。静态站点、单文件游戏与可另行导出的 GLB 模型分别计算体积。</li>
+<li>五个静态 GLB 均通过 Khronos glTF Validator 和独立加载测试。共 1,269 条建筑记录带独立几何，另有 32 条以共享定位标记对应组合结构。模型不含角色动画、天气和实时反射。</li>
+</ul>
+<p>下列为旧版的历史记录，地点数量、画面和性能数据以各次测试时的版本为准。</p>
 <h2>2026 年 12 月 30 日 · 三校漫步与帧率</h2>
 <p><a href="walks.html">选择 27 个起点</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/references/three-campuses.md">照片来源和画面对照</a> · <a href="https://github.com/passiondong/campus-flight/blob/main/references/three-frame-times.md">各路段详细数据</a></p>
 <p>前面三组测试使用 Windows、Intel UHD Graphics 770 集显、无头 Chrome，窗口 1320 × 763，像素密度 1。流畅档会调整分辨率。各次先在空页初始化 WebGL，再打开本地单文件版。没有 MacBook Air 实测。</p>

@@ -71,6 +71,7 @@ function settings(){
 }
 $('settings').onclick=settings;
 function flightHelp(){
+ panel.insertAdjacentHTML('beforeend','<p class="streetText"><b>矢量飞行</b>　按 4 起飞，点「头盔」或按 X 进入第一人称，再按返回。C 轮换视角，空格刹停，1 落地。</p><p>头盔中白色翼标指向视线，青色圆圈表示飞行方向。右侧净高从脚下算到屋顶、树冠或地面。N 锁定或释放地标，航向尺上的橙色箭头指向目标。Z 切换精简仪表和稳定镜头。Tab 隐藏整个界面。</p>');
 
  panel.insertAdjacentHTML('beforeend','<p class="streetText">按 F 或 Enter 上下载具，G 落地漫步。点上方标签，查看驾车、步行和活动的按键。</p>');
  if(matchMedia('(pointer:coarse)').matches)panel.insertAdjacentHTML('beforeend','<p>推左边的摇杆移动，拖动景色环视，按住右边的 ＋ / − 升降。点小人图标落地漫步，按 ＋ 离地。</p><p>点左上角切换学校。点底栏图钉选一段飞行，或打开左上方地图，双指缩放后轻触目的地。截图和收藏在右上角设置中。</p>');
@@ -83,8 +84,9 @@ $('help').onclick=help;
 function credits(){
  if(!openPanel('credits','地图数据与建模说明'))return;
  let b=D.b.filter(b=>b.i&&!b.valley);
+ if(D.k==='nwpu')panel.insertAdjacentHTML('beforeend','<p>长安校区参考<a href="https://www.nwpu.edu.cn/info/1047/1051.htm" target="_blank" rel="noopener">校方平面图</a>和<a href="https://xgdst.nwpu.edu.cn/tsgd.htm" target="_blank" rel="noopener">图说工大</a>重建。建筑高度、室外展品和通行路线为近似复原。底图使用 2026 年 Copernicus Sentinel-2 影像。</p>');
  if(D.valley)panel.insertAdjacentHTML('beforeend','<p>江宁无线谷为校外相邻园区，另含 '+D.valley.blocks+' 个示意体块。建筑细节、树木和通行路线为游戏设计。</p>');
- panel.insertAdjacentHTML('beforeend','<p>'+school.title+' · '+school.sub+'</p><p>校界内及相交建筑轮廓 '+b.length+' 个，含附属建筑和顶棚。地图标高 '+b.filter(v=>v.s===2).length+' 个，公开建筑高度 '+b.filter(v=>v.s===5).length+' 个，按楼层换算 '+b.filter(v=>v.s===1).length+' 个，另查公开资料换算 '+b.filter(v=>v.s===4).length+' 个，参考遥感估算 '+b.filter(v=>v.s===3).length+' 个，按体量估算 '+b.filter(v=>!v.s).length+' 个。</p><p>地形经过平滑。植被、立面、屋顶、未单独标绘的球场与器材、季节和光照为示意效果。仅用于虚拟游览。</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors · ODbL</a><br>新加坡区域经 Geofabrik 提取<br><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Copernicus Sentinel-2 L2A</a> · 2026 底图，2025 和 2026 屋顶参考<br><a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noopener">© ESA WorldCover consortium 2021</a> · 植被参考<br>Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026)<br><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> · AWS<br><a href="https://doi.org/10.5281/zenodo.7923866" target="_blank">Wu (2023) · CNBH-10 m 2020 · CC BY 4.0</a><br><a href="https://doi.org/10.5281/zenodo.15459025" target="_blank">Che 等 · 3D-GloBFP v3 · CC BY 4.0</a><br><a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank">Google Open Buildings 2.5D Temporal v1 · 2023</a><br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 栅格取样、拟合和高度校正<br>Three.js r160、Meshoptimizer · MIT</p><p>车辆、人物、室内陈设和故事用于游戏体验，八位原创主角与四位按参考图调整的游戏角色共用一套动作系统，对话为创作。场馆为参考公开资料制作的近似布局。<br>部分资产经转换与修改，来源为 <a href="https://tevy.dev/models/family-sedan" target="_blank" rel="noopener">Tevy</a>、<a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven</a>、<a href="https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md" target="_blank" rel="noopener">MakeHuman</a> 与 <a href="https://quaternius.com/packs/universalanimationlibrary.html" target="_blank" rel="noopener">Quaternius</a> 的 CC0 素材。</p>')
+ panel.insertAdjacentHTML('beforeend','<p>'+school.title+' · '+school.sub+'</p><p>校界内及相交建筑轮廓 '+b.length+' 个，含附属建筑和顶棚。地图标高 '+b.filter(v=>v.s===2).length+' 个，公开建筑高度 '+b.filter(v=>v.s===5).length+' 个，按楼层换算 '+b.filter(v=>v.s===1).length+' 个，另查公开资料换算 '+b.filter(v=>v.s===4).length+' 个，参考遥感估算 '+b.filter(v=>v.s===3).length+' 个，按体量估算 '+b.filter(v=>!v.s).length+' 个。</p><p>地形经过平滑。植被、立面、屋顶、未单独标绘的球场与器材、季节和光照为示意效果。仅用于虚拟游览。</p><p><a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors · ODbL</a><br>新加坡区域经 Geofabrik 提取<br><a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">© Overture Maps contributors · ODbL 1.0</a> · 外围街道和楼群<br>OpenStreetMap · Microsoft · Esri Community Maps · Google Open Buildings · <a href="https://doi.org/10.5281/zenodo.8174931" target="_blank" rel="noopener">Qian Shi et al.</a><br><a href="https://github.com/passiondong/campus-flight/blob/main/docs/SOURCES.md" target="_blank" rel="noopener">数据来源、加工方式和许可</a><br><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/" target="_blank" rel="noopener">Copernicus Sentinel-2 L2A</a> · 2026 底图，2025 和 2026 屋顶参考<br><a href="https://esa-worldcover.org/en/data-access" target="_blank" rel="noopener">© ESA WorldCover consortium 2021</a> · 植被及远景配色<br>Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026)<br><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen Terrain Tiles</a> · AWS<br><a href="https://doi.org/10.5281/zenodo.7923866" target="_blank">Wu (2023) · CNBH-10 m 2020 · CC BY 4.0</a><br><a href="https://doi.org/10.5281/zenodo.15459025" target="_blank">Che 等 · 3D-GloBFP v3 · CC BY 4.0</a><br><a href="https://sites.research.google/gr/open-buildings/temporal/" target="_blank">Google Open Buildings 2.5D Temporal v1 · 2023</a><br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 栅格取样、拟合和高度校正<br>Three.js r160、Meshoptimizer · MIT</p><p>车辆、人物、室内陈设和故事用于游戏体验，八位原创主角与四位按参考图调整的游戏角色共用一套动作系统，对话为创作。场馆为参考公开资料制作的近似布局。<br>部分资产经转换与修改，来源为 <a href="https://tevy.dev/models/family-sedan" target="_blank" rel="noopener">Tevy</a>、<a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven</a>、<a href="https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md" target="_blank" rel="noopener">MakeHuman</a> 与 <a href="https://quaternius.com/packs/universalanimationlibrary.html" target="_blank" rel="noopener">Quaternius</a> 的 CC0 素材。</p>')
  panel.insertAdjacentHTML('beforeend','<p><b>街头表演与动作</b><br>木吉他、电吉他、音箱与麦克风架来自 <a href="https://vinish.dev/free-3d-models/musical-instruments" target="_blank" rel="noopener">vinish.dev</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 使用。已量化顶点、合并纹理并适配角色。吉他伴奏由 OpenAI Sound 生成。口型按文字生成。<br>步行与跑步使用 <a href="https://github.com/PabloMesquida/three-procedural-locomotion/tree/v0.12.0" target="_blank" rel="noopener">three-procedural-locomotion</a> · MIT，及 <a href="https://mocap.cs.cmu.edu/" target="_blank" rel="noopener">CMU Motion Capture Database</a>。The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.<br>校名字形使用 <a href="https://github.com/google/fonts/tree/main/ofl/mashanzheng" target="_blank" rel="noopener">Ma Shan Zheng</a> · SIL OFL 1.1。</p>')
 }
 $('credits').onclick=credits;
@@ -139,7 +141,7 @@ function display(){
  $('needle').style.transform='rotate('+-deg+'deg)';
  if(performance.now()-lastMap>90){drawMap();lastMap=performance.now()}
  const above=p.y-height(p.x,p.z);
- if(!showLabels||mapOpen||above<7){
+ if(!showLabels||mapOpen||above<7||VectorVisor.active){
   for(const pin of pins)hudHidden(pin.b,true);
   return
  }
@@ -216,8 +218,10 @@ async function launchFlight(){
   CourtDay.open(CourtPark.id(query.get('game')),query.get('leg')==='2'?1:0,clamp(parseInt(query.get('cam'))||0,0,3))
  }
  else if(query.has('jet')){
-  const [x,z,h]=RotorZone.sites[D.k];
-  await QuickTravel.pick('jet',{x,y:height(x,z)+.17,z,h})
+  const valley=D.k==='seu'&&query.get('jet')==='valley';
+  const [x,z,h]=valley?[95.06,1982.5,-.003]:RotorZone.sites[D.k];
+  await QuickTravel.pick('jet',{x,y:height(x,z)+(valley?36:.17),z,h});
+  if(query.get('camera')==='helmet')QuickTravel.jetView(2)
  }
  else if(query.get('air')==='apache'){
   const state=query.get('state');
@@ -232,7 +236,7 @@ async function launchFlight(){
   const val=query.get('drive'),type=val==='tank'&&(query.has('friend')||query.get('ride')==='shuttle')?'suv':Object.hasOwn(Motor.profiles,val)?val:'sedan';
   const visit=query.get('friend')==='host'&&StreetLife.active?(FieldNotes.catalog().find(o=>o.code===query.get('frame'))||FieldNotes.next):null;
   const south=k==='seu'&&query.get('dest')==='valley';
-  await Journey.start(type,visit?FieldNotes.start(visit,type):south?Journey.roads.park(838,-3.1,1.516,Motor.profiles[type],'南工路'):null);
+  await Journey.start(type,visit?FieldNotes.start(visit,type):south?Journey.roads.park(838,-3.1,1.516,Motor.profiles[type],'南工路'):k==='nwpu'?Journey.baseSlot(Motor.profiles[type]):null);
   if(south)Journey.navigate('江宁无线谷',96,1926,true);
   if(query.get('camera')==='cockpit')Journey.cycle();
   if(k==='seu'&&query.get('dest')==='library')Journey.navigate('图书馆北门',-145,-128,true)

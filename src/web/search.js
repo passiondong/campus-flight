@@ -1,5 +1,5 @@
 'use strict';
-// Four campuses share one local index. No query or coordinate leaves the browser.
+// All five campuses share one local index. No query or coordinate leaves the browser.
 const campusTerms={
  xdu:['XDU','西电','西电南校区','西安电子科技大学','Xidian University','Xidian'],
  seu:['SEU','东大','九龙湖','东南大学','九龙湖校区','东南大学九龙湖校区','Southeast University','Jiulonghu'],
@@ -22,20 +22,25 @@ const finder=new Map(),sortName=new Intl.Collator('zh-CN',{numeric:true,sensitiv
 // Order outside-to-inside, so a player can explore related rooms
 // without reloading the campus from the directory.
 const photoWalks={
- xdu:'xzhuyuan xmeals xcounter xhaitang xdingxiang xstudent xxinyuan xportico xlecture xclass'.split(' '),
- nus:'ystcourt ystglass ysthall ystpiano yststairs ystcircle yihroad yihstairs'.split(' '),
- ntu:'arccourt arcdeck arcgarden nshops ntrade lwnentry lwnhall lwnread lwnlevel'.split(' ')
+ nwpu:'nwpu hezun cast qizhen qzl sail nwlib nwdoor nwfoyer nwdesk nwstack nwstairs nwstudy westclass eastclass npufood yuntian aoxiang xingtian qixiang qinling airpark transport npuarts'.split(' '),
+ seu:'seustone gate bookwall lakewalk bridge gatewalk parterre arena lantern wvsouth valley wvnotch wvcourt wvlab wvpark wvrib wvceni wvtown wvtwin wvplaza wva5 wva1 wvwing wvroof wvcross wvnwalk wvswalk wvsign wvnorth wvpool starshow pavilion starlane smartroom'.split(' '),
+ xdu:'xstudent xmeals xzhuyuan xcounter xhaitang xdingxiang xxinyuan xportico xlecture xclass qiuzhen tower clock rotunda xbikes xinfo xtype xprint'.split(' '),
+ nus:'ysthall yihstairs ystcourt ystglass yststairs ystcircle ystpiano yihroad e4 engdrive2 e40706 office ridgebus green erc lkfoyer riady oculus riadycafe flavours'.split(' '),
+ ntu:'arccourt lwnentry arcgarden arcdeck ntrade nshops lwnhall lwnread lwnlevel garden heritage chcwell nanyanglake circlebend hivecourt gaia gaiaeast waterfall lakebench'.split(' ')
 };
 function searchIndex(k){
  if(finder.has(k))return finder.get(k);
  const entries=[],used=new Set();
  const add=(item,text)=>{
-  if(item.kind==='walk'&&photoWalks[k]?.includes(item.walk))text=[...text,'三校漫步'];
+  if(item.kind==='walk'&&photoWalks[k]?.includes(item.walk))text=[...text,'五校漫步'];
   item.fields=text.filter(Boolean).map(folded);
   item.raw=text.filter(Boolean).join(' ').normalize('NFKC').toLowerCase();
   entries.push(item)
  };
  const code=schools[k],data=maps[k];
+ if(k==='nwpu')for(const [walk,[name,x,z]]of Object.entries(WalkIn.points[k])){
+  add({k,kind:'walk',walk,name,x,z,sub:'长安校区 · 步行到这里'},[name,walk,'长安校区漫步',walk==='qixiang'?'黑天鹅 观鸟 湖边木栈台 天鹅 Swan':''])
+ }
  if(k==='nus')for(const [walk,...alias]of [
   ["lkdino","LKCNHM","自然历史博物馆","李光前","dinosaur Prince Apollonia Twinky sauropods 恐龙 梁龙"],
   ["lkdesk","LKCNHM","自然历史博物馆","李光前","访客中心 手册 ticket museum desk"],
@@ -1196,6 +1201,10 @@ function searchIndex(k){
   add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
  }
  if(k==='xdu')for(const [walk,...alias]of [
+  ["xtype","打字机","typewriter","电文"],
+  ["xprint","3D 打印机","打印演示","3D printer","模型"],
+  ["xinfo","读者服务台","图书馆员","信息咨询","library desk"],
+  ["xbikes","自行车","单车泊位","bikes"],
   ["xzhuyuan","竹园食堂","竹园","餐厅","Zhuyuan","Bamboo"],
   ["xmeals","竹园","竹园餐厅","食堂","餐厅","大厅","自习","就餐","Zhuyuan","Dining","Hall"],
   ["xcounter","竹园","一楼","窗口","菜单","档口","美食","竹园食堂","Steamed","Buns"],
@@ -1376,6 +1385,7 @@ function searchIndex(k){
   add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
  }
  if(k==='seu')for(const [walk,...alias]of [
+  ["starshow","毕业星空","至善亭","毕业季","星空投影","夜空中最亮的星","Graduation"],
   ["zhishan","至善亭","北草坪","Zhishan","Pavilion","1902","东南大学止于至善"],
   ["oculus","至善亭","穹顶","校徽","校名柱","八角","蟠石穹顶"],
   ["bookwall","图书馆书墙","书架","二层","图书馆中庭","李文正图书馆","书墙"]
@@ -1390,7 +1400,8 @@ function searchIndex(k){
   add({k,kind:'walk',walk,name,x,z,sub:'步行看实景 · 抵达后可自由探索'},[name,...alias])
  }
  if(k==='ntu')for(const [walk,...alias]of [
-  ["nanyanglake","南大湖","湖畔","水上栈桥","Nanyang","Lake","bridge"],
+  ["lakebench","南洋湖","临水凉亭","坐下","湖畔","Lake","shelter"],
+  ["nanyanglake","南大湖","湖畔","水上栈桥","Nanyang","Lake","bridge","水獭","otter"],
   ["butterfly","花架","蝴蝶园","Butterfly","Garden"],
   ["adm","艺术学院","绿屋顶","ADM","School","of","Art","Design","Media","反射池"],
   ["auditorium","Nanyang","Auditorium","南洋礼堂","南洋大礼堂","庆典"],
@@ -1468,7 +1479,7 @@ function searchIndex(k){
   ['wvrib','弧顶与长向的条形构件','无线谷长厅','银色长厅'],
   ['wvceni','楼顶标识和入口立面','CENI','未来网络试验设施','无线谷西楼'],
   ['wvlab','科研楼间的步道、遮阳与架空层','科研楼间步道','无线谷内院'],
-  ['wvsouth','从入口名石望向南广场','中国无线谷','无线谷南门','未来网络谷'],
+  ['wvsouth','从秣周东路看南门和两侧车道','中国无线谷','无线谷南门','未来网络谷'],
   ['wvplaza','悠湖方向的弧形转角和高塔','无线谷裙楼','双塔入口'],
   ['westpost','西门候车室旧址，带白色外廊的快递点','西门快递服务中心','西门快递','西门站点','收寄快递'],
   ['eastpost','2025 年旧址参考，现址未核实','东门快递服务中心','梅园快递','快递站','东门站点'],
@@ -1557,6 +1568,8 @@ function searchIndex(k){
   ['juref','门前台阶 · 食堂牌匾','橘园门廊'],
   ['jusouth','侧门 · 南侧入口','橘园南门'],
   ['jizhong','西南角 · 竖匾','纪忠楼','纪中楼'],
+  ['starlane','教一至教五 · 西侧四层连廊','星空走廊','星空长廊','教学楼连廊','教三','星空廊'],
+  ['smartroom','教一 · 第四层 · 可入座','教一','智慧教室','教一智慧教室','教室','教学楼一'],
   ['teachwalk','教学区 · 骑楼与连廊','九龙湖教学楼','教学区中轴'],
   ['infotech','信息电子教学综合楼 · 前庭','信息电子','信息楼'],
   ['biomed','生医科研综合楼 · 北侧','生医楼','生医科研楼'],
@@ -1577,19 +1590,25 @@ function searchIndex(k){
   ['taolane','宿舍内院 · 自行车','桃园单车道'],
   ['meiapt','门廊与内院','梅园宿舍','梅园公寓'],
   ['taoapt','亭廊与林荫路','桃园宿舍','桃园公寓'],
+  ['tao910','南侧门厅和单车位','桃园9舍','桃园10舍','桃园9-10舍','桃园南门厅'],
   ['taonew','新宿舍 · 太阳能屋面','桃园九舍','桃园十舍'],
+  ['wvtown','悠湖街边的立字和它后面的两座玻璃塔楼。街角位置由两张实景图估算。','南京未来网络小镇','未来网络小镇立字','无线谷街角'],
+  ['netentry','沿东侧近看金属竖肋、街角花池和斜拉雨棚。','科技中心东入口','网络科技中心东门','东侧雨棚'],
   ['wvtwin','高区塔楼与连体裙房','无线谷双塔'],
   ['purple','南侧门厅','紫金山实验室入口'],
   ['jumeal','取餐 · 入座 · 还盘','橘园取餐','爱心套餐'],
   ['wvnorth','北侧研发楼','无线谷北广场','紫金山实验室北楼'],
+  ['wva1','参照移动通信实验室的楼端近照，具体楼位为推定。','无线谷A1','移动通信国家重点实验室','A1楼','无线谷实验楼'],
+  ['wva5','南端转角的双语楼名、楼号和屋顶天线。楼位由实景推定。','无线谷A5','紫金山实验室A5','A5楼'],
+  ['wvpool','沿南广场看主楼、玻璃厅与镜池倒影。','紫金山实验室镜池','无线谷镜池','无线谷倒影'],
   ['wvwing','东区科研楼','无线谷科研楼'],
-  ['wvsign','无线谷入口','南京未来网络小镇','中国无线谷入口'],
+  ['wvsign','紫金山实验室南门的白色门廊与标识墙','无线谷入口','中国无线谷入口','紫金山实验室南门','PML','南门门廊'],
   ['valley','南广场与水池','无线谷','紫金山实验室','CNV','中国无线谷中心楼','无线谷中心楼','南京无线谷'],
   ['wvcourt','科研连廊下漫步','无线谷连廊','科研楼连廊'],
   ['south','从校名墙南侧看门楼','南门','九龙湖南门','九龙湖校区南门','南门入口','学校正门','校门'],
   ['gate','进入东门后沿南工路往西走','南工路东段','东门大道'],
   ['arena','体育馆东面 · 入口外广场','体育馆','九龙湖体育馆东侧','体育馆广场'],
-  ['bridge','沿红色步道走过湖面','九曲桥面','九曲桥步道'],
+  ['bridge','沿红色步道走过湖面，看野鸭从桥边游过','九曲桥面','九曲桥步道','野鸭','水鸟','观鸟'],
   ['riverbend','桥上木椅 · 可坐下看湖','九曲桥座椅','九曲桥长椅','九曲桥转角'],
   ['library','从南面沿中轴线走近图书馆','图书馆正面','李文正','九龙湖图书馆','图书馆入口'],
   ['landing','从大台阶前往南门廊','李文正图书馆南门','图书馆台阶'],
@@ -1667,6 +1686,16 @@ function searchIndex(k){
  for(let v of streetIndex(k)){
   add({...v},[v.name,v.direction?v.name+v.direction:null,v.shuttle?'接驳车 校车 循环巴士 校园巴士 campus shuttle':null,v.kind==='road'?'道路 街道 路牌 road':'车站 站台 公交 校巴 bus stop'])
  }
+ // Walk-ins can be placed by a building module or the local activity
+ // system without requiring another manually maintained search list.
+ const listed=new Set(entries.filter(e=>e.kind==='walk').map(e=>e.walk));
+ for(const [walk,[name,x,z]] of Object.entries(WalkIn.points[k]||{})){
+  if(listed.has(walk))continue;
+  const alias=({hive:'The Hive 蜂巢',hivecourt:'The Hive 蜂巢',gaiaeast:'Gaia 商学院',
+   tower:'钟塔 钟楼',clock:'钟塔 钟楼',qiuzhen:'求真广场',garden:'Yunnan Garden 云南园',
+   music:'吉他 音乐',run:'跑步 健身',read:'读书 阅读'})[walk];
+  add({k,kind:'walk',walk,name,x,z,sub:'步行到这里'},[name,walk,alias])
+ }
  finder.set(k,entries);
  return entries
 }
@@ -1735,7 +1764,7 @@ async function jumpTo(entry){
 }
 function search(){
  if(!openPanel('search','飞往目的地'))return;
- panel.insertAdjacentHTML('beforeend','<input type="search" autocomplete="off" placeholder="搜建筑、编号、航线或经纬度" aria-label="搜索四个校区" aria-controls="results" enterkeyhint="search"><div id="results"></div>');
+ panel.insertAdjacentHTML('beforeend','<input type="search" autocomplete="off" placeholder="搜建筑、编号、航线或经纬度" aria-label="搜索五个校区" aria-controls="results" enterkeyhint="search"><div id="results"></div>');
  const input=panel.querySelector('input'),results=$('results');
  let index=-1;
  function title(text){
@@ -1755,15 +1784,15 @@ function search(){
    const points=photoWalks[D.k];
    if(points){
     const menu=document.createElement('nav');
-    menu.className='kentSelector';menu.setAttribute('aria-label','三校漫步');
+    menu.className='kentSelector';menu.setAttribute('aria-label','五校漫步');
     results.append(menu);
-    button(menu,'三校漫步　·　本校 '+points.length+' 个起点　›',()=>{
+    button(menu,'五校漫步　·　本校 '+points.length+' 个起点　›',()=>{
      index=-1;results.replaceChildren(menu);menu.replaceChildren();panel.scrollTop=0;
      button(menu,'‹　全部地点',()=>{
       render();
       if(!matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true})
      },'kentBack');
-     title('三校漫步　·　'+schools[D.k].en);
+     title('五校漫步　·　'+schools[D.k].en);
      for(const walk of points){
       const [name,x,z]=WalkIn.points[D.k][walk];
       add({k:D.k,kind:'walk',walk,name,x,z,sub:'步行起点'})
@@ -1808,6 +1837,10 @@ function search(){
    title('低空航线');
    flightButtons(results,'');
    const entries=searchIndex(D.k);
+   if(D.k==='nwpu'){
+    title('长安校区　·　步行起点');
+    for(const e of entries)if(e.kind==='walk')add(e)
+   }
    if(D.k==='seu'){
     title('漫步　·　校门、操场与无线谷');
     for(const k of ['westgate','northgate','eastgate','southstone','taostand','meirun','jurun','wvlab','wvpark']){

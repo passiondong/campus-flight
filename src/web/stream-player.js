@@ -69,7 +69,13 @@ window.cfStream=(()=>{
  async function json(url){return JSON.parse(text.decode(await read(url)))}
  function loadMap(k){
   if(campuses.has(k))return campuses.get(k);
-  const get=json(manifest.maps[k]).then(d=>{
+  // Share terrain across the two Xi'an campuses and the two Singapore maps.
+  // Keep the base skyline when this optional background is unavailable.
+  const id=k==='nwpu'||k==='xdu'?'xian':k==='seu'?'nanjing':'singapore';
+  const regions=window.RegionData??={};
+  const hills=manifest.relief?.[id]&&!regions[id]
+   ?json(manifest.relief[id]).then(data=>{regions[id]=data}).catch(()=>null):null;
+  const get=Promise.all([json(manifest.maps[k]),hills]).then(([d])=>{
    const proxy=window.maps[k];
    if(proxy){
     // Entries already in the search panel keep valid object references.

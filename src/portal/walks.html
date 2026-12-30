@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1616">
-<title>三校漫步 · 云游校园</title>
-<meta name="description" content="走进西电竹园餐厅、新国大杨秀桃音乐厅和南洋理工 The Arc。27 处游戏起点，选好视角与天气直接出发。">
-<meta property="og:image" content="https://passiondong.github.io/campus-flight/gallery/three/hall.webp">
+<title>五校漫步 · 云游校园</title>
+<meta name="description" content="走进西工大长安校区、东大九龙湖、西电南校区、新国大肯特岗和南大云南园。115 处游戏起点，自选视角、时段与天气。">
+<meta property="og:image" content="https://passiondong.github.io/campus-flight/gallery/three/qizhen.webp">
 <link rel="icon" href="data:,">
 <style>
 :root{color-scheme:dark;--bg:#0b1616;--pane:#112221;--t:#f5f9f5;--m:#b2c8c2;--line:#2e4542;--mint:#a0f5d0}
@@ -84,6 +84,65 @@ details b{display:inline-block;width:50px;color:var(--t)}
  footer{font-size:13px}
 }
 @media(max-width:370px){form{grid-template-columns:1fr 1fr}form label{justify-content:center}nav{gap:11px;font-size:12px}.more{gap:9px}}
+
+.choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 17px}
+.choices a{border:1px solid var(--line);position:relative;gap:10px;padding:11px 16px;min-height:44px;font-weight:600;justify-content:center}
+.choices small{color:var(--m);font-weight:450;font-size:12px}
+.choices a[aria-current=page]{background:#a0f5d0;color:#072219;border-color:transparent}
+.choices a[aria-current=page] small{color:#144931}
+main{display:block}
+article{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.12fr);align-items:start;gap:clamp(20px,3vw,46px);padding:clamp(18px,2.5vw,34px);margin-bottom:18px}
+article[hidden]{display:none}
+article p{margin:12px 0 20px}
+#walks-nwpu{--accent:#95dbff}
+#walks-seu{--accent:#ffdb96}
+#walks-ntu{--accent:#fbcc92}
+#walks-nus{--accent:#aecbfc}
+.points{gap:9px}
+.points a{padding:10px 14px;min-height:44px;line-height:1.5}
+.stops h3{font-weight:540;color:var(--accent);font-size:14px;line-height:1.55;margin:18px 0 10px}
+.stops h3:first-child{margin-top:0}
+.stops h3:not(:first-child){border-top:1px solid var(--line);padding-top:16px}
+.lead,.more img{background:#0c1b1a}
+.lead img{width:100%;height:auto}
+.more img{width:100%;height:auto;aspect-ratio:32/19;object-fit:cover}
+.more{border-bottom:none;padding-bottom:0}
+.top{row-gap:16px}
+@media (max-width:1000px){
+ article{grid-template-columns:minmax(0,.76fr) minmax(0,1fr)}
+ .top{padding:24px 0 20px}
+ .points{gap:7px}
+ .points a{padding:8px 11px}
+ .lead{float:none;width:100%;margin:0}
+ .more{grid-template-columns:35% 1fr}
+ .more small{font-size:12px}
+}
+@media(max-width:800px){
+ article{display:block}
+ .stops{margin-top:22px}
+ .choices{gap:6px;margin-bottom:12px}
+ .choices a{padding:10px 3px;gap:5px}
+}
+@media(min-width:581px) and (max-width:800px){
+ .portrait{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:18px;align-items:center}
+ .lead{grid-area:1/1/5/2}
+ .row{grid-row:1}.portrait h2{grid-row:2;margin:4px 0 7px}
+ .portrait p{grid-row:3;margin:0}.more{grid-row:4;margin-top:9px}
+}
+@media(max-width:620px){
+ form{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+ .choices{gap:5px}
+ .choices a{font-size:13px;letter-spacing:0;min-height:42px}
+ .choices small{display:none}
+ article{padding:14px}
+ .points a{font-size:14px}
+}
+@media(max-width:485px){
+ form{grid-template-columns:repeat(6,minmax(0,1fr))}
+ form select,form label{grid-column:span 2}
+ form select:nth-child(-n+2){grid-column:span 3}
+ form select{padding-inline:9px}
+}
 </style>
 </head>
 <body>
@@ -92,57 +151,100 @@ details b{display:inline-block;width:50px;color:var(--t)}
 <nav aria-label="其他路线"><a href="streets.html">街景对照</a><a href="kent.html">肯特岗地图</a><a href="manual.html">玩法手册</a></nav>
 </header>
 <div class="top">
- <div><h1>三校漫步<small>27 个起点</small></h1><p id="walkHint" aria-live="polite">选一处出发。靠近座椅或窗口，按 X 或轻点互动提示。</p></div>
+ <div><h1>五校漫步<small>115 个起点</small></h1><p id="walkHint" aria-live="polite">选一处出发。靠近座椅或窗口，按 X 或轻点互动提示。</p></div>
  <form id="settings" aria-label="进入游戏时的设置">
   <select aria-label="画质" name="q"><option value="0">流畅</option><option value="auto">自动</option><option value="1">均衡</option><option value="2">精细</option></select>
   <select name="avatar" aria-label="视角"><option value="0">第一人称</option><option value="1">跟随人物</option></select>
   <select name="season" aria-label="天气"><option value="summer">夏日</option><option value="winter">冬季</option><option value="snow">飘雪</option><option value="rain">阵雨</option></select>
+  <select name="light" aria-label="时段"><option value="day">白天</option><option value="gold">黄昏</option><option value="night">夜晚</option></select>
   <label><input type="checkbox" name="meter" value="1" checked>帧率</label>
  </form>
 </div>
-<nav aria-label="选择学校" class="choices"><a href="#xdu">西电</a><a href="#nus">NUS</a><a href="#ntu">NTU</a></nav>
+<nav aria-label="选择学校" class="choices"><a href="#nwpu" aria-controls="nwpu"><span>西工大</span><small>24</small></a><a href="#seu" aria-controls="seu"><span>东大</span><small>34</small></a><a href="#xdu" aria-controls="xdu"><span>西电</span><small>18</small></a><a href="#nus" aria-controls="nus"><span>NUS</span><small>20</small></a><a href="#ntu" aria-controls="ntu"><span>NTU</span><small>19</small></a></nav>
 <main>
- <article id="xdu">
-  <div class="row"><b>XDU</b><span>西安 · 南校区</span></div>
+ <article id="nwpu" aria-label="西北工业大学">
+  <div class="portrait"><div class="row"><b>NWPU</b><span>西安 · 长安校区</span></div>
+  <h2>西北工业大学</h2>
+  <a class="lead" href="CampusFlight.html?walk=qizhen&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu"><img src="gallery/three/qizhen.webp" width="864" height="513" alt=""><strong>启真湖畔</strong></a>
+  <p>沿湖岸走到图书馆南门。傍晚回到湖边，看斜屋顶映入水中。</p>
+  <a class="more" href="CampusFlight.html?walk=nwfoyer&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu"><img src="gallery/three/nwfoyer.webp" width="448" height="266" alt=""><span><b>进馆读书 ↗</b><small>搭右侧扶梯，到二层挑个靠窗的座位。</small></span></a>
+  </div>
+  <div class="stops">
+   <h3>东门到启真湖</h3><div class="points"><a href="CampusFlight.html?walk=nwpu&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="东门校名石">东门校名石</a><a href="CampusFlight.html?walk=hezun&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="何尊广场">何尊广场</a><a href="CampusFlight.html?walk=cast&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="铸剑勇士">铸剑勇士</a><a href="CampusFlight.html?walk=qzl&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="启真楼南步道">启真楼南步道</a><a href="CampusFlight.html?walk=sail&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="图书馆东桥">图书馆东桥</a></div>
+   <h3>进图书馆</h3><div class="points"><a href="CampusFlight.html?walk=nwlib&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="图书馆柱廊">图书馆柱廊</a><a href="CampusFlight.html?walk=nwdoor&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="图书馆南侧入口">南侧入口</a><a href="CampusFlight.html?walk=nwdesk&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="图书馆读者服务">服务台</a><a href="CampusFlight.html?walk=nwstack&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="藏书区">藏书区</a><a href="CampusFlight.html?walk=nwstairs&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="阅览厅双向扶梯">双向扶梯</a><a href="CampusFlight.html?walk=nwstudy&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="二层临窗阅览区">二层阅览室</a></div>
+   <h3>教学与生活区</h3><div class="points"><a href="CampusFlight.html?walk=westclass&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="教学西楼广场">教学西楼广场</a><a href="CampusFlight.html?walk=eastclass&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="教学东楼南侧">教学东楼南侧</a><a href="CampusFlight.html?walk=npufood&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="海天苑餐厅">海天苑餐厅</a><a href="CampusFlight.html?walk=yuntian&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="云天苑宿舍">云天苑宿舍</a><a href="CampusFlight.html?walk=aoxiang&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="云天苑田径场看体育馆">云天苑体育馆</a><a href="CampusFlight.html?walk=xingtian&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="星天苑田径场">星天苑田径场</a></div>
+   <h3>往南看秦岭</h3><div class="points"><a href="CampusFlight.html?walk=qixiang&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="启翔湖亲水平台 · 黑天鹅">亲水平台看黑天鹅</a><a href="CampusFlight.html?walk=qinling&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="启翔湖北岸望秦岭">北岸望秦岭</a><a href="CampusFlight.html?walk=airpark&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="户外停机坪">户外停机坪</a><a href="CampusFlight.html?walk=transport&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="运输机展示坪">运输机展示坪</a><a href="CampusFlight.html?walk=npuarts&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nwpu" title="三航艺术馆">三航艺术馆</a></div>
+  </div>
+ </article>
+ <article id="seu" aria-label="东南大学">
+  <div class="portrait"><div class="row"><b>SEU</b><span>南京 · 九龙湖校区</span></div>
+  <h2>东南大学</h2>
+  <a class="lead" href="CampusFlight.html?walk=wvpool&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu"><img src="gallery/three/wvpool.webp" width="864" height="513" alt=""><strong>紫金山实验室</strong></a>
+  <p>从浅水镜池看向主楼，沿着连廊走去无线谷。</p>
+  <a class="more" href="CampusFlight.html?walk=lakewalk&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu"><img src="gallery/three/lakewalk.webp" width="448" height="266" alt=""><span><b>九龙湖畔 ↗</b><small>沿滨水步道漫步，看看湖边的树影。</small></span></a>
+  </div>
+  <div class="stops">
+   <h3>九龙湖校区</h3><div class="points"><a href="CampusFlight.html?walk=seustone&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="南大门 · 校名墙">南门校名墙</a><a href="CampusFlight.html?walk=gate&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="东门林荫道">东门林荫道</a><a href="CampusFlight.html?walk=bookwall&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="李文正图书馆 · 挑空书墙">李文正图书馆</a><a href="CampusFlight.html?walk=bridge&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="九曲桥">九曲桥</a><a href="CampusFlight.html?walk=gatewalk&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="南门 · 景观大道">景观大道</a><a href="CampusFlight.html?walk=parterre&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="图书馆 · 西花园">西花园</a><a href="CampusFlight.html?walk=arena&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="九龙湖体育馆">九龙湖体育馆</a><a href="CampusFlight.html?walk=lantern&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="九龙湖体育馆 · 东广场">体育馆东广场</a></div>
+   <h3>江宁无线谷</h3><div class="points"><a href="CampusFlight.html?walk=wvsouth&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 南侧入口">南侧入口</a><a href="CampusFlight.html?walk=valley&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="江宁无线谷 · 南广场">南广场</a><a href="CampusFlight.html?walk=wvnotch&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 联合楼南院">联合楼南院</a><a href="CampusFlight.html?walk=wvcourt&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 科研连廊">科研连廊</a><a href="CampusFlight.html?walk=wvlab&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 科研楼间花园">科研楼间花园</a><a href="CampusFlight.html?walk=wvpark&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 西侧花园">西侧花园</a><a href="CampusFlight.html?walk=wvrib&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 银色长厅">银色长厅</a><a href="CampusFlight.html?walk=wvceni&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · CENI">CENI</a></div>
+   <h3>双塔与未来网络小镇</h3><div class="points"><a href="CampusFlight.html?walk=wvtown&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 未来网络小镇街角">未来网络小镇街角</a><a href="CampusFlight.html?walk=wvtwin&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 双塔">双塔</a><a href="CampusFlight.html?walk=wvplaza&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 双塔裙楼">双塔裙楼</a><a href="CampusFlight.html?walk=wva5&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · A5 楼转角">A5 楼转角</a><a href="CampusFlight.html?walk=wva1&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · A1 楼端立面">A1 楼端立面</a><a href="CampusFlight.html?walk=wvwing&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 科研楼">科研楼</a><a href="CampusFlight.html?walk=wvroof&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 屋顶球场">屋顶球场</a></div>
+   <h3>无线谷东区与紫金山实验室</h3><div class="points"><a href="CampusFlight.html?walk=wvcross&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 东区架空通道">东区架空通道</a><a href="CampusFlight.html?walk=wvnwalk&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 东区北排">东区北排</a><a href="CampusFlight.html?walk=wvswalk&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="无线谷 · 东区南排">东区南排</a><a href="CampusFlight.html?walk=wvsign&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="紫金山实验室 · 南门门廊">实验室南门</a><a href="CampusFlight.html?walk=wvnorth&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="紫金山实验室 · 北广场">实验室北广场</a></div>
+   <h3>至善亭与教学区</h3><div class="points"><a href="CampusFlight.html?walk=starshow&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=night#seu" title="进入夜景，按 X 或互动键关闭投影">毕业星空 ◐</a><a href="CampusFlight.html?walk=pavilion&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="至善亭">至善亭</a><a href="CampusFlight.html?walk=starlane&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="星空走廊">星空走廊</a><a href="CampusFlight.html?walk=smartroom&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#seu" title="智慧教室">智慧教室</a></div>
+  </div>
+ </article>
+ <article id="xdu" aria-label="西安电子科技大学">
+  <div class="portrait"><div class="row"><b>XDU</b><span>西安 · 南校区</span></div>
   <h2>西安电子科技大学</h2>
-  <a class="lead" href="CampusFlight.html?walk=xstudent&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu"><img src="gallery/three/xidian.webp" width="640" height="380" alt=""><strong>活动中心湖畔</strong></a>
+  <a class="lead" href="CampusFlight.html?walk=xstudent&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu"><img src="gallery/three/xidian.webp" width="640" height="380" alt=""><strong>活动中心湖畔</strong></a>
   <p>沿着木栏走，看玻璃连廊和水边的红墙。</p>
-  <a class="more" href="CampusFlight.html?walk=xmeals&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu"><img src="gallery/three/bamboo.webp" width="384" height="228" alt=""><span><b>竹园餐厅一楼 ↗</b><small>看菜单，找张空着的桌子。</small></span></a>
+  <a class="more" href="CampusFlight.html?walk=xmeals&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu"><img src="gallery/three/bamboo.webp" width="384" height="228" alt=""><span><b>竹园餐厅一楼 ↗</b><small>看菜单，找张空着的桌子。</small></span></a>
+  </div>
   <div class="stops">
-   <h3>餐厅和树荫</h3><div class="points"><a href="CampusFlight.html?walk=xzhuyuan&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">树池与入口</a><a href="CampusFlight.html?walk=xcounter&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">风味窗口</a><a href="CampusFlight.html?walk=xhaitang&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">海棠餐厅</a><a href="CampusFlight.html?walk=xdingxiang&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">丁香餐厅</a></div>
-   <h3>去上课</h3><div class="points"><a href="CampusFlight.html?walk=xxinyuan&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">信远楼玻璃梯</a><a href="CampusFlight.html?walk=xportico&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">信远楼门廊</a><a href="CampusFlight.html?walk=xlecture&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">B 楼架空层</a><a href="CampusFlight.html?walk=xclass&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#xdu">A 楼入口</a></div>
+   <h3>餐厅和树荫</h3><div class="points"><a href="CampusFlight.html?walk=xzhuyuan&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu">树池与入口</a><a href="CampusFlight.html?walk=xcounter&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu">风味窗口</a><a href="CampusFlight.html?walk=xhaitang&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu">海棠餐厅</a><a href="CampusFlight.html?walk=xdingxiang&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu">丁香餐厅</a></div>
+   <h3>去上课</h3><div class="points"><a href="CampusFlight.html?walk=xxinyuan&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu">信远楼玻璃梯</a><a href="CampusFlight.html?walk=xportico&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu">信远楼门廊</a><a href="CampusFlight.html?walk=xlecture&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu">B 楼架空层</a><a href="CampusFlight.html?walk=xclass&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu">A 楼入口</a></div>
+   <h3>钟塔到图书馆</h3><div class="points"><a href="CampusFlight.html?walk=qiuzhen&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu" title="求真路 · 林荫骑行道">求真路</a><a href="CampusFlight.html?walk=tower&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu" title="钟塔广场">钟塔广场</a><a href="CampusFlight.html?walk=clock&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu" title="钟塔前">钟塔前</a><a href="CampusFlight.html?walk=rotunda&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu" title="图书馆 · 环窗圆厅">图书馆圆厅</a></div>
+   <h3>图书馆体验</h3><div class="points"><a href="CampusFlight.html?walk=xbikes&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu" title="单车泊位">单车泊位</a><a href="CampusFlight.html?walk=xinfo&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu" title="服务台">服务台</a><a href="CampusFlight.html?walk=xtype&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu" title="机械打字机">机械打字机</a><a href="CampusFlight.html?walk=xprint&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#xdu" title="3D 打印">3D 打印</a></div>
   </div>
  </article>
- <article id="nus">
-  <div class="row"><b>NUS</b><span>新加坡 · 肯特岗</span></div>
+ <article id="nus" aria-label="新加坡国立大学">
+  <div class="portrait"><div class="row"><b>NUS</b><span>新加坡 · 肯特岗</span></div>
   <h2>新加坡国立大学</h2>
-  <a class="lead" href="CampusFlight.html?walk=ysthall&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus"><img src="gallery/three/hall.webp" width="640" height="380" alt=""><strong>杨秀桃音乐厅</strong></a>
+  <a class="lead" href="CampusFlight.html?walk=ysthall&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus"><img src="gallery/three/hall.webp" width="640" height="380" alt=""><strong>杨秀桃音乐厅</strong></a>
   <p>从池座走到舞台，沿左侧楼梯上楼。</p>
-  <a class="more" href="CampusFlight.html?walk=yihstairs&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus"><img src="gallery/three/commons.webp" width="384" height="228" alt=""><span><b>尤索夫伊沙楼 ↗</b><small>走上宽台阶，在天窗和吊扇下歇脚。</small></span></a>
+  <a class="more" href="CampusFlight.html?walk=yihstairs&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus"><img src="gallery/three/commons.webp" width="384" height="228" alt=""><span><b>尤索夫伊沙楼 ↗</b><small>走上宽台阶，在天窗和吊扇下歇脚。</small></span></a>
+  </div>
   <div class="stops">
-   <h3>音乐学院</h3><div class="points"><a href="CampusFlight.html?walk=ystcourt&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">馆前广场</a><a href="CampusFlight.html?walk=ystglass&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">玻璃前厅</a><a href="CampusFlight.html?walk=yststairs&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">楼座入口</a><a href="CampusFlight.html?walk=ystcircle&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">楼座</a><a href="CampusFlight.html?walk=ystpiano&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">三角钢琴</a></div>
-   <h3>学生中心</h3><div class="points"><a href="CampusFlight.html?walk=yihroad&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#nus">街角连廊</a></div>
+   <h3>音乐学院</h3><div class="points"><a href="CampusFlight.html?walk=ystcourt&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus">馆前广场</a><a href="CampusFlight.html?walk=ystglass&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus">玻璃前厅</a><a href="CampusFlight.html?walk=yststairs&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus">楼座入口</a><a href="CampusFlight.html?walk=ystcircle&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus">楼座</a><a href="CampusFlight.html?walk=ystpiano&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus">三角钢琴</a></div>
+   <h3>学生中心</h3><div class="points"><a href="CampusFlight.html?walk=yihroad&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus">街角连廊</a></div>
+   <h3>Engineering 4</h3><div class="points"><a href="CampusFlight.html?walk=e4&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="Engineering 4 · 庭院">庭院</a><a href="CampusFlight.html?walk=engdrive2&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="Engineering Drive 2 · 工程区连廊">工程区连廊</a><a href="CampusFlight.html?walk=e40706&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="E4 七层 · 走廊">七层走廊</a><a href="CampusFlight.html?walk=office&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="E4-07-06 · 办公室">E4-07-06</a></div>
+   <h3>肯特岗与大学城</h3><div class="points"><a href="CampusFlight.html?walk=ridgebus&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="Kent Ridge Crescent · 中央图书馆站">中央图书馆站</a><a href="CampusFlight.html?walk=green&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="Town Green">Town Green</a><a href="CampusFlight.html?walk=erc&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="Education Resource Centre">教育资源中心</a><a href="CampusFlight.html?walk=lkfoyer&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="李光前馆 · 玻璃门厅">李光前馆门厅</a></div>
+   <h3>李棕中心</h3><div class="points"><a href="CampusFlight.html?walk=riady&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="草坪正面">草坪正面</a><a href="CampusFlight.html?walk=oculus&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="天窗下">天窗下</a><a href="CampusFlight.html?walk=riadycafe&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="橙椅露台">橙椅露台</a><a href="CampusFlight.html?walk=flavours&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#nus" title="Flavours 食堂">Flavours 食堂</a></div>
   </div>
  </article>
- <article id="ntu">
-  <div class="row"><b>NTU</b><span>新加坡 · 云南园校区</span></div>
+ <article id="ntu" aria-label="南洋理工大学">
+  <div class="portrait"><div class="row"><b>NTU</b><span>新加坡 · 云南园校区</span></div>
   <h2>南洋理工大学</h2>
-  <a class="lead" href="CampusFlight.html?walk=arccourt&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu"><img src="gallery/three/arc.webp" width="640" height="380" alt=""><strong>The Arc 中庭</strong></a>
+  <a class="lead" href="CampusFlight.html?walk=arccourt&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu"><img src="gallery/three/arc.webp" width="640" height="380" alt=""><strong>The Arc 中庭</strong></a>
   <p>从树下沿旋梯上楼，绕着圆形天井走一圈。</p>
-  <a class="more" href="CampusFlight.html?walk=lwnentry&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu"><img src="gallery/three/library.webp" width="384" height="228" alt=""><span><b>李伟南图书馆 ↗</b><small>进馆上楼，俯瞰阶梯阅读区。</small></span></a>
+  <a class="more" href="CampusFlight.html?walk=lwnentry&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu"><img src="gallery/three/library.webp" width="384" height="228" alt=""><span><b>李伟南图书馆 ↗</b><small>进馆上楼，俯瞰阶梯阅读区。</small></span></a>
+  </div>
   <div class="stops">
-   <h3>北区学习中心</h3><div class="points"><a href="CampusFlight.html?walk=arcgarden&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">垂直花园</a><a href="CampusFlight.html?walk=arcdeck&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">上层回廊</a></div>
-   <h3>北区长廊</h3><div class="points"><a href="CampusFlight.html?walk=ntrade&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">拱顶街市</a><a href="CampusFlight.html?walk=nshops&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">书店街角</a></div>
-   <h3>图书馆</h3><div class="points"><a href="CampusFlight.html?walk=lwnhall&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">借阅大厅</a><a href="CampusFlight.html?walk=lwnread&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">阶梯阅读区</a><a href="CampusFlight.html?walk=lwnlevel&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer#ntu">环廊</a></div>
+   <h3>北区学习中心</h3><div class="points"><a href="CampusFlight.html?walk=arcgarden&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu">垂直花园</a><a href="CampusFlight.html?walk=arcdeck&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu">上层回廊</a></div>
+   <h3>北区长廊</h3><div class="points"><a href="CampusFlight.html?walk=ntrade&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu">拱顶街市</a><a href="CampusFlight.html?walk=nshops&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu">书店街角</a></div>
+   <h3>图书馆</h3><div class="points"><a href="CampusFlight.html?walk=lwnhall&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu">借阅大厅</a><a href="CampusFlight.html?walk=lwnread&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu">阶梯阅读区</a><a href="CampusFlight.html?walk=lwnlevel&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu">环廊</a></div>
+   <h3>云南园</h3><div class="points"><a href="CampusFlight.html?walk=garden&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="南大牌坊">南大牌坊</a><a href="CampusFlight.html?walk=heritage&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="华裔馆 · 镜水广场">华裔馆</a><a href="CampusFlight.html?walk=chcwell&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="华裔馆 · 八角天井">八角天井</a><a href="CampusFlight.html?walk=nanyanglake&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="南洋湖 · 水上栈桥">南洋湖栈桥</a></div>
+   <h3>上课途中</h3><div class="points"><a href="CampusFlight.html?walk=circlebend&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="Nanyang Circle · 岔路口">南洋环路</a><a href="CampusFlight.html?walk=hivecourt&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="The Hive · 采光中庭">蜂巢中庭</a><a href="CampusFlight.html?walk=gaia&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="Gaia">Gaia</a></div>
+   <h3>木廊与湖边</h3><div class="points"><a href="CampusFlight.html?walk=gaiaeast&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="Gaia 东坡">Gaia 东坡</a><a href="CampusFlight.html?walk=waterfall&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="云南园瀑布">云南园瀑布</a><a href="CampusFlight.html?walk=lakebench&amp;avatar=0&amp;q=0&amp;meter=1&amp;season=summer&amp;light=day#ntu" title="临水凉亭">临水凉亭</a></div>
   </div>
  </article>
 </main>
 <footer>
  <p>图中均为游戏画面。建筑参照公开照片建模，室内布局、陈设与通行路线有推算。菜单为游戏示例。</p>
- <p><a href="https://github.com/passiondong/campus-flight/blob/main/references/three-campuses.md" target="_blank" rel="noreferrer">对比更新前后的游戏画面 ↗</a>　·　<a href="verification.html">查看流畅度实测</a></p>
- <p>步行时点放大镜或按 /，选择「三校漫步」就能在同校换地点。想和朋友从同一处出发，可以右键或长按地点复制链接。每条链接都带有上方的设置。</p>
+ <p><a href="https://github.com/passiondong/campus-flight/blob/main/references/five-campuses.md" target="_blank" rel="noreferrer">对比更新前后的游戏画面 ↗</a>　·　<a href="verification.html">查看流畅度实测</a></p>
+ <p>步行时点放大镜或按 /，选择「五校漫步」就能在同校换地点。想和朋友从同一处出发，可以右键或长按地点复制链接。每条链接都带有上方的设置。</p>
  <details><summary>查看照片与建筑资料</summary>
- <div><b>XDU</b><a href="https://zsb.xidian.edu.cn/dcxd2/czxd.htm" rel="noreferrer" target="_blank">西电招生办 · 三座餐厅</a><a href="https://hqbzb.xidian.edu.cn/info/1033/3745.htm" rel="noreferrer" target="_blank">西电后勤 · 竹园一层</a><a href="https://www.xidian.edu.cn/xxgk/xydy/xyfj/4.htm" rel="noreferrer" target="_blank">校园风景</a></div>
+ <div><b>NWPU</b><a href="https://news.nwpu.edu.cn/info/1003/77831.htm" rel="noreferrer" target="_blank">图书馆</a><a href="https://jijian.nwpu.edu.cn/info/1059/6753.htm" rel="noreferrer" target="_blank">阅览区</a></div>
+  <div><b>SEU</b><a href="https://smse.seu.edu.cn/_t637/xyfg/listm.htm" rel="noreferrer" target="_blank">校园风光</a><a href="https://www.pmlabs.com.cn/8/list.htm" rel="noreferrer" target="_blank">紫金山实验室</a></div>
+  <div><b>XDU</b><a href="https://zsb.xidian.edu.cn/dcxd2/czxd.htm" rel="noreferrer" target="_blank">西电招生办 · 三座餐厅</a><a href="https://hqbzb.xidian.edu.cn/info/1033/3745.htm" rel="noreferrer" target="_blank">西电后勤 · 竹园一层</a><a href="https://www.xidian.edu.cn/xxgk/xydy/xyfj/4.htm" rel="noreferrer" target="_blank">校园风景</a></div>
  <div><b>NUS</b><a href="https://www.ystmusic.nus.edu.sg/facilities-yst-concert-hall/" rel="noreferrer" target="_blank">音乐厅</a><a href="https://morrow.sg/yong-siew-toh-conservatory-of-music/" rel="noreferrer" target="_blank">音乐学院立面</a><a href="https://news.nus.edu.sg/yusof-ishak-house-reopens-as-the-epicentre-of-student-life-at-nus/" rel="noreferrer" target="_blank">尤索夫伊沙楼</a></div>
  <div><b>NTU</b><a href="https://kirk.studio/projects/the-arc-ntu" rel="noreferrer" target="_blank">The Arc</a><a href="https://www.me.com.sg/project/NTU-north-spine" rel="noreferrer" target="_blank">北区长廊</a><a href="https://www.ntu.edu.sg/hey/search-stories/detail/6-study-nooks-you%27ll-love-%28freshmen--take-note%29" rel="noreferrer" target="_blank">图书馆自习区</a><a href="https://commons.wikimedia.org/wiki/File:Lee_Wee_Nam_Library_entrance_-_20260807_-_RSKY.jpg" rel="noreferrer" target="_blank">图书馆入口</a></div>
  </details>
@@ -152,16 +254,52 @@ const form=document.getElementById('settings'),hint=document.getElementById('wal
 function refresh(){
  const chosen=new FormData(form);
  const season=chosen.get('season');
- hint.textContent=season==='winter'?'西电会下雪，新加坡两校进入雨季。选「飘雪」可在三校看雪。':
-  season==='snow'?'三个校区都将飘雪。新加坡的雪景为游戏特效。':initial;
+ hint.textContent=season==='winter'?'国内三校为冬雪，新加坡两校为雨季。':
+  season==='snow'?'五校都将飘雪。新加坡的雪景为游戏特效。':initial;
  if(!chosen.has('meter'))chosen.set('meter','0');
  for(const link of document.querySelectorAll('main a')){
   const url=new URL(link.href);
   for(const [k,v] of chosen)url.searchParams.set(k,v);
+  if(url.searchParams.get('walk')==='starshow')url.searchParams.set('light','night');
   link.href=url.href
  }
 }
-form.addEventListener('change',refresh);window.addEventListener('pageshow',refresh);
+const tabs=Array.from(document.querySelectorAll('.choices a'));
+const pages=new Map();
+for(const tab of tabs){
+ const key=tab.hash.slice(1),section=document.getElementById(key);
+ pages.set(key,section);
+ // Keep the time and weather controls on screen when a shared link opens.
+ section.id='walks-'+key;
+ tab.setAttribute('aria-controls',section.id)
+}
+const supplied=new URLSearchParams(location.search);
+for(const el of form.elements){
+ if(!supplied.has(el.name))continue;
+ const value=supplied.get(el.name);
+ if(el.type==='checkbox')el.checked=value==='1';
+ else if([...el.options].some(o=>o.value===value))el.value=value
+}
+function focusSchool(){
+ let key=location.hash.slice(1);
+ if(!pages.has(key))key=tabs[0].hash.slice(1);
+ for(const a of tabs){
+  const k=a.hash.slice(1),current=k===key;
+  pages.get(k).hidden=!current;
+  if(current)a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current')
+ }
+}
+function remember(){
+ const options=new FormData(form);
+ if(!options.has('meter'))options.set('meter','0');
+ try{history.replaceState(null,'','?'+new URLSearchParams(options)+location.hash)}catch{}
+ refresh()
+}
+form.addEventListener('change',remember);
+addEventListener('hashchange',focusSchool);
+addEventListener('pageshow',()=>{focusSchool();refresh()});
+focusSchool();refresh();
 </script>
 </body>
 </html>

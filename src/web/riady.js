@@ -101,8 +101,8 @@ const Riady=(()=>{
    b(x,Y-.063,z,.089,.193,d,0x403d3b);
    b(0,Y-.128,z+x,d,.226,.082,0x38383b);
    if(i%2===0){
-    for(let k of [-1,1])b(x+k*.112,Y-.322,z,.096,.374,d-.28,0x514a47);
-    b(0,Y-.405,z+x,d-.15,.221,.123,0x504740)
+    for(let k of [-1,1])b(x+k*.112,Y-.322,z,.096,.374,d-.28,0x715545);
+    b(0,Y-.405,z+x,d-.15,.221,.123,0x7b5c46)
    }
   }
   for(let k of [-1,1])for(let i of [0,1,2]){
@@ -173,10 +173,10 @@ const Riady=(()=>{
  // projecting strip of glass above the window seats are separate planes.
  function dining(s,g){
   const b=Nantah.facade(s),wood=0xb58256,seat=0x905c39,bronze=0x775e48;
-  deckSlab(s,0,-6.38,28.68,13.887,F+.019,.441,0xb88558);
+  deckSlab(s,0,-6.38,28.68,13.887,F+.019,.441,0xb29579);
   s.block(0,-14.717,29.612,2.92,-.91,6.328,0,clay,ash);
   b(0,5.071,-6.114,29.84,.23,14.443,0xe3ded1);
-  const run=1.676;
+  const run=1.676,seats=[];
   for(let i=-8;i<=8;i++){
    let x=i*run;
    b(x-run/2,3.528,.285,.056,3.228,.09,rim);
@@ -199,7 +199,7 @@ const Riady=(()=>{
   b(0,F+.839,-.181,28.747,.081,.845,0xf2e1c7);
   for(let i=-8;i<=8;i++)if(i%4!==0){
    let x=i*1.67;
-   b(x,F+.589,-.961,.435,.103,.389,seat);
+   b(x,F+.589,-.961,.435,.086,.389,0xe8cd99);
    s.f.post(...s.v(x,F+.25,-.963),.039,.538,rim);
    s.f.post(...s.v(x,F+.055,-.963),.251,.064,grey)
   }
@@ -219,17 +219,12 @@ const Riady=(()=>{
       b(x,F+.216,z-.804,1.954,.434,.304,bronze)
      }else for(let j=-1;j<=1;j++){
       let u=x+j*.81,w=z+v*.857,col=(i+j)%4?0xdfcaa7:0xff922d;
-      b(u,F+.459,w,.505,.061,.459,col);
-      b(u,F+.682,w+v*.211,.492,.473,.058,col);
-      for(let d of [-1,1])b(u+.209*d,F+.218,w,.042,.435,.297,rim)
+      seats.push([u,F+.023,w,col,v===1?0:PI])
      }
     }
    }
   }
-  // The darker counter line is visible through the open shutters.
-  b(0,1.024,-12.19,25.55,1.51,1.345,0xba975b);
-  b(0,1.785,-12.23,25.63,.099,1.486,silk);
-  for(let i=-3;i<4;i++)b(i*3.58,3.378,-13.176,3.397,1.321,.186,i%2?0x35655a:0x95834c)
+  RiadyCommons.eatery(s,F,seats)
  }
  function reading(s,g,window){
   const b=Nantah.facade(s),zs=x=>3.871+(x+15.334)*.0713;
@@ -309,7 +304,9 @@ const Riady=(()=>{
   const ground=[[18.288,-7.847],[17.931,1.982],[18.927,5.853],[24.557,11.781],[32.661,21.118],[35.564,24.109]];
   const podium=ground.concat([[52.24,21.721],[52.613,-8.577],[29.166,-14.43],[18.287,-14.391]]);
   s.mass(podium,-1.177,6.083,1,0x928b83,0xb9ad92,2);
-  for(let i=1;i<ground.length;i++)window.panel(...ground[i],...ground[i-1],F+.018,3.875,1.22,0x594b3c);
+  // Move the curtain clear of the podium at all five oblique joins.
+  const clearWall=ground.map(([x,z])=>[x-.115,z+.059]);
+  for(let i=1;i<clearWall.length;i++)window.panel(...clearWall[i],...clearWall[i-1],F+.018,3.875,1.22,0x594b3c);
   // Separate front terrace leaves the central stair clear.
   slab(s,[[10.412,-5.826],...edgePath,[55.826,20.737],[42.744,-16.841],[24.431,-14.364],[15.714,-14.966]],B,.571,white,0xbeb7aa);
   railing(s,edgePath,B,g);
@@ -538,7 +535,7 @@ const Riady=(()=>{
   tileRows(green,clusterGeometry([[-.168,-.062,.074,.764,.666,.852,.756],[.148,.18,-.151,.891,.76,.918,1.012]]),mat,{type:'elm',detail,span:121,max:767,lowDetail:true});
   wood.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),false,true)
  }
- function courtyard(s,g){
+ function courtyard(s,g,seats){
   const b=Nantah.facade(s);
   const outline=[[-75.167,-28.367],[1.492,-28.369],[16.474,-23.821],[26.311,-8.417],[25.772,12.813],[14.346,13.577],[9.852,12.537],[-1.656,10.567],[-8.48,8.751],[-19.412,7.45],[-58.71,2.417],[-79.38,.134]];
   slab(s,outline,F,.46,ash,0xd1c2b1);
@@ -569,9 +566,7 @@ const Riady=(()=>{
     b(x,F+.41,dz,.093,.733,.094,0x53493f);
     for(let d of [-1,1]){
      let v=dz+d*.757;
-     b(x,F+.477,v,.539,.077,.489,0xd94e28);
-     b(x,F+.712,v+d*.212,.532,.486,.079,0xe86339);
-     for(let k of [-1,1])b(x+k*.193,F+.228,v,.041,.464,.346,rim)
+     seats.push([x,F+.016,v,i%2?0xe06937:0xe46031,d===1?0:PI])
     }
    }
   }
@@ -590,7 +585,10 @@ const Riady=(()=>{
   s.x=x0;s.z=z0;s.base=bottom;
   s.b.y=bottom+Td;s.b.h=Td;s.b.l=3;
   const g=new Batch(),window=studioGlazing(s);
-  courtyard(s,g);atrium(s,g);reading(s,g,window);fitness(s,g,window);steps(s,g);wings(s,g);
+  const seats=[];
+  courtyard(s,g,seats);atrium(s,g);reading(s,g,window);fitness(s,g,window);steps(s,g);wings(s,g);
+  RiadyCommons.terrace(s,F,seats);
+  RiadyCommons.night(s,at(s,-49.187,-3.572,.075),F,B,P,Td,C,at,arc);
   window.commit();
   const mat=new T.MeshPhongMaterial({vertexColors:true,transparent:true,opacity:.392,depthWrite:false,side:T.DoubleSide,specular:0x72808e,shininess:75});
   mat.forceSinglePass=true;

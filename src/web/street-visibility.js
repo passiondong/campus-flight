@@ -105,6 +105,20 @@ const StreetView=(()=>{
    list.push(sample)
   }
  }
+ // Aggressive LOD can first turn on a second into a drive. Use one
+ // instance of the real skyline material in the loading pass so that
+ // transition cannot start a new program or upload the whole atlas.
+ function warmCrown(){
+  for(const bank of banks){
+   if(bank.type!=='elm'||!bank.options.middle)continue;
+   const shape=bank.skyline??=Arbor.skyline(bank.options.species);
+   if(!shape)continue;
+   const o=new T.InstancedMesh(shape.geometry,shape.material,1);
+   o.setColorAt(0,new T.Color(0xffffff));
+   shape.refresh();
+   return o
+  }
+ }
  function make(bank,view){
   const first=bank.items[0],root=new T.Group();
   root.visible=false;root.name='Street view';world.add(root);
@@ -132,6 +146,10 @@ const StreetView=(()=>{
    far=bank.hull
   }
   const entry={root,a:proxy(view?first.near:facade(bank,first.near)),b:proxy(far),c:proxy(first.detail),mid:proxy(bank.options.middle)};
+  if(!view&&bank.type==='elm'&&entry.mid){
+   bank.skyline??=Arbor.skyline(bank.options.species);
+   entry.distant=proxy(bank.skyline)
+  }
   bank.cache[view]=entry;return entry
  }
  function grow(o){
@@ -162,12 +180,38 @@ const StreetView=(()=>{
    attr.clearUpdateRanges();attr.addUpdateRange(0,attr.itemSize*mesh.count);attr.needsUpdate=true
   }
  }
+ // Dot a plane with the cell's furthest corner. The padding covers
+ // both translation and rotation over the life of a cached index list.
+ // Long, shallow rooftops often have a sphere taller than the street.
+ function inCell(cell,dist){
+  const {x,y,z,hx,hy,hz,radius}=cell;
+  const r=radius+4.1+dist*.068,margin=2.23+.043*(dist+radius);
+  for(let j=0;j<6;j++){
+   const p=frustum.planes[j],n=p.normal;
+   const d=n.x*x+n.y*y+n.z*z+p.constant;
+   if(d< -r)return false;
+   if(d< -margin&&d+margin+Math.abs(n.x)*hx+Math.abs(n.y)*hy+Math.abs(n.z)*hz<0)return false
+  }
+  return true
+ }
  function inFrustum(x,y,z,r){
   for(let j=0;j<6;j++){
    const p=frustum.planes[j],n=p.normal;
    if(n.x*x+n.y*y+n.z*z+p.constant < -r)return false
   }
   return true
+ }
+ // A gentle speed-dependent zoom need not rebuild every street bank.
+ // The maximum tilt of a side plane under perspective zoom is bounded
+ // by dFoV / (2 sin FoV) for any aspect. Share the original angular
+ // margin between that change and the change of camera orientation.
+ function sameLens(q,cam){
+  if(q.aspect!==cam.aspect||q.zoom!==cam.zoom)return false;
+  const dot=1-Math.abs(q.look.dot(cam.quaternion));
+  if(q.fov===cam.fov)return dot<.000125;
+  if(cam.fov<35||cam.fov>121||q.fov<35||q.fov>121)return false;
+  const room=.0316-.0153*Math.abs(cam.fov-q.fov);
+  return room>0&&dot<room*room*.1249
  }
  function filter(bank,entry,pos,view,cam){
   // Reuse immutable instance buffers across slow head turns. Extra margins
@@ -178,9 +222,8 @@ const StreetView=(()=>{
   if(!cache&&entry.pose)entry.pose.camera=null;
   if(cache){
    const q=entry.pose??={p:new V(),look:new T.Quaternion()};
-   if(q.camera===cam&&q.load===load&&q.quality===quality&&q.fov===cam.fov&&q.aspect===cam.aspect&&
-      q.zoom===cam.zoom&&q.snow===!!snowAmount.value&&q.p.distanceToSquared(pos)<.81&&
-      1-Math.abs(q.look.dot(cam.quaternion))<.000125)return;
+   if(q.camera===cam&&q.load===load&&q.quality===quality&&
+      q.snow===!!snowAmount.value&&q.p.distanceToSquared(pos)<.81&&sameLens(q,cam))return;
    q.camera=cam;q.quality=quality;q.load=load;q.fov=cam.fov;q.aspect=cam.aspect;q.zoom=cam.zoom;
    q.snow=!!snowAmount.value;q.p.copy(pos);q.look.copy(cam.quaternion)
   }
@@ -202,7 +245,7 @@ const StreetView=(()=>{
    Math.min(bank.max*f,trees?range(525,845,1200):range(710,1220,1610)),
    crown?D.r*2.89:bank.form?bank.max*(1.18-.064*level):bank.max*f,airborne);
   let nearRange=trees?Math.min(265*f,bank.threshold):bank.threshold*f;
-  if(bank.options.grove)nearRange=view?54:range(112,174,255);
+  if(bank.options.grove)nearRange=view?47:range(112,174,255)/(1+Math.min(4,load)*.209);
   const specimen=!!bank.options.species;
   const spriteRange=specimen?max+17:mid?range(420,647,965)*(1.-.44*airborne)*(1-.103*level):0;
   let detail=bank.detail*f;
@@ -223,31 +266,53 @@ const StreetView=(()=>{
   // Bound projected area from the three pairs of orthogonal sides.
   // Retain small details nearby and keep fine mode entirely unthresholded.
   const pixels=.5*Math.abs(cam.projectionMatrix.elements[5])*(renderer.getRenderTarget()?.height||renderer.domElement.height);
-  const areaScale=(Math.max(370,pixels)/(view?2.7:quality===0?2.16+.3*level:1.23+.529*level))**2;
+  const areaScale=(Math.max(370,pixels)/(view?3.2:quality===0?2.26+.51*level:1.23+.781*level))**2;
   const canopy=!!bank.hull;
   const smallLeaf=canopy&&FramePace.adaptive&&!CampusLens.active&&quality<2;
   const leafScale=smallLeaf?(pixels/(view?18:load>=2?12:8))**2:Infinity;
   if(canopy)nearRange=55;
+  const bundle=b&&bank.options.triples&&quality<2&&FramePace.adaptive&&!CampusLens.active?
+   Math.max(nearRange+19,view?87:Math.max(104,pixels*1.87/(4.5+Math.min(4,load)*.944)))**2:Infinity;
+  // Far crowns are selected by angular size, including on high-DPI
+  // displays. For ground-level walks preserve three-dimensional parallax
+  // all the way through the foreground. Leave fixed presets unchanged.
+  const distant=entry.distant;
+  const farLeaves=!!(distant&&load&&FramePace.adaptive&&quality<2&&!CampusLens.active);
+  const rangeFactor=specimen?1:alt>105?2.03:1.49;
+  const farScale=(pixels/((load>=3?11.7:8.8)*rangeFactor))**2;
+  if(distant){
+   distant.count=0;
+   if(farLeaves)bank.skyline.refresh()
+  }
   const reach=(max+bank.span*.91+24)**2;
   for(const t of bank.items){
    if((t.x-pos.x)**2+(t.z-pos.z)**2>reach)continue;
    const mesh=t.near,s=mesh.boundingSphere;
    if(s&&!inFrustum(s.center.x,s.center.y,s.center.z,s.radius+26+(cache?max*.034:0)))continue;
    const m=mesh.instanceMatrix.array,col=mesh.instanceColor.array,project=t.projection;
+   const lobes=bundle<Infinity&&t.lobes;
    for(let j=0;j<mesh.count;j++){
     const x=m[16*j+12],y=m[16*j+13],z=m[16*j+14],r=project[2*j];
     const d=(x-pos.x)**2+(y-pos.y)**2+(z-pos.z)**2;
+    if(lobes){
+     const k=lobes.index[j]-1;
+     if(k>=0&&d>bundle){
+      const matrix=lobes.m,L=matrix[16*k+12],H=matrix[16*k+13],Z=matrix[16*k+14],R=lobes.radius[k];
+      if(d<(max+R)**2&&inFrustum(L,H,Z,R+1.5+(cache?.034*Math.sqrt(d):0))&&!RoomDepth.hidden(L,H,Z,R+1.44))put(b,matrix,lobes.color,k);
+      j+=2;continue
+     }
+    }
     if(d>(max+r)**2||bank.form&&d>(project[j*2+1]*forms+r+46)**2||stems&&d>twigRange*twigRange)continue;
     if(t.area&&quality!==2&&d>44*44&&t.area[j]*areaScale<d)continue;
     if(!inFrustum(x,y,z,r+1.28+(cache?.034*Math.sqrt(d):0))||RoomDepth.hidden(x,y,z,r+1.28))continue;
     if(type==='tassel'&&d>(view?19:range(42,76,125))**2)continue;
-    const dst=c&&d<detail*detail?c:
+    const dst=farLeaves&&d>186**2&&d>r*r*farScale?distant:c&&d<detail*detail?c:
      mid&&d<spriteRange*spriteRange&&(specimen||d>alt*alt*1.76)?mid:
      b&&d>nearRange*nearRange&&(!canopy||d>r*r*leafScale)?b:a;
     if(dst)put(dst,m,col,j)
    }
   }
-  upload(a);upload(b);upload(c);upload(mid)
+  upload(a);upload(b);upload(c);upload(mid);upload(distant)
  }
  // Seats, cutlery and patrons are concentrated into a few very large
  // batches. Compact only the colour pass. Source groups remain available
@@ -286,32 +351,62 @@ const StreetView=(()=>{
    if(!src)continue;
    src.updateMatrixWorld(true);
    const bone=src.boundingSphere.clone().applyMatrix4(src.matrixWorld);
-   const transforms=new Float32Array(src.count*16);
+   const transforms=new Float32Array(src.count*16),pigment=new Float32Array(src.count*3);
+   const size=new V(),order=[],thresholds=[];
    for(let i=0;i<src.count;i++){
-    src.getMatrixAt(i,m);m.premultiply(src.matrixWorld).toArray(transforms,i*16)
+    src.getMatrixAt(i,m);size.setFromMatrixScale(m);
+    const w=size.x,h=size.y,d=size.z;
+    const short=Math.min(w,h,d),long=Math.max(w,h,d);
+    const width=Math.max(0,w+h+d-short-long);
+    // Keep long narrow floor slabs as well as the large wall panels.
+    const weight=Math.max(width,.529*Math.sqrt(width*long),long*.063);
+    order.push({weight,i})
    }
-   rows.push({r,src,transforms,bone,visible:false});count+=src.count
+   order.sort((a,b)=>b.weight-a.weight);
+   for(let j=0;j<src.count;j++){
+    const {weight,i}=order[j];
+    src.getMatrixAt(i,m);m.premultiply(src.matrixWorld).toArray(transforms,j*16);
+    for(let k=0;k<3;k++)pigment[3*j+k]=src.instanceColor.array[i*3+k];
+    thresholds.push(weight)
+   }
+   rows.push({r,src,transforms,pigment,bone,thresholds,n:0});count+=src.count
   }
   if(!count)return;
   const shell=facade({form:true},rows[0].src);
   const mesh=instanceLayer({...shell,count,renderOrder:0,userData:{},name:'University Town'},world);
   mesh.count=0;colleges={rows,mesh}
  }
- function drawColleges(){
+ function drawColleges(cam){
   prepareColleges();
   if(!colleges)return;
   const {mesh,rows}=colleges;
   let n=0,dirty=false;
+  const load=FramePace.budget;
+  const pixels=.5*Math.abs(cam.projectionMatrix.elements[5])*(renderer.getRenderTarget()?.height||renderer.domElement.height);
+  const tol=load?(.59+.438*Math.min(4,load))/Math.max(1,pixels):0;
   for(const row of rows){
-   const {r,src,transforms,bone}=row,{x,y,z}=bone.center,d=bone.radius+.3;
+   const {r,src,transforms,pigment,bone,thresholds}=row,{x,y,z}=bone.center,d=bone.radius+.3;
    const keep=!r.root.visible&&inFrustum(x,y,z,d)&&!RoomDepth.hidden(x,y,z,d);
-   if(keep!==row.visible){row.visible=keep;dirty=true}
-   if(!keep)continue;
-   if(dirty){
-    mesh.instanceMatrix.array.set(transforms,n*16);
-    mesh.instanceColor.array.set(src.instanceColor.array,n*3)
+   let m=keep?src.count:0;
+   if(keep&&tol){
+    const edge=bone.center.distanceTo(cam.position)-d;
+    if(edge>64){
+     const min=Math.floor(edge*tol*6)/6;
+     let lo=0,hi=src.count;
+     while(lo<hi){
+      const j=(lo+hi)>>1;
+      if(thresholds[j]<min)hi=j;else lo=j+1
+     }
+     m=lo
+    }
    }
-   n+=src.count
+   if(m!==row.n){row.n=m;dirty=true}
+   if(!m)continue;
+   if(dirty){
+    mesh.instanceMatrix.array.set(transforms.subarray(0,m*16),n*16);
+    mesh.instanceColor.array.set(pigment.subarray(0,m*3),n*3)
+   }
+   n+=m
   }
   mesh.count=n;mesh.visible=n>0;
   if(dirty)upload(mesh);
@@ -367,7 +462,9 @@ const StreetView=(()=>{
    bin.r=Math.max(bin.r,Math.hypot(x-bin.x,y-bin.y,z-bin.z)+sz);bin.list.push(i)
   }
   const hi=instanceLayer(source,r.root);
-  const lo=seated?instanceLayer(source,r.root,ActorDetail.reduce(source.geometry,.042,ActorDetail.distant)):null;
+  const low=CampusSeating.low.get(source);
+  const lo=seated?instanceLayer(source,r.root,ActorDetail.reduce(source.geometry,.042,ActorDetail.distant)):
+   low?instanceLayer(source,r.root,low(true)):null;
   return {hi,lo,cloud,blocks:Array.from(bins.values()),count:source.count,version:source.instanceMatrix.version}
  }
  // Tiny batches are cheaper to submit intact, but a dozen different
@@ -403,7 +500,7 @@ const StreetView=(()=>{
   return info.hidden=true
  }
  function sliceRoom(r,at,view,box=null,items=r.root.children){
-  const level=view?9:[12,18,27][quality];
+  const level=view?9:[12,18,27][quality]-6*FramePace.outdoor;
   const budget=FramePace.budget;
   const threshold=view?6.9:budget>2?4.35:budget?3.2:0;
   const trim=(threshold/Math.max(430,renderer.domElement.height))**2;
@@ -411,11 +508,12 @@ const StreetView=(()=>{
    const src=items[k];
    if(src.visible&&src.userData.roomBatch){sliceRoom(r,at,view,box,src.children);continue}
    if(!src.visible||!src.isInstancedMesh||!src.instanceColor||src.userData.transient)continue;
-   if(src.count<78&&src.name!=='餐厅 · 同学'){
+   const seating=CampusSeating.low.has(src);
+   if(src.count<78&&src.name!=='餐厅 · 同学'&&!seating){
     if(!view&&coveredBatch(r,src))hide(src);
     continue
    }
-   if(!src.name.startsWith('室内 · ')&&src.name!=='餐厅 · 同学')continue;
+   if(!seating&&!src.name.startsWith('室内 · ')&&src.name!=='餐厅 · 同学')continue;
    if(src.userData.live||src.position.lengthSq()>0||src.scale.x!==1||src.scale.y!==1||src.scale.z!==1||
      src.quaternion.x||src.quaternion.y||src.quaternion.z)continue;
    if(src.boundingSphere){
@@ -435,6 +533,8 @@ const StreetView=(()=>{
    }
    const cache=rooms.get(src),{hi,lo,blocks,cloud}=cache;
    const stamp=RoomDepth.stamp;
+   const furnishing=src.name==='室内 · sling'||src.name==='室内 · round';
+   const near=furnishing?(budget>=3?7.45:budget?10.5:Infinity):level;
    if(stamp&&cache.stamp===stamp&&cache.level===level&&cache.trim===trim&&!src.userData.live&&
     cache.color===src.instanceColor.version&&cache.pose===src.instanceMatrix.version){
     temporary.push(hi);hi.visible=hi.count>0;
@@ -456,7 +556,7 @@ const StreetView=(()=>{
      }
      const sq=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2;
      if(trim&&sq>22*22&&d*d<sq*trim)continue;
-     const dst=lo&&sq>level*level?lo:hi;
+     const dst=lo&&sq>near*near?lo:hi;
      copySlot(dst,matrix,color,i)
     }
    }
@@ -550,17 +650,22 @@ const StreetView=(()=>{
     const [cx,cy,cz,x,z]=r.viewBounds||[0,4.6,0,r===Venues.library?23:44,r===Venues.library?52:r===Venues.pool?21:39];
     const dist=Math.hypot(Math.max(0,Math.abs(q.x-cx)-x),Math.max(0,Math.abs(q.z-cz)-z));
     const overhead=Math.abs(q.y-cy);
-    if(dist>(view?30:[43,65,102][quality]*(1-.093*FramePace.level))||overhead>38)hide(r.root);
-    if(dist>(view?22:[32,51,79][quality]))for(const d of r.doors)for(const [,o] of d.parts)hide(o)
+    if(dist>(view?30:([43,65,102][quality]-19*FramePace.outdoor)*(1-.093*FramePace.level))||overhead>38)hide(r.root);
+    if(dist>(view?22:[32,51,79][quality]-17*FramePace.outdoor))for(const d of r.doors)for(const [,o] of d.parts)hide(o)
    }
    RoomDepth.begin(cam,view);
    if(view!==3&&D.k==='nus'){
-    if(!view&&quality<2&&FramePace.adaptive&&!CampusLens.active)drawColleges();
+    if(!view&&quality<2&&FramePace.adaptive&&!CampusLens.active)drawColleges(cam);
     else for(const r of Venues.rooms)if(r.outlineLOD&&!r.root.visible){
      temporary.push(r.outlineLOD);r.outlineLOD.visible=true
     }
    }
-   StreetIndex.draw(cam,view,hide,inFrustum);
+   if(view!==3&&D.k==='nwpu')for(const r of Venues.rooms)if(r.shutterLOD&&!r.root.visible){
+    temporary.push(r.shutterLOD);r.shutterLOD.visible=true
+   }
+   StreetShells.show(cam,view,inFrustum,temporary);
+   HiveRange.select(cam,view,hide,temporary);
+   StreetIndex.draw(cam,view,hide,inCell);
    sliceTraffic();
    for(const r of Venues.rooms)if(r.root.visible&&(r.viewBounds||RoomDepth.active&&r===Venues.engineering||
      quality<2&&r.root.position.x===r.site.x&&r.root.position.z===r.site.z))sliceRoom(r,at,view);
@@ -593,5 +698,5 @@ const StreetView=(()=>{
    for(const bank of banks)if(bank.cache[view])bank.cache[view].root.visible=false
   }
  }
- return {source,render,reset,warmFacades}
+ return {source,render,reset,warmFacades,warmCrown}
 })();

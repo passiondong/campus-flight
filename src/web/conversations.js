@@ -87,6 +87,9 @@ Object.assign(StreetLife,{
    say(winter?'天冷了，慢慢逛。图书馆里有座位可以歇会儿。':'嗨！你也来逛校园呀。进楼时别忘了看看两层之间的中庭。',[photo,bye])
   }];
   const route=['帮我标一下图书馆',()=>Journey.navigate('图书馆北门',-145,-128)];
+  if(p.graduate){ZhishanShow.chat(p.graduate,say,photo,bye);return}
+  if(D.k==='xdu'&&XidianArchive.chat(p,say,bye))return;
+  if(D.k==='nwpu'&&NWPU.libraryChat(p,say,bye))return;
   if(p.habit&&Promenade.request(p,say,bye))return;
   if(p.lift){Lifts.talk(p,say,bye);return}
   if(p.id==='host'){
@@ -130,6 +133,17 @@ Object.assign(StreetLife,{
    ][Number(p.id.at(-1))];
    const visit=k=>['去 '+WalkIn.points.ntu[k][0],()=>WalkIn.go(k)];
    say(line,[visit(key),visit(key==='hiveclass'?'hivecourt':'hiveclass'),photo,bye]);return
+  }
+  if(p.seated&&/^gaiastudy[0-7]$/.test(p.id)&&D.k==='ntu'){
+   const i=Number(p.id.slice(-1));
+   const visit=k=>['去 '+WalkIn.points.ntu[k][0],()=>WalkIn.go(k)];
+   const lines=[
+    '我喜欢这里的天窗。过了午后，光会从一排木梁慢慢挪到下一排。',
+    '认路有个窍门，找有树的天井。两边长廊的弧度站在楼上最容易看出来。',
+    '玻璃顶下面是自习区。你可以试试木格旁边那几张桌子，转身就能看见天井。',
+    '东坡的入口比这里低几米，站到雨棚旁边，整面外墙的木格子就连起来了。'
+   ];
+   say(lines[i%4],[visit(i%2?'gaiaeast':'gaia'),visit(i%2?'garden':'hivecourt'),photo,bye]);return
   }
   if(p.seated&&/^riady[0-5]$/.test(p.id)&&D.k==='nus'){
    const [line,key]=[

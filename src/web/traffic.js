@@ -1,6 +1,6 @@
 'use strict';
 const paints=[0xe8eceb,0xe1e3df,0x526778,0x95999c,0x293640,0x2b4a66,0xf8f2e8,0x94989c,0xddd2bf,0xb54233,0x426868];
-const shuttleLivery={xdu:0x326c9e,seu:0xffffff,ntu:0x1564be,nus:0xf77f19};
+const shuttleLivery={nwpu:0x316884,xdu:0x326c9e,seu:0xffffff,ntu:0x1564be,nus:0xf77f19};
 function laneLevel(x,z,hint){
  const high=SeaDrive.level(x,z,hint);
  if(high!==null)return high-.057;
@@ -31,10 +31,14 @@ function parkedCars(data){
    const X=x+u*c-v*s,Z=z+u*s+v*c;
    return [X,height(X,Z)+.052,Z]
   };
-  for(let v of [-1.36,1.36])lines.quad(at(-2.42,v-.05),at(2.42,v-.05),at(2.42,v+.05),at(-2.42,v+.05),0xe6e2cc);
-  lines.quad(at(-2.42,-1.36),at(-2.42,1.36),at(-2.32,1.36),at(-2.32,-1.36),0xe6e2cc);
+  // Cars by the Juyuan track and canal stand parallel to the kerb, without
+  // the U-shaped markings used in the off-street parking courts.
+  if(lot!=='ju-track'&&lot!=='ju-river'){
+   for(let v of [-1.36,1.36])lines.quad(at(-2.42,v-.05),at(2.42,v-.05),at(2.42,v+.05),at(-2.42,v+.05),0xe6e2cc);
+   lines.quad(at(-2.42,-1.36),at(-2.42,1.36),at(-2.32,1.36),at(-2.32,-1.36),0xe6e2cc);
+  }
   if(!occupied)continue;
-  const added=D.k==='seu'&&(lot==='xinghua'||lot==='nangong'||lot==='no23'||lot==='yanhu'||lot==='wv-lab'||lot==='east-bank'||lot==='hall-solar');
+  const added=D.k==='seu'&&(lot==='xinghua'||lot==='nangong'||lot==='no23'||lot==='yanhu'||lot==='wv-lab'||lot==='east-bank'||lot==='hall-solar'||lot==='ju-track'||lot==='ju-river');
   let shade=added?paints[Math.abs(Math.round(x*17+z))%paints.length]:pick(paints);
   let A=a+(added?(Math.cos(x)>.1?PI:0):(rand()<.43?PI:0)+(rand()-.5)*.065),h=height(x,z)+.066;
   const row=[x,h,z,1,1,1,shade,-A];
@@ -71,14 +75,22 @@ function parkedCars(data){
 }
 function loopSampler(pts){
  let path=segments(pts),edges=path.out,total=path.length;
- function point(d){
+ // Each walker or car keeps an independent cursor on this loop. In the
+ // common case the centre and both steering probes lie on the same edge.
+ // Retain binary search for arbitrary seeks, reversals and wraparound.
+ function point(d,cursor,out){
   d=(d+total)%total;
-  let lo=0,hi=edges.length;
-  while(lo+1<hi){
-   let i=(lo+hi)>>1;
-   if(edges[i].t>d)hi=i;else lo=i
+  let lo=cursor?.sampleEdge||0;
+  if(lo>=edges.length||edges[lo].t>d||lo+1<edges.length&&edges[lo+1].t<=d){
+   let hi=edges.length;lo=0;
+   while(lo+1<hi){
+    let i=(lo+hi)>>1;
+    if(edges[i].t>d)hi=i;else lo=i
+   }
   }
-  let v=edges[lo];return [v.x+v.c*(d-v.t),v.z+v.s*(d-v.t)]
+  if(cursor)cursor.sampleEdge=lo;
+  const v=edges[lo],p=out||[0,0],u=d-v.t;
+  p[0]=v.x+v.c*u;p[1]=v.z+v.s*u;return p
  }
  return {point,total}
 }
@@ -132,7 +144,7 @@ function cars(){
  }
  seed=saved;drive(0)
 }
-const carTransform=new T.Object3D();
+const carTransform=new T.Object3D(),tyreProbe=[0,0];
 function drive(dt){
  window.RoadFleet?.before(dt);
  for(let o of runningLights){o.visible=night.value>.05;o.material.opacity=.54*night.value}
@@ -143,11 +155,11 @@ function drive(dt){
    t.d=(t.d+t.v*dt)%total;
    t.spin=(t.spin+t.v*dt/.336)%tau;
    let d=t.d,look=t.shuttle?2.6:1.36;
-   const [a,b]=point(d-look),[u,v]=point(d+look),[X,Z]=point(d);
+   const [a,b]=point(d-look,t,tyreProbe),[u,v]=point(d+look,t,tyreProbe),[X,Z]=point(d,t,tyreProbe);
    const L=Math.max(.01,Math.hypot(u-a,v-b)),dx=(u-a)/L,dz=(v-b)/L;
    const x=lerp(X,(u+a)/2,.62)-dz*(t.bias||0),z=lerp(Z,(b+v)/2,.62)+dx*(t.bias||0);
    const dir=Math.atan2(dx,-dz),y=(laneLevel(a,b,dir)+laneLevel(u,v,dir))*.5+.066;
-   const h=Math.atan2(dx,-dz),matrix=vehiclePose(carTransform,x,z,dx,dz,y);
+   const h=dir,matrix=vehiclePose(carTransform,x,z,dx,dz,y);
    t.lock=t.h===undefined?0:clamp(Motor.turn(t.h,h)*2.65/Math.max(.01,dt*t.v),-.55,.55);
    t.x=x;t.y=y;t.z=z;t.dx=dx;t.dz=dz;t.h=h;t.matrix.copy(matrix);
    t.layer=layer;t.ix=i;

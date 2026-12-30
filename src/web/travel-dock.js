@@ -1,5 +1,5 @@
 'use strict';
-// One persistent mode rail for all four campuses. F/Enter still operates the nearest door.
+// One persistent mode rail shared across campuses. F/Enter still operates the nearest door.
 class MobilityDock{
  static names={walk:'漫步',car:'驾驶',air:'直升机',jet:'矢量飞行',fly:'自由飞行'};
  static icons={

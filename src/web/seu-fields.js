@@ -25,18 +25,46 @@ const SEUFields=(()=>{
      const ex=k!=='tao'?46:B<0&&Math.abs(A)<59?71:52;
      let f=Math.min(1,(96-Math.abs(A))/8,(ex+9-Math.abs(B))/9);
      if(f<=0)continue;
-     if(k==='ju'&&B>38)f*=clamp((46.5-B)/8.5,0,1);
+     // Avoid a cross-slope across the outside lanes. Ease into the
+     // paved passage before reaching the first row of basketball courts.
+     if(k==='ju'&&B>43.9)f*=clamp((54.4-B)/10.5,0,1);
      const id=j*d.g+i;d.ht[id]=Math.round(lerp(d.ht[id],h,f*f*(3-2*f)))
     }
    }
   }
-  plans.set(d,plots)
+  plans.set(d,plots);
+  const ju=plots.find(p=>p.k==='ju');
+  if(!ju||typeof streetData==='undefined')return;
+  const bays=streetData.seu.parking;
+  if(bays.some(r=>r[4]==='ju-track'))return;
+  // Sideline photos show groups of parked cars between the two fences.
+  // No new drive route or implied kerb entrance. Keep all gates clear.
+  for(const u of [-74,-67.7,-29.1,-19.8,-13.5,-6.7,17.6,24.1,32.3,52.95,59.35,65.75]){
+   const v=47.11;
+   bays.push([ju.x+ju.C*u-ju.S*v,ju.z+ju.S*u+ju.C*v,ju.ang,1,'ju-track'])
+  }
+ }
+ // A strip of low growth separates Liangjiang South Road and the
+ // engineering site. The tallest trees are grouped at the western
+ // end and in a slight arc to the northeast, not across the lawn.
+ function northStrip(x,z,size){
+  const u=x+350,v=z+.064*u;
+  if(v<417||v>517||u< -186||u>134)return size;
+  const t=Math.abs(Math.sin(x*.421-z*4.809));
+  const west=clamp((-u-7)/56,0,1);
+  const w=clamp((v-418)/16,0,1)*clamp((517-v)/14,0,1)*
+   clamp((u+186)/45,0,1)*clamp((134-u)/34,0,1);
+  const along=v-478-.041*u+Math.max(0,u-52)*.51;
+  const edge=clamp((27+west*12-Math.abs(along))/16,0,1);
+  const crown=18+16*t+(43+23*west)*edge;
+  return Math.min(size,lerp(80+12*t,crown,w))
  }
  function interior(x,z){
   if(D.k!=='seu')return false;
   for(const p of plans.get(D)||[]){
    const u=p.C*(x-p.x)+p.S*(z-p.z),v=p.C*(z-p.z)-p.S*(x-p.x);
    if(Math.abs(u)>98||Math.abs(v)>80)continue;
+   if(p.k==='ju'&&v>45&&v<53.4&&Math.abs(u)<92.5)return true;
    if(p.k==='tao'&&v< -40&&v> -79&&Math.abs(u)<65)return true;
    if(Math.abs(u)<90.8&&Math.abs(v)<(p.k==='ju'?45.6:p.k==='tao'?53.36:48.4))return true
   }
@@ -44,7 +72,10 @@ const SEUFields=(()=>{
  }
  // The mapped pitch (area 197) is slightly south of the centre of the
  // perimeter (88). North and south penalty boxes are legible in the overhead.
- const meiPitch={u:-3.177,v:-.661,half:51.811,side:33.107};
+ const meiPitch={u:-3.177,v:-.661,half:51.811,side:33.107,band:4};
+ // Relative to the centre spot. Width, paint and band period are read
+ // independently. Keep the track at its existing map origin.
+ const juPitch={half:52.38,side:33.71,band:4.02};
  const pad={tao:[196,124,-3],ju:[182,94,0],mei:[182,98,0]};
  function fieldPaint(c,k,rich){
   const tao=k==='tao',mei=k==='mei',ju=k==='ju';
@@ -94,7 +125,7 @@ const SEUFields=(()=>{
     }
    }
   }else rect(0,0,ju?178.6:179.7,ju?91.3:96.4,ju?'#678255':'#4d7855');
-  const red=tao?'#b25642':ju?'#b35140':'#b45948';
+  const red=tao?'#b25642':ju?'#b15c4c':'#b45948';
   oval(outer+.49,'#b4ad99');oval(outer+.27,'#803e35');
   oval(outer+.12,red);oval(R-.03,mei?'#ac5243':tao?'#9e493a':'#a14e3e');
   const endU=ju?70.61:tao?72.4:74.21;
@@ -144,12 +175,20 @@ const SEUFields=(()=>{
   }
   // The 2026 Taoyuan opening photograph shows natural grass, not the
   // strong artificial alternation visible across the Meiyuan field.
-  const W=tao?105:ju?101.1:109.361,H=tao?67.4:ju?62.8:70.628;
+  const W=tao?105:ju?109.19:109.361,H=tao?67.4:ju?70.56:70.628;
   if(mei)c.translate(meiPitch.u,meiPitch.v);
-  c.save();c.beginPath();c.roundRect(-W*.5,-H*.5,W,H,mei?5.6:3.2);c.clip();
-  const count=tao?16:mei?27:20;
-  for(let i=0;i<count;i++)rect((-count/2+i+.5)*W/count,0,W/count+.021,H,
-    tao?(i%2?'#85944e':'#889750'):mei?(i%2?'#658a44':'#7c9851'):(i%2?'#527443':'#84a652'));
+  c.save();
+  if(ju){
+   c.beginPath();c.moveTo(-L,R-.16);c.lineTo(L,R-.16);
+   c.arc(L,0,R-.16,PI/2,-PI/2,true);c.lineTo(-L,-R+.16);
+   c.arc(-L,0,R-.16,-PI/2,PI/2,true);c.closePath();c.clip()
+  }
+  c.beginPath();c.roundRect(-W*.5,-H*.5,W,H,mei?5.6:3.2);c.clip();
+  // The light/dark repeat is about eight metres at Meiyuan.
+  // The centre line follows the line between strips instead of their centre.
+  const count=tao?16:28,strip=ju?juPitch.band:mei?meiPitch.band:W/count;
+  for(let i=0;i<count;i++)rect((-count/2+i+.5)*strip,0,strip+.021,H,
+    tao?(i%2?'#85944e':'#889750'):mei?(i%2?'#6d8f41':'#93ad55'):(i%2?'#6b884b':'#90a64e'));
   if(rich){
    let seed=37;
    const r=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)>>>8)/16777216;
@@ -186,11 +225,11 @@ const SEUFields=(()=>{
   if(mei){
    soccer(0,0,meiPitch.half,meiPitch.side,0,true);
    c.translate(-meiPitch.u,-meiPitch.v)
-  }else soccer(0,0,tao?49.5:48.1,tao?30.46:29.45,0,true);
+  }else soccer(0,0,tao?49.5:juPitch.half,tao?30.46:juPitch.side,0,true);
   if(!tao){
    // Both secondary tracks have their sand areas in the south curve.
    // The Orange Garden pit is wider. The approach is across the infield end.
-   const x=ju?-56.93:-61.601,v=ju?11.32:12.823,w=ju?7.85:6.569,d=ju?6.69:6.184;
+   const x=ju?-60.32:-61.601,v=ju?12.54:12.823,w=ju?7.32:6.569,d=ju?7.6:6.184;
    sand(x,v,w,d);
    const edge=v-d/2;
    for(let j=-1;j<=1;j++){
@@ -309,6 +348,94 @@ const SEUFields=(()=>{
    if(!opt.soft)raised(mid,0,0,len+.059,.171,Math.min(f,g)-.33,Math.max(f,g)+h)
   }
  }
+ // Blue-green chain link on the two sides of the Juyuan service walk.
+ // Use one sheet per panel. Smoothly reduce the fine wire at a distance.
+ function juFence(s,buf,x0,x1,v,rear=false){
+  const n=Math.ceil(Math.abs(x1-x0)/(rear?2.79:2.55)),col=rear?0x2c614f:0x124957;
+  const base=rear?.155:.483,top=rear?3.94:2.16;
+  for(let i=0;i<=n;i++){
+   const x=lerp(x0,x1,i/n),h=height(...s.pt(x,v))-s.base;
+   s.post(x,h+top/2,v,.046,top+.128,col);
+   if(!i)continue;
+   const a=lerp(x0,x1,(i-1)/n),b=height(...s.pt(a,v))-s.base,half=(b+h)/2,L=Math.abs(x-a);
+   const at=(t,y)=>[lerp(a,x,t),lerp(b,h,t)+y,v];
+   net(buf,s,a,v,x,v,base,top+.031,.105,col);
+   for(const y of [base,top])brace(s,at(0,y),at(1,y),.038,col,5);
+   if(!rear){
+    const u=(a+x)/2;
+    s.box(u,half+.17,v,L-.015,.384,.232,i%3?0xb9b5ab:0xb3b0a9);
+    s.box(u,half+.363,v,L-.008,.057,.273,0xd7d2c3)
+   }
+   raised(s,(a+x)/2,v,L+.044,rear?.162:.244,Math.min(b,h)-.17,Math.max(b,h)+top+.02)
+  }
+ }
+ function juLamp(s,x,v,dir){
+  const h=height(...s.pt(x,v))-s.base,H=h+8.43;
+  const zinc=0x96a2ac,cast=0x4e5c6b;
+  s.post(x,h+4.17,v,.092,8.71,zinc);
+  s.post(x,h+.37,v,.144,.787,0x86929a);
+  s.box(x,h+.136,v,.427,.32,.427,0xb9b3a7);
+  s.box(x,H,v,1.926,.098,.124,cast);
+  for(const q of [-1,1]){
+   const u=x+q*.794;
+   s.box(x+q*.166,H,v,.117,.257,.178,0x73808a);
+   s.box(u,H-.152,v,.077,.293,.081,zinc);
+   s.box(u,H-.386,v,.558,.276,.41,cast);
+   s.box(u,H-.445,v+dir*.204,.498,.172,.051,0xe7e3ca);
+   s.box(u,H-.52,v+.076*dir,.631,.064,.636,0x6d7c86);
+   for(let i=-1;i<=1;i++)s.box(u+i*.147,H-.355,v-dir*.221,.044,.191,.037,0x8999a4)
+  }
+  raised(s,x,v,.242,.254,h-.078,H+.086)
+ }
+ function juWalk(s){
+  const layer=s.tops,edge=45.67,far=52.603;
+  const pave=(u0,u1,v0,v1,rise,col)=>groundPatch(layer,...s.pt((u0+u1)/2,(v0+v1)/2),u1-u0,v1-v0,s.angle,rise,col);
+  pave(-93.27,91.9,edge-.103,far,.037,0x96948e);
+  // The tennis and volleyball doors face this walk further south
+  // than the gate of the athletics track. Keep the paved returns
+  // on the inside of the fence and out of the playing surfaces.
+  for(const u of [-62.918,-29.05])pave(u-1.742,u+1.742,far,54.058,.043,0xb5afa4);
+  pave(37.02,44.41,far,53.285,.046,0xb3aea3);
+  for(const v of [edge+.329,far-.494]){
+   pave(-92.91,91.38,v-.081,v+.081,.052,0x777874);
+   pave(-92.91,91.38,v+.081,v+.219,.052,0xbdb9ab)
+  }
+  for(const [u,w]of [[-52.5,7],[7.5,5]])pave(u-w/2,u+w/2,44.99,edge,.054,0xb7aba0);
+  for(const u of [-81,-58,-35,-11,13,36,58,81]){
+   const v=far-.503;
+   pave(u-.373,u+.373,v-.152,v+.152,.055,0x535858);
+   for(let i=-3;i<=3;i++)pave(u+i*.09-.021,u+i*.09+.021,v-.139,v+.139,.061,0x85888a)
+  }
+  for(const [x,z,,used,lot] of streetData.seu.parking){
+   if(!used||lot!=='ju-track')continue;
+   const u=s.c*(x-s.x)+s.s*(z-s.z),y=height(x,z)-s.base;
+   raised(s,u,47.11,4.478,1.852,y-.136,y+1.374)
+  }
+  // The 2026 touchline view includes a white camera mast.
+  const x=-22.28,v=46.035,y=height(...s.pt(x,v))-s.base;
+  s.post(x,y+1.83,v,.084,3.737,0xe1e4e1);
+  s.box(x,y+3.65,v,1.018,.101,.122,0xdce5e0);
+  for(const q of [-1,1]){
+   s.box(x+q*.379,y+3.739,v,.137,.171,.079,0xb9bdb7);
+   s.box(x+q*.42,y+3.851,v-.034,.212,.157,.271,0xe2e5e2,q*.54);
+   s.box(x+q*.49,y+3.851,v-.155,.16,.116,.044,0x495362,q*.54)
+  }
+  raised(s,x,v,.193,.179,y-.09,y+3.952)
+ }
+ // Small freestanding practice goal visible at the east touchline.
+ function juMini(s,nets){
+  const g=setAxis(s,33.95,34.84,-.052),w=.817,h=.82,d=.589;
+  const y=height(g.x,g.z)-g.base+.072,t=y+h,white=0xe1e2d7;
+  for(const a of [-w,w]){
+   const frame=[[a,y,0],[a,t,0],[a,t-.063,d*.47],[a,t-.206,d*.84],[a,y,d],[a,y,0]];
+   for(let i=0;i<5;i++)brace(g,frame[i],frame[i+1],.024,white);
+   nets.quad(...frame.slice(0,3).concat([frame[4]]).map(p=>g.v(...p)),white,9,7)
+  }
+  for(const [Y,v]of [[y,d],[t,0],[t-.063,d*.47]])g.box(0,Y,v,w*2,.048,.044,white);
+  nets.quad(g.v(-w,y,d),g.v(w,y,d),g.v(w,t-.063,.47*d),g.v(-w,t-.063,.47*d),white,18,9);
+  nets.quad(g.v(-w,t,0),g.v(w,t,0),g.v(w,t-.063,.47*d),g.v(-w,t-.063,.47*d),white,18,3);
+  raised(g,0,d/2,w*2+.034,d,y-.1,t+.061)
+ }
  function stadiumLights(s,p){
   const tao=p.k==='tao';
   for(const a of [-1,1])for(const b of [-1,1]){
@@ -327,26 +454,74 @@ const SEUFields=(()=>{
    for(let j=0;j<3;j++)f.box(0,y+H-1.027+j*.732,.18*b,.753*t+.05,.096,.112,0x556366)
   }
  }
- function perimeter(g,p,fence){
+ // Three low rectangular signs on the south screen can be counted both in
+ // the tennis aerial and in the photographs of races at Meiyuan. The art
+ // is a local sketch. Only a short legible part of the wording is retained.
+ function meiScreen(s,x){
+  const c=canvas(1152,1032),batch=new Batch(),w=6.111,d=1.784;
+  const runner=(u,v,h,col,tilt)=>{
+   c.save();c.translate(u,v);c.rotate(tilt);c.scale(h,h);
+   c.fillStyle=c.strokeStyle=col;c.lineJoin='round';c.lineCap='round';c.lineWidth=.095;
+   c.beginPath();c.arc(.171,-.731,.083,0,tau);c.fill();
+   for(const p of [[[.114,-.582],[-.029,-.316]],[[.122,-.558],[.241,-.406],[.364,-.545]],
+    [[.095,-.563],[-.093,-.57],[-.247,-.489]],[[-.044,-.287],[-.194,-.073],[-.42,-.158]],
+    [[-.044,-.287],[.201,-.323],[.343,-.018]]]){
+    c.beginPath();for(const [x,y]of p)c.lineTo(x,y);c.stroke()
+   }
+   c.restore()
+  };
+  for(let j=0;j<3;j++){
+   const z=(j-1)*14.327,y=height(...s.pt(x,z))-s.base+1.652;
+   const gradient=c.createLinearGradient(0,0,1117,272);
+   for(const [i,col]of [j===2?'#dfdd9b':'#acdeed','#fffbed','#f4f2cf',j?'#a6d6a2':'#ebb98d'].entries())
+    gradient.addColorStop(i/3,col);
+   c.fillStyle=gradient;c.fillRect(0,0,1152,344);
+   for(let i=0;i<4;i++){
+    c.fillStyle=['#4aa296','#a4b94d','#f5ce41','#eb8d39'][i];
+    c.beginPath();c.moveTo(450,342);c.quadraticCurveTo(925,336-i*14,1152,77+i*56);c.lineTo(1152,344);c.fill()
+   }
+   runner(j===1?116:355,301,284,'#277396',-.218);
+   runner(j===1?254:546,292,327,'#c33742',.082);
+   if(j===1){
+    c.font='bold italic 112px KaiTi,SimHei,sans-serif';c.fillStyle='#385c4c';
+    c.fillText('阳 光 校 园',421,197,537)
+   }else runner(764,312,267,'#498260',-.034);
+   c.translate(0,344);
+   s.box(x+.137,y,z,.143,d+.09,w+.097,0x546663);
+   s.box(x+.18,y+.897,z,.176,.079,w+.177,0x9aa5a3);
+   const p=(v,t)=>s.v(x+.221,y+d*t,z+w*v),lo=(2-j)/3+.002,hi=(3-j)/3-.002;
+   batch.tri(p(.5,-.5),p(-.5,-.5),p(-.5,.5),0xffffff,[0,lo,1,lo,1,hi]);
+   batch.tri(p(.5,-.5),p(-.5,.5),p(.5,.5),0xffffff,[0,lo,1,hi,0,hi])
+  }
+  const map=texture(c);map.anisotropy=6;
+  const signs=batch.build(new T.MeshLambertMaterial({map,side:T.FrontSide}),false,true);
+  signs.name='梅园操场 · 南侧围网展牌';
+  for(const side of [-1,1]){
+   const z=side*7.213,y=height(...s.pt(x,z))-s.base;
+   s.post(x+.197,y+2.919,z,.078,5.948,0x415a54);
+   s.box(x+.197,y+5.757,z,.127,.112,1.427,0x435552);
+   for(const i of [-1,1]){
+    s.box(x+.315,y+5.749,z+i*.651,.517,.119,.19,0xede9db);
+    s.box(x+.555,y+5.746,z+i*.651,.063,.092,.138,0x657984)
+   }
+  }
+ }
+
+ function perimeter(g,p,fence,chain){
   const ju=p.k==='ju',tao=p.k==='tao',w=tao?53.28:ju?45.57:48.18,L=ju?88.7:89.7;
   const section=(a,b,u,v,h=2.98)=>rails(g,fence,a,b,u,v,.48,h,{col:tao?0x224d41:ju?0x198459:0x27664c});
   // Entrances align with the paths from each residence and the tennis precinct.
   if(ju){
-   for(const a of [-1,1])for(const q of [-39,-11,25,48]){
-    const v=(w+.115)*a,y=height(...g.pt(q,v))-g.base;
-    g.post(q,y+4.43,v,.107,9.01,0x80908f);
-    g.box(q,y+8.819,v,2.037,.127,.132,0x657374);
-    for(const j of [-1,1]){
-     const u=q+j*.856;
-     g.box(u,y+8.509,v,.711,.547,.351,0x586b72);
-     g.box(u,y+8.504,v-a*.191,.592,.477,.044,0xefe9ca)
-    }
-   }
+   juWalk(g);
+   for(const q of [-39,-11,25,48])juLamp(g,q,-w-.115,1)
   }
   if(!tao){
    for(let side of [-1,1]){
     const breaks=side>0?[-L,-56,-49,5,10,L]:ju?[-L,-67,-53,-3,4,47,58,78.1]:[-L,-67,-53,-3,4,47,58,72.3,81.2,L];
-    for(let j=0;j<breaks.length;j+=2)section(breaks[j],side*w,breaks[j+1],side*w)
+    for(let j=0;j<breaks.length;j+=2){
+     if(ju&&side>0)juFence(g,chain,breaks[j],breaks[j+1],w);
+     else section(breaks[j],side*w,breaks[j+1],side*w)
+    }
    }
   }else{
    section(-L,w,-8,w);section(-2,w,L,w);
@@ -354,6 +529,15 @@ const SEUFields=(()=>{
   }
   for(let sign of [-1,1]){
    const edge=sign*L;
+   if(p.k==='mei'&&sign<0){
+    // The far fence is continuous behind the bend. Leave the two
+    // walk-throughs towards the grove either side of the three signs.
+    const panel=(a,b,h)=>rails(g,chain,edge,a,edge,b,.343,h,{interval:3.021,col:0x276151});
+    panel(-w,-32.036,3.413);panel(-27.374,-20.41,3.413);
+    panel(-20.41,20.41,4.752);panel(20.41,27.374,3.413);panel(32.036,w,3.413);
+    meiScreen(g,edge);
+    continue
+   }
    // Keep the arc-roofed building and its front walk outside the
    // north-west corner. The gap beside the bend is a pedestrian gate.
    if(ju&&sign>0){
@@ -457,13 +641,17 @@ const SEUFields=(()=>{
   }
   const x=-2*w-1.911;
   slab(x,-.39,3.865,107,.023,0x949588);
-  for(const [v,col]of [[-34.74,0xa8c4ce],[-27.723,0x496777],[-19.952,0x528ba8],[-12.679,0xc4d2d4]]){
+  for(const [v,col]of [[-34.74,0xaec6cf],[-27.723,0x3d5656],[-19.952,0x2674a0],[-12.679,0xbcd0da]]){
    const y=base(x,v),edge=0x496877;
    g.box(x,y+1.134,v,2.419,2.693,5.874,col);
    raised(g,x,v,2.424,5.914,y-.271,y+2.57);
    g.box(x,y+2.514,v,2.657,.134,6.075,0xc6caca);
    for(let a of [-1,1])for(let b of [-1,1])g.box(x+a*1.201,y+1.271,v+b*2.901,.124,2.535,.114,edge);
-   for(let i=0;i<11;i++)g.box(x+1.226,y+1.26,v+.496*(i-5),.045,2.37,.067,0x91a7ab);
+   for(let i=-10;i<=10;i++){
+    g.box(x+1.221,y+1.26,v+.252*i,.063,2.372,.045,v< -31||v> -14?0x90b0be:col)
+   }
+   g.box(x+1.253,y+2.321,v,.068,.092,5.916,0x40565f);
+   g.box(x+1.244,y+.117,v,.078,.106,5.887,0x51606b);
    g.box(x-1.216,y+1.118,v-.91,.091,2.207,1.813,0x627a84);
    g.box(x-1.272,y+1.422,v+1.341,.118,.897,1.203,0x53686b);
    for(let i=-1;i<=1;i++)g.box(x-1.344,y+1.422,v+1.341+.571*i,.042,.907,.048,0xc2cbcd)
@@ -481,6 +669,8 @@ const SEUFields=(()=>{
    }
    if(i<10){
     g.box(x,t+2.387,v+u*.5,2.952,.104,u+.01,paint);
+    g.box(x+1.449,t+2.366,v+u*.5,.123,.171,u+.011,0xe0e9e4);
+    for(let j=0;j<2;j++)g.box(x,t+2.185,v+u*(j+.15),2.513,.091,.084,0x637a76);
     g.box(x+.19,t+.459,v+u*.5,.561,.121,3.805,0x516864);
     for(const k of [.722,u-.722])g.box(x+.19,t+.216,v+k,.489,.491,.091,0x50615e);
     raised(g,x+.19,v+u*.5,.552,3.8,t-.173,t+.518)
@@ -725,10 +915,12 @@ const SEUFields=(()=>{
     b(x+.673*j+.334,1.677,edge,.019,1.837,.072,iron)
    }
    for(let j=0;j<5;j++)b(x,.913+j*.396,edge,4.158,j===3?.063:.029,.159,j===3?dark:iron);
-   glass.quad(g.v(x-2.095,.802,edge),g.v(x+2.095,.802,edge),g.v(x+2.095,2.599,edge),g.v(x-2.095,2.599,edge),0xb1ccd5)
+   glass.quad(g.v(x-2.095,.802,edge),g.v(x+2.095,.802,edge),g.v(x+2.095,2.599,edge),g.v(x-2.095,2.599,edge),0x7f9aa5)
+   for(const h of [.829,1.689,2.526])b(x,h,edge+.132,4.227,.077,.107,0x646c6e);
+   b(x+2.169,1.507,edge+.014,.236,2.913,.403,0xbcb9b2)
   }
   const panes=glass.build(new T.MeshPhongMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,
-   opacity:.481,depthWrite:false,specular:0xccdfdf,shininess:58}),false,false);
+   opacity:.553,depthWrite:false,specular:0x9cb4be,shininess:58}),false,false);
   panes.name='Taoyuan · field windows';partition(panes,114,349);
   const lights=bulbs.build(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),false,false);
   lights.name='Taoyuan · recessed lights';partition(lights,121,215)
@@ -763,6 +955,9 @@ const SEUFields=(()=>{
    }
   }
   g.box(0,top-.18,-59.03,113.2,.358,3.991,concrete);
+  g.box(0,top-.282,-57.012,113.232,.113,.088,0x898882);
+  g.box(0,top-.126,-56.996,113.287,.117,.135,0xc7c3b9);
+  for(let j=-38;j<=38;j++)g.box(1.435*j,top-.157,-56.915,.022,.167,.051,0x807b6e);
   raised(g,0,-58.15,113.15,2.297,top-.403,top,true);
   // Lateral stairways either side of the front platform and along the wings.
   for(let side of [-1,1]){
@@ -834,11 +1029,11 @@ const SEUFields=(()=>{
     }
    }
   }
-  const peach=[0xff906b,0xf78461,0xff986e,0xf48b68],sun=[0xf5c42b,0xffd038,0xf6bd2e],upper=[0xfa9a2d,0xffab38,0xf89a2f,0xf9a238];
+  const peach=[0xff9c7a,0xfc9279,0xff9d79,0xf79572],sun=[0xffcf37,0xffd542,0xffc52f],upper=[0xfe9027,0xff9e33,0xf7952d,0xff972f];
   const gaps=[-56.24,...aisle,56.24];
   for(let j=0;j<gaps.length-1;j++){
    let q=gaps[j]+.816,F=gaps[j+1]-.816,c=Math.abs(.5*(q+F));
-   bank(q,F,front,top,8,c<12?0xd0323b:c>43?sun:peach);
+   bank(q,F,front,top,8,c<12?0xdf253c:c>43?sun:peach);
    if(c>43){
     bank(q,F,back,y2,4,sun);
     rect((q+F)/2,y2+.44,back-3.44,F-q,1.91,.25,concrete)
@@ -867,7 +1062,15 @@ const SEUFields=(()=>{
   }
   g.box(0,y2-.182,back+.86,112.44,.36,1.747,concrete);
   raised(g,0,back+.86,112.44,1.747,y2-.432,y2,true);
-  // Press box and shallow shaded platform set into the upper tier.
+  // Press box and shaded platform. In the frontal view the pale beam
+  // continues across the side returns, with a dark reveal below it.
+  for(const q of [-1,1]){
+   g.box(q*4.719,y2+1.994,back+.845,.414,.451,.817,0xc6bdaf);
+   g.box(q*3.909,y2+1.068,back+.46,.091,2.035,.081,0x77766f);
+   for(let i=0;i<5;i++)g.box(q*(3.263-.215*i),y2+1.568,back+.038,.056,.223,.073,0x4d5956)
+  }
+  g.box(0,y2+1.921,back+1.05,9.556,.188,.332,0x56564e);
+  g.box(0,y2+2.016,back+1.056,10.121,.095,.244,0xc8bca9);
   rect(0,y2,back-1.88,8.11,2.21,3.361,concrete);
   for(const side of [-1,1]){
    g.box(side*3.337,y2+.961,back-.153,1.126,1.914,.164,0x304048);
@@ -877,8 +1080,10 @@ const SEUFields=(()=>{
   }
   g.box(0,y2+1.503,back-.11,5.663,.04,.127,reg);
   g.box(0,y2+2.176,back-.054,9.082,.336,2.073,white);
-  g.box(0,y2+2.47,back+.96,9.321,1.014,.187,0xdfdbd0);
-  g.box(0,y2+2.991,back+.972,9.49,.082,.297,0x989b96);
+  g.box(0,y2+2.47,back+.96,10.71,1.014,.187,0xded9c3);
+  g.box(0,y2+2.991,back+.972,10.788,.092,.297,0xaaa38f);
+  g.box(0,y2+3.053,back+.874,10.82,.071,.487,0xf0eee8);
+  for(let j=-5;j<=5;j++)if(j)g.box(.91*j,y2+2.462,back+1.06,.012,.971,.016,0xc0beaf);
   // Raised circular badge on the centre of the pale fascia.
   const disk=(x,y,t=.0)=>g.v(x,y2+2.478+y,back+1.073+t);
   const at=(r,i,t)=>disk(r*Math.cos(tau*i/40),r*Math.sin(tau*i/40),t);
@@ -929,7 +1134,7 @@ const SEUFields=(()=>{
    g.box(q*50.27,6.529,-69.28,12.14,1.595,7.37,reg);
    g.box(q*50.27,7.69,-71.69,12.48,.35,2.52,white)
   }
-  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x411f10});
+  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:0x492616});
   tileRows(seats,seatGeometry(false),mat,{span:83,max:473,cast:false,detail:{geo:seatGeometry(true),mat,distance:130}});
   canopy(g,ext,u,N);
   standWalk(g)
@@ -964,65 +1169,76 @@ const SEUFields=(()=>{
 
 
  function canopy(g,edge,w,n){
-  // Seven barrel vaults. A white triangular girder follows each
-  // scallop, with the membrane sagging between its front and tail.
-  const T0=0xf0eee4,bar=0xd3d6d2,tie=0xb1bab9;
-  const arch=t=>4*t*(1-t),front=-54.96,rear=-75.71;
+  // The wide athletics day view shows eight mast tips over the
+  // junctions of seven bays. The long supports run back to the posts,
+  // separately from the shallow arch at the front of each fabric sail.
+  const white=0xf4f3ec,bar=0xd8d6cc,tie=0x9ba6a7;
+  const arch=t=>4*t*(1-t),front=-57.71,rear=-75.236,mast=-74.434;
+  const spring=t=>16.782-2.641*t-.381*arch(t);
+  const camber=t=>1.442-.104*t;
+  const at=(x,t)=>[x,spring(t),lerp(front,rear,t)];
+  const ribs=16;
   for(let j=0;j<=n;j++){
-   const x=-edge+j*w;
-   g.post(x,7.02,-73.53,.25,15.43,0xc0c2bd);
-   g.post(x,13.095,-66.998,.319,.721,0xd2d3c8);
-   raised(g,x,-73.53,.496,.496,-.592,14.81);
-   g.post(x,10.185,-66.998,.234,9.113,0xc1c3bd);
-   raised(g,x,-66.998,.466,.466,5.628,14.81);
-   brace(g,[x,13.11,-67],[x,14.52,front],.109,tie);
-   brace(g,[x,13.376,-73.56],[x,14.52,front],.141,bar);
-   brace(g,[x,14.54,front],[x,14.75,rear],.118,bar);
-   if(j===n)break;
-   const pt=(u,v)=>[x+w*u,14.53+arch(u)*(2.62-.54*v)-arch(v)*.394+.216*v,lerp(front,rear,v)];
-   for(let i=0;i<14;i++)for(let k=0;k<6;k++){
-    const P=(du,dv)=>g.v(...pt((i+du)/14,(k+dv)/6));
-    g.tops.quad(P(0,0),P(1,0),P(1,1),P(0,1),k%3===0?0xf2ebda:0xe9e3d1)
-   }
-   for(let t of [0,.29,.612,1]){
-    for(let i=0;i<14;i++){
-     const a=pt(i/14,t),b=pt((i+1)/14,t);
-     a[1]-=.086;b[1]-=.086;
-     brace(g,a,b,.071,t===0?T0:bar,5);
-     if(t!==0)continue;
-     const hi=(n)=>[x+w*n,a[1]+.334+arch(n)*.552,front+.023];
-     const u=hi(i/14),v=hi((i+1)/14);
-     v[1]+=b[1]-a[1];u[2]+=.062;v[2]+=.062;
-     brace(g,u,v,.102,T0,5);
-     brace(g,i%2?u:a,i%2?b:v,.062,T0,4);
-     if(i%2===0)brace(g,a,u,.032,T0,4)
+   const x=-edge+j*w,peak=[x,20.091,mast];
+   g.post(x,9.694,-73.53,.236,20.533,0xc7c9c5);
+   raised(g,x,-73.53,.496,.496,-.592,20.018);
+   g.post(x,10.402,-66.998,.221,9.636,0xc4c4ba);
+   g.post(x,14.351,-66.998,.337,.368,0xd2d3c8);
+   raised(g,x,-66.998,.466,.466,5.628,15.262);
+   g.post(x,17.001,mast,.127,6.179,white);
+   g.post(x,20.127,mast,.143,.113,bar);
+   brace(g,peak,[x,16.779,-73.533],.078,bar,6);
+   brace(g,peak,at(x,.037),.069,white,6);
+   brace(g,peak,at(x,.377),.058,bar,5);
+   // Triangular web on both sides of a longitudinal space truss.
+   const node=(i,k)=>[x+k*.251,spring(i/ribs)-(k?.398+.764*arch(i/ribs):0),lerp(front,rear,i/ribs)];
+   for(let i=0;i<ribs;i++){
+    brace(g,node(i,0),node(i+1,0),.085,white,5);
+    for(let q of [-1,1]){
+     brace(g,node(i,q),node(i+1,q),.054,bar,5);
+     brace(g,node(i,i%2?q:0),node(i+1,i%2?0:q),.039,bar,4)
     }
-   }
-   for(let i=0;i<7;i++){
-    const r=i/7,q=(i+1)/7;
-    const knot=(f,y,z)=>[x+f*w,14.553+arch(f)*2.623+y,z];
-    brace(g,knot(r,.026,front-.564),knot(q,.026,front-.564),.071,T0,5);
-    brace(g,knot(r,.035,front+.1),knot(r,.035,front-.564),.058,T0,4);
-    brace(g,knot(r,.041,front-.564),knot(r,.315+arch(r)*.524,front+.079),.051,T0,5)
-   }
-   const m=[x+.5*w,19.41,-72.46];
-   brace(g,[m[0],11.383,-72.99],m,.111,T0);
-   for(let r of [0,1])brace(g,m,pt(r,.58),.049,bar);
-   for(let t of [.25,.5,.75])brace(g,pt(t,.06),pt(t,.98),.057,bar);
-   const truss=(i,k)=>[x,14.48-(k?.46+.88*arch(i/14):0),lerp(front,rear,i/14)];
-   for(let i=0;i<14;i++){
-    brace(g,truss(i,1),truss(i+1,1),.067,bar);
-    brace(g,truss(i,i%2),truss(i+1,(i+1)%2),.053,T0,5)
+    if(!(i%2))brace(g,node(i,1),node(i,-1),.05,tie,5)
    }
    for(let q of [-1,1]){
-    const center=[m[0],17.82,-71.02],side=pt(.5+.18*q,.73);
-    g.tops.tri(g.v(...m),g.v(...center),g.v(...side),0xf0eee7);
-    brace(g,m,pt(.5+.26*q,.72),.044,bar,5)
+    if(!j&&q<0||j===n&&q>0)continue;
+    const corner=[x+q*1.717,spring(.742)+.367,-70.713];
+    g.tops.tri(g.v(...peak),g.v(x,16.612,-72.675),g.v(...corner),white);
+    brace(g,peak,corner,.046,bar,5)
    }
-   // Broad collision envelope, leaving usable space beneath the arches.
-   raised(g,x+w/2,(rear+front)/2,w,front-rear,13.96,17.35)
+   if(j===n)break;
+   const pt=(u,v,dy=0)=>[x+w*u,spring(v)+arch(u)*camber(v)+dy,lerp(front,rear,v)];
+   for(let i=0;i<ribs;i++)for(let k=0;k<8;k++){
+    const P=(du,dv)=>g.v(...pt((i+du)/ribs,(k+dv)/8));
+    g.tops.quad(P(0,0),P(1,0),P(1,1),P(0,1),k%4===0?0xf3ebd7:0xece2ce)
+   }
+   // Upper and lower chords with diagonal ties and an exposed back rail.
+   const hi=t=>pt(t,0,.269+.471*arch(t));
+   for(let i=0;i<ribs;i++){
+    const u=i/ribs,v=(i+1)/ribs;
+    const a=pt(u,0,-.069),b=pt(v,0,-.069),A=hi(u),B=hi(v);
+    brace(g,a,b,.088,white,5);brace(g,A,B,.085,white,5);
+    brace(g,i%2?A:a,i%2?b:B,.049,white,4);
+    if(!(i%2))brace(g,a,A,.037,white,4);
+    const p=pt(u,.037,-.073),q=pt(v,.037,-.073);
+    brace(g,p,q,.061,bar,5);
+    if(!(i%2)){
+     brace(g,a,p,.044,bar,4);
+     brace(g,p,A,.042,white,4)
+    }
+    for(let t of [.25,.545,.792,1]){
+     brace(g,pt(u,t,-.111),pt(v,t,-.111),.053,bar,5)
+    }
+   }
+   for(const u of [.1875,.375,.625,.8125])for(let k=0;k<4;k++)
+    brace(g,pt(u,k/4,-.058),pt(u,(k+1)/4,-.058),.038,bar,4);
+   for(let i=0;i<5;i++){
+    const t=(i+.5)/5;
+    raised(g,x+w/2,lerp(front,rear,t),w,(front-rear)/5+.013,spring(t)-.739,spring(t)+camber(t)+.752)
+   }
   }
  }
+
  // The aerial shows a low blue court with rounded corners, between
  // the two grey courts and the smaller roofed strip. The university's
  // facility list and 2023 works identify the outdoor teaching uses.
@@ -1476,7 +1692,7 @@ const SEUFields=(()=>{
    raised(s,x,z,5.801,.742,h-.094,h+2.208)
   }
  }
- function courts(f,steel,buf){
+ function courts(f,steel,buf,chain){
   smallGrounds(f,steel,buf);
   for(const [x,z,ang,L,W] of [[811.08,-160.61,1.5549,80.91,55.61],[-426.15,597,1.5081,47.76,41.57]]){
   const s=new Site({x,z,y:height(x,z),h:0},-1,null,steel,f,ang);
@@ -1484,43 +1700,52 @@ const SEUFields=(()=>{
    peachRoof(s);peachLane(s,steel);peachScreens(s,buf);continue
   }
   // Juyuan outdoor courts.
-  for(let e of [-1,1]){
-   for(let side of [-1,1])rails(s,buf,side*4.41,e*W,side*L,e*W,.14,3.89,{col:0x164e46});
-   if(e<0)for(const q of [-1,1])rails(s,buf,e*L,q*3.17,e*L,q*W,.18,3.82,{col:0x164b47});
-   for(let j=-2;j<=2;j++){
-    const u=j*L*.401,v=e*(W+.06),y=height(...s.pt(u,v))-s.base;
-    s.post(u,y+4.18,v,.096,8.57,0x849393);
-    s.box(u,y+8.477,v,2.35,.112,.129,0x6b767c);
-    for(let q of [-1,1])s.box(u+q*.927,y+8.17,v-e*.21,.611,.478,.489,0x515b61)
-   }
+  // In this frame +x heads south. Leave the gap at the middle row.
+  juFence(s,chain,-L,-3.81,W,true);juFence(s,chain,4.41,L,W,true);
+  for(const q of [-1,1]){
+   rails(s,buf,q*4.41,-W,q*L,-W,.14,3.89,{col:0x164e46});
+   rails(s,buf,-L,q*3.17,-L,q*W,.18,3.82,{col:0x164b47})
+  }
+  for(let j=0;j<6;j++){
+   const u=-33.56+j*15.28;
+   juLamp(s,u,W+.162,-1);
+   juLamp(s,u,-W-.135,1)
   }
   }
  }
  function build(f){
   const list=plans.get(D);if(!list)return;
   aprons.length=0;
-  const steel=new Batch(),screen=new Batch(),nets=new Batch();
+  const steel=new Batch(),screen=new Batch(),nets=new Batch(),chain=new Batch();
   const atlas=(kind,buf,max)=>{
    if(!buf.p.length)return;
    const c=canvas(64);c.strokeStyle='#ffffff';c.lineWidth=kind==='fences'?6.2:4.65;
-   c.beginPath();c.moveTo(0,1);c.lineTo(64,1);c.moveTo(1,0);c.lineTo(1,64);c.stroke();
+   c.beginPath();
+   if(buf===chain){
+    c.lineWidth=3.42;
+    for(const u of [-64,0,64]){
+     c.moveTo(u,0);c.lineTo(u+64,64);c.moveTo(u,64);c.lineTo(u+64,0)
+    }
+   }else{c.moveTo(0,1);c.lineTo(64,1);c.moveTo(1,0);c.lineTo(1,64)}
+   c.stroke();
    const map=texture(c,true);map.anisotropy=8;
    const mat=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false});
    const o=buf.build(mat,false,false);o.name='SEU sports · '+kind;partition(o,148,max)
   };
   for(let p of list){
    const g=new Site({x:p.x,z:p.z,y:p.h,h:0},-1,null,steel,f,p.ang);
-   surface(p);stadiumLights(g,p);perimeter(g,p,screen);
+   surface(p);stadiumLights(g,p);perimeter(g,p,screen,chain);
+   if(p.k==='ju')juMini(g,nets);
    if(p.k==='tao')stand(g);
    if(p.k==='mei'){
     for(const q of [-1,1])goal(g,nets,meiPitch.u+q*meiPitch.half,meiPitch.v,q*PI/2)
    }else{
-    const len=p.k==='tao'?49.5:48.1;
+    const len=p.k==='tao'?49.5:juPitch.half;
     for(let q of [-1,1])goal(g,nets,q*len,0,q*PI/2)
    }
   }
-  tennis(f,screen,steel);courts(f,steel,screen);handball(f,steel,nets,screen);
-  atlas('fences',screen,310);atlas('goal nets',nets,260);
+  tennis(f,screen,steel);courts(f,steel,screen,chain);handball(f,steel,nets,screen);
+  atlas('Jiulonghu chain link',chain,252);atlas('fences',screen,310);atlas('goal nets',nets,260);
   if(steel.p.length){
    const o=steel.build(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
    o.name='Taoyuan · seven bays';partition(o,152,810)
@@ -1543,5 +1768,5 @@ const SEUFields=(()=>{
  function viewSeat(){
   yaw=Venues.seat.facing+(Avatar.mode?2.472:0);pitch=Avatar.mode?-.186:-.15;Avatar.range=0
  }
- return {prepare,paint,interior,build,action,viewSeat,aprons,groveFloor,southGrove}
+ return {prepare,paint,interior,northStrip,build,action,viewSeat,aprons,groveFloor,southGrove}
 })();

@@ -13,7 +13,7 @@ function glassPortal(s,buffer,a,b,base,top,rows=5,width=2.1,tint=0x84bbc6,frame=
 }
 function glassPanelMesh(batch,name,opacity=.45){
  const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,depthWrite:false,opacity});
- const glass=batch.build(mat,false,false);if(glass)glass.name=name
+ const glass=batch.build(CampusLight.glass(mat),false,false);if(glass)glass.name=name
 }
 function conservatory(s){
  const p=outline(s),slab=0xe2dfd2,white=0xf4f1e4,frame=0x3d5360,roof=0x858e7d,bay=0x597079,leaf=0x59744b;

@@ -122,10 +122,10 @@ const FieldNotes={
   if(!openPanel('journal','校园采风册'))return;
   this.restore();
   const menu=document.createElement('div');menu.className='journalTabs';panel.append(menu);
-  for(const k of ['seu','xdu','nus','ntu'])button(menu,schools[k].en,()=>this.album(k),k===tab?'selected':'');
+  for(const k of ['seu','xdu','nus','ntu','nwpu'])button(menu,schools[k].en,()=>this.album(k),k===tab?'selected':'');
   const own=tab===D.k;
   const subtitle=document.createElement('p');subtitle.className='streetTag';panel.append(subtitle);
-  subtitle.textContent=schools[tab].sub+'　·　已收集 '+this.shots.size+' / 12';
+  subtitle.textContent=schools[tab].sub+'　·　已收集 '+this.shots.size+' / 15';
   const prompt=document.createElement('p');prompt.className='noteLead';panel.append(prompt);
   prompt.textContent=own?'导航到拍摄区，步行时按 X 航拍。按 Z 可以随时打开本册。':'切换到这个校区后，就能从当地出发采风。';
   if(own&&!Companion.active&&StreetLife.active){

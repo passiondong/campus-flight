@@ -2,11 +2,11 @@
 
 ## 运行和修改网页
 
-在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1 --directory docs`，用 Chrome 或 Edge 打开 [本地网站](http://127.0.0.1:8080/)。`docs/CampusFlight.html` 需要同目录下的 `play/`，请一起部署。离线单文件由下方命令生成，位置为 `src/release/CampusFlight.html`。也可在出发页点击「下载四校离线版」。运行游戏无需地图密钥或独立 GLB。
+在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1 --directory docs`，用 Chrome 或 Edge 打开 [本地网站](http://127.0.0.1:8080/)。`docs/CampusFlight.html` 需要同目录下的 `play/`，请一起部署。离线单文件由下方命令生成，位置为 `src/release/CampusFlight.html`。也可在出发页点击「下载五校离线版」。运行游戏无需地图密钥或独立 GLB。
 
-- `src/web/{xdu,seu,nus,ntu}.js` 保存处理后的四校场景和卫星底图，`lanes.js` 包含道路数据。
+- `src/web/{xdu,seu,nus,ntu,nwpu}.js` 保存处理后的五校场景和卫星底图，`lanes.js` 包含道路数据。
 - 从 `routes.js`、`flybys.js` 修改地标和航线，从 `world.js`、`detail.js`、`frontage.js` 和各建筑脚本修改外观。季节、导航和声音从 `climate.js`、`ui.js` 和 `sound.js` 进入。
-- 出发页来自 `src/portal/home.html`、`home.css` 和 `home.js`。四校地图来自 `src/guide-template.html`、`guide.css` 和 `registry.js`。静态站点提供独立网页和地理文件下载，完整离线导览另有 GLB 下载。
+- 出发页来自 `src/portal/home.html`、`home.css` 和 `home.js`。五校地图来自 `src/guide-template.html`、`guide.css` 和 `registry.js`。静态站点提供独立网页和地理文件下载，完整离线导览另有 GLB 下载。
 - 驾驶、路人、室内、活动和照片功能的源代码在 `src/web/`。[源码指南](src/README.md)列出了各模块和测试方法。提前处理的游戏素材随 `street-assets.js` 一起打包，运行时无需请求外网。
 
 在仓库根目录使用 Python 3.12。只构建三维网页和离线游戏可用标准库完成。重建游戏和站点统一使用仓库根目录的 site_build.py。src/pack.py 仅供历史导出流程使用。
@@ -21,6 +21,24 @@ python site_build.py --player-only
 python -m pip install Markdown==3.6
 python site_build.py
 ```
+## 五校地图与远景
+
+`python src/collect_atlas.py` 在断网状态下用 Playwright 循环打开五校开发网页，核对建筑索引和轮廓有效性，更新 `docs/data` 里的 GeoJSON、CSV、索引和建筑资料页。然后运行 `python site_build.py` 生成地图和说明页面。首次安装测试依赖见下节，Shapely 要求 2.0 或更高。
+
+仓库已经包含 [五校地形、远景和街道数据](src/web/hinterland.js)，运行和发布无需再次下载上游数据。只有重做区域数据时才需要在仓库根目录执行以下步骤。请把缓存目录设在发布目录之外。
+
+```sh
+python -m pip install pyarrow requests rasterio scipy numpy Pillow "Shapely>=2.0"
+python src/overture_clip.py ../campus-terrain-cache
+python src/hinterland.py ../campus-terrain-cache
+python site_build.py
+```
+
+提取器按 2026-12-16.0 版 Overture 目录读取选定分区，保留校区四周的建筑和道路，写入缓存。单个分区很大，需要联网访问公开数据和 HTTP Range 支持。若该版本上游归档不可用，可以复用同版本的完整缓存。重建前检查 [地理来源](docs/SOURCES.md)。高度、层数和估算数量在构建时分别输出。
+
+- [skyline.py](src/skyline.py) 的建筑记录每个占 11 字节。前三个小端有符号 16 位数依次是东向、南向和地面高程。其后五个无符号字节是长边、短边、楼高、半圈角度的 1/256 刻度和类型标记。距离用米。类型标记的最低两位为 0、1、2 时，分别代表估算、层数换算和已有高度。
+- [hinterland.py](src/hinterland.py) 按三片区域生成地形。同区各校有独立的楼群和街道投影。地图脚本以 Base64 保存二进制内容，游戏只展开当前校区的数据。`regional-depth.js` 在校区之外压缩远景深度，地形、港口和楼群共用一套计算。
+- 更新校区的记录顺序时同步检查 `guide-template.html`、`collect_atlas.py`、`portal/walks.html` 和 `search.js`。新增学校要保留原四校的链接和用户设置。
 
 ## 更新衣橱、建筑和实机短片
 
@@ -36,23 +54,23 @@ python site_build.py
 - `social-motion.js` 在对话镜头中处理短句的头部转向、回应和口型过渡。独立对照页 `src/portal/expressions.html` 使用 `docs/gallery/expressions/` 中的二十四张 4 × 3 画面图集，时间点以页面中的 `times` 为准。
 - `lookbook.js` 和 `studio-light.js` 使用与游戏相同的角色。服装顺序和配色保存于 `atelier.js` 和 `persona.js`。修改后保留已有的查询参数和本地存储编号，同时更新 `src/portal/extra.js` 和 `extra.html`。衣橱记录在[人物设计](docs/art-direction.md)。
 - 先在仓库根目录生成离线游戏。安装下节的测试依赖后，在 `src` 中运行 `python lookbook_previews.py`。该脚本在离线浏览器中渲染 384 张 WebP，每张含四套造型。可加 `--players ye kai --tints 0 3 --out qa/looks` 先抽查。发布前核对 `docs/gallery/wardrobe` 全部缩略图。
-- 实机短片使用 `imageio-ffmpeg`。在 `src` 运行 `python reel.py --preview` 检查分镜，`python reel.py` 采集各段，再运行 `python reel.py --join`。可用 `--shots hello,run` 重拍指定分镜。将核对后的无声短片从 `src/release/CampusFlight.mp4` 复制至 `docs/CampusFlight.mp4`。
+- 实机短片使用 `imageio-ffmpeg`。在 `src` 运行 `python reel.py --preview` 检查分镜，`python reel.py` 采集各段，再运行 `python reel.py --join`。可用 `--shots changan,run` 重拍指定分镜。将核对后的无声短片从 `src/release/CampusFlight.mp4` 复制至 `docs/CampusFlight.mp4`。
 
 ## 测试
 
 建议在虚拟环境中安装依赖。用环境变量 `CAMPUS_CHROME` 指向已安装的 Chrome 可执行文件，也可安装 Playwright Chromium。Chromium 需要 WebGL 2，视频测试需要 H.264 支持，建议使用 Chrome。
 
 ```sh
-python -m pip install playwright Pillow shapely
+python -m pip install playwright Pillow "Shapely>=2.0"
 python -m playwright install chromium
 python smoke_test.py
 ```
 
-脚本在本机临时端口托管 `docs`。它检查出发页的 144 张车型天气预览、四校驾驶与地图入口、顺风车、卫星图、航线和地标数、预览片播放、资料链接，以及手机和桌面排版。结束时关闭浏览器和服务。离线版的测试结果见[验证记录](docs/验证报告.md)。
+脚本在本机临时端口托管 `docs`。它检查出发页的 180 张车型天气预览、五校驾驶与地图入口、顺风车、卫星图、航线和地标数、预览片播放、资料链接，以及手机和桌面排版。结束时关闭浏览器和服务。离线版的测试结果见[验证记录](docs/验证报告.md)。
 
-## 检查三校漫步
+## 检查五校漫步
 
-`src/portal/walks.html` 直接链接到 27 个可玩的步行起点。六张预览是游戏渲染，位于 `docs/gallery/three/`。来源和还原范围见[三校漫步](references/three-campuses.md)。各校共用起点逻辑，NUS 的八个起点同时列入肯特岗地图。修改目录时也要更新 `src/web/search.js` 的 `photoWalks`，再测试键盘和触屏跳转。
+`src/portal/walks.html` 直接链接到 115 个可玩的步行起点。预览采用游戏渲染，位于 `docs/gallery/three/`。实景照片和还原范围见[五校漫步](references/five-campuses.md)。当出发位置变动时同步调整 `src/test_walks.py` 和游戏内 `search.js`。
 
 ```sh
 python src/test_walks.py
@@ -61,11 +79,19 @@ python src/test_kent_print.py
 python src/test_recovery.py
 ```
 
-第一项检查四组分享参数、同校切换菜单、27 个起点、4 段从分享位置直走的路线和 16 条场馆步行路线。每段仅在起点设置位置，之后按 40 Hz 步进游戏的移动和碰撞逻辑，沿路检查台阶高度、菜单、座位和起身。它不测量帧率。加 `--source` 可直接加载开发网页。第二项按实际时间计量，可以把地点替换成链接的 `walk` 值。
+第一项检查四组分享参数、同校切换菜单、115 个起点、4 段从分享位置直走的路线和 16 条场馆步行路线。每段仅在起点设置位置，之后按 40 Hz 步进游戏的移动和碰撞逻辑，沿路检查台阶高度、菜单、座位和起身。它不测量帧率。加 `--source` 可直接加载开发网页。第二项按实际时间计量，可以把地点替换成链接的 `walk` 值。
 
 第三项检查 NUS 室内的 97 张标牌图集和 186 张地面阴影贴图。在支持后台绘制的 Chromium 中，测试还会禁用 Worker 再加载一次，逐张比对原始像素的 SHA-256。加 `--webkit` 可检查 WebKit 的绘制路径。在缺少 OffscreenCanvas 的环境里只验证本地绘制。
 
 第四项使用 Chromium 的 `WEBGL_lose_context` 扩展，检查在加载新国大和游玩另外两校期间重置图形设备后的恢复过程。它会连续切换博物馆路线，检查地面箭头是否复用材质，调出南洋理工的倒车画面，再从竹园餐厅切换到活动中心湖畔。
+同校连续测试可以加 `--sequence`，每个步行点先等 3 秒且至少 22 帧，再运行同一套跑步、转向和倒退输入。不同校区会使用新页面。选 `--fly` 可以依次测试驾驶、航拍和直升机。先以车速输入预热 0.9 秒，航拍和直升机各预热约 1 秒，再分别记录指定时长的帧间隔。车辆行驶距离按里程差计算，直升机航程包含预热。
+
+```sh
+python src/test_smooth.py --quality auto --size 1920x1080 --sequence --seconds 13.5 nwdoor nwfoyer qizhen gatewalk starshow wvpool clock green flavours gaia hivecourt
+python src/test_smooth.py --quality auto --size 1920x1080 --fly --seconds 10.4 car-xdu car-nwpu car-seu car-nus car-ntu
+```
+
+[本版五校实测](references/five-frame-times.md)
 
 [分路段测试记录](references/three-frame-times.md)列出了每次启动、步行与转向的采样条件。上面的 `--turns` 命令从新页面开始，不含记录中人为设置的等待时间。复测尤索夫伊沙楼首次转向的三个样本，可以运行下面的命令。
 
@@ -126,7 +152,41 @@ git push -u origin main
 4. 参考 [GitHub Pages 官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)，在仓库的 **Settings → Pages** 里选择 **Deploy from a branch**，指定 **main**、**/docs** 后保存。部署完成后从 Pages 提供的地址访问，确认能进入东大和另外三个校区。
 5. 如需允许他人复用自己创作的代码，请单独确定适用的许可及范围。[NOTICE](NOTICE.md)、[地图来源](docs/SOURCES.md)与[游戏素材](docs/STREET-ASSETS.md)说明第三方内容及数据库的条件。
 
-## 重新导出 GLB 和资料
+## 五校静态模型
+
+玩游戏只需打开 [Pages 入口](https://passiondong.github.io/campus-flight/) 或单文件版。需要在 Blender 等工具中编辑时，再按学校单独导出夏季日景。五校静态文件合计约 1.09 GB，放在本机的 `src/release/models`，网页和 Git 仓库不包含这些大文件。
+
+从仓库根目录运行以下命令。使用 Python 3.12、Playwright、Pillow 及 Chromium，可用环境变量 `CAMPUS_CHROME` 指向现有 Chrome 或 Edge。
+
+```sh
+python site_build.py --player-only
+cd src
+python export_models.py nwpu
+```
+
+省略 `nwpu` 会导出全部五校。也可传多个校区代码。若修改过建筑数据，请先在仓库根目录执行 `python src/collect_atlas.py`，让轮廓编号与当前游戏保持一致。
+
+| 校区代码 | 可单选的建筑记录 | 共享几何的定位点 | 静态 GLB 约 MB |
+| --- | ---: | ---: | ---: |
+| nwpu | 105 | 0 | 67.8 |
+| seu | 283 | 0 | 332.5 |
+| xdu | 115 | 0 | 95.0 |
+| nus | 415 | 30 | 398.2 |
+| ntu | 351 | 2 | 194.2 |
+
+五校分别使用局部米制坐标，原点经纬度在 glTF 场景的 `extras` 中，+Y 向上，−Z 指北。每个 `extras.sceneId` 对应地图 GeoJSON 中的一条记录。连廊、附楼等有时与主楼共同建模。32 个只有定位点的节点标有 `geometryScope=shared`，没有额外叠加假楼。即使带有可选外墙，屋内陈设、装饰和地面仍可能分组另存。站点拍照和游戏中的角色、车流、水面反射、天气及远景特效不写入静态文件。
+
+导出时，`export_tags.js` 临时跟踪成组构件的归属，`export.js` 合并完全相同的顶点，保留纹理接缝和法线，去掉重复索引导致的零面积三角面。每校产生一份同名 JSON，记录文件大小、面数和 SHA-256。浏览器、字体和图像编码器差异可能改变字节数。
+
+在 `src` 中可选用以下命令进行独立复核。最后两行需与已导出的校区列表对应。标准读取器会检查坐标、建筑编号和实际渲染，并在 `qa` 目录写入预览和结果。
+
+```sh
+npm install --no-save three@0.160.1 gltf-validator@2.0.0-dev.3.10
+node validate/check.cjs nwpu seu xdu nus ntu
+python glb_check.py nwpu seu xdu nus ntu
+```
+
+## 旧版独立导览与制作脚本
 
 以下步骤在 `src` 目录执行，输出到 `src/release`。需要较多图形和磁盘资源。保留自己的改动和历史测试记录后再运行。
 
@@ -136,7 +196,7 @@ python reproduce.py --export
 python reproduce.py --test
 ```
 
-导出使用已精修的场景，生成模型、表格、缩略图和离线导览。重新导出后，把 `src/release/data` 和 `src/release/preview` 的内容同步到仓库根目录的 `docs/data` 和 `docs/preview`，再回根目录运行 `python site_build.py`。调整过地标或建筑后逐项核对数量、引用、署名和截图。影片与历史报告不随脚本自动更新。输出文件、GLB 和原始数据不进入普通 Git 提交。
+这些脚本用于早期 GLB 和独立导览的导出流程。五校发布站点以 `site_build.py` 和 `src/collect_atlas.py` 为准。历史 GLB 缺少后来增加的第五校区、动态内容和外围街区。
 
 [更多导出、影片和校验步骤](src/README.md) · [底图与估算方法](docs/SOURCES.md)
 

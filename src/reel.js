@@ -53,6 +53,39 @@
   step(0);Avatar.teleport=true;Venues.step(.25);Journey.updateInteraction()
  }
  switch(id){
+  case 'changan':{
+   const nw=(u,h,v)=>{const [x,z]=NWPU.world(u,v);return [x,height(x,z)+h,z]};
+   path(nw(439,13,-49),nw(402,5.81,-17),nw(346,6.94,-17),nw(349,4.66,-12),43);
+   break
+  }
+  case 'sail':{
+   const nw=(u,h,v)=>{const [x,z]=NWPU.world(u,v);return [x,h,z]};
+   path(nw(103.91,7.512,98.68),nw(87.5,4.43,106.61),nw(7,17.1,-20),nw(-1,16.7,-19),45);
+   break
+  }
+  case 'atrium':
+   initial=()=>{pitch=.195;Avatar.teleport=true;key.add('KeyW')};
+   act=t=>{if(t>.75&&Venues.current?.belt&&(Venues.current.belt.x||Venues.current.belt.z))key.delete('KeyW')};
+   warm=24;break;
+  case 'waterline':{
+   free=true;
+   const sample=world.userData.birds;
+   viewAt=u=>{
+    // Record the in-game swimming loop against a repeatable water clock.
+    phase.value=10.38+u*(total-1)/rate;
+    LakeBirds.step(sample.centre);
+    const a=sample.flock[2],b=sample.flock[3];
+    const x=(a.x+b.x)*.5,z=(a.z+b.z)*.5;
+    const pos=new V(x-4.516+.762*u,a.y+.946+.36*u,z-2.866+u*1.733);
+    aim(pos,new V(x,a.y+.117,z),36)
+   };break
+  }
+  case 'valley':
+   path([89.04,5.038,1922.55],[94.29,4.146,1917.97],[94.45,10.36,1854.21],[94.384,10.424,1854.34],40);break;
+  case 'gaia':
+   path([23.966,13.117,676.024],[25.991,13.29,681.92],[34.381,16.879,715.162],[35.25,18.163,717.124],59);break;
+  case 'lunch':
+   path([-305.68,-7.827,-735.32],[-303.882,-7.94,-733.54],[-294.03,-8.33,-728.961],[-295.67,-8.466,-728.773],59);break;
   case 'gate':{
    const Y=height(-340,-87);
    path([-314,Y+18,-54],[-328,Y+11,-69],[-350,Y+5,-93],[-353,Y+6.1,-94],49);
@@ -70,7 +103,7 @@
    actorLens(u=>{
     const p=Avatar.p;
     return [new V(p.x-2.05+2.977*u,p.y+.831+.471*u,p.z+3.141),
-     new V(p.x-.413,p.y+.584,p.z),47]
+     new V(p.x-.413,p.y+.817,p.z),49]
    });
    warm=21;break;
   case 'jiao':initial=()=>{pitch=.182;key.add('KeyW')};warm=7;break;
@@ -107,7 +140,14 @@
    warm=7;break;
   case 'lift':
    initial=()=>{atE4(-12,14,4);E4Visit.house.lift.board(7)};
-   warm=94;break;
+   actorLens(u=>{
+    const r=E4Visit.house,h=r.lift.cab.position.y;
+    const t=u*u*(3-2*u);
+    const tilt=T.MathUtils.smoothstep(u,.704,.997);
+    return [r.v(-12.642+.52*t,h+1.812+.104*u,8.529+.545*u),
+      r.v(-12.036+.04*u,h+2.407-.73*tilt,10.415+1.67*tilt),27.6+14.3*tilt]
+   });
+   warm=100;break;
   case 'corridor':
    initial=()=>{atE4(3.156,16.861,7,-.088);key.add('KeyW')};
    act=t=>{if(t>3.55)key.delete('KeyW')};
@@ -148,15 +188,15 @@
   c.fillRect(93,838,62*ease+9,5);
   c.shadowColor='rgba(0,12,17,.72)';c.shadowBlur=11;
   label(place,25,183,849,blue,650);
-  label(title,id==='gate'||id==='last'?76:58,89,939,paper,700);
+  label(title,id==='changan'||id==='last'?76:58,89,939,paper,700);
   label(tip,28,94,997,'#dcebe9',500);
   c.textAlign='right';
-  label('© OpenStreetMap contributors  /  ODbL     ·     Mapzen     ·     ESA WorldCover     ·     Modified Copernicus Sentinel data',19,1832,1052,'#dcebe9',450);
+  label('© OpenStreetMap & Overture Maps contributors  /  ODbL    ·    Mapzen    ·    ESA WorldCover    ·    Modified Copernicus Sentinel data',19,1832,1052,'#dcebe9',450);
   label('CAMPUS   /   FLIGHT',24,1832,933,paper,650);
   label(mark,28,1832,994,blue,650);
   c.restore();
-  if(id==='gate'||id==='last'){
-   const a=id==='gate'?clamp(1-u*7,0,1):clamp((u-.83)*6.2,0,1);
+  if(id==='changan'||id==='last'){
+   const a=id==='changan'?clamp(1-u*7,0,1):clamp((u-.83)*6.2,0,1);
    c.fillStyle='rgba(4,19,23,'+a+')';c.fillRect(0,0,width,heightPx)
   }
  }
@@ -189,7 +229,7 @@
   if(mode==='cover')return image();
   const preview=mode==='both'?image():null;
   overlay(frame/(total-1));
-  return {data:image(),preview,stat:[id,frame,!!walking,Journey.driving,Companion.state,SocialView.active,Hoops.made,Aquatics.dist,Mealtime.steps]}
+  return {data:image(),preview,stat:[id,frame,!!walking,Journey.driving,Companion.state,SocialView.active,Hoops.made,Aquatics.dist,Mealtime.steps,...camera.position.toArray().map(x=>+x.toFixed(3))]}
  };
  return [D.k,id,quality,renderer.domElement.width]
 }

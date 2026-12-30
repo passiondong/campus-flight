@@ -42,6 +42,7 @@ function stadia(c,arr){
  }
 }
 function campusGround(c){
+ if(D.k==='nwpu')NWPU.paint(c);
  if(D.k==='seu'){
   eastIsland(c);stadiumPaving(c);southPaving(c);
   c.save();c.translate(-142,-77);c.rotate(-.064);
@@ -72,6 +73,7 @@ function campusGround(c){
  }
 }
 function campusDetails(f){
+ if(D.k==='nwpu')NWPU.details(f);
  function site(x,z,a){return new Site({x,z,y:height(x,z),h:0},0,null,null,f,a)}
  if(D.k==='xdu'){
   // The two east entrance stones are part of the walkable east court.

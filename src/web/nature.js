@@ -54,13 +54,13 @@ function evergreen(){
 // Some manually planted specimens are intentionally inside these sites.
 function seuReplanted(x,z){
  // At the CENI west return a SuYuan verge planting fell on the footpath.
- return D.k==='seu'&&(ValleyLayout.courtWalk(x,z)||SEUEastBank.clear(x,z)||WenzhengCourt.trees(x,z)||SEUSouthRoad.clear(x,z)||(Math.abs(x+283.156)<1.978&&z>1828.183&&z<1835.814)||
+ return D.k==='seu'&&(GardenHalls.portal(x,z)||ValleyLayout.courtWalk(x,z)||SEUEastBank.clear(x,z)||WenzhengCourt.trees(x,z)||SEUSouthRoad.clear(x,z)||(Math.abs(x+283.156)<1.978&&z>1828.183&&z<1835.814)||
   FutureLab.clear(x,z)||MeiSite.clear(x,z)||SuqianGarden.clear(x,z)||NetworkCentre.clear(x,z)||Youju.clear(x,z)||LakePark.clear(x,z)||EastLake.clear(x,z)||Yougu.clear(x,z))
 }
 function woodland(){
  const decid=[],ever=[],trunks=[],twigs=[],palms=[],rows={};
  const custom=D.k==='seu'||D.k==='nus';foliage=null;
- function add(x,z,size,form=0,deck,sited=false){
+ function add(x,z,size,form=0,deck,sited=false,speciesName){
   if(deck==null&&XidianLibrary.open(x,z)||Changan.onPlaza(x,z)||Nantah.clear(x,z)||TownGreen.clear(x,z)||sdeOutside(x,z)||DesignCourt.opening(x,z)||SlopeGarden.clear(x,z)||deck==null&&(KentGallery.open(x,z)||ArtsForum.clear(x,z)||DeckHouse.clear(x,z)||ComputingOne.clear(x,z)||BizLecture.beside(x,z)||BusinessSchool.clear(x,z)||HonBuilding.clear(x,z)||BizTwo.clear(x,z)||ShawHouse.clear(x,z)||KentGuild.clear(x,z)||ArtsFour.clear(x,z)||MedLibrary.clear(x,z)||Tahir.clear(x,z)||Frontier.clear(x,z)||CollegeSouth.clear(x,z)||CollegeNorth.clear(x,z)||SeaTerrace.clear(x,z)||WestHill.clear(x,z)||LifeSciences.clear(x,z)||EngineeringEA.clear(x,z)||E4Block.clear(x,z)||TechnoEdge.clear(x,z)||E7Lab.clear(x,z)||hallAxisClear(x,z)||sportsWalkClear(x,z)||cultureClear(x,z)))return;
     if(D.k==='ntu'&&deck==null&&(AdmCourt.clear(x,z)||inSpineCourt(x,z)||auditoriumPlaza(x,z)||waveForecourt(x,z)))return;
   if(classWalk(x,z)||onPlayingArea(x,z)||lakeApron(x,z)||crescentView(x,z)||workshopApron(x,z)||courtsClear(x,z))return;
@@ -73,6 +73,10 @@ function woodland(){
   if(D.k==='ntu'&&pavilionClear(x,z,3.3))return;
   if(D.k==='seu'&&x>479&&x<543&&Math.abs(z+100.5+.04*(x-507))<8.73)return;
   if(D.k==='seu'&&Math.abs(x-664.8)<53&&Math.abs(z+131.2+.04*(x-664.8))<25.7)return;
+  if(D.k==='seu'&&deck==null&&x< -375&&z>717){
+   const p=SEURim.bankTree(x,z);
+   if(p)[x,z]=p
+  }
   if(!sited&&SEUAvenues.setback(x,z)||SEUMetro.clear(x,z)||SEURim.contains(x,z)||SEUWest.path(x,z)||SEULoop.setback(x,z)||SEULoop.insideIsland(x,z,1.23)||SEULoop.reserve(x,z,1.236)||Deyue.open(x,z)||Liangjiang.near(x,z,.571)||SEUFields.interior(x,z)||!sited&&SEUWays.gateZone(x,z)||SEUWays.clearLawn(x,z))return;
   for(let [u,v,a,l,d] of athletics){
    let t=(x-u)*Math.cos(a)+(z-v)*Math.sin(a),r=(z-v)*Math.cos(a)-(x-u)*Math.sin(a);
@@ -94,8 +98,8 @@ function woodland(){
   let angle=rand()*tau;
   if(form===4?(FutureLab.clear(x,z)||MeiSite.clear(x,z)||SuqianGarden.clear(x,z)):seuReplanted(x,z)||openLanding(x,z))return;
   if(roadsideClear&&!roadsideClear([x,z],.32+.0022*size))return;
-  if(custom&&!palm&&!pine){
-   Planting.add(rows,x,y,z,deck,form,size,h,w,angle);
+  if(speciesName||custom&&!palm&&!pine){
+   Planting.add(rows,x,y,z,deck,form,size,h,w,angle,speciesName);
    return
   }
   visibleTrees.push([x,z,size,deck,pine?1:palm?2:0,w]);
@@ -111,7 +115,12 @@ function woodland(){
   const avenue=D.k==='xdu'&&!pine&&motorRoad(x,z,null,4.812);
   trunks.push([x,y+h*.28,z,s*.235,h*.64,s*.235,avenue?0x715513:0x71553d,0])
  }
- for(let t of D.trees)add(...t);
+ for(const t of D.trees){
+  if(D.k==='seu'&&t[0]< -216&&t[0]> -536&&t[1]>405&&t[1]<532){
+   const [x,z,size,...rest]=t;
+   add(x,z,SEUFields.northStrip(x,z,size),...rest)
+  }else add(...t)
+ }
  planted=planted.filter(manualPlantingClear());
  for(let plant of planted)add(...plant);
  if(D.k==='seu'){
@@ -122,7 +131,7 @@ function woodland(){
  }
  if(D.k==='nus'){NaturalHistory.trees(rows);EducationCentre.trees(rows);CreateCampus.outdoorTrees(add,rows);TechnoEdge.trees(add);E7Lab.trees(add)}
  Curbside.plant(add);
- if(custom)Planting.bind(rows);
+ if(Object.keys(rows).length)Planting.bind(rows);
  const broad=decid.length?Grove.broad():null,pine=ever.length?Grove.conifer():null;
  function group(rows,geo,leaf){
   if(!rows.length){geo.dispose();return}

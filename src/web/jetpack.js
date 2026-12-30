@@ -98,7 +98,7 @@ class VectorThrusters{
  }
 }
 class RocketPilot{
- static views=['尾随','肩后','头盔','迎面'];
+ static views=['尾随','肩后','第一人称','迎面'];
  static equipped=null;
  static get dual(){
   if(this.equipped===null){
@@ -155,6 +155,7 @@ class RocketPilot{
   this.group.visible=this.active=true;this.cam=0;
   this.apex=Math.max(this.y,floor+12.5);
   this.ground=floor;this.agl=this.y-floor;this.altitude=this.y;
+  this.eyeRoll=this.eyeSpeed=0;this.eyeHeading=h;
   this.range=0;this.boost=false;this.render(0,0)
  }
  stop(){this.active=false;this.group.visible=false}
@@ -251,8 +252,24 @@ class RocketPilot{
   this.range=!dt?actual:min(actual,this.range+(actual-this.range)*(1-Math.exp(-7.36*dt)));
   this.group.visible=!head&&this.range>.83;
   cam.position.copy(this.pivot).addScaledVector(this.forward,-this.range);
-  cam.rotation.set(theta,-h,(front?-.026:.103)*this.bank,'YXZ');
-  const f=(head?74:near?53:front?45:59)+this.throttle*10+(cam.aspect<1?9:0);
+  // Horizon rolls gently into a turn. Keep pitch, yaw and action aim on
+  // the optical axis. Vertical thrust on departure must not pump the lens.
+  let roll=(front?-.026:.103)*this.bank;
+  let f=(near?53:front?45:59)+this.throttle*10+(cam.aspect<1?9:0);
+  if(head){
+   const rate=dt?Math.atan2(sin(h-this.eyeHeading),cos(h-this.eyeHeading))/dt:0;
+   const glide=min(1,this.speed/this.world.speed);
+   const target=clamp(-.157*this.bank-.047*clamp(rate,-2,2)*glide,-.118,.118);
+   const steady=VectorVisor.steady;
+   this.eyeRoll=!dt?0:lerp(this.eyeRoll,steady?0:target,1-Math.exp(-(steady?16:7)*dt));
+   if(Math.abs(this.eyeRoll)<.00006)this.eyeRoll=0;
+   const zoom=steady?0:glide;
+   this.eyeSpeed=dt?lerp(this.eyeSpeed,zoom,1-Math.exp(-(steady?12:4.6)*dt)):zoom;
+   roll=this.eyeRoll;
+   f=68+clamp(1.37-cam.aspect,0,1)*13+10*this.eyeSpeed
+  }
+  this.eyeHeading=this.h;
+  cam.rotation.set(theta,-h,roll,'YXZ');
   if(Math.abs(cam.fov-f)>.012||cam.near!==.053){cam.near=.053;cam.fov=f;cam.updateProjectionMatrix()}
   cam.updateMatrixWorld(true)
  }

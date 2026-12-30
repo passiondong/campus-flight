@@ -1,12 +1,20 @@
 'use strict';
+// Optional walk-through links let a browser user walk with W alone.
+// Ctrl+W is reserved by desktop browsers. Standard game links stay unchanged.
+const campusWalkPace=new URLSearchParams(location.search).get('pace')==='walk';
 let solid=true,walking=false,boost=.9,tiltBank=0,joystickLook=false,walkPhase=0;
-const solidHeight=(x,z,eye=Infinity)=>{
+const solidHeight=(x,z,eye=Infinity,sweep=null)=>{
  let y=EngineSection.ground(x,z,eye);
- for(let p of localHits(x,z)){
-  if(p.bot>eye+.36)continue;
-  y=Math.max(y,p.deck?p.deck(x,z):p.top)
+ const spans=sweep?sweep.parts:partsIndex?.get(partCell(x,z));
+ if(spans)for(let p of spans){
+  if(p.x>x||p.X<x||p.z>z||p.Z<z)continue;
+  if(p.bot>eye+.36){
+   if(sweep&&!p.deck&&p.bot-.38<eye+.2&&inRing(x,z,p.p))return Infinity;
+   continue
+  }
+  if(inRing(x,z,p.p))y=Math.max(y,p.deck?p.deck(x,z):p.top)
  }
- for(let b of nearby(x,z)){
+ for(let b of sweep?sweep.buildings:nearby(x,z)){
   if(b.detailed||!inside(x,z,b.p))continue;
   if(b.parts){
    for(let f of b.parts)if(inside(x,z,f.p))y=Math.max(y,b.y-b.h+f.h);
@@ -107,7 +115,7 @@ function pilotStep(dt,u,v,h,turn){
  const pos=camera.position;
  let fast=stick.turbo||key.has('ShiftLeft')||key.has('ShiftRight');
  const slow=key.has('ControlLeft')||key.has('ControlRight');
- let sp=walking?(Mealtime.carrying?(fast?2.08:slow?1.04:1.583):slow?1.44:fast?5.91:Venues.current?1.71:3.28):boost*(fast?146:clamp((pos.y-height(pos.x,pos.z))*.32+12,12,68));
+ let sp=walking?(Mealtime.carrying?(fast?2.08:slow?1.04:1.583):slow?1.44:fast?5.91:campusWalkPace?1.44:Venues.current?1.71:3.28):boost*(fast?146:clamp((pos.y-height(pos.x,pos.z))*.32+12,12,68));
  let aim=(joystickLook||flyAhead)&&!walking;
  let f=aim?Math.cos(pitch):1;
  const target=new V(Math.sin(yaw)*v*f+Math.cos(yaw)*u,walking?0:h+(aim?v*Math.sin(pitch):0),Math.sin(yaw)*u-Math.cos(yaw)*v*f);

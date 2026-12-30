@@ -1,30 +1,33 @@
 # 云游校园 · Campus Flight
 
-**[在线游玩 · Play in browser](https://passiondong.github.io/campus-flight/)**　·　[直达九龙湖](https://passiondong.github.io/campus-flight/CampusFlight.html?drive=sl63#seu)　·　[新国大漫步](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=central&avatar=1#nus)
+**[在线游玩 · Play in browser](https://passiondong.github.io/campus-flight/)**　·　[西工大东门](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=nwpu&avatar=0&q=auto&meter=1#nwpu)　·　[东大试驾](https://passiondong.github.io/campus-flight/CampusFlight.html?drive=sl63#seu)　·　[五校漫步](https://passiondong.github.io/campus-flight/walks.html)　·　[地图与航线](https://passiondong.github.io/campus-flight/atlas.html)
 
-开一辆敞篷车从东南大学九龙湖东门出发，在湖边停下看日落。到橘园看一场全场篮球赛，或换上飞行装备从树梢掠过。新加坡的旅程可以从大学城草坪开始，穿过廊下的自习区，再到中央图书馆坐坐。
+在西工大东门沿何尊广场往里走，去图书馆二楼读书，再到启翔湖看黑天鹅。换上飞行装备从九龙湖飞到江宁无线谷，或到新加坡的大学城吃午餐。每个起点都能单独发给朋友。
 
-**An independent four-campus exploration game made with Three.js and WebGL 2.** Choose walking, driving, a helicopter, personal flight or a free camera. The interface is in Chinese.
+**An independent five-campus exploration game made with Three.js and WebGL 2.** Choose walking, driving, a helicopter, personal flight or a free camera. The interface is in Chinese.
 
-![从东南大学九龙湖校区东门出发的敞篷车](docs/gallery/garage/seu-sl63-summer-day.webp)
+[![西北工业大学长安校区东门](docs/gallery/streets/nwpu-new.webp)](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=nwpu&avatar=0&q=auto&meter=1#nwpu)
 
 [玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [实机短片，约 57 秒](docs/CampusFlight.mp4)
 
-## 三校漫步
+## 五校漫步
 
-[挑选起点、天气和视角](https://passiondong.github.io/campus-flight/walks.html) · 共 27 处。默认第一人称、流畅画质，显示实际帧率。长按或右键复制地点链接，朋友打开就能从同一处出发。步行时点左上角的放大镜或按 `/`，选「三校漫步」换到同校的其他地点，无需重新载入校园。输入「三校漫步」可跨校搜索。天气选「冬季」时，西电下雪，新加坡进入雨季。选「飘雪」可在三校看雪。
+[挑选起点、天气和视角](https://passiondong.github.io/campus-flight/walks.html) · 共 115 处。默认第一人称、流畅画质，显示帧率。长按或右键复制地点链接，朋友打开就能从同一处出发。步行时点放大镜或按 `/`，在「五校漫步」里换到附近的地点。天气选「冬季」时，国内三校下雪，新加坡两校下雨。选「飘雪」可在五校看雪。
+
+- **西北工业大学**　从[长安校区图书馆南门](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=nwdoor&avatar=0&q=auto&meter=1#nwpu)进馆，搭右侧扶梯到二楼，沿窗找张空椅。也可以去[启翔湖亲水平台](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=qixiang&avatar=0&q=auto&meter=1#nwpu)或[运输机展示坪](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=transport&avatar=0&q=auto&meter=1#nwpu)。
+- **东南大学**　从[九曲桥](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=bridge&avatar=0&q=auto&meter=1#seu)看野鸭，去[至善亭](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=starshow&light=night#seu)开启毕业灯光，或从[紫金山实验室的镜池](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=wvpool&light=night#seu)出发。
 
 - **西安电子科技大学**　从[竹园餐厅门外](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=xzhuyuan&avatar=0&q=0&meter=1#xdu)走到一楼，靠近窗口读菜单，找张空桌坐下。也可以到湖边看大学生活动中心的红墙和玻璃门厅。
 - **新加坡国立大学**　在[杨秀桃音乐厅楼座](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=ystcircle&avatar=0&q=0&meter=1#nus)俯看舞台，或沿前厅楼梯下到池座。尤索夫伊沙楼有带天窗的阶梯休息区。
 - **南洋理工大学**　从 [The Arc 中庭](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=arccourt&avatar=0&q=0&meter=1#ntu)登上回廊，或沿[北区长廊](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=ntrade&avatar=0&q=0&meter=1#ntu)走进李伟南图书馆。
 
-电脑用 **WASD** 移动，按 **X** 互动。手机用左侧摇杆移动，在右侧滑动转向，靠近座椅后点互动键。[查看照片出处和建模说明](references/three-campuses.md)。室内布局、摆设和路线有推算，菜单为游戏示例。
+电脑用 **WASD** 移动，按 **X** 互动。手机用左侧摇杆移动，在右侧滑动转向，靠近座椅后点互动键。[查看照片出处和建模说明](references/five-campuses.md)。室内布局、摆设和路线有推算，菜单为游戏示例。
 
 ## 先试一段街景
 
-[东大流畅试驾，显示帧率](https://passiondong.github.io/campus-flight/CampusFlight.html?drive=sl63&q=0&meter=1#seu)　·　[新国大图书馆站](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=ridgebus&avatar=0&q=0#nus)　·　[四校街景对照](https://passiondong.github.io/campus-flight/streets.html)
+[东大流畅试驾，显示帧率](https://passiondong.github.io/campus-flight/CampusFlight.html?drive=sl63&q=0&meter=1#seu)　·　[新国大图书馆站](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=ridgebus&avatar=0&q=0#nus)　·　[五校街景对照](https://passiondong.github.io/campus-flight/streets.html)
 
-出发页的「流畅街景」会从当前学校的街道开始。街景对照页按需加载七个地点的同机位截图，可以拖动分界线，再从对应地点走进游戏。页面附有[道路与照片来源](docs/STREET-ASSETS.md)。
+出发页的「流畅街景」会从当前学校的街道开始。街景对照页按需加载 22 个地点的同机位截图，可以拖动分界线，再从对应地点走进游戏。页面附有[道路与照片来源](docs/STREET-ASSETS.md)。
 
 默认画质为「自动」。游戏会在持续掉帧时降低远景开销、调整 3D 分辨率，负载减轻后逐步恢复。在「环境与画质」里选「流畅」可以进一步减负，也能显示实时帧率和实际绘图尺寸。保留「标准」与「精细」两个固定档。第一次进入新场景仍需准备模型和材质。
 
@@ -32,7 +35,7 @@
 
 [打开实景导览](https://passiondong.github.io/campus-flight/jiulong.html) · [在位置图上选起点](https://passiondong.github.io/campus-flight/jiulong-map.html) · [查看实景资料](https://passiondong.github.io/campus-flight/jiulong-sources.html)
 
-从[橘园食堂](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=juyuan&avatar=1#seu)东门进楼，上二楼找窗口，按 **X** 取餐、找座、还盘。也可以前往[无线谷](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=valley&avatar=1#seu)，沿水岸看中心楼、双塔和架空连廊。导览收录 216 个步行起点、23 条自动漫游和 43 组同机位对照。北门可以切换平峰和晚高峰两种车流。
+从[橘园食堂](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=juyuan&avatar=1#seu)东门进楼，上二楼找窗口，按 **X** 取餐、找座、还盘。也可以前往[无线谷](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=valley&avatar=1#seu)，沿水岸看中心楼、双塔和架空连廊。从[星空走廊](https://passiondong.github.io/campus-flight/CampusFlight.html?walk=starlane&avatar=0#seu)进教一智慧教室，靠近椅子按 **X** 入座。导览收录 222 个步行起点、23 条自动漫游和 67 组同机位对照。北门可以切换平峰和晚高峰两种车流。
 
 ## 李光前自然历史博物馆
 
@@ -105,34 +108,38 @@
 python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-**只带走一个文件**　在出发页的「地图与资料」点击「下载四校离线版」，保存的 `CampusFlight.html` 约 30 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
+**只带走一个文件**　在出发页的「地图与资料」点击「下载五校离线版」，保存的 `CampusFlight.html` 约 35 MB，可以直接双击。也可以执行 `python site_build.py --player-only`，在 `src/release/` 获取相同文件。`docs/CampusFlight.html` 是在线入口，运行时需要同目录的 `play/`。手机建议用网站链接。
 
 ## 换一种出发方式
 
 | 场景 | 可以试试 |
 | --- | --- |
+| 西北工业大学长安校区 | 东门石刻、何尊、启真湖、图书馆阅览厅、启翔湖双栈台、三航艺术馆和室外展机。可从[头盔视角](https://passiondong.github.io/campus-flight/CampusFlight.html?jet=1&camera=helmet#nwpu)起飞 |
 | 东南大学九龙湖校区 | 李文正图书馆、东门、湖畔、室内体育馆、游泳馆、梅园食堂，三处室外篮球场各有两场 5 对 5 比赛。沿道路可到江宁无线谷的中心楼与双塔 |
 | 新加坡国立大学肯特岗校区 | 工程四号楼 E4 七层可进办公室。大学城 Town Green、教育资源中心、露天自习桌、CREATE、University Hall。中央图书馆西侧台阶通往可入座的阅览室 |
-| 西安电子科技大学南校区 | 从钟塔前的广场漫步，沿教学楼中轴飞行，比较夏季与冬季 |
-| 南洋理工大学云南园校区 | 沿南大牌坊进入花园，走进 The Hive 天井或 Gaia 的连廊 |
+| 西安电子科技大学南校区 | 沿钟塔广场的草坪散步，到图书馆看老式打字机和 3D 打印机，再骑车去竹园 |
+| 南洋理工大学云南园校区 | 沿南大牌坊进入花园，到南洋湖边的亭子坐一坐，或走进 The Hive 天井和 Gaia 的木构回廊 |
 
 ![九龙湖图书馆](docs/gallery/lake.webp) ![橘园球场](docs/gallery/spurs.webp)
 ![新国大草坪](docs/gallery/utownwalk.webp) ![中央图书馆室内](docs/gallery/reading.webp)
 
 - 按底栏按钮或 `1–5` 在漫步、驾驶、直升机、矢量飞行和自由飞行间切换。`Shift+J` 展开「更多」。
 - `F` 或 `Enter` 上下载具，`C` 换视角，`F2` 换角色，`X` 与人或设施互动，`/` 搜索，`H` 查看帮助。
+- 矢量飞行按 `X` 切换头盔，`E/Q` 升降，空格刹停。`N` 锁定地标，`Z` 收起部分仪表。
 - `7`、`8`、`9` 在东大进入不同主场，`N` 换对手，`B` 看统计，`X` 回到场边。
 - 校园默认和平漫游，可选自由战斗。在「更多」或车库里可驾驶履带坦克 X7，按 `F8` 进入自由战斗后用 `J` 开火。动作场景含虚构人物受伤、血迹和破坏效果。可关闭血迹。右上角「可恢复」或 `Backspace` 重置人物和现场。
 - 电脑建议使用开启图形加速的新版 Chrome 或 Edge。手机可以横屏操作，左手移动、右手滑动环视。集成显卡或手机优先试「流畅」。
 
 ## 离线文件和历史版本
 
-在[出发页](https://passiondong.github.io/campus-flight/#files)下载新版四校离线游戏。手机推荐直接打开[游戏网址](https://passiondong.github.io/campus-flight/)。[v1.0.0 历史发行包](https://github.com/passiondong/campus-flight/releases/tag/v1.0.0)仍提供早期模型与视频，场景与当前网页版本存在差异。
+在[出发页](https://passiondong.github.io/campus-flight/#files)下载新版五校离线游戏。手机推荐直接打开[游戏网址](https://passiondong.github.io/campus-flight/)。[v1.0.0 历史发行包](https://github.com/passiondong/campus-flight/releases/tag/v1.0.0)仍提供早期模型与视频，场景与当前网页版本存在差异。
 
 ## 地图和复用
 
 [建筑表](docs/data/buildings.csv) · [地标](docs/data/stops.geojson) · [校界](docs/data/boundary.geojson) · [地理来源](docs/SOURCES.md) · [街景与角色素材](docs/STREET-ASSETS.md) · [许可说明](NOTICE.md)
 
-数据库包含 1,144 条建筑记录，其中 29 条是东大校外无线谷的原始记录。图鉴包括 87 处地标与 27 条预设航线。地形、楼高、室内和比赛位置有估算。场景用于娱乐，不适合作为测绘或现实导航依据。
+[五校建筑表](docs/data/buildings.csv)收录 1,301 条记录，含 25 条无线谷示意轮廓。图鉴收录 141 处地标和 47 条航线。地形、楼高、室内与活动位置有估算，场景仅供游戏探索。外围街区的简化几何另见[远景数据说明](docs/SOURCES.md)。
 
-底图与派生数据包含 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的资料，遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。地形、影像、模型和依赖各自保留署名与使用条款。角色与故事为虚构创作，校名、球队名和车型名称仅用于识别。项目独立制作，与校方、联盟、车企和设备制造商无隶属关系。
+[导出五校静态 GLB](BUILD.md#五校静态模型) · 在 Blender 中编辑时，可按校区生成。大型模型与网页分开存放，打开分享链接无需下载 GLB。
+
+底图与派生数据包含 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 的资料，远景还使用 [Overture Maps](https://docs.overturemaps.org/attribution/) 的公开数据。派生地图数据库遵循 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。地形、影像、模型和依赖各自保留署名与使用条款。角色与故事为虚构创作，校名、球队名和车型名称仅用于识别。项目独立制作，与校方、联盟、车企和设备制造商无隶属关系。

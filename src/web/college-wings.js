@@ -415,18 +415,88 @@ const CollegeWings=(()=>{
   }
   // Both chemistry and materials overlook this street, but the exposed
   // stair tower is at the opposite end of the corner in the second group.
-  wing(s,-.7,3.937,56.335,19.648,19.278,5,{deep:true,hip:false});
-  wing(s,-19.541,-13.538,18.169,14.479,19.133,5,{hip:false,sides:[1,2,3]});
+  wing(s,.082,3.937,54.771,19.648,19.278,5,{deep:true,hip:false,sides:[0,2,3]});
+  wing(s,-19.541,-13.538,18.169,14.479,19.133,5,{hip:false,sides:[2,3]});
   wing(s,31.261,-4.996,8.101,13.613,18.883,5,{hip:false,sides:[2,3,0]});
-  tower(s,-14.45,11.351,8.177,8.455,20.351,{flat:true,lower:4.305});
-  s.box(-24.125,9.527,13.254,7.219,19.46,4.012,shell);
-  s.box(-24.125,1.051,13.254,7.392,6.262,4.182,plinth);
-  s.box(-24.125,17.636,13.254,7.239,3.213,4.108,0xb6b0a6);
-  s.box(-24.125,19.374,13.311,9.839,.427,6.492,white);
-  s.box(-24.125,15.983,13.347,7.526,.308,4.232,edge);
-  panes(s,-21.69,15.128,1.183,4.359,15.129,3,1.14,0xb7cad5);
-  panes(s,-19.404,14.281,2.137,4.329,17.846,7,1.042);
-  stoneName(s,'化学化工楼',-24.366,13.981,15.29,1.276);
+  // The long wall in the construction office photograph crosses the seam
+  // between the two mapped wings. Continue the masonry rhythm across it.
+  const west=setAxis(s,-29.161,-5.172,PI/2),masonry=0xd7cfc2,skirt=0x716d6b;
+  s.box(-28.43,9.009,-5.31,1.653,20.023,31.225,masonry);
+  const wall=(x,y,z,w,h,d,c)=>trim(west,x,y,z,w,h,d,c);
+  const panel=(x,y,z,w,h,c)=>elevationPanel(west,x,y,z,w,h,c);
+  panel(0,-1.81,.102,31.735,6.024,skirt);
+  panel(0,4.196,.107,31.735,12.131,masonry);
+  panel(0,16.294,.115,31.735,3.031,0x394651);
+  wall(0,9.112,-.245,31.731,19.801,.614,masonry);
+  const N=10,bay=3.054;
+  for(let i=0;i<=N;i++){
+   const x=(i-N*.5)*bay;
+   wall(x,1.634,.488,1.217,5.313,1.161,skirt);
+   wall(x,10.174,.495,1.199,11.966,1.181,masonry);
+   wall(x,17.612,.294,i===0||i===N?.816:.227,2.921,.572,0x817d76);
+   if(i===N)break;
+   const u=x+bay/2;
+   for(let j=0;j<=4;j++){
+    const attic=j===4,y=j===0?1.376:j*3.925+.717;
+    const h=j===0?2.007:attic?2.576:3.052,w=j===0?1.17:attic?2.953:1.911;
+    panel(u,y,.144,w,h,0x344651);
+    for(let r of [-1,1])panel(u+r*w*.242,y+.092,.185,.462*w,h-.145,
+     [0x49616c,0x435967,0x576e79,0x627680][(i+j+r+1)%4]);
+    wall(u,y+h*.687,.246,w,.077,.112,graphite);
+    wall(u,y+h*.477,.253,.059,h,.12,graphite);
+    if(j===0||attic)continue;
+    for(let k=0;k<3;k++)wall(u,y+.179+.327*k,.956,w+.097,k===2?.053:.033,.076,steel);
+    for(let k of [-1,0,1])wall(u+k*.891,y+.367,.965,.039,.976,.041,steel)
+   }
+  }
+  for(let j=1;j<=4;j++){
+   wall(0,j*3.925+.317,.678,31.735,.879,1.013,j===1?skirt:masonry);
+   wall(0,j*3.925-.044,1.071,31.789,.135,.213,j===1?graphite:edge)
+  }
+  s.box(-28.907,9.568,10.429,2.676,19.392,1.114,masonry);
+  s.box(-28.907,1.277,10.529,2.698,5.869,1.127,skirt);
+  trim(s,-28.923,16.087,11.084,2.796,.488,.306,edge);
+  trim(s,-28.923,19.165,11.22,4.04,.49,1.321,edge);
+  trim(s,-28.923,19.472,11.24,4.137,.175,1.388,white);
+  wall(0,19.143,.998,32.412,.507,1.527,edge);
+  wall(0,19.442,1.074,32.585,.161,1.632,white);
+  wall(0,19.594,1.03,32.565,.143,1.556,0x717679);
+  // A recessed glazed slot separates the lettered wall from the stair.
+  const stair=tower(s,-14.45,11.351,8.177,8.455,20.351,{flat:true,lower:4.305,tint:masonry});
+  for(let j=0;j<8;j++){
+   for(let i=-1;i<=1;i++)elevationPanel(stair,i*1.326,4.373+j*1.85,4.871,1.257,1.763,
+    [0x405668,0x537184,0x688799,0x455f71,0x7690a1][(j*2+i+1)%5])
+  }
+  panes(stair,-3.11,4.305,.636,4.17,20.277,9,.973);
+  s.box(-24.125,8.894,13.254,7.219,17.365,4.012,masonry);
+  s.box(-24.125,1.051,13.254,7.392,6.262,4.182,skirt);
+  s.box(-24.125,4.062,13.312,7.451,.479,4.313,0x726f6b);
+  s.box(-24.125,17.636,13.254,7.219,3.213,4.012,0xaea697);
+  s.box(-24.125,19.186,13.311,9.839,.515,6.492,edge);
+  s.box(-24.125,19.505,13.311,9.997,.166,6.635,white);
+  s.box(-24.125,19.671,13.311,9.843,.192,6.534,graphite);
+  s.box(-24.125,16.072,13.317,7.407,.365,4.115,edge);
+  for(let j=0;j<3;j++){
+   const y=5.283+j*3.925;
+   elevationPanel(s,-21.169,y,15.317,1.243,2.051,graphite);
+   elevationPanel(s,-21.169,y+.067,15.368,1.072,1.889,0x526c79);
+   trim(s,-21.169,y+1.429,15.427,1.13,.051,.134,steel);
+   trim(s,-21.169,y+2.151,15.468,1.372,.237,.556,edge)
+  }
+  panes(s,-19.459,14.842,2.01,4.254,18.927,7,1.042);
+  const side=setAxis(s,-27.833,12.725,PI/2);
+  panes(side,-.623,.101,2.657,4.242,18.766,8,1.115);
+  trim(side,1.339,11.844,.222,2.64,14.949,.825,masonry);
+  trim(side,1.339,16.108,.593,2.699,.329,.279,edge);
+  trim(side,1.329,2.02,.245,2.731,4.587,.886,skirt);
+  for(const [x,y,z] of [[-21.716,16.963,15.658],[-26.628,2.47,15.683]]){
+   trim(s,x,y,z,1.056,.761,.636,0xbfb8a4);
+   for(let i=-3;i<=3;i++)trim(s,x,y+i*.079,z+.358,.937,.028,.068,steel);
+   for(let q of [-1,1])trim(s,x+q*.421,y-.426,z,.059,.069,.973,graphite)
+  }
+  trim(s,-20.119,10.133,15.267,.162,17.48,.176,0xb5aea3);
+  stoneName(s,'化学化工楼',-24.453,14.008,15.363,1.339);
+
   entry(s,-4.785,15.185,6.811);
   forecourt(s,-4.785,21.524,15.267);
   for(const [x,z] of [[-72,-249],[-88,-239]])planted.push([x-1.21,z+.325,63,1])

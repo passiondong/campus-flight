@@ -5,6 +5,9 @@ const SEUWest=(()=>{
  const x0=-723.0,z0=91.46,a=-.06145,co=Math.cos(a),si=Math.sin(a);
  const pt=(u,v)=>[x0+co*u-si*v,z0+si*u+co*v];
  const ready=new WeakSet();
+ // Keep the route from the west plaza to the three openings clear.
+ // Local u follows the bridge rather than the vertical gate frame.
+ const flowerRow=[[-126.882,17.992,.953],[-138.893,18.392,.878]];
  const north=[[-10.05,-10.03],[10.03,-10.03],[10.472,-24.494],[11.77,-34.841],
   [14.641,-44.375],[20.151,-56.595],[27.136,-65.269],[36.491,-73.292],
   [47.764,-79.08],[56.31,-80.478],[56.646,-92.341],[42.135,-86.443],
@@ -119,8 +122,7 @@ const SEUWest=(()=>{
      if(k%2===0)stones.push([p[0]-.703,y+.082,p[1]+q*.237,.518,.331,.734,0x978f74,k+.48*j])
     }
    }
-   // Tree grates sit between the two carriageways of the west portal.
-   for(const [d,u]of [[-125.477,6.741],[-131.986,4.519]]){
+   for(const [d,u]of flowerRow){
     const [x,z]=pt(d,u*q),y=height(x,z);
     f.box(x,y+.098,z,1.82,.218,1.698,0xb7afa3,-a);
     f.box(x,y+.21,z,1.624,.036,1.51,0x6a6658,-a);
@@ -177,7 +179,7 @@ const SEUWest=(()=>{
     }
    }
   }
-  for(const q of [-1,1])for(const [d,u,r]of [[-125.477,6.741,.986],[-131.986,4.519,.82]]){
+  for(const q of [-1,1])for(const [d,u,r]of flowerRow){
    const [x,z]=pt(d,u*q);
    trees.push([x,height(x,z),z,r,r+.069*q,r,0xffffff,q*d*.176])
   }
@@ -192,6 +194,11 @@ const SEUWest=(()=>{
  }
  function shade(add){
   Nangong.shade(add);
+  for(const q of [-1,1])for(const [u,v,size]of [[-104.262,20.17,101],[-99.31,24.62,94],
+    [-94.35,17.9,86],[-85.56,13.63,83],[-78.88,12.14,81],[-109.89,26.73,96]]){
+   const [x,z]=pt(u,v*q);
+   if(!visibleTrees.some(([X,Z])=>(X-x)**2+(Z-z)**2<13))add(x,z,size+q*3,1,undefined,true)
+  }
   for(const q of [-1,1]){
    for(const u of [-64.77,-56.162,-47.69,-39.14,-30.404,-21.71,21.077,30.514,38.777]){
     const [x,z]=pt(u,q*(8.918+.623*Math.sin(u)));

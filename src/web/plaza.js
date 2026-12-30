@@ -47,18 +47,21 @@ function mast(s,x,z){
  s.post(x,y+10.72,z,.158,20.74,0xb3b6b6);s.post(x,y+21.16,z,.196,.39,0xe3cb83);
  plazaFlag(s,x,y+19.08,z)
 }
-function plazaFlag(s,x,y,z,scale=1,turn=.21){
+function plazaFlag(s,x,y,z,scale=1,turn=.21,design=null,drop=.27){
  const ctx=canvas(768,512);
- ctx.scale(25.6,25.6);ctx.fillStyle='#e32218';ctx.fillRect(0,0,30,20);
- ctx.fillStyle='#ffde00';
- for(let [cx,cy,r] of [[5,5,3],[10,2,1],[12,4,1],[12,7,1],[10,9,1]]){
-  let a=r===3?-PI/2:Math.atan2(5-cy,5-cx);
-  ctx.beginPath();
-  for(let j=0;j<10;j++){
-   let L=j%2?r*.381966:r;
-   ctx.lineTo(cx+L*Math.cos(a+j*PI*.2),cy+L*Math.sin(a+j*PI*.2))
+ if(design)design(ctx);
+ else{
+  ctx.scale(25.6,25.6);ctx.fillStyle='#e32218';ctx.fillRect(0,0,30,20);
+  ctx.fillStyle='#ffde00';
+  for(let [cx,cy,r] of [[5,5,3],[10,2,1],[12,4,1],[12,7,1],[10,9,1]]){
+   let a=r===3?-PI/2:Math.atan2(5-cy,5-cx);
+   ctx.beginPath();
+   for(let j=0;j<10;j++){
+    let L=j%2?r*.381966:r;
+    ctx.lineTo(cx+L*Math.cos(a+j*PI*.2),cy+L*Math.sin(a+j*PI*.2))
+   }
+   ctx.closePath();ctx.fill()
   }
-  ctx.closePath();ctx.fill()
  }
  const g=new T.PlaneGeometry(4.8,3.2,39,13);
  const flap=mesh(g,new T.MeshLambertMaterial({map:texture(ctx),side:T.DoubleSide}),false,false);
@@ -69,7 +72,7 @@ function plazaFlag(s,x,y,z,scale=1,turn=.21){
   for(let i=0;i<attr.count;i++){
    let u=uv.getX(i),v=uv.getY(i),w=Math.sin(u*8.1-t*2.51+v*.53);
    let wind=.11*Math.sin(t*.72);
-   attr.setXYZ(i,.1+4.58*u-.063*u*Math.cos(u*9.3-t*3.2+v*.73),3.2*(v-.5)-.27*u*u+u*.108*w,u*(.36*w+.094*Math.sin(u*17.5-t*4.21)+wind))
+   attr.setXYZ(i,.1+4.58*u-.063*u*Math.cos(u*9.3-t*3.2+v*.73),3.2*(v-.5)-drop*u*u+u*.108*w,u*(.36*w+.094*Math.sin(u*17.5-t*4.21)+wind))
   }
   attr.needsUpdate=true;g.computeVertexNormals()
  }
@@ -134,6 +137,7 @@ function fanSteps(s){
  for(let i=-9;i<=9;i++)s.f.box(...s.v(cx+i*2.14,top+.023,cz+6.12),.029,.02,12.26,0xbfbcb2,-s.angle);
  s.stairs(cx,cz+12.46,20.44,top,32,.45,0);
  for(const side of [-1,1])lecturePavilions(s,cx,cz,side,top);
+ XidianSquare.stair(s,cx,cz,start,sector,lo,top,run,rise);
  mast(s,-3.21,-88.49)
 }
 // D lecture rooms on both sides of the ceremonial landing. The blue

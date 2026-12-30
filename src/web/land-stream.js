@@ -30,7 +30,7 @@ const LandStream=(()=>{
   const floor=attr[at(0,0)*3],edge=attr[at(0,0)*3+2];
   const x=attr[center*3],z=attr[center*3+2],y=(min+max)*.5;
   const radius=Math.hypot(x-floor,z-edge,max-y)+.02;
-  return {x,y,z,radius,ii:new Storage(full),small:new Storage(coarse),loss}
+  return {x,y,z,radius,hx:Math.abs(x-floor)+.02,hy:max-y+.02,hz:Math.abs(z-edge)+.02,ii:new Storage(full),small:new Storage(coarse),loss}
  }
  function terrain(o,attr,Storage){
   const n=D.g,N=8;

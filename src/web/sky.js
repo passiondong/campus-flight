@@ -26,13 +26,13 @@ function atmosphere(){
  sky.material.needsUpdate=true
 }
 function adjustLight(){
- GardenLamps.show();
+ GardenLamps.show();ArchitecturalLight.update();ZhishanShow.sync();
  let dark=lights==='night';
  const u=sky.material.uniforms;
  u.nightness.value=+dark;u.storm.value=+winter;
  if(dark){
-  skyLight.intensity=.435;skyLight.color.set(0x8eade6);skyLight.groundColor.set(0xa797a8);
-  sun.color.set(0x9cc6ff);sun.intensity=.5;
+  skyLight.intensity=.564;skyLight.color.set(0x99bae5);skyLight.groundColor.set(0xab9b9f);
+  sun.color.set(0xaccaff);sun.intensity=.588;
   sun.position.set(705,820,-970);
   u.lightDir.value.copy(sun.position).normalize();
   scene.fog.color.set(0x203956);scene.fog.density=winter?.00115:.00085;
@@ -41,7 +41,9 @@ function adjustLight(){
   skyLight.color.set(lights==='gold'?0xadc3ef:0xe1f2ff);skyLight.groundColor.set(lights==='gold'?0xf5c2b3:0xffe8d5);
   if(!winter&&lights==='day'){
    scene.fog.density=.00059;skyLight.intensity=1.52;sun.intensity=2.24;
-   sun.position.set(-698,1081.8,684);u.lightDir.value.copy(sun.position).normalize();
+   if(D.k==='nwpu')sun.position.set(847,974,453);
+   else sun.position.set(-698,1081.8,684);
+   u.lightDir.value.copy(sun.position).normalize();
    u.zen.value.set(0x468dcc)
   }
  }

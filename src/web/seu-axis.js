@@ -187,7 +187,7 @@ const Zhishan=(()=>{
    t.mass(p,slab,8.92,0,ash,ash);
    portal(t,i%2===0,badge)
   }
-  roof(s);centre(s,badge)
+  roof(s);centre(s,badge);ZhishanShow.prepare(s)
  }
  return {build}
 })();

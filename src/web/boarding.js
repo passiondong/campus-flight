@@ -2,8 +2,10 @@
 const Arrival=(()=>{
  const byId=k=>document.getElementById(k);
  const card=byId('arrival'),query=new URLSearchParams(location.search);
+ arrivalPhotos.nwpu??='nwpu-cover.webp';
  const at=location.hash.slice(1),key=Object.hasOwn(arrivalPhotos,at)?at:'seu';
  const names={
+  nwpu:['西北工业大学','西安　/　长安校区'],
   seu:['东南大学','南京　/　九龙湖校区'],xdu:['西安电子科技大学','西安　/　南校区'],
   nus:['新加坡国立大学','新加坡　/　肯特岗校区'],ntu:['南洋理工大学','新加坡　/　云南园校区']
  };

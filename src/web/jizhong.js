@@ -43,7 +43,10 @@ function lessonGround(c){
  c.fillStyle='#c9c6ba';c.fillRect(-31,-26,10,89);c.fillRect(-73,24,127,13);
  c.fillRect(11,29,32,19);c.fillRect(19.7,46,14,20);
  c.fillStyle='#95a259';
- for(let j of [3,43.3])c.fillRect(j,38,7.47,12.6);
+ c.fillStyle='#849557';
+ for(let [x,w] of [[-13.84,32.228],[34.744,33.837]]){
+  c.fillRect(x,33,w,22.7);c.fillStyle='#b0b4a9';c.fillRect(x,55.63,w,.34);c.fillStyle='#849557'
+ }
  c.restore()
 }
 function jizhongHall(s){
@@ -96,7 +99,7 @@ function jizhongHall(s){
  const fence=(t,x,y,z,w)=>{
   const count=Math.ceil(w/1.32);
   for(let k=0;k<=count;k++)t.f.box(...t.v(x+w*(k/count-.5),y+.489,z),.067,1.03,.068,rail,-t.angle);
-  for(let k=1;k<=4;k++)t.f.box(...t.v(x,y+k*.252,z),w+.04,k===4?.079:.038,.058,rail,-t.angle)
+  for(let k=1;k<=5;k++)t.f.box(...t.v(x,y+k*.252,z),w+.04,k===4?.079:.038,.058,rail,-t.angle)
  };
  const gallery=setAxis(s,-13.53,.78,PI/2);
  for(let i=0;i<=11;i++){
@@ -125,6 +128,10 @@ function jizhongHall(s){
  const stair=(x,w,z,lo,hi,lights)=>{
   const t=setAxis(s,x,z);
   t.block(0,0,w,1.19,lo,hi-lo,lights,0xe6f2fb,cap,2);
+  for(let j=0;j<lights;j++){
+   const Y=(hi-lo)/lights;
+   t.f.box(...t.v(0,lo+Y*(j+.5),.623),w-.041,Y-.035,.058,j%4===0?0x788d9b:0x8198a9,-t.angle)
+  }
   for(let j=0;j<=lights;j++){
    const y=lerp(lo,hi,j/lights);
    t.box(0,y,.645,w+.032,.106,.154,frame);
@@ -134,40 +141,59 @@ function jizhongHall(s){
  };
  for(const [a,b,count] of [[-9.58,22.61,8],[30.29,65.347,9]]){
   const w=(b-a)/count,mid=(a+b)/2;
-  wall(mid,.355,b-a,1.517,grey);
+  wall(mid,.56,b-a,1.134,grey);
   for(let j=0;j<=count;j++){
    const x=a+w*j;
-   wall(x,2.13,w*.261,4.56,grey,.9,.309);
-   wall(x,10.336,w*.289,12.112);
-   wall(x,18.304,.794,3.075,cap,.55,.133);
+   wall(x,2.128,w*.292,4.577,grey,.871,.349);
+   wall(x,10.371,w*.336,12.033,ivory,.896,.364);
+   wall(x,18.204,.784,2.813,cap,.782,.377);
+   wall(x,18.55,.182,2.605,0xc3c2be,.237,.781);
    if(j===count)continue;
-   for(let n=-1;n<=1;n++)wall(x+w*.5+n*w*.17,10.11,.089,19.25,frame,.157,.096);
+   // Two heavy masonry cheeks with a fine metal reveal. A single high
+   // transom divides the four clear lights inside each recessed opening.
+   const u=x+w/2;
    for(let k=0;k<4;k++){
-    const y=k*dy;
-    wall(x+w*.5,y+2.794,w*.793,.101,frame,.145,.089);
-    wall(x+w*.5,y+3.589,w*.871,.154,0xb8b6ac,.46,.106)
+    const y=k*dy,L=y+1.065,T=y+3.524;
+    const glass=(k*7+j*13)%4;
+    wall(u,(L+T)/2,w*.668,T-L,[0x6d8090,0x577084,0x647d8c,0x536879][glass],.119,.104);
+    for(let m=-2;m<=2;m++)wall(u+w*.158*m,(L+T)/2,.073,T-L,frame,.153,.201);
+    wall(u,y+2.883,w*.658,.092,rail,.123,.23);
+    wall(u,T-.018,w*.664,.139,0x333c43,.368,.301);
+    wall(u,L-.025,w*.721,.116,cap,.681,.449);
+    for(let q of [-1,1]){
+     wall(u+q*w*.333,(L+T)/2,.083,T-L,0xb8b9b6,.714,.492);
+     if(quality)wall(u+q*w*.268,y+3.213,.043,.57,0x92999b,.101,.269)
+    }
    }
+   wall(u,18.367,w-.597,2.195,0x485965,.221,.203);
+   for(let q of [-1,0,1])wall(u+q*w*.208,18.391,.086,2.164,frame,.177,.36);
+   wall(u,18.998,w-.65,.077,rail,.122,.417)
   }
   for(let k=1;k<=4;k++){
    const y=dy*k;
-   wall(mid,y+.267,b-a,1.416,k===1?grey:ivory,.452,.156);
-   wall(mid,y-.317,b-a,.103,k===1?grey:cap,.56,.215);
-   if(k===1||k===4)wall(mid,y+.123,b-a+.794,.327,k===1?grey:cap,.967,.341)
+   wall(mid,y+.279,b-a,1.552,k===1?grey:ivory,.637,.296);
+   wall(mid,y-.459,b-a,.131,k===1?rail:cap,.832,.343);
+   if(k===1||k===4)wall(mid,y+.081,b-a+.85,.307,k===1?grey:cap,1.092,.448)
   }
-  wall(mid,19.294,b-a,.189,frame,.183,.112)
+  wall(mid,19.427,b-a,.241,frame,.325,.114);
+  wall(mid,19.703,b-a+.94,.214,0x949598,2.091,.683);
+  wall(mid,20.109,b-a+1.022,.146,ivory,2.716,.668)
  }
+
  s.box(-12.732,8.15,28.904,5.774,17.857,3.99,ivory);
- s.box(-12.732,1.298,29.104,5.821,5.32,3.721,grey);
- s.block(-14.52,28.847,2.318,3.469,16.999,2.845,1,0xbac8d4,cap,2);
+ s.box(-12.732,.456,29.104,5.821,1.381,3.721,grey);
+ for(let j=0;j<=5;j++)wall(-12.829,1.212+j*2.59,5.857,.029,0xc4c3be,.052,.654);
+ wall(-12.816,19.709,6.886,.215,0x9a9b9a,2.403,.771);
+ s.block(-12.62,28.847,5.764,3.469,16.999,2.845,1,0xbac8d4,cap,2);
  for(let j=0;j<5;j++)wall(-14.957+j*1.146,18.359,.107,2.613,frame,.136,.371);
  wall(-12.536,19.327,5.943,.13,frame,.157,.381);
  s.box(-12.371,19.96,28.548,6.41,.782,6.176,ivory);
  s.box(-12.371,20.181,28.547,6.456,.184,6.209,grey);
  stair(-10.947,1.599,30.431,1.102,16.763,10);
  for(let k=0;k<3;k++){
-  const y=14.866-k*2.512,x=-13.674;
-  s.box(x,y,30.964,1.378,1.369,.142,0x62473b);
-  s.sign('纪忠楼'[k],x,y,31.048,1.488,1.528,'#ffdf93')
+  const y=13.638-k*1.993,x=-13.724;
+  s.box(x,y,30.969,1.048,1.086,.151,0x745046);
+  s.sign('纪忠楼'[k],x,y,31.061,.978,1.104,'#f5d99c')
  }
  s.box(67.08,8.369,30.234,3.292,17.51,1.212,ivory);
  s.box(67.08,1.325,30.254,3.344,5.441,1.233,grey);
@@ -184,14 +210,17 @@ function jizhongHall(s){
  s.box(26.44,4.315,32.192,11.212,.134,4.504,cap);
  deckSlab(s,26.44,31.999,11.583,3.39,y,.893,stone);
  s.stairs(26.44,33.852,11.561,y,3,.395,2.143);
- for(const x of [-5.71,8.77,43.028,58.32]){
-  const z=36.66;
-  planter(s,x,height(...s.pt(x,z))-s.base-.114,z,12.491,1.428,.28,0xa39682,0x61833d,42);
+ // Long narrow foundation bed and varied tree setbacks leave the front
+ // stair and the open corner leading to the western gallery accessible.
+ for(const [x,w] of [[-1.77,23.42],[14.345,7.37],[40.835,13.477],[57.701,17.332]]){
+  const z=37.359;
   const edge=height(...s.pt(x,z))-s.base;
-  for(let j=0;j<20;j++){
-   const X=x+(j-9.5)*.668,H=.255+.041*Math.cos(7.31*j);
-   s.f.box(...s.v(X,edge+.243+H,z),.848,.642-H*.284,1.127,j%3?0x638644:0x688944,-s.angle+.115*Math.cos(j*2))
+  planter(s,x,edge-.117,z,w,.994,.251,0x86857e,0x526f37,Math.floor(w*2.7));
+  for(let j=0;j<Math.ceil(w/.744);j++){
+   const X=x-w/2+.327+j*.744,H=.355+.057*Math.cos(4.32*j);
+   s.f.box(...s.v(X,edge+.136+H*.5,z),.812,H,.998,j%3?0x567437:0x496530,-s.angle+.097*Math.cos(j*2))
   }
-  for(let q of [-1,1])planted.push([...s.pt(x+q*3.572,34.372),q===1?53:62,1])
  }
+ for(let [x,z,r] of [[-7.4,34.23,79],[1.957,35.465,63],[11.63,34.154,75],[38.296,34.568,54],[46.795,34.511,63],[53.854,35.437,48],[60.441,34.18,56]])
+  planted.push([...s.pt(x,z),r,1])
 }

@@ -22,16 +22,27 @@ const QuickTravel={
    release:()=>Journey.clearInput(),pick:id=>this.pick(id),cycle:()=>this.cycle(),
    same:id=>{if(id==='walk'&&(Riding.active||Aquatics.active||Hoops.active))this.pick('walk')}});
   this.dock.person(()=>PlayerStyle.menu());
+  VectorVisor.init(this);
   const tip=document.createElement('div');tip.className='rocket-tip';
-  tip.innerHTML='<strong>矢量飞行　·　手脚喷射</strong><span>WASD 移动　 E 上升　 Q 下降　 Shift 加速　 空格悬停</span>';
+  tip.innerHTML='<strong>矢量飞行　·　手脚喷射</strong><span>X 第一人称　 C 切换视角　 空格悬停</span><span>WASD 移动　 E 上升　 Q 下降　 Shift 加速</span>';
   document.body.append(tip);
   const button=document.createElement('button');button.id='jetBoost';button.textContent='加速';button.dataset.key='ShiftLeft';
   $('vertical').prepend(button)
  },
+ jetView(index){
+  const j=this.jet;
+  if(!j?.active)return;
+  if(j.cam!==2)this.outerView=j.cam;
+  j.cam=index;
+  j.camera(camera,pitch,0);VectorVisor.sync(j,camera);
+  this.dock.refresh();
+  const touch=matchMedia('(pointer:coarse)').matches;
+  notice(index===2?(touch?'头盔视角　·　点外视返回':'第一人称　·　X 返回　 Z 精简'):
+   RocketPilot.views[index]+(touch?'　·　点相机换视角':'　·　C 换视角'))
+ },
  cycle(){
   if(this.active){
-   const j=this.jet;j.cam=(j.cam+1)%RocketPilot.views.length;
-   j.camera(camera,pitch,0);notice(RocketPilot.views[j.cam]+'　·　C 换视角')
+   this.jetView((this.jet.cam+1)%RocketPilot.views.length)
   }else if(RotorFlight.active)RotorFlight.cycle();
   else if(Journey.driving)Journey.cycle();
   else if(walking)Avatar.toggle();
@@ -43,6 +54,7 @@ const QuickTravel={
    e.preventDefault();if(!e.repeat)this.cycle();return true
   }
   if(!this.active)return false;
+  if(VectorVisor.key(e,this))return true;
   if(VehicleAction.key(e,()=>this.dock.choose('walk')))return true;
   if(e.code==='KeyG'||e.code==='KeyK'||e.code==='KeyO'){
    e.preventDefault();
@@ -57,7 +69,7 @@ const QuickTravel={
  },
  leave(){
   if(!this.active)return;
-  this.jet.stop();document.body.classList.remove('rocket-on');Journey.clearInput();
+  VectorVisor.close();this.jet.stop();document.body.classList.remove('rocket-on');Journey.clearInput();
   camera.near=.44;resize()
  },
  drop(){
@@ -72,7 +84,7 @@ const QuickTravel={
   });
   this.zone??=RotorFlight.zone||new RotorZone();
   if(Wardrobe.ready)j.dress(Avatar.face,PlayerStyle.color);
-  j.start(x,y,z,h);document.body.classList.add('rocket-on');
+  this.outerView=0;j.start(x,y,z,h);document.body.classList.add('rocket-on');
   pitch=-.194;yaw=h;j.camera(camera,pitch,0);
   document.querySelector('.rocket-tip strong').textContent=j.dual?'潮隼 S4　·　双喷背囊':'矢量飞行　·　手脚喷射';
   notice((j.dual?'双喷背囊':'矢量飞行')+'　·　点漫步或按 1 落地')
@@ -89,7 +101,7 @@ const QuickTravel={
      boost:!!(k('ShiftLeft')||k('ShiftRight')||stick.turbo),brake:k('Space')||!!(gamepadID!==null&&(padButtons&1))
     },yaw,pitch)
   }
-  j.camera(camera,pitch,dt);sky.position.copy(camera.position)
+  j.camera(camera,pitch,dt);VectorVisor.sync(j,camera);sky.position.copy(camera.position)
  },
  origin(){
   const p=this.active?this.jet:RotorFlight.active?RotorFlight.plane:Journey.driving?Journey.car:camera.position;

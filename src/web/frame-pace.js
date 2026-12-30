@@ -81,21 +81,10 @@ const FramePace=(()=>{
   if(index===choice)return;
   choice=index;
   const before=quality;quality=base();reset();resize();
-  shadows();
-  if(quality!==before){
-   renderer.shadowMap.enabled=quality>0;renderer.shadowMap.needsUpdate=true;
-   weather()
-  }
+  CampusSun.configure();
+  if(quality!==before)weather();
+  else trackSun(true);
   visibility(true)
- }
- function shadows(){
-  const map=sun.shadow,side=automatic()?2048:4096;
-  if(quality&&map.mapSize.x===side)return;
-  if(map.map){
-   map.map.dispose();map.map=null
-  }
-  map.mapSize.set(side,side);renderer.shadowMap.needsUpdate=!!quality;
-  if(quality)trackSun(true)
  }
  function drift(next,now){
   if(next===level)return;
@@ -124,15 +113,15 @@ const FramePace=(()=>{
   }
   n=slow=work=0;start=now;
   if(!automatic()||quality===2||now<until||loading)return;
-  if(ms>24.2||late>.23){
-   drift(Math.min(4,level+(ms>35?2:1)),now);credit=0
+  if(ms>22.15||late>.18){
+   drift(Math.min(4,level+(ms>30||late>.45?2:1)),now);credit=0
   }else if(ms<18.65&&late<.04){
    if(++credit>=5&&level>0)drift(level-1,now)
   }else credit=0
  }
  const info=()=>({choice,level,fps,meter,width:renderer.domElement.width,height:renderer.domElement.height});
  return {base,prepare,create,size,select,reset,sample,suspend,info,show,
-  get outdoor(){return automatic()&&quality===1?level*.25:0},
+  get outdoor(){return automatic()&&quality===1?Math.min(1,level*.334):0},
   get adaptive(){return automatic()},get meter(){return meter},get choice(){return choice},get level(){return level},
   get budget(){return (automatic()?level:0)+(quality===0?2:0)}
  };

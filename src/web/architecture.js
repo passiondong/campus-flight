@@ -105,6 +105,7 @@ function xduLibrary(s){
 }
 function landmark(b,i,walls,tops,f){
  const site=a=>new Site(b,i,walls,tops,f,a);
+ if(D.k==='nwpu')return NWPU.model(site(NWPU.angle));
  if(b.valley){WirelessValley.model(site(0));return true}
  if(D.k==='xdu'){
   if(b.id===159349111){steelAtrium(site(xduAxis));return true}

@@ -214,7 +214,7 @@ const StreetPose=(()=>{
  function release(a){
   const g=a.street;if(!g)return;
   for(const obj of [g.prop,g.strip,g.bench,g.shade,g.base])obj?.removeFromParent();
-  for(const obj of [g.strip,g.shade,g.shadow])if(obj){obj.geometry.dispose();obj.material.dispose()}
+  for(const obj of [g.strip,g.shade,g.shadow])if(obj){obj.geometry.dispose();SurfaceStream.retire(obj.material)}
   leased.delete(a);a.street=null
  }
  function clear(){for(const a of leased)release(a)}
@@ -242,7 +242,7 @@ const StreetPose=(()=>{
  }
  // Reach with a two-link elbow solver, then align the row of knuckles.
  // A partial turn of the forearm absorbs most of the wrist rotation.
- function hand(a,side,wrist,pole,along,across,inward,bends,stretch=1){
+ function hand(a,side,wrist,pole,along,across,inward,bends,stretch=1,training=false){
   const suffix=side>0?'_L':'_R',w='hand'+suffix,arm='forearm'+suffix;
   const origin=local(a,w);
   if(stretch<1)wrist=origin.lerp(wrist,stretch);
@@ -258,7 +258,7 @@ const StreetPose=(()=>{
   const bone=a.bones[w],elbow=a.bones[arm];
   const goal=new T.Quaternion().setFromAxisAngle(dir,roll).multiply(bone.getWorldQuaternion(new T.Quaternion()));
   const alongArm=Posture.pos(a,w).sub(Posture.pos(a,arm)).normalize();
-  const shared=clamp(roll*.47,-.998,.998);
+  const shared=training?.707*Math.sin(roll):clamp(roll*.47,-.998,.998);
   elbow.rotateOnAxis(alongArm.applyQuaternion(elbow.getWorldQuaternion(new T.Quaternion()).invert()),shared);
   elbow.updateMatrixWorld(true);
   bone.quaternion.copy(elbow.getWorldQuaternion(new T.Quaternion()).invert().multiply(goal));bone.updateMatrixWorld(true);
@@ -419,71 +419,114 @@ const StreetPose=(()=>{
   }
   if(a.mood)a.mood.value.z=.839
  }
- function exercise(a,p,t,n,reach,wave){
-  // CMU 77_21 and 114_12. Derive the wrist from the two recorded
-  // directions and the current rig's lengths, not the actor's height.
-  const clip=reach?'stretch':'rotate';
-  const u=clamp(n/(reach?6.1:5.08),0,1);
-  const phase=reach?.206+.794*(1-Math.cos(2*PI*u))*.5:u;
-  const weight=fade(0,.135,u)*(1.-fade(.858,1.,u));
-  let upper;
+ // Keep both shoes planted through the load and rebound. The idle clip
+ // already has a small weight transfer. Capture its ankle orientations
+ // before translating the hips, then solve each knee toward its own toe.
+ function squat(a,f,t){
+  if(t<7.32||t>15.08)return;
+  const root=a.root,q=root.getWorldQuaternion(new T.Quaternion());
+  const legs=[],step=fade(7.46,8.266,t)*(1-fade(14.257,14.993,t));
   for(const k of [-1,1]){
-   const track=Capture.gesture(clip,phase,k,a.exerciseTrack??null,false);
-   a.exerciseTrack=track;
-   const {upper:arm,fore,hand:palm}=track;
-   upper=track;
-   const shoulder=local(a,'upperarm_'+(k>0?'L':'R'));
-   const wrist=shoulder.clone().addScaledVector(arm,.343*a.armScale).addScaledVector(fore,.301*a.armScale);
-   wrist.x=k*Math.max(.087+.012*Math.cos(t),k*wrist.x);
-   if(reach)wrist.z=Math.max(wrist.z,.231-.116*fade(shoulder.y+.131,shoulder.y+.441,wrist.y));
-   if(!reach)wrist.x=k*Math.max(.266,k*wrist.x);
-   if(k<0&&wave)wrist.lerp(shoulder.clone().add(new V(-.148,.356,.144)),wave);
-   const elbow=arm.clone().add(new V(k*.142,0,-.084)).normalize();
-   const grasp=fore.clone().lerp(palm,.247).normalize();
-   const settle=shoulder.clone().add(new V(k*.099,-.591*a.armScale,.078));
-   if(weight<1)wrist.lerp(settle,1-weight);
-   grasp.lerp(new V(.072*k,-1,.135),1-weight).normalize();
-   hand(a,k,wrist,elbow,grasp,new V(.121*-k,.118,.931),new V(-k,.02,-.086),[.147,.231,.335,.432])
+   const s=k<0?'_R':'_L',ankle=a.bones['foot'+s];
+   const anchor=Posture.pos(a,'thigh'+s),pos=Posture.pos(a,'foot'+s);
+   const axis=pos.clone().sub(anchor).normalize(),old=Posture.pos(a,'calf'+s).sub(anchor);
+   old.addScaledVector(axis,-axis.dot(old)).normalize();
+   if(k>0)pos.add(new V(.127*step,.048*Math.sin(step*PI),0).multiplyScalar(a.legScale).applyQuaternion(q));
+   legs.push({k,s,pos,old,q:ankle.getWorldQuaternion(new T.Quaternion())})
   }
-  turn(a,'chest',-.042*weight,upper.yaw*weight*.45,upper.roll*weight*.41);
-  turn(a,'head',-(.148+.037*Math.sin(t))*weight,.052*Math.sin(t),-.046*upper.roll*weight);
-  if(a.mood)a.mood.value.y=.049+.043*weight+.037*Math.sin(t*1.64)
+  const hips=local(a,'hips'),d=f*a.legScale;
+  hips.y-=.231*d+.011*step;hips.z-=.192*d;
+  hips.x+=(.06*step-.052*Math.sin(step*PI))*a.legScale;
+  Posture.setPelvis(a,root.localToWorld(hips));
+  for(const foot of legs){
+   const {s,k,pos}=foot;
+   const pole=foot.old.lerp(new V(k*(.123+.049*f),.039,1).applyQuaternion(q),fade(0,.36,step));
+   const calf=a.bones['calf'+s],ankle=a.bones['foot'+s];
+   Posture.solve(a,'thigh'+s,'calf'+s,'foot'+s,pos,pole);
+   ankle.quaternion.copy(calf.getWorldQuaternion(new T.Quaternion()).invert().multiply(foot.q));
+   ankle.updateMatrixWorld(true)
+  }
  }
  function workout(a,p,t){
-  // Slow alternating reaches, then two full shoulder rolls, with an exhale
-  // during the stretch. The hand follows a continuous arc in front.
   const cycle=(t+p.step*.958)%25.63;
-  const time=Math.min(14.45,cycle);
-  const roll=fade(8.24,9.082,time)*(1-fade(13.628,14.441,time));
-  const wave=p.cheer>StreetLife.clock?fade(.0,.78,p.cheer-StreetLife.clock)*fade(3.7,2.86,p.cheer-StreetLife.clock):0;
-  if(cycle>=14.45&&typeof Capture!=='undefined'){
-   const reach=cycle>=19.53;
-   exercise(a,p,t,cycle-(reach?19.53:14.45),reach,wave);return
-  }
-  const settle=Math.sin(t*1.56);
-  const bend=x=>fade(.14,1.62,x)*(1.-fade(2.78,4.091,x));
-  const side=bend(time)-bend(time-4.102);
-  turn(a,'spine',-.017,side*.039,side*.085);
-  turn(a,'chest',-.032+.027*settle,-.066*side,.114*side);
-  turn(a,'head',-.033*settle,-.16*side,.097*side);
-  const q=2*PI*(time-8.77)/2.31;
+  const hold=(x,r,wait,out)=>fade(0,r,x)*(1-fade(r+wait,out,x));
+  const reachL=hold(cycle-.12,1.522,1.06,3.942),reachR=hold(cycle-4.2,1.531,1.063,3.949);
+  const load=x=>hold(x-8.315,1.321,.275,2.782);
+  const squatDepth=load(cycle)+load(cycle-3.044);
+  const lift=load(cycle+.108)+load(cycle-2.936);
+  const roll=hold(cycle-14.472,.819,3.248,4.951);
+  const stretch=hold(cycle-19.572,1.508,2.948,6.027);
+  const wave=p.cheer>StreetLife.clock?fade(0,.691,p.cheer-StreetLife.clock)*fade(3.7,2.922,p.cheer-StreetLife.clock):0;
+  const side=reachL-reachR,settle=Math.sin(t*1.56),breath=.023*settle;
+  const phase=(cycle-15.115)*PI/1.663;
+  squat(a,squatDepth,cycle);
+  // Lead the side bend with the ribs. Incline through the hips during
+  // the squat, keep the head up and let the arms counterbalance it.
+  turn(a,'spine',.266*squatDepth-.012,side*.042,side*.113);
+  turn(a,'spine1',.177*squatDepth-.021*stretch,.047*roll*Math.cos(phase),side*.062);
+  turn(a,'chest',.122*squatDepth-.023+breath-.042*stretch,-.095*side,.099*side+.027*roll*Math.sin(phase));
+  turn(a,'neck',-.253*squatDepth,0,0);
+  turn(a,'head',-.021*settle-.238*squatDepth-.137*stretch,-.162*side,.075*side);
   for(const k of [1,-1]){
-   const arm=k>0?'L':'R',shoulder=local(a,'upperarm_'+arm);
-   const f=bend(time-(k>0?0:4.102));
-   const cross=.206*fade(.57,.99,f);
-   const angle=f*3.316+roll*(1.286+.462*Math.cos(q))+(k<0?wave*2.761:0);
-   const span=.633*a.armScale;
-   const rise=.046*(1.-f)+.075*roll;
-   const x=k*(span*(.089+.586*Math.sin(angle))-.38*cross+rise);
-   const y=span*(-.926*Math.cos(angle)+(k<0?wave*.053:0));
-   const z=.093+.318*Math.sin(angle)*.889+roll*.244*Math.sin(q)+(k<0?.042*wave:0);
-   const fore=new V(x,y,z);
-   if(fore.length()>.998*span)fore.setLength(span*.998);
-   const handDir=new V(k*(.139-.365*f+.688*Math.sin(angle)+(k<0?.41*wave*Math.sin(7.16*t):0)),-.912*Math.cos(angle),.136+.428*Math.sin(angle)+roll*.223);
-   hand(a,k,shoulder.add(fore),new V(k*.891,-.611,-.822),handDir,
-    new V(.125*-k,.156,.87),new V(-k,0.,-.06),[.32-.161*f,.38-.217*f,.443-.213*f,.508-.279*f]);
+   const shoulder=local(a,k>0?'upperarm_L':'upperarm_R');
+   const amount=k>0?reachL:reachR;
+   const angle=3.166*amount;
+   const s=Math.sin(angle),c=Math.cos(angle),length=.635*a.armScale;
+   const fore=new V(k*(.144+.722*s-.239*amount),-.932*c,.147+.357*s+.069*amount);
+   const pole=new V(k*.743,-.487,-.691);
+   const grip=new V(k*(.115+.769*s-.52*amount),-.959*c,.122+.368*s);
+   const edge=new V(-k*.121,.051,.942);
+   let open=amount;
+   if(lift>0){
+    const lean=1.496*lift;
+    fore.set(k*(.144-.244*lift),-.932*Math.cos(lean),.147+.796*Math.sin(lean));
+    grip.set(k*(.115-.39*lift),-.959*Math.cos(lean),.122+Math.sin(lean));
+    pole.lerp(new V(k*.831,-.933,-.67),lift);
+    edge.set(-k*(.121+.724*lift),.051+.293*lift,.942-.721*lift);
+    open=.57*lift
+   }
+   if(roll>0){
+    // Fold the elbows during the shoulder circles. Offset the two
+    // sides slightly so that the arms never freeze in a straight line.
+    const arc=phase+k*.238;
+    const goal=new V(k*.171,-.063+.143*Math.cos(arc),.432+.064*Math.sin(arc));
+    if(typeof Capture!=='undefined'){
+     const v=Capture.gesture('rotate',clamp((cycle-14.45)/5.08,0,1),k,a.exerciseTrack??null,false);
+     a.exerciseTrack=v;
+     goal.addScaledVector(v.upper,.105)
+    }
+    fore.lerp(goal,roll);
+    pole.lerp(new V(k*(1+.29*Math.cos(arc)),-.786+.74*Math.cos(arc),-.79+.428*Math.sin(arc)),roll);
+    grip.lerp(new V(-k*.558,.426+.129*Math.cos(arc),.572),roll);
+    edge.lerp(new V(k*.103,.677,-.644),roll)
+   }
+   if(stretch>0){
+    const angle=3.021*stretch,s=Math.sin(angle),c=Math.cos(angle);
+    fore.set(k*(.144+.173*s-.151*stretch),-.932*c,.147+.68*s);
+    grip.set(k*(.115-.371*stretch),-.959*c,.122+.681*s);
+    pole.lerp(new V(k*.912,-.255,-.826),stretch);
+    if(typeof Capture!=='undefined'){
+     const u=clamp((cycle-19.53)/6.1,0,1);
+     const v=Capture.gesture('stretch',.206+.794*(1-Math.cos(2*PI*u))*.5,k,a.exerciseTrack??null,false);
+     a.exerciseTrack=v;
+     fore.lerp(v.upper.clone().multiplyScalar(.52).addScaledVector(v.fore,.448),stretch*.264)
+    }
+    edge.set(-k*(.121+.481*stretch),.051+.443*s,.942-1.797*stretch);
+    open=stretch
+   }
+   if(k<0&&wave){
+    fore.lerp(new V(-.436+.085*Math.sin(t*7.94),.698,.428),wave);
+    pole.lerp(new V(-.77,-.382,-.81),wave);
+    grip.lerp(new V(.416*Math.sin(t*7.94),.911,.216),wave);
+    edge.lerp(new V(.96,.165,-.26),wave);
+    open=Math.max(open,wave)
+   }
+   fore.multiplyScalar(length);
+   if(fore.length()>.943*length)fore.setLength(length*.943);
+   hand(a,k,shoulder.add(fore),pole,grip,edge,new V(-k,0,-.06),
+    [.315-.148*open,.377-.22*open,.462-.256*open,.526-.31*open],1,true)
   }
-  if(a.mood)a.mood.value.y=.043+.034*settle+.099*Math.abs(side)
+  if(a.mood)a.mood.value.y=.048+.025*settle+.087*Math.abs(side)+.09*squatDepth
  }
  function explain(a,p,sign,amp,time){
   if(!amp||a.simple||!a.posed)return;
@@ -511,17 +554,42 @@ const StreetPose=(()=>{
   hand(a,k,motion,pole,palm,new V(k,.792,.28),new V(-k*.223,.983,-.151),[.219,.342,.386,.57]);
   turn(a,'head',.024*amp,.028*amp,.047*k*take)
  }
+ function finishSet(a,p,u,dt){
+  // Entering a conversation midway through a squat or a stretch should
+  // not teleport the shoulders back to the standing dialogue clip.
+  const d=dt*(p.inTalk?-2.53:2.17);
+  u.training=clamp((u.training??(p.inTalk?0:1))+d,0,1);
+  if(!u.training)return;
+  const pose=fade(0,1,u.training),talk=a.mood.value.y;
+  if(pose>=1){workout(a,p,StreetLife.clock);return}
+  // The reset stack contains the raw mixer pose. This transition must
+  // use the posed skeleton after foot placement, including waist offsets.
+  const origin=u.blendFrom??={};
+  const at=u.hips??=new V();at.copy(a.bones.hips.position);
+  for(const n in a.strideBase)(origin[n]??=new T.Quaternion()).copy(a.bones[n].quaternion);
+  const before=a.before.length;
+  workout(a,p,StreetLife.clock);
+  for(let i=a.before.length-1;i>=before;i--){
+   const [joint,q]=a.before[i];
+   joint.quaternion.slerp(q,1-pose)
+  }
+  for(const name in a.strideBase){
+   a.bones[name].quaternion.slerp(origin[name],1-pose)
+  }
+  a.bones.hips.position.lerp(at,1-pose);
+  a.mood.value.y=lerp(talk,a.mood.value.y,pose);
+  a.bones.hips.updateMatrixWorld(true)
+ }
  function frame(a,p,dt,bar,d){
   if(!a.fit||!a.mood)return;
   const u=group(a,p);
   mark(a);
   if(u.prop)u.prop.visible=true;
-  a.root.updateMatrixWorld(true);
+  a.root.updateWorldMatrix(true,false);
   if(p.habit==='singer')play(a,p,u,bar,d);
   else if(p.habit==='reading')read(a,p,u,StreetLife.clock,d);
   else if(p.habit==='fan')clap(a,p,bar);
-  else if(p.habit==='warmup')workout(a,p,StreetLife.clock);
-  a.root.updateMatrixWorld(true)
+  else if(p.habit==='warmup')finishSet(a,p,u,dt);
  }
  return {frame,explain,clear,release,silence,leased}
 })();

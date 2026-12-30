@@ -145,7 +145,7 @@ const CourtDay=(()=>{
    c.beginPath();c.arc(b.x+b.y*this.sx,b.z+b.y*this.sz,.128,0,tau);c.fill();
    this.mesh.material.map.needsUpdate=true
   }
-  free(){this.mesh.removeFromParent();this.mesh.geometry.dispose();this.mesh.material.map.dispose();this.mesh.material.dispose()}
+  free(){this.mesh.removeFromParent();this.mesh.geometry.dispose();this.mesh.material.map.dispose();SurfaceStream.retire(this.mesh.material)}
  }
 
  class View{
@@ -244,7 +244,7 @@ const CourtDay=(()=>{
   dispose(){
    this.root.removeFromParent();this.people.clear();this.booth.free();this.cast.free();
    for(let n of this.nets)n.free();
-   for(let m of [this.soft,this.ball]){m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.dispose?.()}
+   for(let m of [this.soft,this.ball]){m.geometry.dispose();m.material.map?.dispose();SurfaceStream.retire(m.material);m.dispose?.()}
   }
  }
 
@@ -350,7 +350,10 @@ const CourtDay=(()=>{
    }
    if(this.watching)which=this.index;
    CourtPark.paintMatches(this.watching||!!window.CampusAction?.active);
-   const plum=CourtPark.showPlum(this.index===2||!!window.CampusAction?.active);
+   // Choosing the temporary game court in the atlas is also an
+   // explicit visit. In a normal walk the woodland remains intact.
+   const visit=which===2&&d<190&&((tour&&school.poi[tourIndex]?.[0]===venues[2].title)||destination?.stop?.[0]===venues[2].title);
+   const plum=CourtPark.showPlum(visit||this.index===2||!!window.CampusAction?.active);
    if(which===2&&!plum&&!this.watching){
     if(this.view){this.view.dispose();this.view=null}
     this.near=d<36?which:-1;

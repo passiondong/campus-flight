@@ -54,6 +54,13 @@ const PlayerStyle={
   closePanel();Journey.clearInput()
   Lookbook.show()
  },
+ inSight(q,p){
+  for(let j=1;j<=8;j++){
+   const t=j/9,Y=lerp(q.y,p.y+1.57,t);
+   if(solidHeight(lerp(q.x,p.x,t),lerp(q.z,p.z,t),Y)>Y-.12)return false
+  }
+  return true
+ },
  wave(){
   if(!walking||this.active||Venues.seat||which||mapOpen||!StreetLife.active)return;
   if(!Avatar.mode){Avatar.pref=Avatar.mode=true;Avatar.display();Avatar.range=0;Avatar.teleport=true}
@@ -68,12 +75,7 @@ const PlayerStyle={
    const cosine=(x*Math.sin(yaw)-z*Math.cos(yaw))/d;
    const rank=d+(1-cosine)*5;
    if(cosine<.25||rank>=best)continue;
-   let occluded=false;
-   for(let j=1;j<=8;j++){
-    const t=j/9,Y=lerp(q.y,p.y+1.57,t);
-    if(solidHeight(q.x+x*t,q.z+z*t,Y)>Y-.12){occluded=true;break}
-   }
-   if(!occluded){target=p;best=rank}
+   if(this.inSight(q,p)){target=p;best=rank}
   }
   this.echo=target?{target,time:.39}:null;
   Avatar.p.h=target?Math.atan2(target.x-q.x,q.z-target.z):yaw;

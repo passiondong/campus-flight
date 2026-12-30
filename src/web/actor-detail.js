@@ -3,7 +3,7 @@
 // Each cluster uses an original vertex, preserving rig weights and UVs. Close-ups,
 // the player, swimmers and seated drivers keep all source geometry.
 const ActorDetail={
- cache:new WeakMap(),distant:new WeakMap(),wearer:new WeakMap(),
+ cache:new WeakMap(),distant:new WeakMap(),wearer:new WeakMap(),caster:new WeakMap(),
  reduce(g,space,cache=this.cache){
   if(cache.has(g))return cache.get(g);
   if(!g.index||g.index.count<(cache===this.distant?900:3500))return g;
@@ -22,13 +22,28 @@ const ActorDetail={
   }
   const groups=new Map();
   const remap=new Uint16Array(n);
-  const uv=g.attributes.uv;
+  const uv=g.attributes.uv,atlas=g.attributes.finishing;
+  const color=g.attributes.color;
+  const finishes=atlas?new Map():null;
+  let tag=0;
   // Split only across texture seams. The selected position and skinning remain
   // identical on both sides, so the surface is closed.
   for(let i=0;i<n;i++){
    const id=(round(p.getX(i)/space)*1024+round(p.getY(i)/space))*1024+round(p.getZ(i)/space);
    const j=keep[cell.get(id)];
-   const key=j*256+(uv?(round(uv.getX(i)*5)*8+round(uv.getY(i)*5)):0);
+   let key;
+   if(atlas){
+    // Stage data has contiguous runs of one paint and one atlas tile.
+    // Intern that pair once per run. Signed 16-bit UVs in units of 1/1024
+    // need only nine bits per rounded coordinate, including negatives.
+    if(!i||atlas.getX(i)!==atlas.getX(i-1)||atlas.getY(i)!==atlas.getY(i-1)||
+       color.getX(i)!==color.getX(i-1)||color.getY(i)!==color.getY(i-1)||color.getZ(i)!==color.getZ(i-1)){
+     const code=[atlas.getX(i),atlas.getY(i),color.getX(i),color.getY(i),color.getZ(i)].join('/');
+     if(!finishes.has(code))finishes.set(code,finishes.size);
+     tag=finishes.get(code)
+    }
+    key=((tag*n+j)*512+round(uv.getX(i)*6))*512+round(uv.getY(i)*6)
+   }else key=j*256+(uv?(round(uv.getX(i)*5)*8+round(uv.getY(i)*5)):0);
    if(!groups.has(key))groups.set(key,{j,i,k:groups.size});
    const group=groups.get(key);
    if(weight[i]<weight[group.i])group.i=i;
@@ -46,7 +61,7 @@ const ActorDetail={
    const data=new original.constructor(anchors.length*s);
    let k=0;
    for(const {i,j} of anchors){
-    const a=(key==='uv'||key==='normal'?i:j)*s;
+    const a=(key==='uv'||key==='normal'||atlas&&key!=='position'?i:j)*s;
     for(let h=0;h<s;h++)data[k++]=original[a+h]
    }
    out.setAttribute(key,new T.BufferAttribute(data,s,attr.normalized))
@@ -169,6 +184,7 @@ const ActorDetail={
     // Three checks these in mesh coordinates for each lens, including mirrors.
     o.boundingSphere=new T.Sphere(new V(0,.862,0),1.494);
     const g=o.geometry,name=o.material.name;
+    this.caster.set(o,g);
     if(o.material.userData.garment)this.wearer.set(o,actor);
     const pitch=name.endsWith('-skin')?.0124:name==='hands'?.0129:.023;
     actor.cuts.push([o,g,pitch,name.endsWith('-skin')?1:0])
@@ -184,29 +200,54 @@ const ActorDetail={
   actor.simple=false;actor.distant=false;actor.macro=false;actor.midDetail=false
  },
  choose(actor,small=false,distant=false,macro=false,street=false){
-  if(!actor.cuts||actor.simple===small&&actor.distant===distant&&actor.macro===macro&&actor.midDetail===street)return;
+  if(!actor.cuts||actor.simple===small&&actor.distant===distant&&actor.macro===macro&&actor.midDetail===street&&actor.detailSlot===actor.outfit)return;
   actor.simple=small;actor.distant=distant;actor.macro=macro;actor.midDetail=street;
-  for(const [o,g,pitch,kind] of actor.cuts)o.geometry=distant?this.reduce(g,pitch*2.04,this.distant):small||street&&kind===0?this.reduce(g,pitch):macro&&kind?this.refine(g,kind,actor):g;
+  // A pooled actor carries summer and winter clothes. Do not build
+  // both reduced wardrobes when only one is on screen. A change of
+  // outfit invalidates the selection even at the same viewing distance.
+  actor.detailSlot=actor.outfit;
+  for(const [o,g,pitch,kind] of actor.cuts){
+   o.geometry=o.isSkinnedMesh&&!o.visible?g:
+    distant?this.reduce(g,pitch*2.04,this.distant):
+    small||street&&kind===0?this.reduce(g,pitch):macro&&kind?this.refine(g,kind,actor):g
+  }
   for(const o of actor.details)o.visible=!small&&(!street||o.name!=='Fine locks')&&(o.name!=='Race / trim'||actor.outfit===1||(actor.outfit===2||actor.outfit===12||actor.outfit===13)&&actor.fit==='kai')
  },
  update(actor,p){
   if(!actor.cuts)return;
-  if(p.self){this.choose(actor,false,false,true);return}
-  const radius=[8.2,12.1,20.3][quality]-(actor.simple?1.67:0);
-  const far=[17,24,38][quality]-(actor.distant?3:0);
-  const d=p.inTalk||p.companion&&Companion.active?0:(camera.position.x-p.x)**2+(camera.position.z-p.z)**2+(camera.position.y-p.y-1.27)**2;
-  const macro=[1.1,2.53,3.877][quality]+(actor.macro?.682:0);
-  if(typeof D!=='undefined'&&D?.k==='nus'&&d>macro*macro){
-   // Use the lens, not the avatar's feet. The middle tier keeps the full
-   // face, eyes, hairstyle, fingers' animation and pose. Only independent
-   // fine strands and subpixel folds in the outfit can be simplified.
-   const lens=window.Avatar?.active&&Avatar.ready&&Avatar.lens||camera;
-   const eye=lens.position;
+  if(p.self){
+   // A walking camera normally frames a full figure. Retain the original
+   // face and hair meshes, reserving the extra PN pass for portrait size.
+   const follow=FramePace.adaptive&&quality<2&&Avatar.active&&Avatar.ready&&!CampusLens.active&&!SocialView.active&&Avatar.range>2.76;
+   this.choose(actor,false,false,!follow);return
+  }
+  const load=CampusLens.active||SocialView.active?0:FramePace.outdoor;
+  const radius=[8.2,12.1,20.3][quality]-load*3.1-(actor.simple?1.35:0);
+  const far=[17,24,38][quality]-load*5.48-(actor.distant?2.4:0);
+  const close=p.inTalk||p.companion&&Companion.active;
+  const macro=[1.1,2.53,3.877][quality]-load*1.19+(actor.macro?.682:0);
+  const adaptive=FramePace.adaptive&&quality<2&&!CampusLens.active&&!SocialView.active&&!close;
+  const lens=adaptive&&window.Avatar?.active&&Avatar.ready?Avatar.lens:camera;
+  const eye=lens.position;
+  const d=close?0:(eye.x-p.x)**2+(eye.z-p.z)**2+(eye.y-p.y-1.27)**2;
+  if(d>macro*macro&&(D?.k==='nus'||adaptive)){
+   // The follow lens sits several metres behind the player. A neighbour
+   // beside the player can be 50 pixels high, or fill the frame while
+   // running towards the lens. Use actual focal length, not feet distance.
    const scale=clamp(1.56*Math.tan(lens.fov*Math.PI/360),.61,1.38);
-   const range=((eye.x-p.x)**2+(eye.z-p.z)**2+(eye.y-p.y-1.27)**2)*scale*scale;
-   const locks=[4.11,5.41,9.52][quality]-((actor.midDetail||actor.simple)?.73:0);
-   const small=range>radius*radius;
-   this.choose(actor,small,range>far*far,false,!small&&range>locks*locks);return
+   const range=d*scale*scale;
+   const locks=[3.72,5.26,9.52][quality]-load*1.39-((actor.midDetail||actor.simple)?.61:0);
+   const budget=adaptive?Math.min(4,FramePace.budget):0;
+   let small=range>(radius-budget*.567)**2;
+   let distant=range>(far-budget*1.06)**2;
+   if(budget){
+    const pixels=.5*Math.abs(lens.projectionMatrix.elements[5])*renderer.domElement.height;
+    const stature=1.81*(actor.root.scale.y||1);
+    const px2=(pixels*stature)**2/Math.max(d,.035);
+    if(d>4.25**2&&px2<(128+budget*12+(actor.simple?16:0))**2)small=true;
+    if(d>8.43**2&&px2<(64+budget*6+(actor.distant?10:0))**2)small=distant=true;
+   }
+   this.choose(actor,small,distant,false,!small&&range>(locks-budget*.184)**2);return
   }
   this.choose(actor,d>radius*radius,d>far*far,d<macro*macro)
  }

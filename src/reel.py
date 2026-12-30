@@ -1,7 +1,7 @@
 """Rebuild a silent gameplay reel from the current offline player.
 
 python reel.py --preview                 # three frames per shot
-python reel.py [--shots gate,dash,...]   # render all or selected clips
+python reel.py [--shots changan,sail,...]   # render all or selected clips
 python reel.py --join                    # H.264 MP4 for downloads and Pages
 """
 import argparse,base64,json,subprocess,time,shutil,sys
@@ -11,29 +11,28 @@ import imageio_ffmpeg as ff
 
 rate=30
 takes=[
- ("gate","",86/rate,"云游校园","从九曲桥出发，先去图书馆。","01    /    东南大学  /  九龙湖","SEU    南京"),
- ("hello","walk=library&avatar=1&player=fei&outfit=noir&tint=3",75/rate,"桥边见","选好角色和穿搭，和同学打个招呼。","02    /    李文正图书馆  /  南广场","F2    试衣间"),
- ("run","walk=lakeside&avatar=1&player=ku&outfit=varsity&tint=1",74/rate,"沿湖跑一程","轻按方向键起步，按住 Shift 加速。","03    /    九龙湖  /  湖岸步道","Shift    跑步"),
- ("approach","drive=sl63&player=zhan&outfit=varsity&tint=6",78/rate,"敞篷出发","沿着南工路开，随时停车换乘。","04    /    九龙湖  /  东门","F    上下车"),
- ("south","light=gold",70/rate,"从南门看向校内","越过门廊，沿中轴飞向双塔。","05    /    九龙湖  /  南门","W A S D    飞行"),
- ("xdu","#xdu",77/rate,"钟塔下的广场","越过扇形看台，远望山脊。","06    /    西安电子科技大学  /  南校区","XDU    西安"),
- ("museum","#xdu",76/rate,"看檐下的光","沿着铜色外墙，绕到博物馆入口。","07    /    南校区  /  博物馆","XDU    西安"),
- ("heritage","#ntu",80/rate,"树影下的红瓦","穿过云南园，走到华裔馆前。","08    /    南洋理工大学  /  云南园","NTU    新加坡"),
- ("hive","#ntu",77/rate,"在圆塔间穿行","到中庭乘电梯，看看楼上的教室。","09    /    学习中心  /  The Hive","NTU    新加坡"),
- ("lawn","light=gold#ntu",73/rate,"屋顶也有草坪","从斜坡向下望，水庭里有一排踏石。","10    /    艺术、设计与媒体学院  /  ADM","NTU    新加坡"),
- ("green","#nus",82/rate,"午后的大学城","穿过草坪，去教育资源中心。","11    /    新加坡国立大学  /  肯特岗","NUS    新加坡"),
- ("reading","walk=erccafe#nus",74/rate,"课间喝一杯","到咖啡柜台旁，找个空位坐下。","12    /    教育资源中心  /  ERC","X    互动"),
- ("arts","#nus",73/rate,"树梢上的蓝玻璃","登上坡道，从架空层走向文社学院。","13    /    文社学院  /  AS8","NUS    新加坡"),
- ("com3","#nus",72/rate,"沿着弧形连桥","楼下是庭院，楼上通往屋顶花园。","14    /    计算机学院  /  COM3","NUS    新加坡"),
- ("com1","walk=cblook#nus",85/rate,"窗边还有空位","下楼自习，或去编程机房。","15    /    计算机学院  /  COM1","X    入座"),
- ("biz","#nus",76/rate,"穿过白色斜柱","门厅里可以看到商学院的展墙。","16    /    商学院  /  Mochtar Riady Building","NUS    新加坡"),
- ("entry","walk=e4&avatar=1&player=ning&outfit=denim&tint=1#nus",96/rate,"走进 Engineering 4","穿过庭院，到门厅乘电梯。","17    /    工学院  /  E4","X    互动"),
- ("lift","walk=e4&avatar=1&player=ning&outfit=denim&tint=1#nus",100/rate,"下一站，七层","出电梯，沿着走廊直行。","18    /    E4  /  游戏楼层导览","04    →    07"),
- ("corridor","walk=e40706&avatar=1&player=ning&outfit=denim&tint=1#nus",108/rate,"到了，E4-07-06","走到门前，推门进去看看。","19    /    E4  /  七层走廊","室内为游戏创作"),
- ("desk","walk=office&avatar=1&player=ning&outfit=denim&tint=1#nus",77/rate,"窗边的工位","坐下办公，或在窗边放下卷帘。","20    /    E4  /  七层办公室","C    切换视角"),
- ("last","light=gold#seu",97/rate,"下一站，你来选","到四座校园，自由探索。","21    /    云游校园  /  九龙湖","CAMPUS FLIGHT")
+ ("changan","#nwpu",92/rate,"云游校园","从长安校区东门出发，秦岭就在校园身后。","01    /    西北工业大学  /  东祥路校门","NWPU    西安"),
+ ("sail","light=gold#nwpu",85/rate,"启真湖上的风帆","绕过湖心喷泉，从南侧走进图书馆。","02    /    长安校区  /  启真湖","NWPU    西安"),
+ ("atrium","walk=nwstairs&avatar=1&player=lin&outfit=tennis&tint=0#nwpu",89/rate,"上楼找个靠窗的座位","走上扶梯，松开方向键随梯上行。","03    /    长安校区  /  图书馆","W    前进"),
+ ("waterline","#nwpu",82/rate,"湖面上的黑天鹅","木栈台上有长椅，可以坐下来看看水面。","04    /    长安校区  /  启翔湖","X    互动"),
+ ("xdu","#xdu",86/rate,"钟塔下的广场","越过扇形看台，远望山脊。","05    /    西安电子科技大学  /  南校区","XDU    西安"),
+ ("museum","light=gold#xdu",74/rate,"檐下的光","沿着铜色外墙，绕到博物馆入口。","06    /    南校区  /  博物馆","XDU    西安"),
+ ("gate","#seu",77/rate,"沿着九曲桥","跟着波纹铺地，去湖对岸。","07    /    东南大学  /  九龙湖","SEU    南京"),
+ ("run","walk=lakeside&avatar=1&player=jay&outfit=varsity&tint=1#seu",84/rate,"沿湖跑一程","轻按方向键起步，按住 Shift 加速。","08    /    九龙湖  /  湖岸步道","Shift    跑步"),
+ ("approach","drive=sl63&player=ning&outfit=denim&tint=6#seu",91/rate,"敞篷出发","沿着南工路开，随时停车换乘。","09    /    九龙湖  /  东门","F    上下车"),
+ ("valley","light=night#seu",78/rate,"天黑以后","穿过连桥，在镜池前看灯光亮起。","10    /    江宁无线谷  /  紫金山实验室","SEU    南京"),
+ ("heritage","#ntu",82/rate,"树影下的红瓦","穿过云南园，走到华裔馆前。","11    /    南洋理工大学  /  云南园","NTU    新加坡"),
+ ("hive","#ntu",79/rate,"在圆塔间穿行","到中庭乘电梯，看看楼上的教室。","12    /    学习中心  /  The Hive","NTU    新加坡"),
+ ("gaia","light=gold#ntu",80/rate,"木格栅下的长廊","穿过连廊，找一张临窗的自习桌。","13    /    商学院  /  Gaia","NTU    新加坡"),
+ ("green","#nus",82/rate,"午后的大学城","穿过草坪，去教育资源中心。","14    /    新加坡国立大学  /  肯特岗","NUS    新加坡"),
+ ("lunch","walk=flavours#nus",78/rate,"课间吃点东西","挑一份午餐，找个空位坐下。","15    /    李棕中心  /  Flavours","X    互动"),
+ ("entry","walk=e4&avatar=1&player=ning&outfit=denim&tint=1#nus",96/rate,"走进 Engineering 4","穿过庭院，到门厅乘电梯。","16    /    工学院  /  E4","X    互动"),
+ ("lift","walk=e4&avatar=1&player=ning&outfit=denim&tint=1#nus",100/rate,"下一站，七层","出电梯，沿着走廊直行。","17    /    E4  /  游戏楼层导览","04    →    07"),
+ ("corridor","walk=e40706&avatar=1&player=ning&outfit=denim&tint=1#nus",108/rate,"到了，E4-07-06","走到门前，推门进去看看。","18    /    E4  /  七层走廊","室内为游戏创作"),
+ ("desk","walk=office&avatar=1&player=ning&outfit=denim&tint=1#nus",77/rate,"窗边的工位","坐下办公，或在窗边放下卷帘。","19    /    E4  /  七层办公室","C    切换视角"),
+ ("last","light=gold#seu",86/rate,"下一站，你来选","五座校园，步行、驾车或自由飞行。","20    /    云游校园  /  九龙湖","CAMPUS FLIGHT"),
 ]
-temp=Path('qa/trailer-kent')
+temp=Path('qa/trailer-five')
 def shot_path(name):
  # COM1 and COM3 are reserved filenames on some Windows configurations.
  return temp/(('shot-' if name in ('com1','com3') else '')+name+'.mp4')
@@ -47,7 +46,7 @@ def capture(choices,preview):
  def onerror(e):
   errors.append(str(e));print('Error',str(e)[:240],flush=True)
  with sync_playwright() as pl:
-  b=launch(pl)
+  b=launch(pl,['--enable-unsafe-swiftshader'])
   try:
    for name,q,sec,title,tip,place,mark in takes:
     if choices and name not in choices:continue
@@ -93,12 +92,12 @@ def join():
  assert all(f.stat().st_size>20480 for f in filenames)
  playlist=temp/'order.txt';playlist.write_text(''.join("file '"+f.name+"'\n" for f in filenames),encoding='ascii')
  out=Path('release/CampusFlight.mp4')
- cmd=[ff.get_ffmpeg_exe(),'-loglevel','error','-f','concat','-safe','1','-i',str(playlist),'-map','0:v:0','-an','-c:v','libx264','-preset','veryslow','-b:v','854k','-maxrate','2180k','-bufsize','3590k','-vf','scale=1280:720:flags=lanczos','-threads','7','-pix_fmt','yuv420p','-passlogfile',str(temp/'pass'),'-y']
+ cmd=[ff.get_ffmpeg_exe(),'-loglevel','error','-f','concat','-safe','1','-i',str(playlist),'-map','0:v:0','-an','-c:v','libx264','-preset','veryslow','-b:v','1006k','-maxrate','2180k','-bufsize','3590k','-vf','scale=1280:720:flags=lanczos','-threads','7','-pix_fmt','yuv420p','-passlogfile',str(temp/'pass'),'-y']
  assert sum(round(t[2]*rate)for t in takes)==1706
  # Allocate more bits to running, traffic and orbiting shots. The two-pass
  # output includes only gameplay frames and their title cards.
  subprocess.run(cmd+['-pass','1','-f','null','-'],check=True)
- cmd+=['-pass','2','-movflags','+faststart','-metadata','title=云游校园 · 四校漫游与 E4','-metadata','comment=© OpenStreetMap contributors, Mapzen, ESA WorldCover 2021. Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026). See SOURCES.md and STREET-ASSETS.md.','-y',str(out)]
+ cmd+=['-pass','2','-movflags','+faststart','-metadata','title=云游校园 · 五校漫游与 E4','-metadata','comment=© OpenStreetMap contributors and Overture Maps contributors / ODbL, Mapzen, ESA WorldCover 2021. Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026). See SOURCES.md and STREET-ASSETS.md.','-y',str(out)]
  subprocess.run(cmd,check=True)
  print('Silent reel',out.stat().st_size,flush=True)
 if __name__=='__main__':

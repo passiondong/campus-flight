@@ -157,7 +157,7 @@ function dressCampus(forms){
  stoneAprons.length=0;
  if(!['seu','nus','xdu'].includes(D.k))return;
  const old=seed,k=new CourtKit(forms);
- if(D.k==='xdu'){invengoCourt(k);Changan.garden(k);XidianLibrary.ground(k)}
+ if(D.k==='xdu'){invengoCourt(k);Changan.garden(k);XidianLibrary.ground(k);XidianSquare.quadrangle(k)}
  if(D.k==='seu'){libraryGarden(k);crescent(k);jiaoPlaza(k);JuYuanHall.gardens(k);engineeringWalk(k);lanStones(k);SEUServices.paving(k);NorthCampus.paving(k);SEUFacilities.paving(k);SEUStream.planting(k);PlumGarden.paving(k);Deyue.build(k);GardenHalls.paths(k);SuqianGarden.garden(k);CollegeWings.courtPlanting(k);SEUEntries.court(k)}
  if(D.k==='nus'){TownGreen.grounds(k);Riady.grounds(k);sdeGarden(k);DesignCourt.greenery(k)}
  k.build();

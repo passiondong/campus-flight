@@ -196,13 +196,13 @@ const NanyangCascade=(()=>{
      float froth=smoothstep(.74,.995,st.y)*.48+.134*(1.-st.y);
      vec3 col=mix(vec3(.337,.519,.61),vec3(.996,1.083,1.161),ribbons+froth);
      float alpha=edge*max(.015,1.205*ribbons-.238+froth*.50);
-     gl_FragColor=vec4(col*(1.-.541*dark),min(.92,alpha*zeta.z));
+     gl_FragColor=vec4(col*mix(vec3(1.),vec3(.302,.591,.647),dark),min(.92,alpha*zeta.z));
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
     }`
   });
   m.forceSinglePass=true;
-  const sheet=mesh(geo,m,false,false);sheet.renderOrder=1;sheet.userData.waterFade=-1;
+  const sheet=mesh(geo,m,false,false);sheet.renderOrder=1;sheet.userData.waterFade=-1;sheet.userData.rippleReach=103;
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(foam,3));g.setAttribute('scatter',new T.Float32BufferAttribute(spray,4));
   g.computeBoundingSphere();g.boundingSphere.radius+=1.1;
@@ -225,7 +225,7 @@ const NanyangCascade=(()=>{
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
     }`}));
-  points.renderOrder=2;points.userData.waterFade=-1;world.add(points)
+  points.renderOrder=2;points.userData.waterFade=-1;points.userData.rippleReach=62;world.add(points)
  }
  function lookout(s){
   // The three mapped spurs meet on a common landing. Override the legacy short hump on each spur.
@@ -252,6 +252,8 @@ const NanyangCascade=(()=>{
     let [x,z]=route.at(q,offset),h=lookout?h0:main?lerp(height(...points[0])+.06,h0,clamp(q/(len-3),0,1)):lerp(h0,height(...points.at(-1))+.056,clamp((q-1)/(len-1),0,1));
     return [x,h+dy,z]
    }
+   const axis=new Site({x:0,z:0,h:0,y:0},-1,null,null,f,0);
+   LakeWalk.edge(axis,(k,d,h)=>pt(k*len,d*1.213,h),len);
    let n=Math.ceil(len/.231),step=len/n;
    for(let i=0;i<n;i++){
     let q=step*i,r=q+step;
@@ -293,7 +295,13 @@ const NanyangCascade=(()=>{
  function build(forms){
   const s=new Site({x:X,z:Z,h:0,y:0},-1,null,new Batch(),forms,angle);
   let old=seed;seed=530117;
-  boulders(s);flow(s);lookout(s);
+  boulders(s);flow(s);
+  const light=ArchitecturalLight;
+  light.group();lookout(s);
+  for(let d of [-1,1]){
+   light.pool(s,1.993*d,.038,4.873,2.526,1.978,0x87c6c5,.393)
+  }
+  light.finish('Yunnan Garden · waterfall walk',.919);
   seed=old
  }
  return {prepare,build,has,level}

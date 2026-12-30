@@ -1,0 +1,940 @@
+{
+  "date": "2026-12-29",
+  "base": "d626309a68e2e6188b693b8c85229026b353fdd3",
+  "engine": "Three.js r160",
+  "runtime": "Chrome 159 · Windows · WebGL 2 · ANGLE D3D11",
+  "standaloneSHA256": "70e51cb1c2112d56b378a02a056584302b59b088cde5a81f605cf566703127ce",
+  "alignment": {
+    "sceneOriginLonLat": [
+      118.81558,
+      31.88915
+    ],
+    "resolutionM": 10,
+    "searchHalfWidthM": 5000,
+    "googleOffsetApplied": false,
+    "running": [
+      0,
+      10
+    ],
+    "campus_render_full": [
+      0,
+      10
+    ],
+    "park_render_full": [
+      0,
+      0
+    ]
+  },
+  "walks": {
+    "passed": 216,
+    "keys": [
+      "seustone",
+      "seuseal",
+      "goldwisdom",
+      "jincourt",
+      "computing",
+      "lantern",
+      "basketentry",
+      "poolfront",
+      "rooftop",
+      "salon",
+      "gatewalk",
+      "parterre",
+      "zhishan",
+      "oculus",
+      "bookwall",
+      "westgate",
+      "westin",
+      "eastgate",
+      "northgate",
+      "northlane",
+      "southstone",
+      "badge",
+      "flag",
+      "nangong",
+      "roadname",
+      "westroad",
+      "sanjiang",
+      "lawn",
+      "pavilion",
+      "bronze",
+      "taostand",
+      "taosteps",
+      "taoseat",
+      "taorun",
+      "taohall",
+      "meirun",
+      "jurun",
+      "jusand",
+      "tennis",
+      "handball",
+      "volley",
+      "sporthall",
+      "archpool",
+      "lakewalk",
+      "ninebridge",
+      "hmcourt",
+      "hmtop",
+      "academy",
+      "pines",
+      "jinzhi",
+      "administration",
+      "southpark",
+      "parkcourt",
+      "wvpark",
+      "wvrib",
+      "wvceni",
+      "wvlab",
+      "wvsouth",
+      "wvplaza",
+      "westpost",
+      "eastpost",
+      "plumgate",
+      "plumpool",
+      "xianghall",
+      "xiangxue",
+      "qingfen",
+      "yiliang",
+      "plumview",
+      "liangbridge",
+      "quay",
+      "hqlake",
+      "deyue",
+      "dytiers",
+      "hospital",
+      "clinicwalk",
+      "qingjiao",
+      "northcourt",
+      "jwest",
+      "waterhall",
+      "circles",
+      "eastcreek",
+      "taomarket",
+      "mechdoor",
+      "taosand",
+      "meisand",
+      "northeast",
+      "nebridge",
+      "westbridge",
+      "westbank",
+      "shuttle",
+      "meicircle",
+      "northcircle",
+      "youhu",
+      "yucourt",
+      "yupavilion",
+      "yustair",
+      "yulake",
+      "wvroof",
+      "wvnotch",
+      "taovb",
+      "taobeach",
+      "taoskate",
+      "taoarch",
+      "jutennis",
+      "moat",
+      "meibank",
+      "metro2",
+      "metrogate",
+      "jiyin",
+      "jicanal",
+      "future",
+      "futurewest",
+      "meisite",
+      "meinew",
+      "rose",
+      "netsouth",
+      "netdome",
+      "youju",
+      "youdeck",
+      "train",
+      "ucourt",
+      "ucafe",
+      "ugrass",
+      "holake",
+      "metrohy",
+      "hubridge",
+      "yougu",
+      "uarch",
+      "youstreet",
+      "bayview",
+      "bridge",
+      "riverbend",
+      "taobei",
+      "taoting",
+      "tjb",
+      "civilhall",
+      "civilgate",
+      "chemhall",
+      "mat",
+      "artsview",
+      "schoolm",
+      "csview",
+      "gpc",
+      "mech",
+      "transport",
+      "guest",
+      "juplaza",
+      "juref",
+      "jusouth",
+      "jizhong",
+      "teachwalk",
+      "infotech",
+      "biomed",
+      "keyuan",
+      "meiapt",
+      "taoapt",
+      "taonew",
+      "engcourt",
+      "engfront",
+      "trialhall",
+      "lanapt",
+      "laninner",
+      "juapt",
+      "juyuan",
+      "jucanteen",
+      "juflavour",
+      "justair",
+      "jubread",
+      "jubooth",
+      "juroom",
+      "taolane",
+      "jumeal",
+      "purple",
+      "wvcourt",
+      "wvnorth",
+      "wvsign",
+      "wvtwin",
+      "wvwing",
+      "valley",
+      "library",
+      "humanities",
+      "jiao",
+      "foyer",
+      "lecture",
+      "jinzhilab",
+      "qingkou",
+      "sybus",
+      "sycoach",
+      "syturn",
+      "syunder",
+      "suybridge",
+      "symoz",
+      "xinggate",
+      "xingcross",
+      "xinglotus",
+      "xinglake",
+      "yinx",
+      "slunder",
+      "slbridge",
+      "slspur",
+      "landing",
+      "lakeside",
+      "reflection",
+      "plaque",
+      "shore",
+      "gate",
+      "arena",
+      "south",
+      "taoroof",
+      "taoopen",
+      "taobench",
+      "gflag",
+      "ngbay",
+      "wvcross",
+      "wvnwalk",
+      "wvswalk"
+    ],
+    "maxErrorM": 0
+  },
+  "paths": {
+    "gates": {
+      "directions": 10,
+      "vehicles": [
+        "sedan",
+        "sl63",
+        "sport",
+        "suv",
+        "tank"
+      ],
+      "vehiclePasses": 50,
+      "ids": [
+        [
+          605,
+          1
+        ],
+        [
+          607,
+          -1
+        ],
+        [
+          711,
+          -1
+        ],
+        [
+          712,
+          1
+        ],
+        [
+          714,
+          -1
+        ],
+        [
+          715,
+          -1
+        ],
+        [
+          716,
+          1
+        ],
+        [
+          717,
+          1
+        ],
+        [
+          718,
+          -1
+        ],
+        [
+          783,
+          1
+        ]
+      ],
+      "pedestrianChecks": 13,
+      "expectedStops": 6
+    },
+    "wv-lanes": {
+      "directions": 18,
+      "vehicles": [
+        "sedan",
+        "sl63",
+        "sport",
+        "suv",
+        "tank"
+      ],
+      "vehiclePasses": 90,
+      "ids": [
+        [
+          672,
+          1
+        ],
+        [
+          672,
+          -1
+        ],
+        [
+          673,
+          1
+        ],
+        [
+          674,
+          -1
+        ],
+        [
+          675,
+          1
+        ],
+        [
+          675,
+          -1
+        ],
+        [
+          676,
+          1
+        ],
+        [
+          676,
+          -1
+        ],
+        [
+          677,
+          1
+        ],
+        [
+          677,
+          -1
+        ],
+        [
+          678,
+          1
+        ],
+        [
+          678,
+          -1
+        ],
+        [
+          679,
+          1
+        ],
+        [
+          679,
+          -1
+        ],
+        [
+          680,
+          1
+        ],
+        [
+          680,
+          -1
+        ],
+        [
+          693,
+          1
+        ],
+        [
+          693,
+          -1
+        ]
+      ],
+      "pedestrianChecks": 25,
+      "expectedStops": 10
+    },
+    "nangaoSouth": {
+      "id": 362,
+      "directions": 2,
+      "vehiclePasses": 10,
+      "parked": 16,
+      "samples": 28945,
+      "spacingM": 0.09,
+      "obstacles": 0
+    },
+    "track-way": {
+      "total": 30,
+      "expectedStops": 20,
+      "ids": [
+        "walk-open",
+        "walk-north",
+        "walk-turn",
+        "walk-south",
+        "walk-volley",
+        "block-tennis",
+        "walk-jump",
+        "walk-east",
+        "block-car",
+        "block-short",
+        "block-court",
+        "bank-carriage",
+        "bank-opposite",
+        "block-river-0",
+        "block-river-1",
+        "block-river-2",
+        "block-river-3",
+        "block-river-4",
+        "block-river-5",
+        "block-river-6",
+        "block-river-7",
+        "block-river-8",
+        "block-river-9",
+        "block-river-10",
+        "block-river-11",
+        "block-river-12",
+        "block-river-13",
+        "block-river-14",
+        "block-river-15",
+        "bank-walk"
+      ]
+    },
+    "stadium": {
+      "total": 26,
+      "expectedStops": 3,
+      "ids": [
+        "aisle-11.87",
+        "aisle-43.25",
+        "aisle11.87",
+        "aisle43.25",
+        "teast",
+        "twest",
+        "tjump-50.7",
+        "tjump50.39",
+        "t100",
+        "tlap",
+        "tgate",
+        "tfence",
+        "meast",
+        "mwest",
+        "mjump",
+        "m100",
+        "mlap",
+        "mgate",
+        "mfence",
+        "jeast",
+        "jwest",
+        "jjump",
+        "j100",
+        "jlap",
+        "jgate",
+        "jfence"
+      ]
+    },
+    "hoop-path": {
+      "checked": 183,
+      "passed": 183,
+      "treesInside": 0
+    },
+    "wing-path": {
+      "checked": 213,
+      "passed": 213,
+      "treesInside": 0
+    }
+  },
+  "flights": {
+    "count": 23,
+    "samples": 48263,
+    "bad": 0,
+    "tests": [
+      {
+        "route": 1,
+        "name": "南门与国旗广场",
+        "samples": 1801,
+        "bad": 0,
+        "nearestCeilingM": null
+      },
+      {
+        "route": 2,
+        "name": "穿过书院松庭",
+        "samples": 841,
+        "bad": 0,
+        "nearestCeilingM": 0.7734
+      },
+      {
+        "route": 3,
+        "name": "掠过月牙湾",
+        "samples": 841,
+        "bad": 0,
+        "nearestCeilingM": null
+      },
+      {
+        "route": 4,
+        "name": "从湖面穿入人文楼",
+        "samples": 1081,
+        "bad": 0,
+        "nearestCeilingM": 8.3625
+      },
+      {
+        "route": 5,
+        "name": "穿过双庭院",
+        "samples": 1201,
+        "bad": 0,
+        "nearestCeilingM": 13.8162
+      },
+      {
+        "route": 6,
+        "name": "飞进游泳馆",
+        "samples": 841,
+        "bad": 0,
+        "nearestCeilingM": 1.1965
+      },
+      {
+        "route": 7,
+        "name": "跨越体育馆屋顶",
+        "samples": 661,
+        "bad": 0,
+        "nearestCeilingM": null
+      },
+      {
+        "route": 8,
+        "name": "走进橘园食堂",
+        "samples": 1921,
+        "bad": 0,
+        "nearestCeilingM": 1.7187
+      },
+      {
+        "route": 9,
+        "name": "从无线谷到紫金山实验室",
+        "samples": 2221,
+        "bad": 0,
+        "nearestCeilingM": 2.3797
+      },
+      {
+        "route": 10,
+        "name": "从桃园看台到梅园跑道",
+        "samples": 2041,
+        "bad": 0,
+        "nearestCeilingM": null
+      },
+      {
+        "route": 11,
+        "name": "沿南工路从西门到东门",
+        "samples": 2461,
+        "bad": 0,
+        "nearestCeilingM": 2.9925
+      },
+      {
+        "route": 12,
+        "name": "从九曲桥穿过至善亭",
+        "samples": 1801,
+        "bad": 0,
+        "nearestCeilingM": 4.7264
+      },
+      {
+        "route": 13,
+        "name": "无线谷西区与架空连廊",
+        "samples": 2161,
+        "bad": 0,
+        "nearestCeilingM": 1.7563
+      },
+      {
+        "route": 14,
+        "name": "橘园田径场与南门外街景",
+        "samples": 1861,
+        "bad": 0,
+        "nearestCeilingM": null
+      },
+      {
+        "route": 15,
+        "name": "从北门沿两江东路南行",
+        "samples": 1741,
+        "bad": 0,
+        "nearestCeilingM": null
+      },
+      {
+        "route": 16,
+        "name": "从芳馨穿过梅园宜两亭",
+        "samples": 2161,
+        "bad": 0,
+        "nearestCeilingM": 0.6025
+      },
+      {
+        "route": 17,
+        "name": "从钟山书院穿桥到得月台",
+        "samples": 2341,
+        "bad": 0,
+        "nearestCeilingM": 2.9851
+      },
+      {
+        "route": 18,
+        "name": "沿图书馆东侧水廊过三桥",
+        "samples": 2041,
+        "bad": 0,
+        "nearestCeilingM": 1.099
+      },
+      {
+        "route": 19,
+        "name": "地铁 2 号口经东北门到桃园操场",
+        "samples": 2521,
+        "bad": 0,
+        "nearestCeilingM": 0.3181
+      },
+      {
+        "route": 20,
+        "name": "从无线谷门前沿秣周东路向东",
+        "samples": 2521,
+        "bad": 0,
+        "nearestCeilingM": 0.973
+      },
+      {
+        "route": 21,
+        "name": "过街连桥、悠湖跑道与小火车",
+        "samples": 2641,
+        "bad": 0,
+        "nearestCeilingM": null
+      },
+      {
+        "route": 22,
+        "name": "从橘园经苏源大道到无线谷",
+        "samples": 5461,
+        "bad": 0,
+        "nearestCeilingM": null
+      },
+      {
+        "route": 23,
+        "name": "东门经梅园操场和双龙大道到悠湖",
+        "samples": 5101,
+        "bad": 0,
+        "nearestCeilingM": null
+      }
+    ]
+  },
+  "cameraTests": {
+    "repeated": 38,
+    "comparedFields": [
+      "eye",
+      "yaw",
+      "pitch",
+      "dimensions",
+      "campus",
+      "walk",
+      "q",
+      "light",
+      "rain",
+      "verticalFov"
+    ],
+    "ids": [
+      "taoMatch",
+      "taoLanes7c",
+      "mTrackPlan8",
+      "mGrove8",
+      "meiTrack7",
+      "juTrack",
+      "westMatch",
+      "ePhoto",
+      "wvSouthBank8",
+      "wvWestLong8",
+      "wvPhotoWest8",
+      "wvPhotoSouth8",
+      "wvHallRoof8",
+      "wvHallWalk8",
+      "TaoReal26",
+      "Tao68Dia",
+      "MeiBanners",
+      "MeiPhoto22",
+      "JuRef",
+      "JuWhite",
+      "JuPass",
+      "JuNGR",
+      "JuNGM",
+      "GateWestRef",
+      "GateEastRef",
+      "WGPhoto",
+      "WPML3",
+      "WEndF4",
+      "WGarden",
+      "WPoolEnd",
+      "WFront",
+      "WFlags",
+      "WLetter",
+      "WInc3",
+      "WEntranceTop",
+      "WVaultLong",
+      "WHRoad",
+      "WDrive"
+    ]
+  },
+  "visualChecks": {
+    "checked": {
+      "campus": "seu",
+      "quality": 1,
+      "captures": [
+        "wvsign",
+        "wvsign-mobile",
+        "eastgate",
+        "eastgate-mobile",
+        "westgate",
+        "westgate-mobile",
+        "valley",
+        "valley-mobile",
+        "moat",
+        "moat-mobile",
+        "taostand",
+        "taostand-mobile",
+        "meisand",
+        "meisand-mobile",
+        "jurun",
+        "jurun-mobile",
+        "wvpark",
+        "wvpark-mobile"
+      ],
+      "portrait": 9,
+      "WebGLErrors": 0
+    },
+    "low": {
+      "campus": "seu",
+      "quality": 0,
+      "captures": [
+        "wvsign",
+        "wvsign-mobile",
+        "valley",
+        "valley-mobile",
+        "eastgate",
+        "eastgate-mobile",
+        "jurun",
+        "jurun-mobile",
+        "taostand",
+        "taostand-mobile",
+        "wvpark",
+        "wvpark-mobile"
+      ],
+      "portrait": 6,
+      "WebGLErrors": 0
+    },
+    "lowplus": {
+      "campus": "seu",
+      "quality": 0,
+      "captures": [
+        "night-wvsign",
+        "night-valley",
+        "night-moat",
+        "night-westgate",
+        "rain-eastgate",
+        "rain-wvsign",
+        "rain-wvpark",
+        "snow-taostand",
+        "snow-meisand",
+        "snow-jurun",
+        "gold-wvsign",
+        "gold-valley",
+        "gold-moat",
+        "gold-taostand"
+      ],
+      "portrait": 0,
+      "WebGLErrors": 0
+    },
+    "highplus": {
+      "campus": "seu",
+      "quality": 1,
+      "captures": [
+        "night-wvsign",
+        "night-valley",
+        "night-moat",
+        "night-westgate",
+        "rain-eastgate",
+        "rain-wvsign",
+        "rain-wvpark",
+        "snow-taostand",
+        "snow-meisand",
+        "snow-jurun",
+        "gold-wvsign",
+        "gold-valley",
+        "gold-moat",
+        "gold-taostand"
+      ],
+      "portrait": 0,
+      "WebGLErrors": 0
+    },
+    "nus0": {
+      "campus": "nus",
+      "quality": 1,
+      "captures": [
+        "e4",
+        "e4-mobile",
+        "e40706",
+        "e40706-mobile",
+        "office",
+        "office-mobile",
+        "green",
+        "green-mobile"
+      ],
+      "portrait": 4,
+      "WebGLErrors": 0
+    },
+    "ntu0": {
+      "campus": "ntu",
+      "quality": 1,
+      "captures": [
+        "hive",
+        "hive-mobile",
+        "gaia",
+        "gaia-mobile"
+      ],
+      "portrait": 2,
+      "WebGLErrors": 0
+    }
+  },
+  "site": {
+    "pairs": 50,
+    "details": 4,
+    "startKeys": 216,
+    "places": 120,
+    "footprints": 306,
+    "references": 534,
+    "galleryFiles": 105,
+    "sizeBytes": 99936507,
+    "decodedCardImages": 104,
+    "mobileAndDesktop": true,
+    "webErrors": 0,
+    "gateWalkLaunched": true
+  },
+  "offline": {
+    "pairs": 67,
+    "details": 4,
+    "startKeys": 216,
+    "places": 120,
+    "footprints": 306,
+    "references": 534,
+    "galleryFiles": 139,
+    "decodedCardImages": 138,
+    "mobileAndDesktop": true,
+    "webErrors": 0,
+    "gateWalkLaunched": true
+  },
+  "offlinePlayback": {
+    "route": 9,
+    "complete": true,
+    "observedFrames": 1882,
+    "lastFraction": 0.99965,
+    "numericErrors": 0,
+    "pausedSeekResumed": true,
+    "remoteResources": 0,
+    "walks": [
+      "wvsign",
+      "taostand",
+      "valley",
+      "jumeal"
+    ]
+  },
+  "portraitStart": [
+    {
+      "size": [
+        360,
+        800
+      ],
+      "quality": 0,
+      "yaw": -0.784948,
+      "pitch": 0.057953
+    },
+    {
+      "size": [
+        390,
+        844
+      ],
+      "quality": 0,
+      "yaw": -0.78128,
+      "pitch": 0.057984
+    },
+    {
+      "size": [
+        768,
+        1024
+      ],
+      "quality": 0,
+      "yaw": -0.692974,
+      "pitch": 0.058499
+    },
+    {
+      "size": [
+        1440,
+        810
+      ],
+      "quality": 0,
+      "yaw": -0.637231,
+      "pitch": 0.05859
+    },
+    {
+      "size": [
+        360,
+        800
+      ],
+      "quality": 1,
+      "yaw": -0.928688,
+      "pitch": 0.056124
+    },
+    {
+      "size": [
+        390,
+        844
+      ],
+      "quality": 1,
+      "yaw": -0.928688,
+      "pitch": 0.056124
+    },
+    {
+      "size": [
+        768,
+        1024
+      ],
+      "quality": 1,
+      "yaw": -0.928688,
+      "pitch": 0.056124
+    },
+    {
+      "size": [
+        1440,
+        810
+      ],
+      "quality": 1,
+      "yaw": -0.637231,
+      "pitch": 0.05859
+    }
+  ]
+}

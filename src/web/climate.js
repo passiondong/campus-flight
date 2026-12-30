@@ -1,7 +1,26 @@
 'use strict';
 const snowAmount={value:0},rainAmount={value:0},phase={value:0},night={value:0};
 let sites=[],groundMaterial=null,seasonNodes=[],treeParts=[],leafColors=[],precipitation;
+// One 85 KiB R8 mip chain for gravel, grass and roof grit. World-space
+// derivatives select an area average when a texel becomes subpixel. Keep
+// the seeded layout independent of tree placement and time of day.
+const mineralGrain={value:null};
+function grainMap(){
+ if(!mineralGrain.value){
+  const n=256,a=new Uint8Array(n*n);
+  let s=839317;
+  for(let i=0;i<a.length;i++)a[i]=(s=(Math.imul(s,1664525)+1013904223)>>>0)>>>24;
+  const m=new T.DataTexture(a,n,n,T.RedFormat);
+  m.name='Weather · granular surfaces';
+  m.wrapS=m.wrapT=T.RepeatWrapping;
+  m.magFilter=T.LinearFilter;m.minFilter=T.LinearMipmapLinearFilter;
+  m.generateMipmaps=m.needsUpdate=true;
+  mineralGrain.value=m
+ }
+ return mineralGrain
+}
 const weatherCommon=`
+uniform sampler2D mineralMap;
 uniform float snowfall;
 uniform float rainfall;
 uniform float evening;
@@ -16,6 +35,10 @@ float exposed(vec3 p){
 }
 float rnd(vec2 p){vec3 v=fract(vec3(p.xyx)*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
 float noise2(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(rnd(i),rnd(i+vec2(1,0)),u.x),mix(rnd(i+vec2(0,1)),rnd(i+1.),u.x),u.y);}
+// Integral of the last 5% of each paving interval, for both tile axes.
+vec2 groutBand(vec2 x){
+ return .05*floor(x)+max(vec2(0.),fract(x)-.95);
+}
 float singleDrop(vec2 p, float t){
  vec2 cell=floor(p);
  float id=rnd(cell);
@@ -38,6 +61,7 @@ float wetRings(vec3 p){
 `;
 const fragments={
  paving:`
+ if(snowfall+rainfall>.001){
  vec3 paved=diffuseColor.rgb;
  float outdoors=exposed(vPlace);
  vec2 loc=vPlace.xz;
@@ -47,6 +71,7 @@ const fragments={
  paved=mix(paved,vec3(.77,.82,.91),snowFactor*(.75+.25*n));
  float wet=rainfall*pow(1.-max(0.,normalize(cameraPosition-vPlace).y),2.)*smoothstep(.2,.7,n);
  diffuseColor.rgb=mix(diffuseColor.rgb,paved*(1.-rainfall*.38)+vec3(.24,.32,.43)*wet+vec3(.12,.15,.21)*wetRings(vPlace)*smoothstep(.28,.66,n),outdoors);
+ }
  `, 
  ground:`
  vec2 xz=vPlace.xz;
@@ -55,11 +80,18 @@ const fragments={
  float grass=smoothstep(.003,.06,al.g-al.r)*smoothstep(.015,.11,al.g-al.b);
  float asphalt=(1.-smoothstep(.014,.048,abs(al.r-al.g)+abs(al.g-al.b)))*(1.-smoothstep(.20,.34,luminance));
  float liquid=smoothstep(.05,.18,al.b-al.r)*smoothstep(.04,.19,al.g-al.r);
- float stain=noise2(xz*.085)*.5+noise2(xz*.6)*.27+noise2(xz*3.8)*.23;
- float fine=rnd(floor(xz*19.));
- al*=.93+.14*fine;
+ vec2 soil=mat2(.8,-.6,.6,.8)*xz;
+ float root=texture2D(mineralMap,soil*.00234375).r;
+ float sod=texture2D(mineralMap,xz*.01484375).r;
+ float stain=noise2(xz*.085)*.5+root*.27+sod*.23;
+ float fine=texture2D(mineralMap,soil*.079).r-.5;
+ al*=1.+.199*fine;
  al*=mix(1.,.72+stain*.52,grass);
- float tiles=step(.95,max(fract(xz.x/2.),fract(xz.y/2.)));
+ al+=al*vec3(.20,-.016,-.15)*(root-.5+fine*.39)*grass;
+ vec2 course=xz*.5;
+ vec2 footprint=max(vec2(.002),fwidth(course));
+ vec2 band=(groutBand(course+.5*footprint)-groutBand(course-.5*footprint))/footprint;
+ float tiles=clamp(band.x+band.y-band.x*band.y,0.,1.);
  al*=1.-.05*tiles*smoothstep(.38,.48,luminance);
  float outdoors=exposed(vPlace);
  if(snowfall>.001){
@@ -83,8 +115,9 @@ const fragments={
  diffuseColor.rgb=al;
  `,
  roof:`
- float f=noise2(vPlace.xz*.45);
- diffuseColor.rgb*=.907+f*.126+.06*rnd(floor(vPlace.xz*10.));
+ float f=texture2D(mineralMap,vPlace.xz*.0017578125).r;
+ float sand=texture2D(mineralMap,vPlace.xz*.041).r;
+ diffuseColor.rgb*=.89+f*.136+.084*sand;
  float vertical=abs(dot(normalize(vNormal),normalize(mat3(viewMatrix)*vec3(0.,1.,0.))));
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.81,.86,.91)*(.89+.2*f),snowfall*exposed(vPlace)*(gl_FrontFacing?1.:0.)*smoothstep(.14,.85,vertical));
  `,
@@ -98,6 +131,7 @@ const fragments={
 function seasonal(m,type){
  m.customProgramCacheKey=()=>type+(m.userData.sway?'_leaves':'')+(m.userData.leafCards||'');
  m.onBeforeCompile=shader=>{
+  if(type==='ground'||type==='roof')shader.uniforms.mineralMap=grainMap();
   if(type==='ground'||type==='paving'){
    shader.uniforms.localLights={value:lampAtlas};
    shader.uniforms.groundRadius={value:D.r};

@@ -115,6 +115,47 @@ window.Avatar={
   StreetLife.group.add(this.rig.root);
   this.lens=camera.clone();this.last=b.clone();this.clock=0
  },
+ // A greeting catches the eyes before the head turns. Only the pose
+ // changes. The orbit, collision capsule and travel heading stay untouched.
+ attend(p,rig,reset){
+  const now=this.clock;
+  if(reset||p.seated||p.indoor||which||mapOpen||Mealtime.busy||!this.mode||
+     p.pace>2.36||Math.abs(pitch)>.58||Math.abs(Motor.turn(rig.heading,yaw))>.61||
+     window.CampusAction?.aiming||window.CampusAction?.active){
+   p.watch=null;p.headTurn=p.fixation=0;p.nextLook=now+.22;
+   if(reset)rig.gaze=0;
+   return
+  }
+  if(!p.watch&&now>=(p.nextLook||0)){
+   p.nextLook=now+.203;
+   let best=7.45;
+   for(const q of StreetLife.people){
+    if(!q.rig||q.indoor||q.seated||q.aboard||q.responding||q.bike||q.inTalk||
+       !q.rig.waving&&!q.glance||Math.abs(q.y-p.y)>1.16)continue;
+    const x=q.x-p.x,z=q.z-p.z,d=x*x+z*z,hello=q.rig.waving>0;
+    if(d<(hello?.7:1.3)||d>(hello?38:14.8))continue;
+    const a=Motor.turn(rig.heading,Math.atan2(x,-z));
+    if(Math.abs(a)>(hello?1.04:.77))continue;
+    const rank=Math.sqrt(d)+2.81*Math.abs(a)-(hello?4.3:0);
+    if(rank>=best||!PlayerStyle.inSight(camera.position,q))continue;
+    p.watch=q;best=rank;
+    p.holdUntil=now+(hello?1.42:.68);
+    p.nextLook=now+(hello?4.56:2.74)
+   }
+  }
+  const q=p.watch;
+  p.headTurn=p.fixation=0;
+  if(!q)return;
+  const a=Motor.turn(rig.heading,Math.atan2(q.x-p.x,p.z-q.z));
+  if(!q.rig||q.responding||now>=p.holdUntil||Math.abs(a)>1.29||
+     (q.x-p.x)**2+(q.z-p.z)**2>43||!StreetLife.people.includes(q)){
+   p.watch=null;return
+  }
+  const intent=clamp((p.holdUntil-now)/.198,0,1);
+  const weight=(1-.49*clamp(p.pace/2.36,0,1))*intent*intent*(3-2*intent);
+  p.headTurn=weight*clamp(a*.596,-.51,.51);
+  p.fixation=clamp(a*weight-rig.gaze*1.32,-.36,.36)
+ },
  frame(dt){
   this.eyeLift=0;
   if(!this.active||!StreetLife.active){
@@ -136,10 +177,12 @@ window.Avatar={
   if(Riding.active){Riding.poseRider(dt);return}
   this.clock+=dt;
   const pawn=this.p,actor=this.rig,pos=camera.position,seat=Venues.seat;
-  const dx=pos.x-this.last.x,dz=pos.z-this.last.z,delta=Math.hypot(dx,dz);
+  // Only the motion relative to a moving floor advances the foot cycle.
+  const belt=Venues.current?.belt;
+  const dx=pos.x-this.last.x-(belt?.x||0),dz=pos.z-this.last.z-(belt?.z||0),delta=Math.hypot(dx,dz);
   const reset=delta>2.2||this.teleport||this.seat!==!!seat;
   this.teleport=false;this.last.copy(pos);
-  if(reset){actor.heading=seat?seat.facing:yaw;actor.turnVelocity=0;actor.treads=null;this.range=0}
+  if(reset){actor.heading=seat?seat.facing:yaw;actor.turnVelocity=0;actor.treads=null;actor.pads=null;this.range=0}
   const pace=reset||!dt||seat?0:clamp(delta/dt,0,7.5);
   pawn.pace=Motor.blend(pawn.pace||0,pace,24,dt);
   if(pawn.pace<.27||seat)pawn.pace=0;
@@ -157,6 +200,7 @@ window.Avatar={
   if(reset){pawn.pace=0;actor.set(pawn.pose)}
   pawn.frameScale=clamp(actor.legScale,.81,1.14);
   Kinesthetics.advance(pawn,seat?0:delta,dt,Motor.turn(actor.heading,pawn.h),reset);
+  this.attend(pawn,actor,reset);
   actor.frame(dt,pawn);
   const swivel=seat?.dining||seat?.juyuan||seat?.terminal?0:clamp(Motor.turn(actor.heading,yaw),-.77,.77);
   actor.offset('neck',clamp(-pitch*.46,-.34,.43),-swivel*.69,0);
@@ -166,9 +210,9 @@ window.Avatar={
   if(Venues.lift?.moving){actor.root.visible=false;this.ready=false;return}
   this.follow(dt,reset)
  },
- clearAt(x,y,z){
+ clearAt(x,y,z,sweep=null){
   if(Venues.engineering&&Venues.current===Venues.engineering&&E4Visit.obscured(x,y,z))return false;
-  if(solidHeight(x,z,y) > y-.18||ceilingAt(x,z,y)<y+.2)return false;
+  if(solidHeight(x,z,y,sweep)>y-.18||!sweep&&ceilingAt(x,z,y)<y+.2)return false;
   const plane=RotorFlight.plane;
   if(plane?.ground&&Math.abs(plane.x-x)<11&&Math.abs(plane.z-z)<11&&y-plane.y<4.16){
    const b=StreetLife.carBounds(plane,x,z,plane.h);
@@ -210,7 +254,8 @@ window.Avatar={
   const dx=-s*f+c*lean/distance,dz=c*f+s*lean/distance,dy=-Math.sin(tilt);
   const target=(grade?this.p.y+1.78:pos.y)-(lecture?.032:dining?.187:low?.097:chat?.184:.495);
   let free=distance;
-  const test=(d,offset)=>this.clearAt(pos.x+dx*d+c*offset,target+dy*d,pos.z+dz*d+s*offset);
+  const sweep=ChaseBounds(pos.x,target,pos.z,dx,dy,dz,distance+.13);
+  const test=(d,offset)=>this.clearAt(pos.x+dx*d+c*offset,target+dy*d,pos.z+dz*d+s*offset,sweep);
   for(let d=low?.531:.28;d<=distance+.13;d+=.118){
    if(test(d,0)&&test(d,.132)&&test(d,-.132))continue;
    free=Math.max(0,d-.24);break
@@ -228,8 +273,8 @@ window.Avatar={
  }
 };
 
-// Apply the same distance-locked walk and run as on the courts, retargeted
-// onto each high detail character. Blend down to imported idle poses at rest.
+// Start with the shared distance-locked stride. Campus locomotion adapts
+// it to the character's legs, shoe geometry and available support.
 // The same two-bone solver as the cockpit preserves each character's bone lengths.
 const Footwork={
  smooth(x){return (x=clamp(x,0,1))*x*(3-2*x)},
@@ -248,7 +293,6 @@ const Footwork={
   // residual IK on the next frame. Clip blending resumes cleanly at rest.
   rig.posed=true;rig.lastHip.copy(body.hips.position);
   for(const n in base)base[n].last.copy(body[n].quaternion);
-  root.updateMatrixWorld(true);
   const rot=root.getWorldQuaternion(new T.Quaternion());
   const h=rig.jointOrigin,hip=Posture.pos(rig,'hips');
   const animated=new V(r.pelvis.x*k,h.y+(r.pelvis.y-1.024)*k,r.pelvis.z*k);
@@ -289,7 +333,8 @@ const Footwork={
    const air=b.loaded?0:this.smooth(Math.min(phase/.161,(1-phase)/(.108-.069*run)))*move;
    const land=this.smooth((phase-.768)/.149)*this.smooth((1-phase)/.041)*run;
    const onset=.991-(.021+.02*run)*air-.034*land,limit=.998-(.007+.0045*run)*air;
-   if(reach>onset)delta.multiplyScalar((onset+(limit-onset)*Math.tanh((reach-onset)/(limit-onset)))/reach);
+   const entry=lerp(onset,.9968,r.level),ceiling=lerp(limit,.9993,r.level);
+   if(reach>entry)delta.multiplyScalar((entry+(ceiling-entry)*Math.tanh((reach-entry)/(ceiling-entry)))/reach);
    heel.lerp(delta.add(from),weight);
    const knee=b.kneePole.clone().applyQuaternion(rot);
    Posture.solve(rig,'thigh_'+s,'calf_'+s,'foot_'+s,heel,knee);
@@ -322,7 +367,6 @@ const Footwork={
    for(const n in rig.strideBase)rig.strideBase[n].last.copy(rig.bones[n].quaternion)
   }
   rig.bones.hips.position.y=seated?(keys?.642:sofa?.586:.616):.568;
-  root.updateMatrixWorld(true);
   const q=root.getWorldQuaternion(new T.Quaternion());
   const converse=this.smooth(rig.gestureWeight||0),rest=1-converse;
   const tilt=Math.sin(1.724*offset+.4);
@@ -330,7 +374,7 @@ const Footwork={
    const b=rig.bones[name],goal=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));
    goal.multiply(rig.strideBase[name].orientation).premultiply(q);
    b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(goal));
-   b.updateMatrixWorld(true)
+   b.updateWorldMatrix(false,false)
   };
   if(seated){
    // A chair uses a relaxed upright spine, distinct from the lean over a

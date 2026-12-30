@@ -125,6 +125,7 @@ const EducationCentre=(()=>{
   s.base=anchor();
   const hull=arc(0,0,12.54,13.89,2.84),edge=arc(0,0,13.63,14.89,3.85),upper=19.666;
   const r=new Foyer(s,'UTown · Ngee Ann Kongsi Auditorium',274,0,0,A);
+  r.viewBounds=[-1.4,12.6,0,16.52,15.1];
   // The short western bridge is on a different bearing to the courtyard.
   // Leave a real opening in the curtain wall for the climb into the foyer.
   walkPlate(s,arc(0,0,12.878,14.209,3.205),A-.379,A-.056,0xd0d1c9,0x888684,0xd3d2c8);
@@ -1020,6 +1021,7 @@ const EducationCentre=(()=>{
  }
  function erc(t){
   const r=new Learning(t,'ERC · Learning Cafe & The Study',226,0,-9,L);
+  r.viewBounds=[0,6.2,-24.2,35,41.7];
   frontage(t,r);coffeeshop(r);readers(r);upper(r);courtyard(t,r);woodDeck(t,r);west(t,r);exhibits(t,r);
   r.finish()
  }

@@ -4,6 +4,10 @@
 const SEUWays=(()=>{
  const state=new WeakMap();
  const eas=[880.03,-9.76,-Math.PI/2-.05297];
+ // Distances from the inscription, not from the road junction. The
+ // overhead shows a long soil nose followed by a shorter hatched box.
+ const eastBed={start:-6.29,nose:18.876,half:4.48};
+ const eastHatch={x:-.73,z:27.388,w:8.486,d:8.966};
  const north=[240.26,-714.58,Math.PI-Math.atan2(16.6,61.8)];
  // Oct 9, 2025 · https://bwc.seu.edu.cn/2025/1015/c30496a542140/page.htm
  // Freeze the chosen traffic plan for the trip. Photo-mode lighting must
@@ -107,7 +111,9 @@ const SEUWays=(()=>{
    for(const q of [1,-1]){
     const pts=[start,[868.84,q>0?-9.68:-4.31],[870.42,q>0?-13.14:-2.5],[872.68,q>0?-15.44:-1.61],
      ...[-4.68,-1,3.61,9.08,13.08].map(v=>s.pt(q*7.64,v)),
-     ...[[16.72,7.35],[20.31,6.34],[29.04,3.03],[34,1.1]].map(([v,u])=>s.pt(q*u-(v-13)*.083,v)),end];
+     ...[[18.74,7.545,-.132],[23.78,7.02,-.528],[28.882,6.76,-.908],
+      [31.482,6.342,-1.146],[34.382,4.528,-1.734],[37.168,1.91,-2.268]]
+      .map(([v,u,off])=>s.pt(q*u+off,v)),end];
     routes[q>0?'eastIn':'eastOut']=enter('南工路',5.88,pts,-q)
    }
    enter('南工路',7,[end,b])
@@ -361,7 +367,7 @@ const SEUWays=(()=>{
   const s=axis(eas,f,buf),Y=s.floor(0,.73);
   const cap=0x9fa09d;
   // Long nose with two rounded corners. The outer edges follow the road grade.
-  const z=-6.29,end=11.96,W=4.48;
+  const {start:z,nose:end,half:W}=eastBed;
   const ring=v=>{
    const a=W+v;
    const p=[[-a,z],[a,z]];
@@ -372,7 +378,7 @@ const SEUWays=(()=>{
    return p
   };
   const pt=(p,dy)=>s.v(p[0],s.floor(...p)+dy,p[1]),P=ring(0),R=ring(.278);
-  const soil=new Batch(),on=[0,3],uv=p=>[p[0]*.362,p[1]*.362];
+  const soil=new Batch(),on=[0,(end+z)*.5],uv=p=>[p[0]*.362,p[1]*.362];
   const path=canvas(384);
   path.fillStyle='#825d44';path.fillRect(0,0,384,384);
   let seed=760;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
@@ -389,17 +395,17 @@ const SEUWays=(()=>{
   }
   const material=seasonal(new T.MeshLambertMaterial({map:texture(path,true),side:T.DoubleSide}),'paving');
   const bed=soil.build(material,false,false);bed.name='East entrance · soil';partition(bed,71,262);
-  for(let j=0;j<1242;j++){
-   const x=(rand()-.5)*8.661,v=-6.115+17.96*rand();
-   if(v>9.6&&(Math.abs(x)-2.16)**2+(v-9.6)**2>4.994&&Math.abs(x)>2.16)continue;
+  for(let j=0;j<1650;j++){
+   const x=(rand()-.5)*8.661,v=z+.16+(end-z-.32)*rand();
+   if(v>end-2.32&&(Math.abs(x)-2.16)**2+(v-end+2.32)**2>4.994&&Math.abs(x)>2.16)continue;
    if(Math.abs(v-.46)<1.128)continue;
    const t=rand()*PI,u=.053*Math.cos(t),w=.053*Math.sin(t);
    const col=[0x79503c,0x965c3b,0x88663f,0xa4895b,0x655230][j%5];
    buf.tri(pt([x-u,v+w],.153),pt([x+u,v-w],.153),pt([x+w,v+u],.193+.063*rand()),col)
   }
   for(const q of [-1,1]){
-   for(let i=0;i<12;i++){
-    const v=-5.901+i*1.32;
+   for(let i=0;i<18;i++){
+    const v=-5.901+i*1.303;
     s.box(q*4.622,s.floor(q*4.622,v)+.128,v,.297,.228,.018,0x8e877c)
    }
    // The gate photograph shows an orange drive case, a white
@@ -428,6 +434,12 @@ const SEUWays=(()=>{
     s.post(x*q,y+.702,v,.052,.035,0xd85229)
    }
   }
+  // Joints return around both radiused corners of the kerb.
+  for(const q of [-1,1])for(let j=1;j<=5;j++){
+   const a=j*PI/12,v=end-2.32+2.46*Math.sin(a),u=q*(W-2.32+2.46*Math.cos(a));
+   s.box(u,s.floor(u,v)+.237,v,.294,.014,.024,0x867f74,q*a)
+  }
+  for(let j=-1;j<=1;j++)s.box(j*1.235,s.floor(j*1.235,end)+.238,end+.142,.024,.014,.287,0x77716a);
   // Silver individual characters project from a grey ashlar inscription.
   s.box(0,Y+.291,.42,8.43,.254,1.133,0x515659);
   s.box(0,Y+1.197,.382,8.411,1.682,1.11,0xc9cccd);
@@ -440,8 +452,83 @@ const SEUWays=(()=>{
    s.sign('东南大学'[j],X,Y+1.212,1.038,.696,.752,'#e3e5e5')
   }
  }
+ // West entrance. Stone ribs around the three openings and the
+ // narrow cap above each fluted column are visible from Nangong Road.
+ function westFinish(s){
+  const pale=0xd4d3ce,cold=0xaaa8a3,shadow=0x777774;
+  for(const face of [-1,1]){
+   const z=face*1.992;
+   for(let j=0;j<19;j++){
+    const y=.39+j*.414;
+    for(const q of [-1,1])s.box(q*7.643,y,z,2.129,.017,.014,0xa7a7a3)
+   }
+   for(const q of [-1,1]){
+    s.box(q*7.663,4.18,z,.016,7.72,.014,0xaaa9a1);
+    s.box(q*6.572,4.156,z,.035,7.754,.036,0x91908b);
+    s.box(q*6.54,7.998,1.874*face,.051,.081,.208,shadow)
+   }
+   s.box(0,8.021,1.847*face,13.024,.098,.09,0x787771);
+   s.box(0,7.926,1.754*face,13.016,.092,.133,0xe3e0d6);
+   s.box(0,7.624,1.638*face,12.94,.049,.041,cold);
+   for(let j=-15;j<=15;j++)s.box(j*.408,7.784,1.628*face,.014,.255,.041,0x9a9995);
+   s.box(0,6.098,1.519*face,12.994,.054,.036,0x8e8a82);
+   for(let j=-6;j<=6;j++)s.box(j*1.028,6.996,1.436*face,.009,1.42,.021,0xbdbcb6);
+   for(let j=-3;j<=3;j++)s.box(j*1.562,6.075,face*.838,.166,.032,.166,0xf2efd9)
+  }
+  for(const e of [-1,1])for(const t of [2.494,5.633]){
+   const u=e*t;
+   for(const [y,h,r,col]of [[1.22,.147,.568,cold],[1.321,.088,.535,pale],
+    [5.44,.092,.528,cold],[5.544,.115,.579,pale],[5.819,.097,.612,0xb5b4ac]])
+    s.post(u,y,0,r,h,col);
+   // Vertical mouldings on the exposed face. Continue the joints
+   // around the return instead of drawing a flat stripe on the front.
+   for(let j=0;j<20;j++){
+    const a=tau*j/20;
+    s.post(u+.489*Math.sin(a),3.384,.489*Math.cos(a),.024,4.013,j%3?0xc7c5be:0xc5c4bd)
+   }
+   for(const h of [2.955,4.363])s.post(u,h,0,.512,.033,0x9f9e99)
+  }
+  s.box(0,.415,2.932,15.246,.104,.693,0xb1aea8);
+  for(let j=-7;j<=7;j++)s.box(j*.97,.213,3.271,.019,.347,.018,0x636762);
+  // A pair of dark uplights at the outer edge of the landing.
+  for(const q of [-1,1]){
+   const u=q*6.624;
+   s.box(u,.546,2.923,.371,.116,.217,0x3a3d3b);
+   brace(s,[u,.553,2.924],[u-q*.091,.712,2.82],.039,0x444b4b);
+   s.box(u-q*.081,.722,2.79,.37,.194,.145,0x32393d);
+   s.box(u-q*.081,.734,2.716,.312,.142,.024,0x858577);
+   const h=s.floor(q*20.66,0);
+   // Horizontal cut stone facing, blue-grey mullions, shadow lines
+   // and white returns on the two compact, projecting guard windows.
+   for(let j=0;j<13;j++){
+    const y=h+.32+j*.307;
+    s.box(q*19.468,y,2.312,6.61,.016,.013,cold);
+    if(j<3||j>8)s.box(q*14.923,y,-.017,.021,.015,4.351,cold);
+    s.box(q*21.84,y,3.207,1.437,.014,.025,cold)
+   }
+   for(let j=0;j<=9;j++)s.box(q*(9.447+j*1.147),5.435,1.653,.017,1.425,.024,0x92928e);
+   for(let i=0;i<2;i++){
+    s.box(q*15.074,h+3.09+i*.409,.15,.272,.263,4.424,i?0xb6b7af:0xbebfba);
+    s.box(q*17.946,h+3.064+i*.408,2.307,5.883,.059,.124,cold)
+   }
+   for(let j=0;j<=5;j++){
+    s.box(q*14.75,h+1.948,-1.791+j*.723,.067,1.459,.048,0x678090);
+    s.box(q*14.713,h+1.65,-1.791+j*.723,.025,.817,.019,0x839eaa)
+   }
+   s.box(q*14.797,h+1.948,.014,.039,1.461,3.658,0x344958);
+   for(const y of [1.188,2.791])s.box(q*14.831,h+y,.21,.223,.138,4.114,0x919799);
+   s.box(q*21.856,h+2.095,3.247,.597,.847,.055,0x275b86);
+   for(let j=0;j<3;j++)s.box(q*21.856,h+1.94+.113*j,3.279,.416,.027,.021,0xd6e4e4);
+   for(const j of [0,1]){
+    const v=3.174+j*6.766,y=s.floor(q*14.34,v);
+    s.box(q*14.34,y+.572,v,.19,.963,.188,0x2f6499);
+    for(let k=0;k<4;k++)s.box(q*14.34,y+.266+.209*k,v+.099,.116,.066,.01,0xc4dce3)
+   }
+  }
+ }
  function western(f,buf){
   const s=axis(west,f,buf),a=0xcac9c5,b=0xd9d6cf,line=0xa5a4a1;
+  westFinish(s);
   // Four free columns inside a stepped rectangular surround. The side
   // connections carry across the two vehicle openings to the lodges.
   s.box(0,8.798,0,17.44,1.235,3.93,a);
@@ -450,41 +537,45 @@ const SEUWays=(()=>{
   s.box(0,6.974,0,13.24,1.53,2.85,0xd5d1c9);
   s.box(0,6.163,0,13.422,.154,3.023,0xa6a5a2);
   s.box(0,9.458,0,17.525,.091,3.967,0x939597);
-  s.box(0,.104,.33,15.02,.349,5.442,0x858682);
-  s.box(0,.245,.336,15.15,.093,5.594,0xbabab3);
+  s.box(0,.118,.33,15.025,.586,5.682,0x898783);
+  s.box(0,.421,.397,15.212,.075,5.741,0xb3b0a6);
   for(let q of [-1,1]){
    const x=q*7.642;
    s.box(x,3.722,0,2.174,8.6,3.942,a);
    s.box(q*15.08,5.436,-.104,12.79,1.541,3.48,0xb8b7b2);
    s.box(q*15.08,6.233,-.104,12.79,.089,3.59,b);
-   for(let j=0;j<19;j++)for(const z of [-1.974,1.974])s.box(x,.374+.413*j,z,2.15,.021,.021,line);
-   for(let j=0;j<10;j++)s.box(q*(9.233+1.27*j),5.432,1.649,.019,1.49,.03,line);
    for(const t of [2.494,5.633]){
     const u=q*t;
     s.post(u,3.1,0,.497,5.78,b);
-    for(const k of [0,1,2,3])s.post(u,1.635+1.356*k,0,.511,.036,line);
     s.box(u,.739,0,1.126,1.149,1.144,a);
     s.box(u,5.727,0,1.091,.327,1.13,0xc5c3bd);
     s.box(u,5.977,0,1.294,.202,1.363,0xafaead)
    }
    for(const z of [-1,1]){
-    for(let j=-6;j<=6;j++)s.box(1.304*j,8.796,1.972*z,.019,1.179,.019,line);
-    for(let h of [8.56,8.937])s.box(0,h,1.969*z,17.41,.02,.02,line);
+    if(q===1){
+     for(let j=-6;j<=6;j++)s.box(1.308*j,8.796,1.97*z,.014,1.179,.019,line);
+     for(let h of [8.56,8.937])s.box(0,h,1.969*z,17.41,.014,.02,line)
+    }
     s.box(q*4.015,.361,3.104*z,.014,.427,.023,line)
    }
-   for(let j=0;j<4;j++)s.sign('东南大学'[j],q*(j-1.5)*2.07,6.986,q*1.474,.779,.844,'#c39b4a',q<0?PI:0);
+   for(let j=0;j<4;j++)s.sign('东南大学'[j],q*(j-1.5)*2.006,6.986,q*1.482,.763,.831,'#c59841',q<0?PI:0);
    // Flat roof and glazed corner wrapping into the vehicular passage.
    const u=q*20.66,y=s.floor(u,0);
    s.box(u,y+1.584,-.065,11.46,4.131,4.588,a);
    s.box(u,y+3.72,-.065,11.626,.511,4.67,0xbebdb8);
    s.box(u,y+4.227,-.065,11.728,.51,4.82,b);
    s.box(q*21.84,y+2.93,.39,1.44,7.04,5.62,a);
-   for(let j=0;j<2;j++){
-    const r=setAxis(s,q*15.103,.02,q*PI*.5*j);
-    const w=j?3.64:5.78,X=j?0:q*w/2,Z=j?.243:2.24;
-    r.box(X,y+1.983,Z,w,1.462,.098,0x344a54);
-    for(let k=0;k<=5;k++)r.box(X+w*(k/5-.5),y+1.989,Z+.061,.059,1.457,.073,0x7992a1);
-    for(const h of [1.234,2.789])r.box(X,y+h,Z,w+.157,.174,.27,line)
+   // Continue the blue-black glazing around the inside corner only once.
+   s.box(q*17.96,y+1.969,2.325,6.302,1.467,.117,0x30495a);
+   for(let j=0;j<6;j++){
+    const x=q*(15.364+j*1.049);
+    s.box(x,y+2.012,2.388,1.005,1.331,.044,[0x415665,0x304955,0x435b67][(j+1)%3]);
+    s.box(x-q*.52,y+1.984,2.436,.067,1.503,.091,0x596d75);
+    s.box(x+q*.446,y+1.958,2.423,.032,1.226,.061,0x1f353c)
+   }
+   for(const h of [1.231,2.762]){
+    s.box(q*17.963,y+h,2.416,6.384,.123,.216,line);
+    s.box(q*17.963,y+h-.066,2.431,6.362,.034,.219,0x59616a)
    }
    s.box(q*17.846,y+2.096,-2.398,5.779,1.44,.146,0x3e5056);
    s.box(q*17.89,y+1.266,-2.433,5.939,.133,.23,line);
@@ -492,13 +583,27 @@ const SEUWays=(()=>{
    for(let j=-6;j<=6;j++)s.box(q*4.066+j*.182,1.044,-.222,.039,1.241,.051,0x7a8984);
    addShape([[2.91,-.266],[5.37,-.266],[5.37,-.167],[2.91,-.167]].map(([x,z])=>s.pt(q*x,z)),s.base+.241,s.base+1.689);
    retract(s,q*8.748,1.61,q,4);rail(s,q*14.34,1.933,9.07,4);
-   for(const z of [2.54,-2.44]){
-    const v=q*6.744;
-    s.box(v,.449,z,.29,.312,.421,0x545b62);
-    s.box(v,.61,z,.267,.067,.436,0xf8edce)
-   }
+   // Additional inner rail, separate from the guardhouse return.
+   rail(s,q*9.138,2.528,6.784,3,.748);
+   const v=9.263,kerbY=s.floor(q*9.138,v);
+   s.box(q*9.138,kerbY+.485,v,.149,.908,.136,0x3b6c94);
+   for(let j=0;j<4;j++)s.box(q*9.138,kerbY+.251+j*.178,v+.074,.127,.054,.02,0xd6dfe4);
+   const light=q*6.735;
+   s.box(light,.574,-2.213,.259,.25,.355,0x424c4f);
+   s.box(light,.707,-2.213,.246,.049,.377,0xeee9cc)
   }
-  for(let j=-3;j<=3;j++)s.box(j*1.877,.148,3.146,.019,.294,.024,line);
+  // The west approach photograph has a small burgundy parasol
+  // on the footpath to the left of the north guard window.
+  const u=-19.147,v=4.668,h=s.floor(u,v),peak=s.v(u,h+2.719,v);
+  s.post(u,h+1.311,v,.036,2.686,0x494242);
+  s.box(u,h+.157,v,.593,.208,.587,0x515653);
+  const lip=(j,y,r)=>s.v(u+Math.cos(j*PI/5)*r,h+y,v+Math.sin(j*PI/5)*r);
+  for(let j=0;j<10;j++){
+   const p=lip(j,2.204,1.416),q=lip(j+1,2.204,1.416);
+   s.tops.tri(p,peak,q,j%2?0x8b4352:0x7c3745,undefined,s.i);
+   s.tops.quad(p,q,lip(j+1,2.119,1.388),lip(j,2.119,1.388),0x542934,1,1,s.i)
+  }
+  addShape(s.ring(u,v,.245,8).map(t=>s.pt(...t)),s.base+h,s.base+h+2.72);
   for(const q of [-1,1]){
    const p=(x,z)=>s.pt(q*x,z);
    addShape([p(6.538,-1.981),p(8.721,-1.981),p(8.721,1.987),p(6.538,1.987)],s.base-1.12,s.base+9.528);
@@ -507,7 +612,7 @@ const SEUWays=(()=>{
    for(const X of [2.494,5.633])addShape(s.ring(q*X,0,.563,8).map(t=>s.pt(...t)),s.base-.49,s.base+6.23)
   }
   addShape([[-6.63,-1.79],[6.63,-1.79],[6.63,1.79],[-6.63,1.79]].map(t=>s.pt(...t)),s.base+6.032,s.base+9.544);
-  addShape([[-7.563,-2.441],[7.563,-2.441],[7.563,3.127],[-7.563,3.127]].map(t=>s.pt(...t)),s.base-.974,s.base+.291,()=>s.base+.291)
+  addShape([[-7.563,-2.441],[7.563,-2.441],[7.563,3.127],[-7.563,3.127]].map(t=>s.pt(...t)),s.base-.974,s.base+.459,()=>s.base+.459)
  }
 
  // The 2012 approach photograph shows a single vertical inscription
@@ -951,7 +1056,7 @@ const SEUWays=(()=>{
   const hatch=(x,y,w,d)=>{
    c.save();c.strokeStyle=yellow;c.lineWidth=.179;c.strokeRect(x-w/2,y-d/2,w,d);
    c.beginPath();c.rect(x-w/2,y-d/2,w,d);c.clip();
-   for(let k=-12;k<=12;k++)line(x+k*1.533,y-d/2,x+k*1.533-d,y+d/2,.158,yellow);
+   for(let k=-12;k<=12;k++)line(x+k*1.414,y-d/2,x+k*1.414-d,y+d/2,.173,yellow);
    c.restore()
   };
   const tar='#42464a';
@@ -971,14 +1076,17 @@ const SEUWays=(()=>{
   };
   if(kind==='east'){
    tiles(0,1.859,53.488,19.407);
-   const verge=[[-7.84,-10.86,10.86],[13.831,-10.86,10.86],[21.31,-10.446,9.642],
-    [30.39,-9.738,6.48],[37.211,-9.007,4.342],[43.764,-8.958,4.113],[49.113,-9.041,4.029],[51.627,-9.823,4.613]];
+   const verge=[[-7.84,-10.86,10.86],[17.83,-10.86,10.86],[23.28,-10.832,10.26],
+    [30.17,-10.699,9.53],[33.11,-10.27,8.731],[38.196,-9.014,5.027],
+    [43.764,-8.958,4.113],[49.113,-9.041,4.029],[51.627,-9.823,4.613]];
    approach(verge,3.171,19);
    approach(verge,0,19);
-   c.beginPath();c.roundRect(-5.011,-6.389,10.022,18.67,2.84);c.strokeStyle=yellow;c.lineWidth=.118;c.stroke();
-   hatch(0,18.019,12.298,8.947);
+   const {start,nose,half}=eastBed,edgeWidth=half+.691;
+   c.beginPath();c.roundRect(-edgeWidth,start-.24,2*edgeWidth,nose-start+.962,[.68,.68,3.014,3.014]);
+   c.strokeStyle=yellow;c.lineWidth=.137;c.stroke();
+   hatch(eastHatch.x,eastHatch.z,eastHatch.w,eastHatch.d);
    for(const q of [-1,1]){
-    arrow(q*7.722,14.363,-q,q<0?1:0);arrow(q*7.707,-3.44,-q);
+    arrow(q*7.722,20.457,-q,q<0?1:0);arrow(q*7.707,-3.44,-q);
     const edge=([z,a,b])=>[q<0?a+.414:b-.414,z];
     for(let i=1;i<verge.length-1;i++)line(...edge(verge[i-1]),...edge(verge[i]),.124);
     // Small return kerb with dark rain channels on the approach.
@@ -990,7 +1098,7 @@ const SEUWays=(()=>{
     for(let j=0;j<6;j++)rect(q*(6.551+.647*j),7.17,.269,2.065,white)
    }
    for(const q of [-1,1]){
-    line(q*.174,22.562,-2.11+q*.174,37.061,.15,yellow);
+    line(eastHatch.x+q*.174,eastHatch.z+eastHatch.d*.5,-2.11+q*.174,37.061,.15,yellow);
     line(-2.11+q*.174,37.061,-2.551+q*.174,47.315,.15,yellow)
    }
   }
@@ -1033,11 +1141,24 @@ const SEUWays=(()=>{
    dash(edge[1],-8,0,3.141,8)
   }
   if(kind==='west'){
-   tiles(0,0,48.9,11.272);
-   c.fillStyle='#656569';c.beginPath();
-   for(let [a,b]of [[-3.48,-31],[-14.98,-10.23],[-14.98,13.954],[-4.113,32.123],[4.113,32.123],[14.98,13.954],[14.98,-10.23],[3.48,-31]])c.lineTo(a,b);
+   // The apron continues all the way to the street. Its central
+   // inset and side walks have separate stone joints and borders.
+   tiles(0,13.677,50.742,42.895);
+   for(let j=0;j<32;j++)for(const q of [-1,1]){
+    const z=5.455+j*.855;
+    rect(q*19.27,z,9.264,.829,j%5?'#84817a':'#83817b')
+   }
+   c.fillStyle='#5c5d61';c.beginPath();
+   for(let [a,b]of [[-3.48,-31],[-14.984,-10.23],[-14.984,15.954],[-16.245,26.664],
+    [-15.998,35.434],[15.998,35.434],[16.245,26.664],[14.984,15.954],[14.984,-10.23],[3.48,-31]])c.lineTo(a,b);
    c.fill();
+   const face='#938e82';
+   rect(0,15.422,15.833,24.517,'#726f6a');
+   for(let j=0;j<23;j++)line(-7.867,3.528+j*1.079,7.867,3.528+j*1.079,.044,'#625f5d');
+   for(let j=-6;j<=6;j++)line(j*1.139,3.263,j*1.139,27.43,.041,'#65625e');
+   for(const z of [3.374,14.706,27.433])rect(0,z,15.806,.291,face);
    for(const q of [-1,1]){
+    line(q*7.749,3.294,q*7.749,27.519,.264,face);
     line(q*14.312,-10.406,q*14.312,12.93,.127);
     rect(q*11.774,5.66,4.847,.179,white);
     arrow(q*11.756,9.118,-q);arrow(q*11.876,-6.46,-q);

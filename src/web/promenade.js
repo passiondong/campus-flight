@@ -8,20 +8,23 @@ const Promenade=(()=>{
  const runners=['kai','lin','jay','maya','ning','lan','ye','shen'];
  // World position of the music stand, azimuth of the walk facing it, soloist.
  const stages={
+  nwpu:[[...NWPU.world(58,-9),NWPU.angle,'ning'],[...NWPU.world(-142,-35),NWPU.angle,'kai']],
   // Beside the entry rather than across the library stair sightline.
   seu:[[-125.617,21.808,-.064,'ning'],[485.14,-102.8,-.19,'maya'],[-180.86,110.15,-.08,'lin'],[811.38,13.27,2.87,'kai'],[253.13,-40.81,-.63,'ye']],
   nus:[[-277.86,-769.41,-.178,'lin'],[-410.63,-31.73,-.68,'ning'],[-161.27,-611.59,.03,'jay'],[-341.94,168.67,-.19,'maya']],
   xdu:[[96.49,-120.18,.46,'ye'],[118.02,-158.62,-.84,'ning']],
   ntu:[[-13.72,615.28,-.271,'jay'],[234.63,677.3,-.53,'lin']]
  };
- const labels={seu:'李文正图书馆前',nus:'Town Green',xdu:'钟塔广场',ntu:'The Hive 对街'};
+ const labels={nwpu:'启真湖畔',seu:'李文正图书馆前',nus:'Town Green',xdu:'钟塔广场',ntu:'The Hive 对街'};
  const lineups={
+  nwpu:['明远','夏青'],
   seu:['宋野','小葵','乔青','许赫','方茉'],nus:['Evelyn','Eli','Miles','Mira L.'],
   xdu:['黎青','石岸'],ntu:['Noah','June']
  };
  // Different groups rehearse and train at each of the four starting points.
- const schoolIndex={seu:2,xdu:0,nus:1,ntu:3};
+ const schoolIndex={nwpu:4,seu:2,xdu:0,nus:1,ntu:3};
  const hosts={
+  nwpu:[['lan','小秦',9,3],['ye','若飞',12,0]],
   seu:[['maya','姚宁',9,3],['kai','小魏',12,0]],
   xdu:[['shen','阿岳',7,4],['lan','闻溪',13,5]],
   nus:[['ye','Sasha',9,3],['jay','Arun',15,1]],
@@ -185,7 +188,7 @@ const Promenade=(()=>{
    if(!trial)continue;
    const path=trial.path,total=path.total;
    const featured=site===0&&!rows,at=trial.h-2.02;
-   const id=({seu:900,xdu:933,nus:963,ntu:998})[D.k]+site*7+rows;
+   const id=({seu:900,xdu:933,nus:963,ntu:998,nwpu:1052})[D.k]+site*7+rows;
    // Different phases avoid starting a whole group at the same time.
    if(!rows){
     const member={};
@@ -233,7 +236,7 @@ const Promenade=(()=>{
   const list=stages[D.k];
   for(const [i,home]of list.entries()){
    const loc={index:i,stage:home};
-   const voice=add(home,0,0,PI,'singer',home[3],lineups[D.k][i],'校园弹唱社',([({seu:16,nus:8,ntu:5,xdu:6})[D.k],8,6,9,5])[i],[(tropic?5:0),3,1,4,5][i],loc,i);
+   const voice=add(home,0,0,PI,'singer',home[3],lineups[D.k][i],'校园弹唱社',([({seu:16,nus:8,ntu:5,xdu:6,nwpu:13})[D.k],8,6,9,5])[i],[(tropic?5:0),3,1,4,5][i],loc,i);
    if(voice){loc.voice=voice;loc.stage=[voice.x,voice.z,home[2],home[3]]}
    if(!voice&&!i)continue;
    const origin=loc.stage;
@@ -244,7 +247,7 @@ const Promenade=(()=>{
    ]:hosts[D.k];
    loc.reader=add(origin,-3.53,.239,PI-.397,'reading',reader,bookName,'读书会成员',bookWear,bookInk,loc,schoolIndex[D.k]+i);
    loc.athlete=add(origin,4.03,.159,PI+.349,'warmup',pace,runName,'跑步社领跑员',runWear,runInk,loc,i);
-   if(loc.athlete)loc.athlete.step+=({seu:0,xdu:7.21,nus:14.67,ntu:19.71})[D.k]+2.163*i;
+   if(loc.athlete)loc.athlete.step+=({seu:0,xdu:7.21,nus:14.67,ntu:19.71,nwpu:26.24})[D.k]+2.163*i;
    if(voice||loc.reader||loc.athlete)venues.push(loc);
    if(i<3)laps(origin,i);
   }
@@ -444,13 +447,13 @@ const Promenade=(()=>{
    if(p.responding||p.aboard||p.inCar||p.inTalk||!a.root.visible||!a.body.visible){
     p.headTurn=0;
     if(typeof StreetPose!=='undefined'&&p.site){
-     if(p.inTalk&&!p.responding&&(p.habit==='reading'||p.habit==='singer'))StreetPose.frame(a,p,dt,bar,near(p));
+     if(p.inTalk&&!p.responding&&(p.habit==='reading'||p.habit==='singer'||p.habit==='warmup'))StreetPose.frame(a,p,dt,bar,near(p));
      else StreetPose.silence(a,p)
     }
     continue
    }
    const d=near(p);
-   if(p.site&&typeof StreetPose!=='undefined')StreetPose.frame(a,p,dt,bar,d);
+   if(!a.deferred&&p.site&&typeof StreetPose!=='undefined')StreetPose.frame(a,p,dt,bar,d);
    if(p.habit==='singer'){
     const line=songs[Math.floor(bar/3)%8],at=bar%3;
     if(!a.simple)phrase(a,line,at-.097,2.729,true);
@@ -459,7 +462,7 @@ const Promenade=(()=>{
      seen=p;cap=d-.442;caption=line
     }
    }
-   if(p.pair){
+   if(p.pair&&!a.deferred){
     const value=partners(a,p,dt);
     if(!quiet&&value&&d<Math.min(cap,5.727)&&crowdInView(p.x,p.y,p.z,.23)){
      seen=p;cap=d;caption=value
@@ -524,4 +527,4 @@ const Promenade=(()=>{
  }
  return {install,routes,marks,arrival,venues,pairs,day,prepare,frame,close,request,blocked,sound,songs,sit}
 })();
-for(const campus of ['seu','xdu','nus','ntu'])Promenade.marks(campus,false);
+for(const campus of ['seu','xdu','nus','ntu','nwpu'])Promenade.marks(campus,false);

@@ -126,7 +126,7 @@ def run():
                 tab.locator("#trip-seuJiao").click()
                 tab.wait_for_function("window.ready&&D.k==='seu'&&walking&&Wardrobe.ready")
                 tab.keyboard.press("/")
-                entry=tab.get_by_role("searchbox",name="搜索四个校区")
+                entry=tab.get_by_role("searchbox",name="搜索五个校区")
                 entry.fill("E40706")
                 tab.locator("#results .found").first.click()
                 tab.wait_for_function("window.ready&&D.k==='nus'&&walking&&!!Venues.engineering")
@@ -188,11 +188,11 @@ def run():
                             assert dest==[['hive'],['hivecourt'],['gaia'],['gaiaeast'],['garden']][i]
                 print('Four schools, 20 scene pairs and their links OK')
                 tab.goto(origin+"jiulong.html")
-                assert tab.locator("a.place").count()==216
+                assert tab.locator("a.place").count()==222
                 assert tab.locator("a.film").count()==23
                 assert tab.evaluate("""Array.from(document.querySelectorAll('a.place,a.film'))
                     .every(a=>!new URL(a.href).searchParams.has('q'))""")
-                assert tab.locator("#all option").count()==47
+                assert tab.locator("#all option").count()==75
                 tab.wait_for_function("document.getElementById('revised').naturalWidth===1440")
                 starts=tab.eval_on_selector_all("a.place","items=>items.map(a=>new URL(a.href).searchParams.get('walk'))")
                 tab.goto(origin+"jiulong-map.html#valley")
@@ -200,7 +200,7 @@ def run():
                 assert "q=" not in tab.locator("#launch").get_attribute("href")
                 assert sorted(starts)==sorted(tab.evaluate("sites.flatMap(s=>s.starts.map(p=>p.key))"))
                 tab.goto(origin+"jiulong-sources.html#r-food")
-                assert tab.locator("article").count()==512
+                assert tab.locator("article").count()==566
                 print("Jiulonghu guide, walking entry points, map and source index OK")
                 tab.goto(origin+"museum.html")
                 assert tab.locator(".collection a.stop").count()==7
@@ -228,18 +228,31 @@ def run():
                     assert tab.locator("#slider").input_value()=="45"
                     assert tab.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
                 tab.locator("#fps").check()
-                for n,(campus,point) in enumerate([
-                    ("seu","lakewalk"), ("xdu","qiuzhen"), ("xdu","houde"),
-                    ("nus","ridgebus"), ("nus","engdrive2"), ("ntu","nanave"), ("ntu","circlebend")
-                ]):
-                    tab.locator("#places button").nth(n).click()
-                    tab.wait_for_function("""p=>document.getElementById('go').href.includes('walk='+p+'&') &&
-                        !document.getElementById('stage').classList.contains('loading')""",arg=point)
-                    url=urllib.parse.urlsplit(tab.locator("#go").get_attribute("href"))
-                    params=urllib.parse.parse_qs(url.query)
-                    assert url.fragment==campus and params=={"walk":[point],"avatar":["0"],"q":["0"],"meter":["1"]}
-                    assert tab.evaluate("Array.from(document.images,i=>i.naturalWidth)") == [896,896]
-                print("Seven street comparisons, quality links and keyboard controls OK")
+                scenes = {
+                    'nwpu': 'qizhen nwpu transport',
+                    'seu': 'starshow wvpool wvsign lakewalk',
+                    'xdu': 'clock xprint tower qiuzhen houde',
+                    'nus': 'riady flavours riadycafe ridgebus engdrive2',
+                    'ntu': 'gaia nanyanglake arccourt nanave circlebend',
+                }
+                night = 'qizhen starshow wvpool wvsign tower riady nanyanglake arccourt'.split()
+                for campus, names in scenes.items():
+                    tab.locator(f'#regions [data-school="{campus}"]').click()
+                    tab.wait_for_selector(f'#regions [data-school="{campus}"][aria-pressed="true"]')
+                    places = tab.locator("#places button:visible")
+                    assert places.count()==len(names.split())
+                    for n,point in enumerate(names.split()):
+                        places.nth(n).click()
+                        tab.wait_for_function("""p=>document.getElementById('go').href.includes('walk='+p+'&') &&
+                            !document.getElementById('stage').classList.contains('loading')""",arg=point)
+                        url=urllib.parse.urlsplit(tab.locator("#go").get_attribute("href"))
+                        params=urllib.parse.parse_qs(url.query)
+                        light="night" if point in night else "gold" if point=="clock" else "day"
+                        assert url.fragment==campus and params=={"walk":[point],"avatar":["0"],"q":["0"],"meter":["1"],"light":[light]},url
+                        sizes=tab.evaluate("Array.from(document.images,i=>[i.naturalWidth,i.naturalHeight])")
+                        assert sizes in ([[896,525]]*2,[[1320,764]]*2), (point,sizes)
+                        assert tab.locator("#source a").count()>=1
+                print("22 street comparisons, quality links and keyboard controls OK")
                 for name in ("","streets.html","museum.html","jiulong.html","jiulong-map.html","jiulong-sources.html","district.html","atlas.html","manual.html","art.html","expressions.html","street.html","sources.html","verification.html","references.html","kent.html","portraits.html","walkthrough.html"):
                     tab.goto(origin+name)
                     urls=tab.evaluate("""()=>Array.from(document.querySelectorAll('a[href],img[src],video[src]'),x=>x.href||x.src)""")

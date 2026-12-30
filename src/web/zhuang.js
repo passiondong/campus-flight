@@ -6,40 +6,68 @@ function civilTowers(s){
   sourceUrl:'https://jbjsc.seu.edu.cn/2017/0920/c18724a198634/page.htm'});
  const white=0xf2f1ee,ivory=0xe2e3e1,stone=0x81848a,steel=0x4f5e63,tile=0x65717b;
  const trim=(t,x,y,z,w,h,d,c)=>t.f.box(...t.v(x,y,z),w,h,d,c,-t.angle);
+ const cages=[];
  const south=setAxis(s,-2.26,44.19),north=setAxis(s,-14.23,-53.32);
- for(const [t,w,d,h,n,m] of [[south,78.86,17.721,56.133,14,14],[north,61.14,16.68,64.331,16,11]]){
+ for(const [t,w,d,h,n,m] of [[south,78.86,17.721,56.133,14,8.5],[north,61.14,16.68,64.331,16,8]]){
   const floor=h/n,low=2*floor,label=t===south?'交通学院':'陈锦石楼',z=d*.5;
-  const span=w-14.16,bay=span/m,ax=-.734;
+  const span=w-(t===south?13.863:6.151),ax=t===south?-.693:1.059;
   t.block(0,0,w,d,-2.62,2.64,0,stone,null);
   t.block(0,0,w,d,.006,h-.006,n,0xb5cfdb,tile,2);
   for(const rev of [0,1]){
    const face=setAxis(t,0,0,rev*PI),C=rev?-ax:ax;
    const bar=(x,y,a,b,c=white,depth=.537,off=.255)=>trim(face,x,y,z+off,a,b,depth,c);
-   // Deep white loggias have a projecting sill and one recessed AC
-   // screen per bay. A darker band of piers finishes the attic.
-   for(let i=0;i<=m;i++){
-    const x=C+bay*(i-m*.5);
-    bar(x,(low+h-floor)*.5,.61,h-floor-low,white,1.262,.6);
-    bar(x,h-floor*.48,.912,floor,stone,1.142,.536);
-    bar(x,low*.5-1,.62,low+1.99,stone,.89,.382);
-    if(!i)continue;
-    const u=x-bay*.5;
-    bar(u,h*.5,.085,h,steel,.109,.091);
-    if(rev)continue;
-    for(let k=2;k<n-1;k++){
-     const y=k*floor+.76;
-     bar(u-.824,y+.143,1.134,.893,0xb2b6b5,.52,.775);
-     bar(u-.824,y+.154,.959,.687,0x848889,.064,1.051);
-     bar(u-.824,y+.173,.94,.105,0xbcbeba,.065,1.105)
+   // Alternating wide piers and narrow dividers frame pairs of
+   // deeply inset windows. Retain the opening at all draw distances.
+   const lights=m*2,step=span/lights,apron=0xd8d8d1,glazing=0x405965;
+   const P=(u,y,off,W,H,c)=>elevationPanel(face,u,y,z+off,W,H,c);
+   P(C,-.67,.084,span+.108,low+.671,stone);
+   P(C,low,.093,span+.108,h-low,ivory);
+   for(let i=0;i<=lights;i++){
+    const x=C+step*(i-lights*.5),thin=(rev?lights-i:i)%2;
+    const width=thin?.56:1.052;
+    bar(x,(low+h-floor)*.5,width,h-floor-low,white,1.329,.677);
+    bar(x,low*.5-.551,thin?.393:1.013,low+1.14,thin?ivory:stone,.982,.541);
+    bar(x,h-floor*.472,thin?.563:1.039,floor-.138,thin?ivory:0x68717b,1.191,.657);
+    if(!thin&&quality)for(let q=-8;q<=8;q++)bar(x,h-.487*floor+q*.198,.992,.053,0x989e9f,.137,1.246);
+    if(i===lights)break;
+    const u=x+.5*step+(thin?-.117:.117),B=step-.949;
+    for(let k=0;k<n;k++){
+     const y=k*floor,last=k===n-1,ret=k<2,shut=(k*7+i*11+(rev?3:1))%19;
+     const a=y+(ret?.613:last?.756:1.049),H=ret?floor-1.004:last?floor-1.211:floor-1.354;
+     P(u,a-.026,.128,B+.169,H+.097,0x344955);
+     P(u,a+.069,.171,B-.008,H-.119,[0x364957,0x435d6e,0x36505b,0x476474,0x537082][shut%5]);
+     if(shut<7)P(u+(shut%2?1:-1)*B*.211,a+.106,.203,B*.43,H-.205,shut<3?0x97a9b1:0x7e949b);
+     bar(u,a+H*.647,B+.06,.068,0x95a2a5,.131,.258);
+     bar(u,a+H*.5,.074,H,steel,.149,.251);
+     if(ret||last){
+      bar(u,y+.358,B+.169,.793,ret?ivory:apron,.696,.413);
+      if(last)bar(u,a+.047,B+.084,.065,steel,.119,.871);
+      continue
+     }
+     // Short AC consoles sit on the southern side. The court-facing
+     // windows have a continuous masonry apron in the 2015 photographs.
+     P(u,y+.237,.433,step-.082,.914,white);
+     bar(u,y+.619,B+.191,.613,rev?white:apron,.909,.661);
+     if(!rev){
+      const X=u+(thin?-.422:.469);
+      P(X,y+.693,1.41,1.228,.829,0x9e9b8f);
+      cages.push([...face.v(X,y+.66,z+1.292),1,1,1,0xfdfbf7,-face.angle]);
+      bar(u,y+1.531,B+.193,.042,0x848784,.113,1.344)
+     }
     }
    }
    for(let i=0;i<n;i++){
     const y=i*floor;
-    bar(C,y+.246,span+.432,i===0?1.28:.671,i<2?stone:white,1.109,.553);
-    bar(C,y+floor*.752,span,.081,steel,.112,.131);
-    if(i>1&&i<n-1)bar(C,y+1.225,span,.078,0x9b9e9e,.064,1.132);
-    if(!i||i>1)bar(C,y-.065,span+.39,.184,i<2?stone:ivory,1.341,.595)
+    bar(C,y+.27,span+.477,i===0?1.12:i===2?.845:.66,i<2?stone:white,1.162,.66);
+    if(i>1){
+     bar(C,y-.041,span+.634,.121,ivory,1.427,.645);
+     bar(C,y+.075,span+.657,.056,0xc1c1bc,.096,1.363)
+    }
    }
+   bar(C,h-.057,span+.766,.466,white,1.462,.671);
+   bar(C,h-.397,span+.51,.162,0x9a9e9c,1.344,.614);
+   bar(C,h-floor+.179,span+.798,.254,white,1.673,.651);
+
    for(const k of [-1,1]){
     const W=(w-span)*.5-k*C,u=k*(w-W)*.5;
     bar(u,(h+low)/2,W+.21,h-low,white,.776,.342);
@@ -50,10 +78,17 @@ function civilTowers(s){
      if(i===n-1)bar(u,y+floor*.47,W-1.933,floor*.678,steel,.096,.767)
     }
     for(const k2 of [-1,1]){
+     if(W<3.77)continue;
      const X=u+.844*k2;
      for(let i=0;i<n-1;i++){
       const y=(i+.525)*floor;
+      P(X,y-1.137,.769,.751,2.347,0x405663);
       bar(X,y,.712,2.371,0x405663,.082,.762);
+      if(!rev&&(i+2*k2+3)%3===0){
+       const points=[[-1,.372,1.149],[1,.372,1.149],[1,1.122,.838],[-1,1.122,.838]]
+        .map(([r,a,b])=>face.v(X+r*.319,y+a,z+b));
+       s.tops.quad(...points,0x56676e,1,1,s.i)
+      }
       bar(X,y+.491,.746,.067,0xccd4d1,.102,.812)
      }
     }
@@ -70,6 +105,8 @@ function civilTowers(s){
     out(0,i*floor,d+.632,.036,i<2?0x6b7177:0xc4c8c7,.055,.54);
     for(const col of [-1,1]){
      const x=sign*1.204+col*1.983;
+     elevationPanel(end,x,y-1.384,.609,2.477,2.714,0xb5b8ba);
+     elevationPanel(end,x,y-1.244,.643,2.196,2.473,(i+col)%4===0?0x57717a:0x354b5c);
      out(x,y,2.516,2.824,0xb5b8ba,.101,.558);
      out(x,y,2.272,2.566,i===n-1?0x344655:0x425d6d,.091,.626);
      out(x,y,2.353,.075,0x323e45,.072,.693);
@@ -79,6 +116,21 @@ function civilTowers(s){
    if(!rev)for(let j=0;j<4;j++)end.sign(label[j],-sign*5.56,h-10.24-4.042*j,.793,3.211,3.546,'#482f25');
    out(0,h-floor,d+.829,.279,white,.937,.597)
   }
+  // Two shallow roof steps, deep eaves, and a louvred service storey.
+  for(const q of [-1,1]){
+   trim(t,0,h-.02,q*(z+1.106),w+1.861,.389,.639,white);
+   trim(t,0,h+.211,q*(z+1.219),w+1.982,.115,.687,0xd9d9cf);
+   trim(t,q*(w*.5+.599),h+.011,0,.762,.391,d+2.57,white);
+   trim(t,q*(w*.5+.678),h+.268,0,.761,.116,d+2.573,0xd4d5cc)
+  }
+  for(let k=-1;k<=1;k++){
+   const x=16.086+k*5.122;
+   if(t===south){
+    trim(t,x,8.318,z+4.327,1.171,.754,.769,0xc4c4bc);
+    for(let j=-2;j<=2;j++)trim(t,x,8.337+.115*j,z+4.748,1.031,.048,.078,0x8c9693)
+   }
+  }
+
   greyHip(t,w+.832,d+1.422,h+.446,2.657,7.479);
   if(t===south){
    t.block(24.1,-1.772,11.46,10.7,h+.04,6.038,0,ivory,white);
@@ -93,7 +145,12 @@ function civilTowers(s){
    gate.box(j*f,3.152,4.831,.976,7.769,1.608,stone);
    trim(gate,j*f-.272,3.27,5.641,.093,7.177,.042,0xb2af9f)
   }
-  gate.sign(label,0,7.418,5.681,4.752,.955,'#2a2823')
+  for(let q of [-1,1]){
+   trim(gate,q*5.41,3.472,.629,4.55,7.184,.528,0x334954);
+   trim(gate,q*5.41,3.573,.966,4.618,.117,.423,0xaab9b9);
+   trim(gate,q*5.41,3.573,.989,.139,7.261,.251,0xaab9b9)
+  }
+  gate.sign(label,0,7.418,5.681,5.864,1.076,'#2a2823')
  }
 
  // The dark east colonnade is open in front of the glazed reception wing.
@@ -109,6 +166,28 @@ function civilTowers(s){
    trim(side,0,y,k*8.64,L+.44,y<1?.966:.412,.65,y<8.5?stone:white)
   }
  }
+ // The three-storey link reads as a glazed hall with a recessed
+ // entrance below a broad band of grey stone in the completion view.
+ for(let q of [-1,1]){
+  const t=q===1?side:setAxis(side,0,0,PI),v=8.477;
+  for(let i=-4;i<=4;i++){
+   const x=i*8.79;
+   elevationPanel(t,x,8.302,v+.159,7.531,4.521,0x344e5a);
+   for(let j=-1;j<=1;j++){
+    const u=x+2.468*j;
+    elevationPanel(t,u,8.431,v+.193,2.23,4.254,(i+j)%3===1?0x506675:0x425965);
+    trim(t,u,10.466,v+.252,.079,4.327,.122,0x879598)
+   }
+   trim(t,x,10.267,v+.242,7.677,.097,.157,0x9eaaa8);
+   trim(t,x,9.01,v+.364,7.612,.098,.187,0xbabdb8);
+   for(let j of [-1,1]){
+    trim(t,x+j*4.065,10.361,v+.252,.748,4.982,.683,white);
+    trim(t,x+j*1.239,10.676,v+.299,.133,4.482,.261,0xb3bec0)
+   }
+  }
+  for(const h of [8.128,13.094])trim(t,0,h,v+.27,L+.671,.655,1.057,white)
+ }
+
  greyHip(side,L+.56,17.67,13.66,2.787,6.829);
  const front=setAxis(s,16.825,-7.882,-PI/2),top=8.588;
  const y=height(...front.pt(0,5.326))-front.base+.124;
@@ -122,6 +201,16 @@ function civilTowers(s){
  lobby(front,0,.977,y,7.281,3,white,0x4e616a);
  front.block(-40.693,4.678,5.294,9.942,-2.404,10.722,2,0xa1b6bf,0x647075,2);
  front.box(-40.781,8.367,4.59,5.605,.252,10.551,ivory);
+ if(cages.length){
+  const part=new ModelParts();
+  part.cuboid(0,.425,0,1.289,.894,.679,0xe2e0d8);
+  part.cuboid(0,.438,.358,1.193,.754,.077,0x7f8686);
+  for(let i=-3;i<=3;i++)part.cuboid(0,.432+.095*i,.411,1.198,.038,.066,0xc3c7c4);
+  for(let x of [-.626,-.196,.262,.626])part.cuboid(x,.497,.461,.059,1.071,.083,0xadaea7);
+  part.cuboid(0,1.031,.442,1.337,.077,.116,0x96998f);
+  tileRows(cages,part.geometry(),new T.MeshLambertMaterial({vertexColors:true}),{span:83,max:136,cast:false})
+ }
+
  for(let i=0;i<3;i++)planter(s,-21.7,height(...s.pt(-21.7,-25+i*15))-s.base,-25+i*15,22,5.5,.46,0xc3bba8,0x699840,44)
 }
 

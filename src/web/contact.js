@@ -36,6 +36,36 @@ function recordStairs(s,x,z,w,h,count,run,landing=0,bottom=0,suspended=false){
  // A suspended flight has no ground-level stringer. Keep the space below it accessible.
  addShape(p,base+(suspended?bottom-.464:Math.min(-1,bottom-.5)),base+h,deck)
 }
+// The chase lens tests three parallel lines, at most 12 cm per step.
+// Gather their swept volume once. Keep the same polygons, deck functions,
+// clearance and sample positions as the independent floor / ceiling tests.
+const ChaseBounds=(()=>{
+ const parts=[],buildings=[],seen=new Set();
+ const sweep={parts,buildings};
+ return (x,y,z,dx,dy,dz,len)=>{
+  const left=x+Math.min(0,dx*len)-.14,right=x+Math.max(0,dx*len)+.14;
+  const front=z+Math.min(0,dz*len)-.14,back=z+Math.max(0,dz*len)+.14;
+  const low=y+Math.min(0,dy*len)-.19,high=y+Math.max(0,dy*len)+.59;
+  parts.length=0;buildings.length=0;seen.clear();
+  for(let i=Math.floor(left/12);i<=Math.floor(right/12);i++)
+   for(let j=Math.floor(front/12);j<=Math.floor(back/12);j++){
+    const set=partsIndex?.get(i*4096+j);
+    if(set)for(const p of set){
+     if(p.bot>high||!p.deck&&p.top<low||p.x>right||p.X<left||p.z>back||p.Z<front||seen.has(p))continue;
+     seen.add(p);parts.push(p)
+    }
+   }
+  for(let i=Math.floor(left/50);i<=Math.floor(right/50);i++)
+   for(let j=Math.floor(front/50);j<=Math.floor(back/50);j++){
+    const set=buildingCells?.get(i*1000+j);
+    if(set)for(const b of set){
+     if(b.detailed||seen.has(b))continue;
+     seen.add(b);buildings.push(b)
+    }
+   }
+  return sweep
+ }
+})();
 function localHits(x,z){
  const out=[],entries=partsIndex?.get(partCell(x,z));
  if(entries)for(let p of entries)if(p.x<=x&&x<=p.X&&p.z<=z&&z<=p.Z&&inRing(x,z,p.p))out.push(p);

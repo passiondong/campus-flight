@@ -72,11 +72,8 @@ const NetworkCentre=(()=>{
   roof(s,w,d,h);
   if(front){
    const t=setAxis(s,0,0,PI);
-   if(core)lobby(t,0,d,10.64);
-   else for(const u of [-9.32,10.82]){
-    trim(t,u,2.425,d+.448,12.14,5.463,.254,0x234556);
-    for(let i=-3;i<=3;i++)trim(t,u+i*1.888,2.452,d+.64,.106,5.082,.14,brushed)
-   }
+   lobby(t,0,d,core?10.64:9.682);
+   if(s.x===448)eastEnd(s,w,d,h);
    if(s.x!==448)bridge(s,53.004,36,true)
   }else if(s.x===313)bridge(s,54.024,35,false);
   if(core)axis(s);
@@ -102,6 +99,135 @@ const NetworkCentre=(()=>{
    }
   }
  }
+ // Lower mullions turn the eastern corner by the service lane. The street
+ // photo looks back toward the southern twin with Chinasoft on its crown.
+ function eastEnd(s,w,d,h){
+  const f=setAxis(s,0,0,-PI/2),north=setAxis(s,0,0,PI),glazing=new Batch();
+  const frame=0x1f3347,slate=0x3b4b5b,aluminium=0x688195;
+  const sky=canvas(512,768);
+  sky.fillStyle='#485e81';sky.fillRect(0,0,512,768);
+  for(let j=0;j<19;j++){
+   for(let i=0;i<26;i++){
+    const y=j*40.32,x=i*512/26;
+    sky.fillStyle=['#596f90','#546687','#5c7590','#7a8da8','#536485'][(j*3+i*19+5*i*j)%5];
+    sky.fillRect(x,y,19.393,38.226);
+    if((i*j+5*j+i)%10===3){
+     sky.fillStyle='#a1b4bd';sky.fillRect(x+3,y+7,13,23)
+    }
+   }
+  }
+  // Silver-blue folded return with a cylindrical strip on each corner.
+  for(let side of [-1,1]){
+   const X=w-.228,Z=side*(d-.228),R=1.277;
+   for(let k=0;k<10;k++){
+    const pt=(a,y)=>s.v(X+R*Math.cos(a*PI/20),y,Z+side*R*Math.sin(a*PI/20));
+    glazing.quad(pt(k,.203),pt(k+1,.203),pt(k+1,h),pt(k,h),k%3===0?0xa0bad1:0xc9e0fa,.083,1,s.i);
+    if(k%5===0){
+     const a=k*PI/20;
+     trim(s,X+R*Math.cos(a),h/2,Z+side*R*Math.sin(a),.083,h,.092,frame)
+    }
+   }
+   for(let j=0;j<19;j++){
+    const y=5.7+j*4.2;
+    for(let k=0;k<4;k++){
+     const a=PI*(k+.5)/8;
+     trim(s,X+R*Math.cos(a),y,Z+side*R*Math.sin(a),.076,.081,.514,frame,side*a)
+    }
+   }
+  }
+  for(const [t,Z,L,n]of [[f,w,2*d,26],[north,d,2*w,26]]){
+   // The north spandrels continue across the street elevation. Stronger
+   // vertical silver covers distinguish the short face over the side entry.
+   const east=t===f,stop=east?h:slab;
+   for(let i=0;i<n;i++){
+    const x=L*(i/n-.5),a=L/n;
+    const pt=(u,y)=>t.v(x+a*u,y,Z+.626);
+    glazing.quad(pt(.018,.304),pt(.982,.304),pt(.982,stop),pt(.018,stop),i%4===2?0x95b7d3:0xb2cce1,.038,stop/h,s.i)
+   }
+   for(let i=0;i<=n;i++){
+    const x=L*(i/n-.5);
+    trim(t,x,stop/2,Z+.757,.145,stop,.446,i%6?frame:0x263e54);
+    trim(t,x+.041,stop/2,Z+.986,.064,stop,.092,i%4?aluminium:0x95aabd)
+   }
+   const bands=east?19:5;
+   for(let j=0;j<bands;j++){
+    const y=j===0?.419:5.7+(j-1)*4.2;
+    trim(t,0,y,Z+.69,L-.055,east?.092:.939,.143,east?frame:0x557ea9);
+    trim(t,0,y+(east?1.592:1.207),Z+.699,L-.055,.042,.137,0x4b566a)
+   }
+   if(east)trim(t,0,h-.143,Z+.712,L+.248,.253,.573,frame)
+  }
+  const face=glazing.build(CampusLight.theatre(new T.MeshLambertMaterial({
+   map:texture(sky),vertexColors:true,side:T.DoubleSide})),true,false);
+  face.name='Future Network · east corner';
+  // The dropped canopy is suspended on pairs of steel ties.
+  const xx=2.984;
+  for(let j=-4;j<=4;j++){
+   const x=xx+1.171*j;
+   trim(f,x,2.239,w+1.032,1.196,4.773,.14,j%2?0x283e51:0x3c5365);
+   trim(f,x+.548,2.289,w+1.143,.095,4.977,.164,frame);
+   if(j%2)trim(f,x-.461,1.349,w+1.318,.057,1.071,.122,0xb6babc)
+  }
+  for(let y of [.284,2.737,4.337])trim(f,xx,y,w+1.169,10.45,.14,.191,frame);
+  f.box(xx,4.894,w+2.238,12.573,.296,3.927,slate);
+  trim(f,xx,4.721,w+4.183,12.604,.123,.179,aluminium);
+  for(let j=-4;j<=4;j++){
+   const x=xx+1.431*j;
+   trim(f,x,4.707,w+2.483,.138,.113,3.432,frame);
+   if(j%2===0)brace(f,[x,5.045,w+4.021],[x,7.494,w+.911],.048,frame,5)
+  }
+  // Flush paved path along the short face. Leave the existing access
+  // road at x = 473.899 clear, including its southern turning circle.
+  const flags=new Batch();
+  groundPatch(flags,468.746,2075.626,3.731,39.236,0,.079,0xc5c5c0);
+  for(let i=0;i<16;i++)groundPatch(flags,468.684,2057.718+i*2.357,3.657,.06,0,.093,0x959fa1);
+  for(let z of [2048.379,2052.388,2056.39,2086.365,2090.383,2094.404]){
+   const y=height(470.02,z)-anchor;
+   s.box(22.02,y+.329,z-s.z,.661,.653,.661,0x3c4448);
+   trim(s,22.02,y+.701,z-s.z,.705,.108,.706,0x556164)
+  }
+  flags.build(seasonal(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'paving'),false,false)
+ }
+ function eastMarker(s,hedge){
+  const t=setAxis(s,103.847,-21.567,-PI+.296);
+  const y=height(t.x,t.z)-anchor;
+  const ring=t.ring(0,0,5.883,40,.361);
+  t.mass(ring,y-.241,.724,0,0x434a51,0x4a5838);
+  t.belt(ring,ring,y+.439,y+.496,0xafbbc2);
+  t.floor=()=>y+.449;
+  for(let i=0;i<47;i++){
+   const a=i*2.4,r=Math.sqrt((i+1)/47)*.882;
+   const x=5.853*r*Math.cos(a),z=1.944*r*Math.sin(a);
+   hedge.ball(t,x,z,.712,.49+.112*Math.cos(i),x<-.783?0x904b4b:x>2?0x608939:0x8a9d3e)
+  }
+  for(let q of [-1,1])hedge.ball(t,q*4.013,-.933,.977,1.337,0x405c35);
+  trim(t,0,y+1.073,.62,7.283,.449,.278,0xd7dbdb);
+  const c=canvas(1376,287);
+  // Paint only the public place name. No advertisement or phone number.
+  c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='#3b494f';c.font='58px Arial';c.fillText('FUTURE TECHNOLOGY CENTER',784,244,1058);
+  c.font='900 144px "Microsoft YaHei UI",sans-serif';
+  c.fillStyle='#697a8c';c.fillText('未来网络科技中心',807,133,1132);
+  c.fillStyle='#f2f4f5';c.fillText('未来网络科技中心',801,126,1131);
+  c.lineJoin='round';c.lineCap='round';
+  for(let [x,y]of [[117,107],[138,114]]){
+   c.strokeStyle=x===117?'#fffdf4':'#d3aa53';c.lineWidth=x===117?54:23;
+   c.beginPath();c.moveTo(43,y+8);c.quadraticCurveTo(84,261,147,98);c.bezierCurveTo(194,-31,261,101,x,169);c.stroke()
+  }
+  c.strokeStyle='#356398';c.lineWidth=21;
+  c.beginPath();c.moveTo(31,98);c.quadraticCurveTo(78,265,121,129);c.quadraticCurveTo(180,-25,196,78);c.stroke();
+  const g=mesh(new T.PlaneGeometry(7.235,1.51),new T.MeshBasicMaterial({map:texture(c),alphaTest:.369,side:T.DoubleSide}),false,false);
+  g.position.set(...t.v(0,y+1.639,.789));g.rotation.y=-t.angle;
+  g.name='未来网络科技中心';
+  for(const u of [-3.694,3.786]){
+   const x=u+1.884;
+   t.post(x,y+2.269,-1,.071,4.363,0x4b5259);
+   trim(t,x,y+4.452,-1,.966,.061,.08,0x303d44);
+   for(const q of [-1,1])trim(t,x+q*.317,y+4.574,-.958,.206,.196,.292,0x29313d)
+  }
+ }
+
+
  function lobby(t,x,z,w){
   t.box(x,2.335,z+.231,w,5.119,.614,0x233846);
   for(let j=-2;j<=2;j++){
@@ -424,6 +550,7 @@ const NetworkCentre=(()=>{
     trim(s,x,H+.141,z,2.247,.047,.29,0x948a77)
    }
    for(const x of [q*13.685,q*76.617,q*101.986]){
+    if(x>101)continue;
     const y=height(s.x+x,2055.46)-s.base;
     const t=setAxis(s,x,-21.336,-Math.sign(x)*.312);
     const base=y-.168;
@@ -443,6 +570,7 @@ const NetworkCentre=(()=>{
     s.post(x,height(s.x+x,s.z+z)-s.base+.345,z,.106,.83,0x757e82)
    }
   }
+  eastMarker(s,hedge);
   const y=height(358,2025)-s.base;
   const pad=[];
   for(let k=0;k<4;k++)for(let i=0;i<=6;i++){

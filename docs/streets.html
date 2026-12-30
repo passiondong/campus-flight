@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1616">
-<title>同一条路 · 四校街景对照 | 云游校园</title>
-<meta name="description" content="沿着九龙湖步道、求真路、肯特岗和南洋大道，看七处游戏街景的变化。从同一个路口出发，亲自走一段。">
-<meta property="og:title" content="云游校园 · 四校街景对照">
-<meta property="og:image" content="https://passiondong.github.io/campus-flight/gallery/streets/lakewalk-new.webp">
+<title>同一条路 · 五校街景对照 | 云游校园</title>
+<meta name="description" content="拖动对照线，查看五所校园的 22 个游戏场景，或直接从画面里的位置出发。">
+<meta property="og:title" content="云游校园 · 五校街景对照">
+<meta property="og:image" content="https://passiondong.github.io/campus-flight/gallery/streets/qizhen-new.webp">
 <link rel="icon" href="data:,">
 <style>
 :root{color-scheme:dark;--bg:#0b1616;--ink:#f2f7f3;--muted:#afc4bd;--mint:#a0f5d0;--rule:#29413e;--soft:#132623}
@@ -55,9 +55,12 @@ h1{font-size:clamp(26px,3.4vw,48px);letter-spacing:-.055em;line-height:1.22}
 .views button[aria-pressed=true]{color:var(--mint);background:#285047}
 .toggle{gap:9px;font-size:14px;color:var(--muted);cursor:pointer;min-height:38px}
 .toggle input{accent-color:var(--mint);width:17px;height:17px;margin:0}
-nav{display:grid;grid-template-columns:repeat(12,1fr);border-block:1px solid var(--rule);padding:11px 0;gap:4px}
-nav button:nth-child(-n+3){grid-column:span 4}
-nav button{grid-column:span 3;font-size:14px;text-align:left;gap:9px;padding:11px 10px;border-radius:9px;min-width:0}
+#regions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 0 13px;gap:6px}
+#regions button{display:flex;align-items:center;justify-content:center;min-height:43px;padding:8px 5px;border-radius:10px;border:1px solid var(--rule);font-size:14px;line-height:1.4}
+#regions button[aria-pressed=true]{color:#112922;background:var(--mint);border-color:var(--mint);font-weight:660}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(129px,33%),1fr));border-block:1px solid var(--rule);padding:11px 0;gap:4px}
+nav button{font-size:14px;text-align:left;gap:9px;padding:11px 10px;border-radius:9px;min-width:0}
+nav button[hidden]{display:none}
 nav button[aria-current=true]{color:var(--mint);background:#1b3934;font-weight:650}
 nav span{color:#87aaa2;font-size:12px}
 .kicker{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:4px 0 15px}
@@ -88,7 +91,8 @@ footer a{color:var(--mint);white-space:nowrap}
  .heading p{font-size:13px;text-align:left;max-width:none}.heading small{display:none}
  #stage{border-radius:12px}.bar span{width:35px;height:35px}
  .toolbar{padding:10px 0}.tag{top:10px;left:10px;font-size:12px;padding:3px 7px}.tag.new{right:10px}
- nav{padding:8px 0}
+ nav{padding:8px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #regions{gap:4px}#regions button{font-size:13px;padding:5px 2px}
  nav button{display:block;line-height:1.35;min-height:46px;padding:6px 2px;text-align:center}
  nav span{display:block;font-size:10px;margin-bottom:2px}
  .views button{padding:7px 12px}.toggle{font-size:13px}
@@ -104,11 +108,12 @@ footer a{color:var(--mint);white-space:nowrap}
 <div class="shell">
 <header>
  <a class="brand" href="index.html"><span><svg viewBox="0 0 24 24"><path d="m4 16 8-11 8 11-8-3Z" fill="currentColor"/><path d="m5 20 7-3 7 3"/></svg></span>云游校园</a>
- <a href="walks.html">三校漫步 ↗</a>
+ <a href="walks.html">五校漫步 ↗</a>
  <a href="index.html#departures">返回出发页 <span aria-hidden="true">↗</span></a>
 </header>
 <main>
-<div class="heading"><div><small>CAMPUS FLIGHT　 /　 STREET VIEWS</small><h1>四校街景对照</h1></div><p>拖动白线，对照同一机位的新旧游戏画面。</p></div>
+<div class="heading"><div><small>CAMPUS FLIGHT　 /　 STREET VIEWS</small><h1>五校街景对照</h1></div><p>拖动白线，对照同一机位的新旧游戏画面。</p></div>
+<div id="regions" role="group" aria-label="选择学校"></div>
 <div class="layout">
  <section class="viewer" aria-label="街景图片">
   <figure id="stage" class="loading">
@@ -137,13 +142,28 @@ footer a{color:var(--mint);white-space:nowrap}
  </aside>
 </div>
 </main>
-<footer><p>预览由游戏引擎渲染。路缘、绿化、行人和校车路线均为场景示意。切换地点时仅载入所选的一组图片。</p><a href="street.html">建模资料与来源 ↗</a></footer>
+<footer><p>画面由游戏引擎渲染。西工大的更新前画面来自 Lab PC 初版。建筑尺度、灯光、室内与人物活动含创作和估算。</p><a href="street.html">建模资料与来源 ↗</a></footer>
 </div>
 <noscript>请启用 JavaScript 来选择街景和打开游戏。</noscript>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const refs={
+ nwphoto:["西工大 · 图说工大","https://xgdst.nwpu.edu.cn/tsgd.htm"],
+ nwlib:["图书馆空间照片","https://news.nwpu.edu.cn/info/1003/77831.htm"],
+ nw:["西工大 · 何尊与展机坪","https://www.nwpu.edu.cn/info/1198/91178.htm"],
+ grad:["2025 年毕业季现场","https://news.seu.edu.cn/2025/0619/c5495a533786/page.htm"],
+ grad2:["2026 年毕业季报道","https://news.seu.edu.cn/2026/0628/c5485a574153/page.htm"],
+ pml:["紫金山实验室 · 环境图集","https://www.pmlabs.com.cn/8/list.htm"],
+ pmfront:["南京日报 · 南广场实景","https://finance.sina.cn/2025-04-02/detail-ineruhur3486496.d.html"],
+ xidian:["西电 · 校园风景","https://www.xidian.edu.cn/xxgk/xydy/xyfj/6.htm"],
+ xlib:["西电 · 图书馆时光","https://news.xidian.edu.cn/info/1014/32568.htm"],
+ dpa:["DP Architects · 李棕中心","https://www.dpa.com.sg/projects/stephen-riady-centre/"],
+ ut:["DP Architects · UTown","https://www.dpa.com.sg/projects/nus-university-town/"],
+ gaia:["NTU · Timber Wonderland","https://www.ntu.edu.sg/alumni/alumni-stories-news/detail/timber-wonderland"],
+ gl:["Lighting Planners Associates · Gaia","https://www.lighting.co.jp/en/projects/gaia/"],
+ yg:["STX · 云南园景观","https://www.stxla.com/page_media/yunnan-garden-rejuvenation/"],
+ arc:["KIRK · The Arc","https://kirk.studio/projects/the-arc-ntu"],
  junction:['2024 年 7 月街景参考 · 第 9–10 页','https://cdn5.f-cdn.com/files/download/241506020/work-29.pdf#page=9'],
  lake:['东南大学校方图文','https://zwc.seu.edu.cn/2018/1022/c60881a243520/pagem.htm'],
  north:['西电校园道路图文','https://m.thepaper.cn/newsDetail_forward_32872796'],
@@ -152,7 +172,23 @@ const refs={
  ntu:['南洋理工校园绿化','https://www.ntu.edu.sg/alumni/alumni-stories-news/detail/the-call-of-nature'],
  loop:['蓝线校车照片','https://landtransportguru.net/ntu-campus-loop-blue/']
 };
+const lightOf={qizhen:'night',starshow:'night',wvpool:'night',wvsign:'night',clock:'gold',tower:'night',riady:'night',nanyanglake:'night',arccourt:'night'};
 const entries=[
+ ["nwpu","qizhen","启真湖","启真湖畔的帆形图书馆","西北工业大学 · 长安校区","看屋顶的斜线、逐层亮起的窗带和水面倒影。沿湖朝右走可以看到玻璃锥和银灰色柱廊。",["nwlib","nwphoto"]],
+ ["nwpu","nwpu","东门","从东祥路看东门","西北工业大学 · 长安校区","从黄色网格线抬头看门柱，往里走能看到何尊。在游戏里可自由走动，路面标线和绿篱按照片估计。",["nwphoto","nw"]],
+ ["nwpu","transport","展机坪","户外展机坪","西北工业大学 · 长安校区","绕过运输机的机头，观察发动机罩、轮组、舷窗和登机梯。轮廓参考公开照片，机体细节为简化造型。",["nw","nwphoto"]],
+ ["seu","starshow","毕业星空","至善亭的毕业星空","东南大学 · 九龙湖校区","绕着至善亭走一圈，看星光沿层层石拱变色。按 X 或轻点互动提示关闭投影。画面是根据校方报道创作的游戏灯光秀。",["grad","grad2"]],
+ ["seu","wvpool","镜池","紫金山实验室 · 南广场","南京江宁 · 无线谷","站在镜池这一端，观察玻璃厅、门厅、池畔地灯和倒影。灯光色彩由游戏设计，尺寸为目测估计。",["pml","pmfront"]],
+ ["seu","wvsign","实验室南门","紫金山实验室 · 南门","南京江宁 · 无线谷","看门廊内侧的弧形转角和双语标识。穿过门廊，沿中轴走向镜池。",["pml"]],
+ ["xdu","clock","钟楼","傍晚的塔钟","西安电子科技大学 · 南校区","顺着台阶向上看，留意钟面的刻度和幕墙上的天空。游戏里的钟按北京时间走。",["xidian"]],
+ ["xdu","xprint","3D 打印","图书馆 · 3D 打印演示","西安电子科技大学 · 南校区","靠近展柜，按 X 看打印头逐层走完。旁边还有能敲出文字的打字机。展陈位置和可操作机构为游戏设计。",["xlib"]],
+ ["xdu","tower","礼仪广场","礼仪广场夜景","西安电子科技大学 · 南校区","穿过草坪间的步道，从矮灯一路走到钟塔脚下。广场的灯位结合照片和行走路线布置。",["xidian"]],
+ ["nus","riady","李棕中心","Stephen Riady Centre","新加坡国立大学 · University Town","从草坪看向多层连廊。走到环形天窗下，抬头找灯带和斜撑。",["dpa","ut"]],
+ ["nus","flavours","食堂","Flavours @ UTown","新加坡国立大学 · University Town","在窗口点餐，端到桌边坐下吃完，再去还餐盘。这里的菜单、座位和人物是游戏场景。",["ut","dpa"]],
+ ["nus","riadycafe","橙椅露台","李棕中心 · 橙椅露台","新加坡国立大学 · University Town","从露台向内走，看桌椅、栏杆和圆形天窗，也可以找个空位坐下。",["dpa"]],
+ ["ntu","gaia","Gaia","Gaia · 木廊自习区","南洋理工大学 · 南洋商学院","沿木梁和天窗看向弧形走廊，靠近长桌和读书的同学交谈，或找一个空位坐下。",["gaia","gl"]],
+ ["ntu","nanyanglake","南洋湖","南洋湖 · 木栈道","南洋理工大学 · 云南园","沿栈道走向水边凉亭，观察芦苇、睡莲和水花。栈道照明与喷泉位置为游戏设计。",["yg","ntu"]],
+ ["ntu","arccourt","The Arc","The Arc · 庭院","南洋理工大学 · 北区学习中心","绕着白色弧墙走一段，看看错开的轮廓、穿孔板透光和檐下庭院。",["arc"]],
  ['seu','lakewalk','九龙湖','九龙湖滨水步道','东南大学 · 九龙湖校区','沿着红色慢行道向东走。留意水边的树影、成段铺设的路缘，以及步道与林荫小径交会处的开口。',['lake']],
  ['xdu','qiuzhen','求真路','求真路','西安电子科技大学 · 南校区','在教学楼旁沿树篱往前走。行道树的树干刷了白，树下留出一排单车位，车道中央加上了分向线。',['north']],
  ['xdu','houde','厚德路','厚德路','西安电子科技大学 · 南校区','从北环出发。沿车道看白色的路缘线和行驶方向标记，再抬头看树冠如何遮住路面。',['north']],
@@ -180,7 +216,7 @@ pct.addEventListener('input',()=>update(+pct.value));
 for(const b of document.querySelectorAll('[data-pct]'))b.onclick=()=>update(+b.dataset.pct);
 function action(){
  const [k,walk]=entries[index];
- $('go').href='CampusFlight.html?walk='+walk+'&avatar=0&q=0&meter='+Number($('fps').checked)+'#'+k
+ $('go').href='CampusFlight.html?walk='+walk+'&avatar=0&q=0&light='+(lightOf[walk]||'day')+'&meter='+Number($('fps').checked)+'#'+k
 }
 $('fps').onchange=action;
 function source(name,href){
@@ -194,9 +230,13 @@ async function show(i){
  index=i;
  const [k,walk,short,title,school,note,links,point,heading]=entries[i];
  $('serial').textContent=pad(i+1)+' / '+pad(entries.length);
- $('campus').textContent=k.toUpperCase()+'　/　'+(k==='seu'?'南京':k==='xdu'?'西安':'新加坡');
+ $('campus').textContent=k.toUpperCase()+'　/　'+(k==='seu'?'南京':(k==='xdu'||k==='nwpu')?'西安':'新加坡');
  $('name').textContent=title;$('location').textContent=school;$('detail').textContent=note;
- for(const [j,b] of Array.from($('places').children).entries())b.setAttribute('aria-current',String(i===j));
+ for(const b of $('regions').children)b.setAttribute('aria-pressed',String(b.dataset.school===k));
+ for(const [j,b] of Array.from($('places').children).entries()){
+  b.hidden=entries[j][0]!==k;
+  b.setAttribute('aria-current',String(i===j))
+ }
  $('source').replaceChildren();
  for(const l of links)source(...refs[l]);
  $('coverage').hidden=!point;
@@ -216,6 +256,12 @@ async function show(i){
   if(ticket===version)$('status').textContent='预览图片载入失败。仍可直接进入游戏。'
  }
 }
+for(const [key,label] of [['nwpu','西工大'],['seu','东大'],['xdu','西电'],['nus','NUS'],['ntu','NTU']]){
+ const b=document.createElement('button');
+ b.textContent=label;b.dataset.school=key;b.setAttribute('aria-controls','places');
+ b.onclick=()=>{if(entries[index][0]!==key)location.hash=entries.find(x=>x[0]===key)[1]};
+ $('regions').append(b)
+}
 for(const [i,row] of entries.entries()){
  const a=document.createElement('button');
  a.innerHTML='<span>'+pad(i+1)+'</span>'+row[2];
@@ -225,7 +271,12 @@ for(const [i,row] of entries.entries()){
  };
  $('places').append(a)
 }
-function route(){const key=location.hash.slice(1);show(Math.max(0,entries.findIndex(x=>x[1]===key||x[0]===key)))}
+function route(){
+ const key=location.hash.slice(1);
+ // The east-gate walk and its campus are both named nwpu.
+ const exact=entries.findIndex(x=>x[1]===key);
+ show(exact>=0?exact:Math.max(0,entries.findIndex(x=>x[0]===key)))
+}
 window.addEventListener('hashchange',route);
 update(45);route();
 </script>

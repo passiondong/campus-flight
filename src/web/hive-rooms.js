@@ -105,11 +105,13 @@ const HiveCourt=(()=>{
  }
  // Two moulded shells share a die. The front rolls away from the edge,
  // and the back has a shallow wrap. Reuse one mesh across both storeys.
- function furnitureShape(name){
+ function furnitureShape(name,simple=false){
   if(name==='tablet')return new T.CylinderGeometry(1,1,1,44);
   if(name!=='sling')return;
-  const points=[],tri=[],step=28;
-  for(const [g,h]of [[.001,-.148],[.82,-.254],[.97,-.16],[1,.022],[.957,.291],[.846,.421],[.546,.463],[.001,.491]]){
+  const points=[],tri=[],step=simple?10:28;
+  const profile=[[.001,-.148],[.82,-.254],[.97,-.16],[1,.022],[.957,.291],[.846,.421],[.546,.463],[.001,.491]];
+  if(simple)profile.splice(1,6,profile[1],profile[3],profile[5]);
+  for(const [g,h]of profile){
    const offset=points.length/3;
    for(let i=0;i<step;i++){
     const a=i*tau/step,C=Math.cos(a),S=Math.sin(a);
@@ -376,7 +378,8 @@ const HiveCourt=(()=>{
  function build(s,columns,rim,outer,stacks,fit,room){
   paving(s,columns);
   social(room);shadows(room);
-  room.print.finish();room.finish()
+  room.print.finish();room.finish();
+  room.root.traverse(o=>{if(o.name==='室内 · sling')CampusSeating.low.set(o,()=>furnitureShape('sling',true))})
  }
  function inDoor([x,z]){
   return Math.hypot(x+10.466,z+16.387)<3.647

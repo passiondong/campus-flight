@@ -99,9 +99,11 @@ def articles():
              "art-direction.md":("art.html","人物设计"),
              "STREET-ASSETS.md":("street.html","街景素材"),
              "验证报告.md":("verification.html","验证报告"),"data/建筑参考资料.md":("references.html","建筑参考")}
-    nav = '<a href="index.html">← 云游校园</a><a href="atlas.html">四校地图</a>' + "".join(f'<a href="{url}">{title}</a>' for url,title in pages.values())
+    nav = '<a href="index.html">← 云游校园</a><a href="atlas.html">五校地图</a>' + "".join(f'<a href="{url}">{title}</a>' for url,title in pages.values())
     for filename,(target,title) in pages.items():
         text = read(DOCS/filename).replace("](../SOURCES.md)","](SOURCES.md)")
+        if filename.startswith("data/"):
+            text = text.replace("](buildings.csv)","](data/buildings.csv)")
         for before,(after,_) in pages.items():
             text = text.replace("]("+before+")","]("+after+")")
         body = markdown.markdown(text, extensions=["tables","sane_lists"])

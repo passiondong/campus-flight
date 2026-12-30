@@ -1,0 +1,111 @@
+/* The glass sits between the world and the interactive controls. */
+#visor,#visor canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;user-select:none}
+#visor{
+ background:linear-gradient(#03162799,#0b243600 23%,#07142500 76%,#001c33a1),
+   radial-gradient(ellipse 65% 75% at center,#00253700 52%,#04192e22 75%,#02162f86 100%)
+}
+.visor-lite #visor{background:none}
+body:is(.clean,.mode-picking,.film-on) #visor,
+body:has(dialog[open]) #visor,
+body.visor-on :is(#compass,#telemetry,#reticle,.rocket-tip,.bottom,#labels){display:none!important}
+body:not(.rocket-on) #visorSwitch,
+body:not(.visor-on) :is(#visorDetail,#visorPin){display:none!important}
+body.rocket-on .mobility :is(#visorSwitch,#visorDetail,#visorPin){
+ font-size:13px;font-weight:600;gap:6px;padding:0 10px;color:#c8f7ff
+}
+body.rocket-on .mobility kbd{
+ font:600 11px/1.1 Consolas,monospace;padding:3px 4px;border-radius:4px;
+ border:1px solid #c9f9ff55;color:#ccf8ff;box-sizing:border-box
+}
+body.rocket-on .mobility #visorSwitch{background:#15758588;color:#9affff}
+body.rocket-on .mobility #visorSwitch:hover,body.visor-on .mobility :is(#visorPin,#visorDetail):hover{background:#39d6df44}
+body.visor-on .mobility #visorPin[aria-pressed=true]{background:#73461bcc;color:#ffd88a}
+body.visor-on .mobility .mode-person{display:none}
+body.visor-on{
+ --dark:#011b30c9;--edge:#76daf347;--mint:#8af9ff
+}
+body.visor-on :is(.mobility,.mode-rail,#toast,.left,.right>.glass,.mapcard:not(.large)){
+ border-radius:10px;border-color:var(--edge);
+ background:linear-gradient(130deg,#062d40d9,#001426cd);
+ box-shadow:0 4px 20px #0002,inset 0 0 15px #3fe8ff0a
+}
+body.visor-on .mode-rail{--mint:#80f3f7}
+body.visor-on :is(.mode-rail,.mobility,.left,.right) button{border-radius:6px}
+body.visor-on #toast{top:21%;color:#e2faff;font-size:13px}
+body.visor-on .mapcard:not(.large){width:181px;height:126px;border-width:2px;opacity:.91}
+body.visor-on .left .emblem{background:#77eff7}
+body.visor-on #vertical button{color:#beffff;background:var(--dark);border-color:#67e2f983}
+body.visor-on #credits{font-size:9px;right:19px}
+body.visor-on #places{height:39px;min-height:38px;gap:9px;padding:0 8px 0 1px}
+body.visor-on #places strong{font-size:15px;letter-spacing:.018em}
+body.visor-on #location{display:none}
+body.visor-on .emblem{width:33px;height:33px;border-radius:7px}
+body.visor-on .emblem svg{width:22px}
+body.visor-on .left{padding:4px}
+body.visor-on #find{padding:0 10px;min-height:36px}
+body.visor-on .right>.glass:not(.group){width:44px;height:44px;min-height:40px}
+body.visor-on .right #seasons{padding:3px}
+body.visor-on .right #seasons button{min-height:35px;font-size:13px;padding:0 10px}
+body.visor-on .mode-cam span{display:none}
+body.visor-on .mobility .mode-cam{width:39px;min-width:38px;padding:0}
+body.visor-on .mobility{left:var(--pad);top:calc(var(--pad) + 57px);padding:3px;gap:3px}
+body.visor-on .mobility button{min-height:36px}
+body.visor-on .mode-rail{--mint:#7fedf7d6}
+body.visor-on .mode-rail:not(:hover):not(:focus-within){background:linear-gradient(100deg,#042336a8,#001326b8)}
+body.visor-on .mode-rail [aria-pressed=true]{border-color:#8dffffcc}
+body.visor-on .mode-rail .mode-open:before{border-color:#93fdff50}
+body.visor-on.visor-lite #visor{background:none}
+body.visor-on.visor-lite :is(.mode-rail,.mobility,.left,.right,.mapcard:not(.large)):not(:focus-within):not(:hover){opacity:.76}
+@media(min-width:1031px) and (min-height:556px){
+ body.visor-on .mode-rail{padding:4px;gap:2px}
+ body.visor-on .mode-rail button{height:39px;font-size:13px}
+}
+@media(max-width:1300px){
+ body.visor-on .mobility kbd{display:none}
+ body.visor-on .right #seasons{display:none}
+}
+@media(max-width:1040px),(pointer:coarse),(max-height:555px){
+ body.rocket-on .mobility kbd{display:none}
+ body.visor-on .mapcard:not(.large){width:133px;height:104px}
+ body.visor-on .mobility :is(#visorDetail,#visorPin) span{display:none}
+ body.visor-on .mobility :is(.mode-cam,#visorDetail,#visorPin){min-width:41px;padding:0 8px}
+ body.visor-on #toast{font-size:12px}
+}
+@media(pointer:coarse),(max-width:720px){
+ body.visor-on #mobileMap{top:calc(var(--pad) + 56px);height:45px;border-radius:9px}
+ body.visor-on .mobility{top:calc(var(--pad) + 56px);left:calc(var(--pad) + 50px)}
+ body.visor-on .mobility button{min-height:38px}
+ body.visor-on :is(#mobileMap,#touch #vertical button){border-radius:9px}
+}
+@media(max-width:850px),(max-height:555px){
+ body.visor-on .mobility #visorSwitch{padding:0 7px;font-size:12px}
+ body.visor-on .right{top:var(--pad)}
+}
+@media(max-width:720px){
+ body.visor-on .right #photo{display:none}
+ body.visor-on .right #help{top:var(--pad)}
+ body.visor-on .right{right:calc(var(--pad) + 50px)}
+ body.visor-on #credits{font-size:8px;right:6px}
+}
+@media(max-width:729px) and (min-height:555px){
+ body.visor-on #toast{top:35%;max-width:95vw;white-space:normal;text-align:center}
+}
+@media(max-height:554px){
+ body.visor-on{--pad:10px}
+ body.visor-on #toast{top:27%;font-size:11px;padding:6px 10px}
+ body.visor-on .right #seasons{display:none}
+ body.visor-on .mobility{padding:2px}
+ body.visor-on .left .emblem{display:none}
+ body.visor-on #touch #vertical{bottom:12px;gap:5px}
+ body.visor-on #touch #vertical button{min-height:38px;height:38px}
+ body.visor-on #touch #pad{bottom:19px}
+}
+@media(max-width:610px) and (max-height:554px){
+ body.visor-on .left{padding:2px}
+ body.visor-on #places strong{font-size:12px;max-width:88px;overflow:hidden;text-overflow:ellipsis}
+ body.visor-on #places i{display:none}
+ body.visor-on .mobility #visorSwitch span{display:none}
+}
+@media(max-width:365px){
+ body.visor-on .left .emblem,body.visor-on .mobility #visorSwitch span{display:none}
+}

@@ -4,7 +4,7 @@ const Venues={
  rooms:[],night:{value:0},gold:{value:0},
  get lift(){return this.galleryLift||this.engineering?.lift||this.hive?.lift},
  clear(){
-  CampusPrint.reset();
+  CampusPrint.reset();ZhishanShow.clear();
   for(const room of this.rooms)room.beforeRemove?.();
   this.rooms=[];this.hive=this.engineering=this.library=this.lapPool=this.pool=this.arena=this.canteen=this.current=this.seat=null
  },
@@ -64,6 +64,7 @@ const Venues={
    if(this.hive.lift.moving)return null;
    if(this.hive.lift.nearby())return {name:'电梯 · 选层',run:()=>this.hive.lift.menu()}
   }
+  if(D.k==='seu'){const show=ZhishanShow.action();if(show)return show}
   const bridge=Jiuqu.action();if(bridge)return bridge;
   const stadium=SEUFields.action();if(stadium)return stadium;
   let near=null,best=Infinity;
@@ -113,9 +114,8 @@ const Venues={
  }
 };
 
-// A NUS room may never enter the view. Keep its floor transforms and
-// contact marks until they actually need pixels. The same drawing routine
-// is used by the immediate canvases and the deferred job.
+// Record contact marks once. A single-channel mip chain is enough for
+// the shader and empty upper floors need just one white texel.
 function contactBrush(ctx,x,z,w,d,amount,r){
  for(let j=8;j>=1;j--){
   const a=j*r/8;
@@ -176,9 +176,7 @@ class RoomKit{
   this.root.position.set(s.x,s.base,s.z);this.root.rotation.y=-s.angle;
   this.bound=bound;this.layers=new Map();this.actions=[];this.doors=[];
   this.maps=actionsOnly?{}:{terrazzo:{value:null},birch:{value:null},render:{value:null}};
-  const deferred=D?.k==='nus',field=()=>deferred?new ContactSheet():canvas(512,1024);
-  this.shades=actionsOnly?[]:[field(),field()];
-  if(!deferred)for(const ctx of this.shades){ctx.fillStyle='white';ctx.fillRect(0,0,512,1024);ctx.translate(256,512);ctx.scale(10,10)}
+  this.shades=actionsOnly?[]:[new ContactSheet(),new ContactSheet()];
   this.uid=710;this.npc=[];this.collision=[];this.doors=[];this.markers=[];
   world.add(this.root);Venues.rooms.push(this)
  }
@@ -207,8 +205,7 @@ class RoomKit{
  }
  shade(x,y,z,w,d,amount=.54,r=.38){
   const ctx=this.shades[y>(this.decks?this.decks.y-1.7:3)?1:0];
-  if(ctx instanceof ContactSheet)ctx.stamp(x,z,w,d,amount,r);
-  else contactBrush(ctx,x,z,w,d,amount,r)
+  ctx.stamp(x,z,w,d,amount,r)
  }
  action(x,y,z,r,name,run,penalty=0,extra=0){
   const p=this.v(x,y+1.68,z);
@@ -258,13 +255,19 @@ class RoomKit{
    cuboid(0,height/2,0,edge,height,.025,bronze?0x25393d:0xadcdd3,bronze?.50:.19);
    for(const j of [-1,1])cuboid(j*(edge/2-.034),height/2,0,.062,height,.076,metal);
    for(const Y of [.09,1.1,height-.07])cuboid(0,Y,0,edge,Y>1&&Y<1.5?.058:.127,.063,Y===1.1?0xc3ebdf:metal);
-   cuboid(-s*(edge/2-.138),1.12,side*.086,.044,.66,.046,0xffd28d)
+   cuboid(-s*(edge/2-.138),1.12,side*.086,.044,.66,.046,0xffd28d);
+   this.joinRail(leaf,true)
   }
  }
  // Merge the opaque rails per leaf while retaining a single moving
  // glass panel. Only for unrotated RoomKit door assemblies.
  compactDoors(){
-  for(let d of this.doors)for(let [,leaf]of d.parts){
+  for(let d of this.doors)for(let [,leaf]of d.parts)this.joinRail(leaf)
+ }
+ // Glass and frame can move together, but only the glass needs alpha
+ // sorting. Metallic rails and handles keep their original physical finish.
+ joinRail(leaf,metal=false){
+   if(leaf.userData.joinedRails)return;
    let p=[],c=[],idx=[];
    for(let child of [...leaf.children]){
     if(child.material.transparent)continue;
@@ -272,7 +275,7 @@ class RoomKit{
     const rgb=child.material.color;
     for(let i=0;i<u.count;i++){
      p.push(u.getX(i)+child.position.x,u.getY(i)+child.position.y,u.getZ(i)+child.position.z);
-     let t=.79+.16*n.getY(i)+.12*n.getZ(i);
+     let t=metal?1:.79+.16*n.getY(i)+.12*n.getZ(i);
      c.push(rgb.r*t,rgb.g*t,rgb.b*t)
     }
     for(const i of g.index.array)idx.push(base+i);
@@ -280,8 +283,8 @@ class RoomKit{
    }
    const g=new T.BufferGeometry();
    g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(idx);g.computeVertexNormals();
-   leaf.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true})))
-  }
+   const material=metal?new T.MeshStandardMaterial({vertexColors:true,roughness:.36,metalness:.62}):new T.MeshBasicMaterial({vertexColors:true});
+   leaf.add(new T.Mesh(g,material));leaf.userData.joinedRails=true
  }
  sideDoor(x,y,z,w,height,side,title,sub){
   // Reuse the same rail, side panels and collision tolerances for an east/west door.
@@ -355,7 +358,7 @@ class RoomKit{
   ].join('\n')
  }
  finish(){
-  this.ao=this.shades.map(D?.k==='nus'?roomContactTexture:c=>{const map=texture(c);map.colorSpace=T.NoColorSpace;return map});
+  this.ao=this.shades.map(roomContactTexture);
   const v=new V(),size=new V(),q=new T.Quaternion(),rot=new T.Euler(),mat=new T.Matrix4(),col=new T.Color();
   for(const [kind,items] of this.layers){
    if(!items.length)continue;
@@ -364,6 +367,7 @@ class RoomKit{
    if(kind!=='lamp'&&kind!=='glass'){material.roomAO=this.ao[0];material.upperAO=this.ao[1]}
    const object=new T.InstancedMesh(g,material,items.length);
    object.name='室内 · '+kind;
+   if(kind==='round'&&g.type==='CylinderGeometry'&&items.length>=72&&g.parameters.radialSegments===18)CampusSeating.low.set(object,()=>new T.CylinderGeometry(1,1,1,7))
    object.receiveShadow=kind!=='glass'&&kind!=='lamp';object.castShadow=false;
    for(let i=0;i<items.length;i++){
     const [x,y,z,w,h,d,c,angle,ax,az]=items[i];

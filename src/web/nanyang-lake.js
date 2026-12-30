@@ -45,6 +45,47 @@ const NanyangLake=(()=>{
  const grey=0x61727a,steel=0x99a5a6,light=0xd9e0dc,plank=0x96745b;
  function boardwalk(s){
   let b=Nantah.facade(s);
+  // One continuous sloping fascia per run and a textured top. The
+  // former individual boxes rolled downhill in 26cm steps and inherited
+  // the stone shader's world-space paving seams. Wood grain follows +side.
+  const grain=new Batch();
+  function deck(at,n,l,w,depth,offset=0){
+   const atWorld=(t,m,y)=>s.v(...at(t,m,y+offset)),side=w*.5;
+   const frame=(t,m)=>atWorld(t,m*side,0),base=(t,m)=>atWorld(t,m*side,-depth);
+   const timber=[0xa28169,0x946f57,0xaa866a,0xa47d64,0xa98265,0x9c7762,0xa57e68];
+   grain.quad(base(0,-1),base(1,-1),base(1,1),base(0,1),0x665145,1,1);
+   for(let k of [-1,1]){
+    grain.quad(base(0,k),base(1,k),frame(1,k),frame(0,k),0x725341,l/2,.213);
+    const j=(k+1)*.5;
+    grain.quad(frame(j,1),frame(j,-1),base(j,-1),base(j,1),0x664c3a,.44,.143)
+   }
+   for(let i=0;i<n;i++){
+    const a=i/n,b=(i+1)/n;
+    const A=atWorld(a,-side,0),B=atWorld(a,side,0),C=atWorld(b,side,0),D=atWorld(b,-side,0);
+    const u=(27*((i*11)%14)+.5)/384,v=(i*.618)%1,h=v+w/3.772,q=u+27/384;
+    const tint=timber[(i*5+Math.floor(i*.351))%7];
+    grain.tri(A,B,C,tint,[u,v,u,h,q,h]);grain.tri(A,C,D,tint,[u,v,q,h,q,v])
+   }
+  }
+  const shelters=[[162.1,-45.13,-.296,12.65],[203.73,-98.83,-.432,18.2]];
+  // Clip the two guard rails separately against the rotated platforms.
+  // A continuous rail here would pass through the benches at head height.
+  function railing(p,q,spans){
+   for(let [x,z,a]of shelters){
+    const c=Math.cos(a),s=Math.sin(a);
+    const local=([u,,v])=>[(u-x)*c+(v-z)*s,(v-z)*c-(u-x)*s];
+    const lo=local(p),hi=local(q);
+    let enter=0,leave=1;
+    for(let i=0;i<2;i++){
+     const r=i?2.743:3.426,d=hi[i]-lo[i];
+     if(Math.abs(d)<1e-6){if(Math.abs(lo[i])>r)leave=0;continue}
+     const mid=-lo[i]/d,range=r/Math.abs(d);
+     enter=Math.max(enter,mid-range);leave=Math.min(leave,mid+range)
+    }
+    if(enter<leave)spans=spans.flatMap(([a,b])=>[[a,Math.min(b,enter)],[Math.max(a,leave),b]].filter(([p,q])=>q-p>.002))
+   }
+   return spans
+  }
   // Thin stanchions reuse one indexed cell. Matching analytical decks are used for walking.
   for(let [,,p]of D.roads)if(has(p)){
    let el=p.map(q=>Nantah.local(...q));
@@ -60,6 +101,7 @@ const NanyangLake=(()=>{
     const a=approach(p[0],[171.2,405.3],6.38),e=approach(p.at(-1),[210.1,291.1],6.39);
     el.unshift(a);el.push(e)
    }
+   const joints=new Set();
    for(let j=1;j<el.length;j++){
     const [x,z]=el[j-1],[u,v]=el[j],a=Math.atan2(v-z,u-x),l=Math.hypot(u-x,v-z),c=Math.cos(a),t=Math.sin(a);
     let start=12.64,finish=12.64;
@@ -72,14 +114,16 @@ const NanyangLake=(()=>{
     const y=k=>lerp(start,finish,k);
     let n=Math.ceil(l/.26),w=2.41;
     const at=(k,side=0,h=0)=>[lerp(x,u,k)-t*side,y(k)+h,lerp(z,v,k)+c*side];
-    const spans=(d)=>{
+    const visibleRails=(d)=>{
      if(z<-47&&z>-52&&l>39&&l<43&&d>0)return [[0,29.65/l],[36.46/l,1]];
      let q=x>160&&x<164&&z>-47&&z<-43?2.43:0;
      return [[q/l,1]]
     };
+    const rails=[-1,1].map(d=>railing(at(0,d*1.138),at(1,d*1.138),visibleRails(d)));
+    const spans=d=>rails[d<0?0:1];
+    deck(at,n,l,w,.154);
     for(let i=0;i<n;i++){
      const f=(i+.5)/n;
-     b(...at(f,0,-.066),l/n-.009,.132,w,[0x906f5a,0x805d4c,plank,0x916c54,0x9e7861][i%5],a);
      if(i%2===0)for(let d of [-1,1]){
       if(!spans(d).some(([lo,hi])=>f>=lo&&f<=hi))continue;
       const [X,Y,Z]=s.v(...at(f,d*1.139,.578));s.f.post(X,Y,Z,.024,1.111,steel)
@@ -92,24 +136,37 @@ const NanyangLake=(()=>{
       if(y>lo+.37)brace(s,[px,lo,pz],[px,y-.165,pz],.134,grey)
      }
     }
+    LakeWalk.edge(s,at,l,spans);
     const p0=s.pt(x,z),az=s.angle+a;
     const foot=(a,b)=>y(clamp(((a-p0[0])*Math.cos(az)+(b-p0[1])*Math.sin(az))/l,0,1));
     let poly=[[0,-1.29],[0,1.29],[1,1.29],[1,-1.29]].map(([k,d])=>{let [x,,z]=at(k,d);return s.pt(x,z)});
     addShape(poly,Math.min(start,finish)-6,Math.max(start,finish),foot);
     for(let [u,v,y]of [[x,z,start],[el[j][0],el[j][1],finish]]){
      if(ends.size&&(j===1&&u===x||j===el.length-1&&u!==x))continue;
-     b(u,y-.143,v,2.61,.278,2.57,plank,a);
+     const key=u+' '+v;
+     if(joints.has(key))continue;
+     joints.add(key);
+     deck((f,d,dh)=>[u+(f-.5)*2.51*c-t*d,y+dh,v+(f-.5)*2.51*t+c*d],10,2.51,2.484,.277,.014);
      addShape(s.ring(u,v,1.325,10).map(q=>s.pt(...q)),y-5,y,()=>y)
     }
    }
   }
   // Shaded viewing platforms at the eastern side of the long pond and at the inlet.
-  for(let [x,z,a,h]of [[162.1,-45.13,-.296,12.65],[203.73,-98.83,-.432,18.2]]){
+  for(let [x,z,a,h]of shelters){
    const v=(u,y,w)=>[x+Math.cos(a)*u-Math.sin(a)*w,h+y,z+Math.sin(a)*u+Math.cos(a)*w];
    const outline=[[-3.4,-2.7],[3.4,-2.7],[3.4,2.7],[-3.4,2.7]];
    addShape(outline.map(([u,w])=>{let [x,,z]=v(u,0,w);return s.pt(x,z)}),h-6,h,()=>h);
-   for(let j=0;j<27;j++)b(...v(j*.25-3.25,-.117,0),.244,.23,5.43,j%3?0x82604b:0x94715a,a);
+   deck((t,m,y)=>v((t-.5)*6.8,y+.025,m),27,6.8,5.43,.237);
+   const [rx,rz]=s.pt(x,z),turn=s.angle+a;
+   const r=new RoomKit({x:rx,z:rz,base:h,c:Math.cos(turn),s:Math.sin(turn),angle:turn},'南洋湖 · 临水凉亭',8,true);
    for(let k of [-1,1]){
+    const seat=2.12*k;
+    r.action(seat,.016,1.493,1.592,'在湖边坐下',()=>Venues.sit(r.v(seat,1.304,1.758),turn),.148,.31);
+    const L=ArchitecturalLight;
+    b(...v(seat,3.111,0),.882,.097,.131,0xffedbc,a);
+    L.strip(s,v(seat-.421,3.061,0),v(seat+.421,3.061,0),.227,0xffcb83,.744);
+    L.glow(s,...v(seat,3.018,0),1.512,.529,0xffc77b,.476);
+    L.patch((u,t)=>s.v(...v(seat*.67+u*1.93,.042,t*2.676)),0xffb56a,.665);
     for(let m of [-1,1])b(...v(2.94*k,-.25,m*2.31),.185,6.86,.205,grey,a);
     b(...v(0,3.21,k*2.32),6.2,.235,.227,grey,a);
     b(...v(k*2.99,3.21,0),.241,.191,4.68,grey,a);
@@ -118,6 +175,9 @@ const NanyangLake=(()=>{
    }
    for(let k=-13;k<=13;k++)b(...v(k*.221,3.221,0),.165,.092,4.44,0xb1babc,a)
   }
+  const m=new T.MeshLambertMaterial({map:ModelSurface.timber(),side:T.DoubleSide,vertexColors:true});
+  m.name='Nanyang Lake · sloping timber walkway';
+  grain.build(m,false,false)
  }
  function terrace(s,x,z,u,v,y1,y2,w,steps,beds,water){
   let b=Nantah.facade(s),l=Math.hypot(u-x,v-z),a=Math.atan2(v-z,u-x),c=Math.cos(a),t=Math.sin(a);
@@ -153,6 +213,7 @@ const NanyangLake=(()=>{
   for(let [x,z,r]of [[129.31,24.6,3.72],[122.37,26.03,3.129],[123.46,19.79,2.691]]){
    let bot=height(...s.pt(x,z))-.116,cap=bot+4.16;
    s.post(x,bot+1.277,z,.116,2.78,light);
+   LakeWalk.trellis(s,x,z,bot,cap,r);
    for(let j=0;j<12;j++){
     let a=j*PI/6;
     const p=(m,y)=>[x+Math.cos(a)*m,y,z+Math.sin(a)*m];
@@ -185,7 +246,10 @@ const NanyangLake=(()=>{
   const top=new Batch(),s=new Site({x:111.68,z:519.26,h:0,y:0},-1,null,top,forms,-.683),water=new Batch();
   let old=seed;seed=51683;
   let beds=[],trees={};
+  ArchitecturalLight.group();
   boardwalk(s);butterfly(s,beds);
+  ArchitecturalLight.finish('Nanyang Lake · boardwalk',.87);
+  LakeWalk.waterGarden(s,beds,levels);LakeWalk.aerator();
   terrace(s,195.54,-111.25,184.97,-87.52,17.8,11.96,15,7,beds,water);
   terrace(s,113.85,12.05,107.41,24.67,11.92,5.398,8.75,6,beds,water);
   // Low gabions beside the northern bank, stepping down to the reed beds.

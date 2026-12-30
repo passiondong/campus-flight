@@ -97,9 +97,11 @@ window.StreetFX=(()=>{
     tar=mix(tar,markings,paint*worn);
    }else tar=mix(tar,line,max(stripe,sideline*stripeMask)*worn);
    float wetness=rainfall*exposed(vPlace);
-   vec3 ice=texture2D(frozen,asphaltPos*.23).rgb;
-   float frozenDust=snowfall*exposed(vPlace)*(.11+.23*traces+.55*smoothstep(.37,.5,edge))*(.65+.34*scuff);
-   tar=mix(tar,ice*1.34,frozenDust);
+   if(snowfall>.001){
+    vec3 ice=texture2D(frozen,asphaltPos*.23).rgb;
+    float frozenDust=snowfall*exposed(vPlace)*(.11+.23*traces+.55*smoothstep(.37,.5,edge))*(.65+.34*scuff);
+    tar=mix(tar,ice*1.34,frozenDust);
+   }
    tar*=mix(1.,.61,wetness);
    diffuseColor.rgb=mix(oldColor,tar,fall);
  `;
@@ -109,7 +111,7 @@ window.StreetFX=(()=>{
    float dampness=exposed(vPlace);
    float wh=1.-smoothstep(82.,263.,distance(vPlace,cameraPosition));
    vec3 flagstone=paver*vec3(1.64,1.76,1.83);
-   vec3 frosted=texture2D(frozen,cp*.26).rgb*1.67;
+   vec3 frosted=snowfall>.001?texture2D(frozen,cp*.26).rgb*1.67:vec3(1.);
    if(stripeMask< -1.5)flagstone=mix(diffuseColor.rgb,diffuseColor.rgb*paver*2.04,.34);
    else if(stripeMask<0.)flagstone=mix(diffuseColor.rgb,flagstone*vec3(.97,.776,.67),.44);
    flagstone=mix(flagstone,frosted,dampness*snowfall*.74);
@@ -118,9 +120,9 @@ window.StreetFX=(()=>{
  function patchEarth(m){
   const old=m.onBeforeCompile;
   const entrances=D.k==='seu'?SEUMetro.openings():'';
-  m.customProgramCacheKey=()=>entrances?'meadow-SEU-02':'meadow01';
+  m.customProgramCacheKey=()=>(entrances?'meadow-SEU-02':'meadow01')+(world.userData.region?'-edge':'');
   m.onBeforeCompile=(s,r)=>{
-   old(s,r);
+   old(s,r);Hinterland.border(s);
    Object.assign(s.uniforms,{serrated:{value:maps.lawn},plazaStone:{value:maps.tile}});
    const hall=Venues.pool,f=hall?.pt(12.3,0)||[9304,9304];
    s.uniforms.openPool={value:new T.Vector4(...f,hall?.site.c??1,hall?.site.s??0)};
@@ -194,7 +196,7 @@ window.StreetFX=(()=>{
   if(!shower&&!dark&&!winter&&lights==='day'){
    sun.intensity=3.01;skyLight.intensity=1.257;
    skyLight.color.set(0xd2e6ff);skyLight.groundColor.set(0xe4d7c7);sun.color.set(0xfff1da);
-   scene.fog.density=.000646
+   scene.fog.density=.000646;Hinterland.weather()
   }
   const value=dark?.105:lights==='gold'?.51:(winter||shower)?.5:.79;
   const adjust=o=>{

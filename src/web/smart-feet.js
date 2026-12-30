@@ -187,6 +187,11 @@ const SmartFeet=(()=>{
   }
   return supportY-p.y-y-lift
  }
+ // Interpolate the same contact table when anticipating a landing.
+ function soleAt(shoe,pitch,column=0){
+  const index=clamp((pitch-start)/step,0,count-1.0001),i=3*Math.floor(index)+column;
+  return lerp(shoe.lut[i],shoe.lut[i+3],index%1)
+ }
  function legs(actor,p,r,hips,blend,dt){
   const spec=Wardrobe.models.get(actor.fit);
   if(!spec)return;
@@ -201,7 +206,7 @@ const SmartFeet=(()=>{
   hips.y-=scale*downhill*lerp(landing,brake,jog)*blend;
   // Leave some knee flexion on the instant of heel strike. On rigs with
   // the thigh joint farther behind the hip this needs a little more travel.
-  const joint=envelope(spec,1);
+  const joint=r.level?r.side[1].shoe:envelope(spec,1);
   const back=smooth(.008,.017,-joint.offset.z);
   const t=(p.cycle||0)%.5,impact=1-smooth(.0,.136,Math.min(t,.5-t));
   hips.y-=scale*impact*lerp(.0051,.007+.0098*back,jog)*blend;
@@ -216,7 +221,7 @@ const SmartFeet=(()=>{
   else actor.treads=null;
   let maxY=hips.y;
   for(const b of r.side){
-   const n=b.k>0?0:1,shoe=envelope(spec,b.k),{lut,length,offset}=shoe;
+   const n=b.k>0?0:1,shoe=r.level?b.shoe:envelope(spec,b.k),{lut,length,offset}=shoe;
    const pitch=b.sole.x,idx=clamp((pitch-start)/step,0,count-1.0001),q=Math.floor(idx)*3,f=idx%1;
    let y=lerp(lut[q],lut[q+3],f),roll=lerp(lut[q+1],lut[q+4],f);
    b.toeAngle=lerp(lut[q+2],lut[q+5],f);
@@ -244,7 +249,9 @@ const SmartFeet=(()=>{
    }
    shift[n]=p.flight?lift:Motor.blend(shift[n],lift,29,dt);
    xz.y+=shift[n];
+   b.baseY=y+shift[n];b.shoeRoll=roll;
    const v=offset.clone().applyEuler(frame);
+   b.offset=v;
    const dx=xz.x-hips.x-v.x,dz=xz.z-hips.z-v.z;
    // Keep a few degrees of knee flexion. Use a soft min so the shin never
    // snaps straight as load passes between legs.
@@ -260,7 +267,9 @@ const SmartFeet=(()=>{
    else maxY=lerp(maxY,Math.max(cap,maxY-.004-.76*Math.abs(shift[n])),load);
    b.strideLength=length
   }
-  hips.y=Math.max(maxY,hips.y-(p.flight?.36:.096)*scale)
+  hips.y=Math.max(maxY,hips.y-(p.flight?.36:.096)*scale);
+  CampusGait.support(actor,p,r,hips,scale);
+  CampusGait.record(actor,r,hips,scale)
  }
- return {legs,envelope,ground,sync}
+ return {legs,envelope,ground,sync,soleAt}
 })();

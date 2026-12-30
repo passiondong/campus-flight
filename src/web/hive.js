@@ -58,6 +58,7 @@ function fairPanels(m){
 }
 function hive(s){
  s.z+=3;
+ const rangeGroup=HiveRange.begin(s);
  const fit=(x,z)=>[(x-511)*.0673,(z-377)*.0673];
  // Inboard end, outboard end, half-width, levels and top treatment.
  // Gaps at ground level follow the two pedestrian and flight approaches.
@@ -200,6 +201,7 @@ function hive(s){
    recordPrism(s,s.ring(...pt,r+.025,8),lerp(lo,hi,j/n),lerp(lo,hi,(j+1)/n))
   }
  }
+ rangeGroup.first=s.tops.p.length/3;
  for(let [idx,[ax,az,bx,bz,w,count,top]] of stackSpecs.entries()){
   const [x,z]=fit(ax,az),[u,v]=fit(bx,bz);
   const angle=Math.atan2(v-z,u-x),c=Math.cos(angle),d=Math.sin(angle);
@@ -216,6 +218,7 @@ function hive(s){
     return o
    })
   }
+  HiveRange.tower(rangeGroup,s,contour,size,count,top,idx,level,heights);
   if(core){
    // Warm, faceted solid stair walls below the bronze screens. The artist's
    // original drawings on the cores are deliberately not reproduced.
@@ -343,6 +346,7 @@ function hive(s){
    }
   }
  }
+ rangeGroup.last=s.tops.p.length/3;
  const m=CampusLight.panel(new T.MeshLambertMaterial({map:hiveSkin(),side:T.DoubleSide}));
  m.name='Striated precast concrete';fairPanels(panel.build(m,true));
  // Scalloped landings leave a tall, continuous atrium inside the ring of rooms.
@@ -377,10 +381,13 @@ function hive(s){
   column(r,q,level(r)-.21,4.9,.37);
   column(q,r,4.85,36.72,.31)
  }
+ rangeGroup.outer=s.tops.p.length/3;
  for(let f=1;f<=7;f++){
   const y=heights[f];
+  const a=s.tops.p.length/3;
   annulus(s,outer,insideRim,y-.41,y,0xb7aa97,0xac9e8e,0x8e8475,true);
   s.belt(insideRim,shrink(insideRim,.996),y,y+.089,sill);
+  rangeGroup.decks.push([a,s.tops.p.length/3]);
   balcony(insideRim,y,f,true,true);balcony(outer,y,f,false);
   for(const loop of landings){
    for(let i=1;i<6;i++)if(f!==1||!HiveCourt.inDoor(loop[i]))leaves(loop[i],y+1.19,.47,i+f);
@@ -407,6 +414,7 @@ function hive(s){
  const railMat=new T.MeshLambertMaterial({map:texture(c,true),side:T.DoubleSide,alphaTest:.36});
  railMat.name='Hive balcony pickets';
  partition(rails.build(railMat,false,false),100,190);
+ rangeGroup.eaves=s.tops.p.length/3;
  // Recessed glass skylight. The guided flight enters below, never through glass.
  const rim=shrink(insideRim,1.12);
  annulus(s,spokes,rim,36.3,36.82,sill,0xc6beb3,0xa7947e);
@@ -423,4 +431,5 @@ function hive(s){
   const [x,z]=rim[i];
   s.f.bar(s.pt(x,z),s.pt(0,0),s.base+36.8,.071,.13,0xaab3ae)
  }
+ HiveRange.finish(rangeGroup,s,m)
 }

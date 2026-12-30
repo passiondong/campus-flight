@@ -53,7 +53,9 @@ const Capture=(()=>{
   // Retain the measured wrist lead without copying the source marker roll.
   const axis=down+clamp(s0[4]*.285-.118-.078*jog,-.213,.159);
   hand.set(k*clamp(fold*.84+s0[5]*.12-.053,-.5,.191),-z*Math.cos(axis),z*Math.sin(axis)).setLength(.149);
-  const weight=amt*(.713-.144*sprint);
+  // Keep the capture's asymmetry, while allowing the shoulder to drive
+  // most of the reach. Less elbow lift at a walk, more drive at speed.
+  const weight=amt*(.372-.103*sprint);
   b.hint.lerp(d,weight).normalize();
   d.multiplyScalar(.343).addScaledVector(fore,.301).add(b.shoulder);
   const offset=d.x-b.shoulder.x;

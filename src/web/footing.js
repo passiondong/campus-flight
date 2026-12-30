@@ -49,10 +49,10 @@ function pedestrianY(x,z,checkTree=true,eye=Infinity){
  const ground=footingAt(x,z,EngineSection.ground(x,z,eye),eye);
  const grid=surfaceCells.get(cellAt(x,z)),h=window.RotorFlight?.zone?.deck(x,z,ground)??ground;
  if(AdmCourt.wet(x,z,h))return null;
- if(!grid)return h;
+ if(!grid)return WalkPaving.above(x,z,h);
  if(checkTree)for(let [u,v,r,lo,hi] of grid.wood)if(h+1.88>lo&&h<hi&&(u-x)**2+(v-z)**2<r)return null;
  const grade=Liangjiang.grade(x,z,true)??SEUAvenues.grade(x,z,true);
- if(grade!==null)return Math.max(h,grade);
+ if(grade!==null)return WalkPaving.above(x,z,Math.max(h,grade));
  let maxRise=-1;
  for(let a of grid.paths){
   if(a.viaduct)continue;
@@ -65,9 +65,11 @@ function pedestrianY(x,z,checkTree=true,eye=Infinity){
  // Crescent Bay has a stepped approach on the land side. Do not add
  // the crown of a bridge to the top of a step at the overlap.
  if(maxRise>.1&&D.k==='seu'&&WenzhengCourt.bridge(x,z))return Math.max(h,height(x,z)+maxRise);
- if(maxRise>=0)return h+maxRise;
+ // The paths below the two timber overlooks sit on terrain.
+ if(D.k==='nwpu'&&z>240&&z<554&&x< -65&&x> -265&&h>height(x,z)+.022)return WalkPaving.above(x,z,h);
+ if(maxRise>=0)return WalkPaving.above(x,z,h+maxRise);
  if(grid.water.some(p=>inside(x,z,p))&&h<height(x,z)+.16)return null;
- return h
+ return WalkPaving.above(x,z,h)
 }
 function validLanding(x,z,eye=Infinity){
  if(Math.max(Math.abs(x),Math.abs(z))>=D.r-60.01)return false;

@@ -43,12 +43,12 @@ function eastPavilion(s){
     s.tops.quad(s.v(U,lo,V),s.v(u,lo,v),s.v(u,hi,v),s.v(U,hi,V),col);
     if(lo===.573||lo===1.38||lo===3.795){
      const w=Math.hypot(u-U,v-V),t=setAxis(s,(U+u)*.5,(V+v)*.5,Math.atan2(v-V,u-U));
-     WirelessValley.pane(t,0,dir*.018,w-.026,lo+.021,hi-.02,.61,.471,0xe1e9ef);
-     if(lo===1.38)t.box(0,1.857,dir*.046,w-.016,.024,.041,0x708082);
-     if(lo===3.795)t.f.box(...t.v(0,4.279,dir*.048),w-.044,.096,.052,0xa3b5bc,-t.angle);
-     if(lo===.573)t.f.box(...t.v(0,.769,dir*.042),w-.033,.381,.041,0x4b5759,-t.angle)
+     WirelessValley.pane(t,0,-dir*.028,w-.026,lo+.021,hi-.02,.61,.471,0xe1e9ef);
+     if(lo===1.38)t.box(0,1.857,-dir*.064,w-.016,.024,.041,0x708082);
+     if(lo===3.795)t.f.box(...t.v(0,4.279,-dir*.07),w-.044,.096,.052,0xa3b5bc,-t.angle);
+     if(lo===.573)t.f.box(...t.v(0,.769,-dir*.067),w-.033,.381,.041,0x4b5759,-t.angle)
     }
-    s.box(U,(lo+hi)/2,V,.046,hi-lo,.049,0x202b34)
+    s.box(U,(lo+hi)/2,V,.092,hi-lo,.092,0x252e37)
    }
   }
  };
@@ -67,6 +67,17 @@ function eastPavilion(s){
    [3.795,4.353,0x5b6871],[4.353,4.799,0x3d444e]]){
   pane(y,h,c);
   for(let j=0;j<outline.length-1;j++)s.f.bar(s.pt(...outline[j]),s.pt(...outline[j+1]),s.base+h,.074,.046,0x28303a)
+ }
+ // A continuous sill wraps the chamfer. The dark ribbon above
+ // the pale course is shallower than the window at eye level.
+ for(let j=1;j<outline.length;j++){
+  const a=outline[j-1],b=outline[j],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const t=setAxis(s,(a[0]+b[0])*.5,(a[1]+b[1])*.5,Math.atan2(b[1]-a[1],b[0]-a[0]));
+  t.box(0,.343,-dir*.092,d+.036,.173,.185,0x6e7071);
+  t.box(0,1.377,-dir*.057,d+.036,.057,.137,0x6f777a);
+  t.box(0,4.729,-dir*.063,d+.063,.058,.138,0x626a73);
+  const n=Math.max(1,Math.round(d/.854));
+  for(let i=1;i<n;i++)t.box(d*(i/n-.5),2.909,-dir*.049,.014,.578,.019,0xa1a29e)
  }
  const e=-dir;
  // Recessed glass door in the bay between the fins, with a pull and

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>四校飞行手册 · 云游校园</title><link rel="icon" href="data:,"><style>/*THEME*/</style>
+<title>五校飞行手册 · 云游校园</title><link rel="icon" href="data:,"><style>/*THEME*/</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -20,7 +20,7 @@
 <button id="intro"><svg><use href="#book"/></svg>飞行手册</button>
 <button id="watch"><svg><use href="#play"/></svg>实景演示</button></nav></header>
 <main>
-<noscript>请在浏览器中开启 JavaScript，再打开 <a href="CampusFlight.html">四校飞行网页</a>。</noscript>
+<noscript>请在浏览器中开启 JavaScript，再打开 <a href="CampusFlight.html">五校飞行网页</a>。</noscript>
 <section class="deck">
 <div class="cover"><img id="scene" alt=""><span class="indicator"><i></i><span id="caption"></span></span>
 <span class="loc" id="coords"></span>
@@ -34,10 +34,10 @@
 <section><div class="title"><div><h2 id="count"></h2><p id="hint"></p></div><span class="switch"><button id="flights">低空航线</button><button id="stops">地标相册</button></span></div>
 <div id="tiles"></div></section>
 <section id="lightbox"><div class="title"><div><h2>夏冬与昼夜<span id="lightSubject"></span></h2><p>同一地标的四种光景。点击图片，带着对应天气进入校园。</p></div></div><div id="moments"></div></section>
-<section class="resources"><div><h3 id="resourceTitle"></h3><p id="about"></p></div><div class="group"><button id="register">建筑索引<svg><use href="#arrow"/></svg></button><a id="model" download><svg><use href="#box"/></svg>模型 <code id="modelType"></code></a><a id="map" download>轮廓 GeoJSON</a><a href="data/buildings.csv" download>四校建筑表</a></div></section>
+<section class="resources"><div><h3 id="resourceTitle"></h3><p id="about"></p></div><div class="group"><button id="register">建筑索引<svg><use href="#arrow"/></svg></button><a id="model" download><svg><use href="#box"/></svg>模型 <code id="modelType"></code></a><a id="map" download>轮廓 GeoJSON</a><a href="data/buildings.csv" download>五校建筑表</a></div></section>
 </main>
 <footer>画面均为三维场景截图。季节、灯光、车辆与人群为模拟效果。<a href="README.md">项目说明</a>　<a href="SOURCES.md">数据来源与误差</a>　<a href="CampusFlight-source.zip" download>下载源码</a><br>
-<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · ESA WorldCover · Mapzen Terrain Tiles · Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026)</footer>
+<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · © <a href="https://docs.overturemaps.org/attribution/">Overture Maps contributors</a> · ESA WorldCover · Mapzen Terrain Tiles · Contains modified Copernicus Sentinel data (2021, 2023, 2025, 2026)</footer>
 <dialog id="guide"><div class="row"><h2>飞行手册</h2><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>
 <div class="body">
 <h3>先选一段想走的路</h3>
@@ -53,33 +53,33 @@
 <h3>季节、光照和性能</h3>
 <p>右上角切换夏冬。新加坡冬季默认是热带雨季，想看雪可在设置里选「冬季天气 · 飘雪」。可切换晴昼、日落和夜航，开启合成环境声。图形性能充足时用「精细」查看阴影、倒影和灯光。</p>
 <p>建议使用新版 Chrome 或 Edge 并开启图形加速。运行卡顿时选择「流畅」并关闭路上行人与车流。也可从这里直接开始 <a id="fast">流畅画质</a>、<a id="sunset">日落游览</a>、<a id="night">夜航</a> 或 <a id="snowy">飘雪模式</a>。</p>
-<p>从出发页可复制玩法链接。需要离线运行时，在出发页「地图与资料」保存四校离线版，下载的 HTML 双击即可打开。请保留图鉴旁的 preview、models 和 data 文件夹。<a href="README.md">查看文件说明</a></p>
+<p>从出发页可复制玩法链接。需要离线运行时，在出发页「地图与资料」保存五校离线版，下载的 HTML 双击即可打开。请保留图鉴旁的 preview、models 和 data 文件夹。<a href="README.md">查看文件说明</a></p>
 </div></dialog>
 <dialog id="registry">
 <div class="row"><h2>建筑索引</h2><span id="recordCount" aria-live="polite"></span><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>
 <div id="recordTools"><input type="search" id="recordInput" aria-label="搜索建筑名称、别名或编号" placeholder="名称、别名或编号" autocomplete="off">
-<select id="region" aria-label="校区"><option value="">全部校区</option><option value="xdu">西电</option><option value="seu">东大</option><option value="nus">新国大</option><option value="ntu">南洋理工</option></select>
+<select id="region" aria-label="校区"><option value="">全部校区</option><option value="xdu">西电</option><option value="seu">东大</option><option value="nus">新国大</option><option value="ntu">南洋理工</option><option value="nwpu">西工大</option></select>
 <select id="recordKind" aria-label="记录类型"><option value="">全部建筑</option><option value="hero">专项构件</option><option value="labeled">有高度标注</option><option value="image">屋顶取色</option><option value="planned">设计示意</option><option value="valley">无线谷街区</option><option value="unnamed">未命名</option></select>
 <select id="recordOrder" aria-label="排序方式"><option value="featured">推荐顺序</option><option value="tall">楼高优先</option><option value="size">占地优先</option><option value="code">按编号</option></select></div>
 <div id="indexes"></div><p>点击一行即可飞到建筑。表中为模型高度和轮廓面积，含附属建筑及顶棚。部分体量与入口为估算。</p>
 </dialog>
-<dialog id="player"><div class="row"><h2>四校掠影</h2><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+<dialog id="player"><div class="row"><h2>五校掠影 · 游戏演示</h2><button aria-label="关闭"><svg><use href="#close"/></svg></button></div>
 <video controls playsinline preload="none" poster="preview/seu-summer.jpg" src="CampusFlight.mp4"></video></dialog>
 <script>
 'use strict';
 const maps=/*META*/;
-const get=id=>document.getElementById(id),keys=Object.keys(maps),short=['钟塔与礼仪广场','月牙湾','大学城 · Town Green','The Hive'];
+const get=id=>document.getElementById(id),keys=Object.keys(maps),short={xdu:'钟塔与礼仪广场',seu:'月牙湾',nus:'大学城 · Town Green',ntu:'The Hive',nwpu:'图书馆与启真湖'};
 let k='seu',winter=false,stops=false;
 const page=(p={})=>'CampusFlight.html?'+new URLSearchParams({season:winter?'winter':'summer',...p})+'#'+k;
 const pic=(key,v)=>'preview/'+key+'-'+v+(['summer','winter'].includes(v)?'.jpg':'.avif');
 function choose(id,yes){get(id).setAttribute('aria-pressed',String(yes))}
 function update(){
- const record=maps[k],c=record.campus,i=keys.indexOf(k),season=winter?'winter':'summer',tropical=i>=2;
+ const record=maps[k],c=record.campus,season=winter?'winter':'summer',tropical=k==='nus'||k==='ntu';
  const locationName=c.title+' · '+c.sub;
  const weather=!winter?'夏季 · 晴昼':tropical?'冬季 · 热带雨季':'冬季 · 飘雪';
- get('scene').src=pic(k,season);get('scene').alt=locationName+' '+short[i]+' '+weather;
+ get('scene').src=pic(k,season);get('scene').alt=locationName+' '+short[k]+' '+weather;
  get('code').textContent=c.en+'    /    '+c.city+'  ·  '+c.sub;
- get('caption').textContent=short[i]+'　'+weather;
+ get('caption').textContent=short[k]+'　'+weather;
  get('coords').textContent=record.terrain.center[1].toFixed(4)+'° N   '+record.terrain.center[0].toFixed(4)+'° E';
  get('title').textContent=c.title;
  get('free').href=page();get('tour').href=page({tour:1});
@@ -119,7 +119,7 @@ function update(){
   sky.append(link)
  }
  get('resourceTitle').textContent=locationName;
- get('about').textContent=record.counts.inCampus+' 个建筑轮廓，含附属建筑及顶棚。'+(k==='seu'?'含校外无线谷街区 29 个示意轮廓。':'')+'高度与外观部分为估算。';
+ get('about').textContent=record.counts.inCampus+' 个建筑轮廓，含附属建筑及顶棚。'+(record.counts.valley?'其中无线谷街区 '+record.counts.valley+' 个。':'')+'高度与外观部分为估算。';
  get('modelType').textContent='GLB · '+record.size+' MB';get('model').href='models/'+k+'.glb';get('map').href='data/'+k+'.geojson';
  try{history.replaceState(null,'','#'+k+(winter?'-winter':'')+(stops?'-stops':''))}catch{}
 }

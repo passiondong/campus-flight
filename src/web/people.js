@@ -104,17 +104,25 @@ function personParts(){
  world.add(o);o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;
  people.shadow=o;groupsOfPeople.push(o)
 }
-const rootPerson=new T.Object3D(),partPerson=new T.Object3D(),jointMatrix=new T.Matrix4(),personTint=new T.Color();
-function garment(name,c,x,y,z,a=0,w=1,h=1,d=1){
- const p=partPerson,o=people[name];
- p.position.set(x,y,z);p.rotation.set(0,0,a);p.scale.set(w,h,d);p.updateMatrix();
- jointMatrix.multiplyMatrices(rootPerson.matrix,p.matrix);
- o.setMatrixAt(o.count,jointMatrix);o.setColorAt(o.count,personTint.set(c));
- o.count++
+const rootPerson=new T.Object3D(),clothColours=new Map();
+// The distant crowd rotates each local piece only around its Z axis. Write
+// the product with the person's full root matrix straight into the instance
+// buffer. This avoids an Euler, a quaternion and two Matrix4 copies per limb.
+function garment(name,c,x,y,z,a=0,w=1,h=1,d=1,cs=Math.cos(a),sn=Math.sin(a)){
+ const o=people[name],i=o.count++,m=rootPerson.matrix.elements,b=o.instanceMatrix.array,j=i*16;
+ for(let k=0;k<3;k++){
+  const X=m[k],Y=m[k+4],Z=m[k+8];
+  b[j+k]=w*(X*cs+Y*sn);b[j+4+k]=h*(Y*cs-X*sn);b[j+8+k]=d*Z;
+  b[j+12+k]=X*x+Y*y+Z*z+m[k+12]
+ }
+ b[j+3]=b[j+7]=b[j+11]=0;b[j+15]=1;
+ let tint=clothColours.get(c);
+ if(!tint){tint=new T.Color(c);clothColours.set(c,tint)}
+ o.setColorAt(i,tint)
 }
 function limb(name,c,x,y,z,X,Y){
- const dx=X-x,dy=Y-y;
- garment(name,c,x,y,z,Math.atan2(dx,-dy),1,Math.hypot(dx,dy),1)
+ const dx=X-x,dy=Y-y,h=Math.sqrt(dx*dx+dy*dy);
+ garment(name,c,x,y,z,0,1,h,1,h?-dy/h:1,h?dx/h:0)
 }
 function figure(t,x,y,z,c,s,walkTime){
  const bike=t.bike,wet=!!rainAmount.value,cold=!!snowAmount.value;
@@ -148,7 +156,7 @@ function figure(t,x,y,z,c,s,walkTime){
    footY=.086+.361*Math.sin(PI*p1)*(.937+.278*Math.cos(PI*p1));
   }
   const legZ=side*(bike?.131:.093);
-  if(!bike)footY+=clamp((pathElevation(x+c*t.s*footX-s*legZ,z+s*t.s*footX+c*legZ)-pathElevation(x,z))/t.s,-.089,.089);
+  if(!bike)footY+=clamp((pathElevation(x+c*t.s*footX-s*legZ,z+s*t.s*footX+c*legZ)-(y-.043))/t.s,-.089,.089);
   const dx=footX-hipX,dy=footY-hipY;
   const dist=Math.max(.12,Math.hypot(dx,dy)),perp=Math.sqrt(Math.max(.0003,.438**2-dist*dist*.25))/dist;
   const kneeX=hipX+dx*.5-perp*dy,kneeY=hipY+dy*.5+perp*dx;
@@ -165,7 +173,7 @@ function figure(t,x,y,z,c,s,walkTime){
  }
 }
 function setPeople(){
- people={};groupsOfPeople=[];footPaths();personParts();Curbside.parked();if(D.k==='seu')GardenHalls.parked();if(!activity)for(let [o] of trafficGroups)o.visible=false;stroll(0)
+ clothColours.clear();people={};groupsOfPeople=[];footPaths();personParts();Curbside.parked();if(D.k==='xdu')XidianLibrary.parked();if(D.k==='seu')GardenHalls.parked();if(!activity)for(let [o] of trafficGroups)o.visible=false;stroll(0)
 }
 // A conservative frustum around the player admits both shoulder views.
 // The main actor simulation still runs outside it for traffic and dialogue.
@@ -175,6 +183,7 @@ function crowdInView(x,y,z,margin){
  for(const plane of crowdFrustum.planes)if(plane.distanceToPoint(crowdEye)<-margin)return false;
  return true
 }
+const walkProbe=[0,0];
 function stroll(dt){
  window.StreetLife?.begin(dt);
  for(let o of groupsOfPeople)o.count=0;
@@ -186,12 +195,12 @@ function stroll(dt){
  const p=camera.position,limit=[139,236,324][quality],far=limit*limit;
  for(let [i,t] of residents.entries()){
   const path=t.route,d=t.offset+ambientTime*t.pace,D0=d%path.total;
-  const [x,z]=path.point(D0);
+  const [x,z]=path.point(D0,t,walkProbe);
   if((p.x-x)**2+(p.z-z)**2>far)continue;
   let y=pathElevation(x,z)+.043,r2=(p.x-x)**2+(p.z-z)**2+(p.y-y)**2;
   if(r2>far||r2<.73&&!window.CampusAction?.crowd?.states.has(t))continue;
   let k=t.bike?.67:.38;
-  const [u,v]=path.point(D0-k),[a,b]=path.point(D0+k);
+  const [u,v]=path.point(D0-k,t,walkProbe),[a,b]=path.point(D0+k,t,walkProbe);
   const length=Math.max(.001,Math.hypot(a-u,b-v));
   if(window.StreetLife?.walk(t,i,x,y,z,(a-u)/length,(b-v)/length))continue;
   if(canTrim&&r2>47*47&&!crowdInView(x,y,z,7.81+Math.sqrt(r2)*.061))continue;
@@ -202,6 +211,8 @@ function stroll(dt){
  peopleVisible=people.top.count+(window.StreetLife?.ambientCount||0);
  for(let o of groupsOfPeople){
   o.visible=o.count>0;
-  if(o.count){o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}
+  if(o.count)for(const attr of [o.instanceMatrix,o.instanceColor]){
+   attr.clearUpdateRanges();attr.addUpdateRange(0,o.count*attr.itemSize);attr.needsUpdate=true
+  }
  }
 }

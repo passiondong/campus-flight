@@ -207,7 +207,8 @@ function libraryFitout(R,low,high){
 function collectionTexture(R,region=''){
  const c=canvas(2048,512),pick=arr=>arr[Math.floor(R.rand()*arr.length)];
  const palette=['#6b3726','#306a84','#cfb57c','#17444b','#ded9bf','#f2e6cf','#e6d9b2','#94a29b','#526776','#b49b6a','#9c4248','#6c9b90','#304b71','#e5e6d7','#434047'];
- const words=region==='wbs'?['南洋文录','星洲旧事','海峡史稿','华语方言','汉学论集','山水画论','文字与音','园艺小记','新马歌谣','古典诗话','南洋书信','新城记','华文作家','陶瓷与海','词选','岛屿笔记']:
+ const words=region==='nwpu'?['流体力学','秦岭云记','建筑与光','航空史','校园植物','星图','几何图谱','机械之美','湖的颜色','材料艺术','数学建模','丝路随笔','航海札记','关中民居','长安旧影']:
+  region==='wbs'?['南洋文录','星洲旧事','海峡史稿','华语方言','汉学论集','山水画论','文字与音','园艺小记','新马歌谣','古典诗话','南洋书信','新城记','华文作家','陶瓷与海','词选','岛屿笔记']:
   region==='sea'?['MALAYA','PORT CITIES','THE STRAITS','NUS  /  ARCHIVE','香料之路','ASEAN','TROPICAL CITIES','Borneo','纸上南洋','STRAITS TIMES','SELAT','SEA TRADE','HISTORY','KAMPONG','JOURNALS']:
   region==='hss'?['OPERATIONS','ACCOUNTING','MARKETS','ASIA','ORGANISATION','MONEY','HSSML','CASE STUDIES','SUPPLY CHAINS','STRATEGY','DESIGN','INVESTMENT','BUSINESS LAW','RESEARCH','创业笔记','服务设计','MANAGEMENT']:
   region==='nus'?['MATERIALS','DESIGN','OCEANS','URBAN STUDIES','TECHNOLOGY','TROPICAL ASIA','Campus Life','GEOMETRY','NATURE','THE CITY','MODERN ART','ALGORITHMS','BOTANY','海洋生物','ORBIT','THEATRE','WEATHER']:

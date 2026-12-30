@@ -2,6 +2,73 @@
 // Clip the mapped shoreline geometry against the same grid triangles as the terrain.
 // This avoids banks sticking through the surface even on gently sloping streams.
 let mirrorCam,reflectionTarget,waterMesh,waterParams,reflectSites=[],lastReflect=0;
+// Retain the reflection camera and its world-space projection between
+// updates. Surface normals and the sun keep moving on every colour pass.
+const bankEye=new V(),bankHeading=new V();
+let lightStamp='',lastShore=0;
+// Piggyback an asynchronous occlusion query on the real water draw. A
+// shoreline can be in the lens cone but behind a hill or the walls of a
+// school. In that case skip the second scene pass, never the water itself.
+// Direct views of the shore, the pool and photo mode bypass the history.
+const WaterSight=(()=>{
+ const use=new URLSearchParams(location.search).get('waterSight')!=='0';
+ const fifo=[],spare=[],p=new V(),heading=new V();
+ let current=null,confirmed=false,hit=true,stamp=-Infinity,last=-Infinity;
+ let armed=false,serial=0,when=0;
+ function reset(lost=false){
+  if(!lost){
+   const gl=renderer.getContext();
+   for(const q of fifo)gl.deleteQuery(q.key);
+   for(const q of spare)gl.deleteQuery(q.key)
+  }
+  spare.length=fifo.length=0;current=null;confirmed=armed=false;
+  hit=true;stamp=last=-Infinity;serial=0
+ }
+ function begin(gl,sc,cam){
+  if(!armed||current||sc!==scene||gl.getRenderTarget()||fifo.length>=4||
+     when-last<(hit?91:39)||contextLost)return;
+  const ctx=gl.getContext();
+  let q=spare.pop();
+  if(!q){
+   const key=ctx.createQuery();
+   if(!key)return;
+   q={key,pos:new V(),dir:new V()}
+  }
+  q.frame=serial;q.time=when;q.pos.copy(cam.position);cam.getWorldDirection(q.dir);
+  ctx.beginQuery(ctx.ANY_SAMPLES_PASSED_CONSERVATIVE,q.key);
+  current=q;last=when
+ }
+ function end(gl){
+  if(!current)return;
+  const ctx=gl.getContext();ctx.endQuery(ctx.ANY_SAMPLES_PASSED_CONSERVATIVE);
+  fifo.push(current);current=null
+ }
+ function attach(o){
+  o.renderOrder=29;
+  if(!use)return;
+  o.onBeforeRender=begin;o.onAfterRender=end
+ }
+ function step(time){
+  armed=false;serial++;when=time;
+  if(!fifo.length||contextLost)return;
+  const gl=renderer.getContext();
+  while(fifo.length&&fifo[0].frame<serial-1){
+   const q=fifo[0];
+   if(!gl.getQueryParameter(q.key,gl.QUERY_RESULT_AVAILABLE))break;
+   hit=!!gl.getQueryParameter(q.key,gl.QUERY_RESULT);
+   stamp=q.time;confirmed=true;p.copy(q.pos);heading.copy(q.dir);spare.push(q);fifo.shift()
+  }
+ }
+ function hidden(eye,dir,range){
+  if(!use||range<27||CampusLens.active||SocialView.active||contextLost)return false;
+  armed=true;
+  if(confirmed&&stamp>=when-238&&p.distanceToSquared(eye)<12.25&&heading.dot(dir)>.973)return !hit;
+  // A fast pan or a delayed result invalidates the previous occlusion.
+  // Render normally until a fresh query covers the new viewpoint.
+  return false
+ }
+ return {attach,step,hidden,reset}
+})();
 const clipSide=(p,A,B,C)=>{
   if(!p.length)return p;
   let q=[],a=p[p.length-1],l=A*a[0]+B*a[1]-C;
@@ -18,7 +85,7 @@ const clipSide=(p,A,B,C)=>{
  };
 function waterBodies(){
  const sheet=new Batch(),dx=D.r*2/(D.g-1);
- reflectSites=[];lastReflect=0;
+ reflectSites=[];lastReflect=lastShore=0;lightStamp='';
  const utility=new T.Color(tropic?0x347b75:0x3d736a),aqua=new T.Color(0x39b8cb);
  const clip=clipSide;
  const emit=(p,col,fixed)=>{
@@ -37,6 +104,12 @@ function waterBodies(){
   const court=name==='Tan Chin Tuan fountain';
   const black=name==='Chinese Heritage Centre Plaza';
   let pool=mode==='pool',fixed=market?CreateCampus.pond:black?5.389:court?27.94:NanyangLake.level(ps);
+  const mirror=D.k==='seu'&&name===WirelessValley.mirrorCourt.name;
+  if(D.k==='nwpu'&&name==='启翔湖')fixed=Qixiang.level;
+  if(mirror){
+   const {x,z,level}=WirelessValley.mirrorCourt;
+   fixed=height(x,z)+level
+  }
   if(D.k==='ntu'&&(name==='ADM reflecting pool'||name==='ADM east runnel')){const b=D.b.find(t=>t.id===49968559);fixed=b.y-b.h-.44}
   if(Venues.lapPool&&name==='KRGH · Pool')continue;
   if(pool&&D.k==='nus'&&['Main Pool','Training Pool','USC Indoor Pool'].includes(name)){const b=D.b.find(b=>b.id===730956214);fixed=b.y-b.h-2.71}
@@ -45,8 +118,8 @@ function waterBodies(){
   const points=ps.map(r=>r.map(([x,z])=>new T.Vector2(x,z)));
   const ix=T.ShapeUtils.triangulateShape(points[0],points.slice(1));
   let raw=points.flat().map(t=>[t.x,t.y]);
-  const tint=market?new T.Color(0x34575d):name==='ADM reflecting pool'||name==='ADM east runnel'?new T.Color(0x334137):black?new T.Color(0x353434):court?new T.Color(0x79a7a6):pool?aqua:utility;
-  if(area>210&&!pool){
+  const tint=mirror?new T.Color().setRGB(.011,.084,.036):market?new T.Color(0x34575d):name==='ADM reflecting pool'||name==='ADM east runnel'?new T.Color(0x334137):black?new T.Color(0x353434):court?new T.Color(0x79a7a6):pool?aqua:utility;
+  if((area>210||mirror)&&!pool){
    // A small pond has one mirror plane even if its banks follow a sloping DEM.
    // Changing probe near a shore must not move a specular reflection vertically.
    const readings=ps[0].map(([x,z])=>height(x,z));
@@ -86,7 +159,7 @@ function waterBodies(){
  };
  const mat=new T.ShaderMaterial({
   // Skip unrelated campus fountain loops on the first water draw.
-  defines:{TOWN_RUNNEL:+(D.k==='nus'),NANYANG_JETS:+(D.k==='ntu')},
+  defines:{CHANGAN_LAKES:+(D.k==='nwpu'),WIRELESS_POOL:+(D.k==='seu'),TOWN_RUNNEL:+(D.k==='nus'),NANYANG_JETS:+(D.k==='ntu')},
   uniforms:waterParams,vertexColors:true,side:T.DoubleSide,
   polygonOffset:true,polygonOffsetFactor:-.5,polygonOffsetUnits:-1,
   vertexShader:`
@@ -119,7 +192,17 @@ function waterBodies(){
     vec3 d=reflect(-eye,n);
     float admPool=(1.-step(.079,albedo.g))*step(.046,albedo.g);
     float granite=1.-step(.046,albedo.g);
+    #if WIRELESS_POOL
+    // A sheltered reflecting basin with a dark stone bed in the south
+    // plaza. Give it a small wave amplitude while retaining the live sky.
+    float basin=(1.-step(.019,albedo.r))*step(.081,albedo.g)*(1.-step(.087,albedo.g));
+    jitter*=(1.-.67*granite)*(1.-basin*(.76-.34*rainfall));
+    #else
     jitter*=1.-.67*granite;
+    #endif
+    #if CHANGAN_LAKES
+    jitter*=.64-.429*evening+.21*rainfall;
+    #endif
     d=reflect(-eye,normalize(vec3(jitter.x,1.,jitter.y)));
     float fresnel=.08+.84*pow(1.-clamp(eye.y,0.,1.),2.3);
     float blue=step(.43,albedo.b),shade=1.-evening*.7;
@@ -146,7 +229,20 @@ function waterBodies(){
     #endif
     float glint=pow(max(.0,dot(d,normalize(uSun))),370.);
     float clarity=clamp(fresnel+.141*m+.18*rainfall+.067,0.,.886);
+    #if CHANGAN_LAKES
+    water=mix(water,vec3(.019,.093,.062)*(.774+.512*a),.652);
+    env*=mix(vec3(.725,.836,.796),vec3(.955,.947,.926),evening);
+    clarity*=.895+.102*evening;
+    #endif
     vec3 col=mix(water*shade,env,clarity);
+    #if WIRELESS_POOL
+    if(basin>.5){
+     vec3 bed=vec3(.036,.052,.031)*(.72+.35*a+.17*b)*shade;
+     float coat=clamp(.36+.159*m+.35*fresnel+.05*rainfall,.31,.87);
+     col=mix(bed,env*vec3(.574,.639,.533),coat);
+     col+=vec3(.014,.019,.012)*fineWave*shade;
+    }
+    #endif
     #if TOWN_RUNNEL
     if(albedo.g>.092&&albedo.g<.098&&albedo.r<.043){
      vec2 p=mat2(.940056,.341017,-.341017,.940056)*(uv-vec2(-212.5,-644.4));
@@ -215,24 +311,28 @@ function waterBodies(){
     #include <colorspace_fragment>
    }`
  });
- waterMesh=sheet.build(mat,false,false);waterMesh.name='Mapped water surfaces';waterMesh.renderOrder=1
+ waterMesh=sheet.build(mat,false,false);waterMesh.name='Mapped water surfaces';WaterSight.attach(waterMesh);
  const pool=Venues.lapPool||Venues.pool;
  if(pool)buildAquaticSurface(pool,waterParams)
 }
 function reflectWater(time,force=false){
  if(!waterMesh)return;
+ WaterSight.step(time);
  const lens=Avatar.camera,p=lens.position,uniform=waterParams;
+ LakeBirds.step(p);LawnBirds.step(p,phase.value);
  const r=Venues.lapPool||Venues.pool,local=r&&Venues.local(r.site,p);
  const pool=!!(r&&r.root.visible&&Math.abs(local.x-12.3)<46&&Math.abs(local.z)<29&&local.y>.418&&local.y<12.48);
  uniform.uFade.value=scene.fog.density;
- if(Venues.current&&Venues.current===Venues.arena||!pool&&(quality===0||p.y>216||!reflectSites.length)||mapOpen){uniform.uMix.value=0;return}
+ const economy=!quality&&!pool;
+ if(Venues.current&&Venues.current===Venues.arena||!pool&&(p.y>216||!reflectSites.length)||
+    economy&&(Venues.current||FramePace.level>2||p.y-height(p.x,p.z)>72||p.y<height(p.x,p.z)-.35)||mapOpen){uniform.uMix.value=0;return}
  const dir=lens.getWorldDirection(new V());
  // A distant strip of water at grazing incidence often covers less than
  // one screen row. Its analytic sky, sun and waves are always drawn. Spend
  // a second scene pass only where reflected buildings can be resolved.
  const adaptive=FramePace.adaptive&&!pool;
  const focal2=.25/(lens.aspect*Math.tan(lens.fov*Math.PI/360)**2);
- const pressure=FramePace.outdoor;
+ const pressure=economy?.84+.18*FramePace.level:FramePace.outdoor;
  let bestScore=1e9,heightAt=0,distance=0,weight=1;
  for(let [x,z,h,w,area] of reflectSites){
   const d=(x-p.x)**2+(z-p.z)**2+(p.y-h)**2;
@@ -243,7 +343,7 @@ function reflectWater(time,force=false){
   let coverage=1;
   if(adaptive){
    const ratio=area*(p.y-h)*focal2/(d*reach+.01);
-   const min=.00064+pressure*.0016;
+   const min=economy?.005+pressure*.002:.00064+pressure*.0016;
    const size=clamp((ratio-min)/(min*1.75),0,1);
    const far=220+clamp((p.y-h)*1.7,0,97)-pressure*54;
    coverage=size*clamp((far-reach)/42,0,1);
@@ -254,11 +354,22 @@ function reflectWater(time,force=false){
  }
  if(pool){heightAt=r.waterY;distance=7}
  else if(bestScore===1e9||distance>=317){uniform.uMix.value=0;return}
- const reuse=uniform.uMix.value>0&&Math.abs(heightAt-uniform.uWaterHeight.value)<(adaptive?.24:.018);
+ if(!force&&adaptive&&WaterSight.hidden(p,dir,distance)){uniform.uMix.value=0;return}
+ const stamp=lights+Number(winter)+Number(shower)+quality;
+ const reuse=lastReflect>0&&stamp===lightStamp&&time-lastShore<380&&Math.abs(heightAt-uniform.uWaterHeight.value)<(adaptive?.24:.018);
+ lastShore=time;
  uniform.uMix.value=weight*clamp((317-distance)/113,0,1);
- if(!force&&reuse&&time-lastReflect<(pool?[99,60,32][quality]:quality===2?22:65+FramePace.level*32))return;
- lastReflect=time;
- const w=pool?[368,704,1136][quality]:quality===2?1056:FramePace.budget>=2?432:640;
+ if(!force&&reuse){
+  const delay=time-lastReflect;
+  const still=bankEye.distanceToSquared(p)<.007&&bankHeading.dot(dir)>.9987;
+  const interval=pool?[99,60,32][quality]:economy?178+FramePace.level*56:quality===2?22:65+FramePace.level*32;
+  const shift=bankEye.distanceToSquared(p),turn=bankHeading.dot(dir);
+  if(still&&delay<(economy?755:adaptive?244:interval))return;
+  if(delay<interval&&shift<(economy?13:5)&&turn>(economy?.934:.985))return
+ }
+ lightStamp=stamp;lastReflect=time;
+ bankEye.copy(p);bankHeading.copy(dir);
+ const w=pool?[368,704,1136][quality]:economy?384:quality===2?1056:FramePace.budget>=2?432:640;
  const h=Math.min(1000,Math.max(208,Math.round(w/lens.aspect)));
  if(reflectionTarget.width!==w||reflectionTarget.height!==h)reflectionTarget.setSize(w,h);
  const cam=mirrorCam,up=new V(0,1,0).applyQuaternion(lens.quaternion);
@@ -267,6 +378,13 @@ function reflectWater(time,force=false){
  dir.y=-dir.y;cam.lookAt(cam.position.clone().add(dir));
  cam.updateMatrixWorld();
  cam.projectionMatrix.copy(lens.projectionMatrix);cam.far=lens.far;
+ if(adaptive){
+  // Keep a fringe of image outside the screen for head turns. The water
+  // shader reads the previous frame in world metres, never screen pixels.
+  const coverage=economy?.73:.878;
+  cam.projectionMatrix.elements[0]*=coverage;
+  cam.projectionMatrix.elements[5]*=coverage
+ }
  uniform.projectReflection.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
  uniform.uWaterHeight.value=heightAt;
  // Oblique near clipping avoids mirroring any geometry beneath the waterline.

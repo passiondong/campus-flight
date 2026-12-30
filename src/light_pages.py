@@ -12,7 +12,7 @@ except ImportError:
     from stream_mesh import compact, filter_mesh
 SRC=Path(__file__).resolve().parent
 WEB=SRC/'web'
-SCHOOLS=('seu','nus','xdu','ntu')
+SCHOOLS=('seu','nus','xdu','ntu','nwpu')
 MESH=('profile.bin','uniform.bin','pace.bin')
 def source(name):return (WEB/name).read_text('utf8')
 def data(name):
@@ -98,10 +98,12 @@ def build(dest,offline=None):
         d=data(k+'.js');look[k]=lookup(d);maps[k]=asset(k,compact(d))
     index=asset('lookup',compact(look))
     photos={k:asset('cover-'+k,base64.b64decode(url.split(',')[1]),'webp',False) for k,url in data('arrival.js').items()}
-    manifest={'assets':campusPacks,'study':study,'maps':maps,'cars':cars,'index':index}
+    photos['nwpu']=asset('cover-nwpu',(WEB/'nwpu-cover.webp').read_bytes(),'webp',False)
+    foothills={k:asset('relief-'+k,compact(v)) for k,v in data('hinterland.js').items()}
+    manifest={'relief':foothills,'assets':campusPacks,'study':study,'maps':maps,'cars':cars,'index':index}
     campusBody=source('index.html')
     line=r'<script src="([^"]+)"></script>'
-    ignore={k+'.js' for k in SCHOOLS}|{'boarding.js','arrival.js','arboretum.js','pace-pack.js','collection-pack.js','stage-pack.js','courtyard-song.js','street-assets.js'}
+    ignore={k+'.js' for k in SCHOOLS}|{'hinterland.js','boarding.js','arrival.js','arboretum.js','pace-pack.js','collection-pack.js','stage-pack.js','courtyard-song.js','street-assets.js'}
     def order(s):return [n for n in re.findall(line,s) if n not in ignore]
     shared={'three.min.js'}
     common=asset('engine',compact({name:js(name) for name in sorted(shared)}))
@@ -121,7 +123,7 @@ def build(dest,offline=None):
         if '<script src=' in html or '/*FILES*/{}' in html:raise ValueError(name)
         save(dest/name,html)
         need=files['assets']+[common,files['code']]
-        need.extend([index,study,photos['seu'],maps['seu']])
+        need.extend([index,study,photos['seu'],maps['seu'],foothills['nanjing']])
         print(name,'shell',len(html.encode()),'cold',len(html.encode())+sum((dest/k).stat().st_size for k in need))
     compile('CampusFlight.html',campusBody,manifest)
     if offline:

@@ -127,7 +127,7 @@ const Lookbook={
   const u=location.protocol==='file:'?new URL('https://passiondong.github.io/campus-flight/CampusFlight.html'):new URL(location.pathname,location.origin);
   const spots=Object.entries(WalkIn.points[D.k]);
   const d=([code,[name,x,z]])=>Math.hypot(x-camera.position.x,z-camera.position.z);
-  const fallback={seu:'library',nus:'green',ntu:'hive',xdu:'tower'}[D.k];
+  const fallback={seu:'library',nus:'green',ntu:'hive',xdu:'tower',nwpu:'qizhen'}[D.k];
   const pick=walking?spots.sort((a,b)=>d(a)-d(b))[0][0]:fallback;
   const params={walk:pick,avatar:'on',player:PlayerStyle.ids[this.id],outfit:this.suits[this.outfit].dataset.outfit,
    tint:this.tint,studio:this.styles[this.pose]};

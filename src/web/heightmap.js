@@ -11,7 +11,7 @@ const metricSchemes=[null,
 ];
 function buildingCode(b,k=D.k){return k+'-'+String(maps[k].b.indexOf(b)).padStart(4,'0')}
 function buildingRecord(raw){
- const parts=/^(xdu|seu|nus|ntu)[- _](\d{4})$/i.exec(String(raw||'').trim());
+ const parts=/^(xdu|seu|nus|ntu|nwpu)[- _](\d{4})$/i.exec(String(raw||'').trim());
  if(!parts)return;
  const k=parts[1].toLowerCase(),b=maps[k].b[+parts[2]];
  if(!b)return;

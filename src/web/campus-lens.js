@@ -68,6 +68,7 @@ const CampusLens={
   this.ui();this.spot=spot;
   closePanel();hideInfo();if(mapOpen)toggleMap();stopTour();Journey.clearInput();
   this.start={pos:camera.position.clone(),rotation:camera.quaternion.clone(),near:camera.near,fov:camera.fov,lights};
+  DriverCab.dash?.refreshPanel?.();
   this.active=true;this.success=false;this.controls.clear();this.move=null;
   $('lensName').textContent=spot.title;
   $('lensSerial').textContent=school.en+(spot.pair?'   /   FRIENDS':'   /   0'+(spot.j+1));
@@ -176,12 +177,12 @@ const CampusLens={
  },
  letter(c){
   const o=this.spot;
-  const colors={seu:'#0b6356',ntu:'#34497e',nus:'#b04d25',xdu:'#934337'},ink=colors[D.k];
+  const colors={seu:'#0b6356',ntu:'#34497e',nus:'#b04d25',xdu:'#934337',nwpu:'#155779'},ink=colors[D.k];
   const write=(txt,size,weight,color,x,y,max=1850,align='left',ff='"Microsoft YaHei UI", "PingFang SC", sans-serif')=>{
    c.fillStyle=color;c.font=weight+' '+size+'px '+ff;c.textAlign=align;c.textBaseline='middle';
    c.fillText(txt,x,y,max)
   };
-  const n=(['seu','xdu','nus','ntu'].indexOf(D.k))*3+o.j+1;
+  const n=(['seu','xdu','nus','ntu','nwpu'].indexOf(D.k))*3+o.j+1;
   c.fillStyle=ink;c.fillRect(64,1110,11,136);
   write(o.title,69,780,'#102b2e',104,1147,757);
   write(school.title+'   /   '+school.sub+'   ·   '+o.name,29,490,'#475a59',106,1224,930);
@@ -189,7 +190,7 @@ const CampusLens={
   const weather=snowAmount.value?'冬雪':rainAmount.value?'阵雨':'晴朗';
   const info=(winter?'冬季':'夏季')+'   ·   '+weather+'   ·   '+clock;
   write(info,33,690,ink,1568,1151,448,'right');
-  write('CAMPUS FLIGHT     /     '+(o.pair?'FRIENDS':String(n).padStart(2,'0')+'    OF    12'),21,740,'#667372',1568,1215,465,'right','Arial');
+  write('CAMPUS FLIGHT     /     '+(o.pair?'FRIENDS':String(n).padStart(2,'0')+'    OF    15'),21,740,'#667372',1568,1215,465,'right','Arial');
   c.save();c.translate(1746,1159);c.rotate(-.154);c.strokeStyle=ink;c.globalAlpha=.895;
   for(let r of [113,106,73]){
    c.lineWidth=r===113?5:2.3;
@@ -204,7 +205,7 @@ const CampusLens={
   write(school.city,21,700,ink,0,40,92,'center');
   c.restore();
   c.save();c.translate(64,1072);c.fillStyle='rgba(16,33,36,.68)';c.fillRect(0,-30,854,30);
-  write('© OpenStreetMap contributors  ·  ESA WorldCover  ·  Mapzen  ·  Sentinel-2    /    校园模拟',17,500,'#f3f9f6',11,-14,831);
+  write('© OpenStreetMap contributors  ·  Overture Maps  ·  ESA WorldCover  ·  Mapzen  ·  Sentinel-2    /    校园模拟',17,500,'#f3f9f6',11,-14,831);
   c.restore()
  },
  take(){
@@ -218,7 +219,7 @@ const CampusLens={
    c.drawImage(img,0,0,copy.width,copy.height);
    const saved=(this.spot.pair?PairPhoto:FieldNotes).save(this.spot,{url:copy.toDataURL('image/jpeg',.86),when:new Date().toISOString()});
    $('lensStage').replaceChildren(img);
-   $('proofText').textContent=(saved?'已收入采风册':'当前会话预览，请保存大图')+'　·　'+school.en+'  '+FieldNotes.count+' / 3　　四校  '+FieldNotes.shots.size+' / 12';
+   $('proofText').textContent=(saved?'已收入采风册':'当前会话预览，请保存大图')+'　·　'+school.en+'  '+FieldNotes.count+' / 3　　五校  '+FieldNotes.shots.size+' / 15';
    if(this.spot.pair)$('proofText').textContent=(saved?'已收入采风册':'当前会话预览')+'　·　按 P 保存这张大图';
    this.success=true;this.review(true)
   }catch(e){

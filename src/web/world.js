@@ -96,6 +96,7 @@ function paint(img){
  ambientGround(c);
  groundTex=texture(c);groundTex.anisotropy=8;
 }
+let outerSkirt;
 function terrain(img){
  paint(img);
  let g=new T.PlaneGeometry(D.r*2,D.r*2,D.g-1,D.g-1);g.rotateX(-PI/2);
@@ -108,7 +109,7 @@ function terrain(img){
  EngineSection.cut(outer);
  const t=new T.Texture(img);t.needsUpdate=true;t.colorSpace=T.SRGBColorSpace;
  const skirt=mesh(outer,new T.MeshLambertMaterial({map:t,color:0xc6d9b0}),false,false);
- skirt.renderOrder=35
+ skirt.renderOrder=35;outerSkirt=skirt
 }
 class Batch{
  constructor(){this.p=[];this.c=[];this.uv=[];this.ids=[]}
@@ -250,15 +251,15 @@ async function makeWorld(img){
  await Arrival.part("街道");
  CollegeGarden.finish();SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();
  await Arrival.part("树木与铺装");
- RainTree.finish();forms.build();woodland();roadSurface();waterBodies();
+ RainTree.finish();forms.build();woodland();roadSurface();waterBodies();LakeBirds.build();LawnBirds.build();
  await Arrival.part("灯光与视野");
- climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
+ await Hinterland.attach(outerSkirt);climateSetup();makeMeadow();makeTraces();CampusLight.setup();StreetIndex.setup()
 }
 // Retire renderer handles before context restoration. Three will build
 // fresh buffers and maps from the same scene graph. Only GPU-side state
 // is released here, so route, floor and active interactions are preserved.
 function retireLostContext(){
- clearOptics();
+ clearOptics();EdgeResolve.clear();
  CampusPrint.reset(true);ContactLight.reset();CampusLight.retire();
  lampAtlas?.dispose();shelterMap.value?.dispose();
  const pending=new Set(),maps=new Set();
@@ -281,7 +282,7 @@ function retireLostContext(){
  for(const map of maps)if(!map.isRenderTargetTexture)map.dispose()
 }
 function destroyWorld(){
- clearShelter();CampusLight.dispose();
+ WaterSight.reset();clearShelter();CampusLight.dispose();
  const materials=new Set(),textures=new Set();
  world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)materials.add(o.material);if(o.isInstancedMesh)o.dispose()});
  for(let m of wallMaterials)materials.add(m);

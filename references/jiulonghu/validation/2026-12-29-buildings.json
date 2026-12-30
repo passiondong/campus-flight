@@ -1,0 +1,2585 @@
+{
+ "date": "2026-12-29",
+ "base": "7105664c9cff6e6aef89376dd255783b04a8c4f9",
+ "engine": "Three.js r160",
+ "runtime": "Chrome 159 · Windows · WebGL 2 · ANGLE D3D11",
+ "standaloneSHA256": "8c344c29bbf9e8589ac5ead1c90b01cc9fa0e926b2b41add9f4b206ce5272377",
+ "alignment": {
+  "sceneOriginLonLat": [
+   118.81558,
+   31.88915
+  ],
+  "resolutionM": 10,
+  "searchHalfWidthM": 5000,
+  "googleOffsetApplied": false,
+  "running": [
+   0,
+   10
+  ],
+  "campus_render_full": [
+   0,
+   10
+  ],
+  "park_render_full": [
+   0,
+   0
+  ]
+ },
+ "walks": {
+  "passed": 222,
+  "keys": [
+   "seustone",
+   "seuseal",
+   "goldwisdom",
+   "jincourt",
+   "computing",
+   "lantern",
+   "basketentry",
+   "poolfront",
+   "rooftop",
+   "salon",
+   "gatewalk",
+   "parterre",
+   "zhishan",
+   "oculus",
+   "bookwall",
+   "westgate",
+   "westin",
+   "eastgate",
+   "northgate",
+   "northlane",
+   "southstone",
+   "badge",
+   "flag",
+   "nangong",
+   "roadname",
+   "westroad",
+   "sanjiang",
+   "lawn",
+   "pavilion",
+   "bronze",
+   "taostand",
+   "taosteps",
+   "taoseat",
+   "taorun",
+   "taohall",
+   "meirun",
+   "jurun",
+   "jusand",
+   "tennis",
+   "handball",
+   "volley",
+   "sporthall",
+   "archpool",
+   "lakewalk",
+   "ninebridge",
+   "hmcourt",
+   "hmtop",
+   "academy",
+   "pines",
+   "jinzhi",
+   "administration",
+   "southpark",
+   "parkcourt",
+   "wvpark",
+   "wvrib",
+   "wvceni",
+   "wvlab",
+   "wvsouth",
+   "wvplaza",
+   "westpost",
+   "eastpost",
+   "plumgate",
+   "plumpool",
+   "xianghall",
+   "xiangxue",
+   "qingfen",
+   "yiliang",
+   "plumview",
+   "liangbridge",
+   "quay",
+   "hqlake",
+   "deyue",
+   "dytiers",
+   "hospital",
+   "clinicwalk",
+   "qingjiao",
+   "northcourt",
+   "jwest",
+   "waterhall",
+   "circles",
+   "eastcreek",
+   "taomarket",
+   "mechdoor",
+   "taosand",
+   "meisand",
+   "northeast",
+   "nebridge",
+   "westbridge",
+   "westbank",
+   "shuttle",
+   "meicircle",
+   "northcircle",
+   "youhu",
+   "yucourt",
+   "yupavilion",
+   "yustair",
+   "yulake",
+   "wvroof",
+   "wvnotch",
+   "taovb",
+   "taobeach",
+   "taoskate",
+   "taoarch",
+   "jutennis",
+   "moat",
+   "meibank",
+   "metro2",
+   "metrogate",
+   "jiyin",
+   "jicanal",
+   "future",
+   "futurewest",
+   "meisite",
+   "meinew",
+   "rose",
+   "netsouth",
+   "netdome",
+   "youju",
+   "youdeck",
+   "train",
+   "ucourt",
+   "ucafe",
+   "ugrass",
+   "holake",
+   "metrohy",
+   "hubridge",
+   "yougu",
+   "uarch",
+   "youstreet",
+   "bayview",
+   "bridge",
+   "riverbend",
+   "taobei",
+   "taoting",
+   "tjb",
+   "civilhall",
+   "civilgate",
+   "chemhall",
+   "mat",
+   "artsview",
+   "schoolm",
+   "csview",
+   "gpc",
+   "mech",
+   "transport",
+   "guest",
+   "juplaza",
+   "juref",
+   "jusouth",
+   "jizhong",
+   "teachwalk",
+   "infotech",
+   "biomed",
+   "keyuan",
+   "meiapt",
+   "taoapt",
+   "taonew",
+   "tao910",
+   "engcourt",
+   "engfront",
+   "trialhall",
+   "lanapt",
+   "laninner",
+   "juapt",
+   "juyuan",
+   "jucanteen",
+   "juflavour",
+   "justair",
+   "jubread",
+   "jubooth",
+   "juroom",
+   "taolane",
+   "jumeal",
+   "purple",
+   "wvcourt",
+   "wvnorth",
+   "wvsign",
+   "wvtown",
+   "netentry",
+   "wvtwin",
+   "wvwing",
+   "wva1",
+   "valley",
+   "library",
+   "humanities",
+   "jiao",
+   "foyer",
+   "starlane",
+   "smartroom",
+   "lecture",
+   "taoroof",
+   "taoopen",
+   "taobench",
+   "gflag",
+   "ngbay",
+   "wvcross",
+   "wvnwalk",
+   "wvswalk",
+   "jinzhilab",
+   "qingkou",
+   "sybus",
+   "sycoach",
+   "syturn",
+   "syunder",
+   "suybridge",
+   "symoz",
+   "xinggate",
+   "xingcross",
+   "xinglotus",
+   "xinglake",
+   "yinx",
+   "slunder",
+   "slbridge",
+   "slspur",
+   "landing",
+   "lakeside",
+   "reflection",
+   "plaque",
+   "shore",
+   "gate",
+   "arena",
+   "south"
+  ],
+  "maxErrorM": 0
+ },
+ "paths": {
+  "gates": {
+   "directions": 10,
+   "vehicles": [
+    "sedan",
+    "sl63",
+    "sport",
+    "suv",
+    "tank"
+   ],
+   "vehiclePasses": 50,
+   "ids": [
+    [
+     605,
+     1
+    ],
+    [
+     607,
+     -1
+    ],
+    [
+     711,
+     -1
+    ],
+    [
+     712,
+     1
+    ],
+    [
+     714,
+     -1
+    ],
+    [
+     715,
+     -1
+    ],
+    [
+     716,
+     1
+    ],
+    [
+     717,
+     1
+    ],
+    [
+     718,
+     -1
+    ],
+    [
+     783,
+     1
+    ]
+   ],
+   "pedestrianChecks": 13,
+   "expectedStops": 6
+  },
+  "wv-lanes": {
+   "directions": 18,
+   "vehicles": [
+    "sedan",
+    "sl63",
+    "sport",
+    "suv",
+    "tank"
+   ],
+   "vehiclePasses": 90,
+   "ids": [
+    [
+     672,
+     1
+    ],
+    [
+     672,
+     -1
+    ],
+    [
+     673,
+     1
+    ],
+    [
+     674,
+     -1
+    ],
+    [
+     675,
+     1
+    ],
+    [
+     675,
+     -1
+    ],
+    [
+     676,
+     1
+    ],
+    [
+     676,
+     -1
+    ],
+    [
+     677,
+     1
+    ],
+    [
+     677,
+     -1
+    ],
+    [
+     678,
+     1
+    ],
+    [
+     678,
+     -1
+    ],
+    [
+     679,
+     1
+    ],
+    [
+     679,
+     -1
+    ],
+    [
+     680,
+     1
+    ],
+    [
+     680,
+     -1
+    ],
+    [
+     693,
+     1
+    ],
+    [
+     693,
+     -1
+    ]
+   ],
+   "pedestrianChecks": 25,
+   "expectedStops": 10
+  },
+  "nangaoSouth": {
+   "id": 362,
+   "directions": 2,
+   "vehiclePasses": 10,
+   "parked": 16,
+   "samples": 28945,
+   "spacingM": 0.09,
+   "obstacles": 0
+  },
+  "track-way": {
+   "total": 30,
+   "expectedStops": 20,
+   "ids": [
+    "walk-open",
+    "walk-north",
+    "walk-turn",
+    "walk-south",
+    "walk-volley",
+    "block-tennis",
+    "walk-jump",
+    "walk-east",
+    "block-car",
+    "block-short",
+    "block-court",
+    "bank-carriage",
+    "bank-opposite",
+    "block-river-0",
+    "block-river-1",
+    "block-river-2",
+    "block-river-3",
+    "block-river-4",
+    "block-river-5",
+    "block-river-6",
+    "block-river-7",
+    "block-river-8",
+    "block-river-9",
+    "block-river-10",
+    "block-river-11",
+    "block-river-12",
+    "block-river-13",
+    "block-river-14",
+    "block-river-15",
+    "bank-walk"
+   ]
+  },
+  "stadium": {
+   "total": 26,
+   "expectedStops": 3,
+   "ids": [
+    "aisle-11.87",
+    "aisle-43.25",
+    "aisle11.87",
+    "aisle43.25",
+    "teast",
+    "twest",
+    "tjump-50.7",
+    "tjump50.39",
+    "t100",
+    "tlap",
+    "tgate",
+    "tfence",
+    "meast",
+    "mwest",
+    "mjump",
+    "m100",
+    "mlap",
+    "mgate",
+    "mfence",
+    "jeast",
+    "jwest",
+    "jjump",
+    "j100",
+    "jlap",
+    "jgate",
+    "jfence"
+   ]
+  },
+  "hoop-path": {
+   "checked": 183,
+   "passed": 183,
+   "treesInside": 0
+  },
+  "wing-path": {
+   "checked": 213,
+   "passed": 213,
+   "treesInside": 0
+  }
+ },
+ "flights": {
+  "count": 23,
+  "samples": 48263,
+  "bad": 0,
+  "tests": [
+   {
+    "route": 1,
+    "name": "南门与国旗广场",
+    "samples": 1801,
+    "bad": 0,
+    "nearestCeilingM": null
+   },
+   {
+    "route": 2,
+    "name": "穿过书院松庭",
+    "samples": 841,
+    "bad": 0,
+    "nearestCeilingM": 0.7734
+   },
+   {
+    "route": 3,
+    "name": "掠过月牙湾",
+    "samples": 841,
+    "bad": 0,
+    "nearestCeilingM": null
+   },
+   {
+    "route": 4,
+    "name": "从湖面穿入人文楼",
+    "samples": 1081,
+    "bad": 0,
+    "nearestCeilingM": 8.3625
+   },
+   {
+    "route": 5,
+    "name": "穿过双庭院",
+    "samples": 1201,
+    "bad": 0,
+    "nearestCeilingM": 13.8162
+   },
+   {
+    "route": 6,
+    "name": "飞进游泳馆",
+    "samples": 841,
+    "bad": 0,
+    "nearestCeilingM": 1.1965
+   },
+   {
+    "route": 7,
+    "name": "跨越体育馆屋顶",
+    "samples": 661,
+    "bad": 0,
+    "nearestCeilingM": null
+   },
+   {
+    "route": 8,
+    "name": "走进橘园食堂",
+    "samples": 1921,
+    "bad": 0,
+    "nearestCeilingM": 1.7187
+   },
+   {
+    "route": 9,
+    "name": "从无线谷到紫金山实验室",
+    "samples": 2221,
+    "bad": 0,
+    "nearestCeilingM": 2.3797
+   },
+   {
+    "route": 10,
+    "name": "从桃园看台到梅园跑道",
+    "samples": 2041,
+    "bad": 0,
+    "nearestCeilingM": null
+   },
+   {
+    "route": 11,
+    "name": "沿南工路从西门到东门",
+    "samples": 2461,
+    "bad": 0,
+    "nearestCeilingM": 2.9925
+   },
+   {
+    "route": 12,
+    "name": "从九曲桥穿过至善亭",
+    "samples": 1801,
+    "bad": 0,
+    "nearestCeilingM": 4.7264
+   },
+   {
+    "route": 13,
+    "name": "无线谷西区与架空连廊",
+    "samples": 2161,
+    "bad": 0,
+    "nearestCeilingM": 1.7563
+   },
+   {
+    "route": 14,
+    "name": "橘园田径场与南门外街景",
+    "samples": 1861,
+    "bad": 0,
+    "nearestCeilingM": null
+   },
+   {
+    "route": 15,
+    "name": "从北门沿两江东路南行",
+    "samples": 1741,
+    "bad": 0,
+    "nearestCeilingM": null
+   },
+   {
+    "route": 16,
+    "name": "从芳馨穿过梅园宜两亭",
+    "samples": 2161,
+    "bad": 0,
+    "nearestCeilingM": 0.6025
+   },
+   {
+    "route": 17,
+    "name": "从钟山书院穿桥到得月台",
+    "samples": 2341,
+    "bad": 0,
+    "nearestCeilingM": 2.9851
+   },
+   {
+    "route": 18,
+    "name": "沿图书馆东侧水廊过三桥",
+    "samples": 2041,
+    "bad": 0,
+    "nearestCeilingM": 1.099
+   },
+   {
+    "route": 19,
+    "name": "地铁 2 号口经东北门到桃园操场",
+    "samples": 2521,
+    "bad": 0,
+    "nearestCeilingM": 0.3181
+   },
+   {
+    "route": 20,
+    "name": "从无线谷门前沿秣周东路向东",
+    "samples": 2521,
+    "bad": 0,
+    "nearestCeilingM": 0.973
+   },
+   {
+    "route": 21,
+    "name": "过街连桥、悠湖跑道与小火车",
+    "samples": 2641,
+    "bad": 0,
+    "nearestCeilingM": null
+   },
+   {
+    "route": 22,
+    "name": "从橘园经苏源大道到无线谷",
+    "samples": 5461,
+    "bad": 0,
+    "nearestCeilingM": null
+   },
+   {
+    "route": 23,
+    "name": "东门经梅园操场和双龙大道到悠湖",
+    "samples": 5101,
+    "bad": 0,
+    "nearestCeilingM": null
+   }
+  ]
+ },
+ "cameraTests": {
+  "repeated": 50,
+  "new": 6,
+  "comparedFields": [
+   "eye",
+   "yaw",
+   "pitch",
+   "dimensions",
+   "campus",
+   "walk",
+   "q",
+   "light",
+   "rain",
+   "verticalFov"
+  ],
+  "pairs": [
+   "LWFace",
+   "LWStep",
+   "LWWest",
+   "LXCrown",
+   "LXWater",
+   "TA01",
+   "TAWest",
+   "TAAnnex",
+   "TAPlanim",
+   "TASev",
+   "TADeck",
+   "JXPlaza",
+   "JXAerial",
+   "JXWalk",
+   "EXGarden",
+   "EXNest",
+   "EXAxis",
+   "CTMatch",
+   "CTGlaze",
+   "CTAir",
+   "CCArch",
+   "CCDoor2",
+   "JAngle",
+   "JArchway",
+   "TOMatch",
+   "TOPortal",
+   "MPMatch",
+   "MPGate",
+   "LNMatch",
+   "LNEast",
+   "LNTow",
+   "JUPath",
+   "JUFront",
+   "TNMatch",
+   "TNWest",
+   "TNClose",
+   "WDWest",
+   "WDHigh",
+   "WDGlaze",
+   "WVTown5",
+   "VXRound",
+   "VXGate",
+   "VXCorner",
+   "WAMatch",
+   "WAEntry",
+   "VCGable",
+   "WCLab",
+   "VCPark",
+   "VCReturn",
+   "VCWay"
+  ],
+  "details": [
+   "starlane",
+   "smartroom",
+   "wvtown",
+   "netentry",
+   "TSBoards",
+   "TSBlue"
+  ],
+  "poses": {
+   "LWFace": {
+    "eye": [
+     -132.8571,
+     5.7573,
+     84.8032
+    ],
+    "yaw": -0.06648289914130322,
+    "pitch": 0.08277998437360255,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 50.9442
+   },
+   "LWStep": {
+    "eye": [
+     -136.0859,
+     3.2961,
+     14.8208
+    ],
+    "yaw": -0.06229065058209245,
+    "pitch": 0.1788627000885157,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 39.8165
+   },
+   "LWWest": {
+    "eye": [
+     -225.3154,
+     2.1358,
+     33.8822
+    ],
+    "yaw": 0.5431739619146649,
+    "pitch": 0.36441092386789165,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 62.5188
+   },
+   "LXCrown": {
+    "eye": [
+     -223.7466,
+     8.1081,
+     37.869
+    ],
+    "yaw": 0.38781466124113245,
+    "pitch": 0.15111897178618947,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 33.32
+   },
+   "LXWater": {
+    "eye": [
+     -128.725,
+     4.1581,
+     128.9783
+    ],
+    "yaw": -0.06399972252339249,
+    "pitch": 0.04481074014325705,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 27.4
+   },
+   "TA01": {
+    "eye": [
+     133.8414,
+     1.1882100000000038,
+     6.7197
+    ],
+    "yaw": 0.9130464200790935,
+    "pitch": 0.18437290030382048,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 42
+   },
+   "TAWest": {
+    "eye": [
+     108.8153,
+     4.64,
+     38.3851
+    ],
+    "yaw": 0.8888301191091815,
+    "pitch": 0.06041743004939583,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 31
+   },
+   "TAAnnex": {
+    "eye": [
+     103.7242,
+     14,
+     -25.4199
+    ],
+    "yaw": 1.4423694410350807,
+    "pitch": -0.04824926497963159,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 34
+   },
+   "TAPlanim": {
+    "eye": [
+     251.0831,
+     296,
+     -102.7027
+    ],
+    "yaw": -0.06372915263919912,
+    "pitch": -1.54,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 42.75
+   },
+   "TASev": {
+    "eye": [
+     185.5719,
+     33,
+     -218.049
+    ],
+    "yaw": 2.419324628615119,
+    "pitch": -0.23799202661305902,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 42
+   },
+   "TADeck": {
+    "eye": [
+     194.27,
+     8,
+     -82.3274
+    ],
+    "yaw": -1.6347962853461513,
+    "pitch": 0.1297020462099361,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 58
+   },
+   "JXPlaza": {
+    "eye": [
+     -523.3208,
+     2.2322,
+     65.4795
+    ],
+    "yaw": 0.8757465139821847,
+    "pitch": 0.17634613091673218,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 41.67
+   },
+   "JXAerial": {
+    "eye": [
+     -562.438,
+     48.7482,
+     131.73
+    ],
+    "yaw": 0.4701086645383842,
+    "pitch": -0.29758312133920795,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 39
+   },
+   "JXWalk": {
+    "eye": [
+     -518.8546,
+     2.0752,
+     41.6379
+    ],
+    "yaw": 0.29931587801844284,
+    "pitch": 0.1959048771962832,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 39.7
+   },
+   "EXGarden": {
+    "eye": [
+     313.6545,
+     29.2705,
+     -458.46
+    ],
+    "yaw": -0.8897530068917,
+    "pitch": -0.05319118828036185,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 38.1975
+   },
+   "EXNest": {
+    "eye": [
+     306.1487,
+     44.554,
+     -469.7085
+    ],
+    "yaw": -0.8765600086929086,
+    "pitch": -0.1372691844574356,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 31.33
+   },
+   "EXAxis": {
+    "eye": [
+     244.5365,
+     6.404,
+     -550.3865
+    ],
+    "yaw": -1.7686938895295694,
+    "pitch": 0.01649763458432609,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 60
+   },
+   "CTMatch": {
+    "eye": [
+     705.0723,
+     48.2138,
+     -111.5982
+    ],
+    "yaw": -1.0256803520560493,
+    "pitch": -0.02785682627873429,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 9.9781
+   },
+   "CTGlaze": {
+    "eye": [
+     310.181,
+     22.7005,
+     -306.0929
+    ],
+    "yaw": -0.5678633729788758,
+    "pitch": 0.023741142307181204,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 30
+   },
+   "CTAir": {
+    "eye": [
+     435.6683,
+     51.4465,
+     -279.9427
+    ],
+    "yaw": -1.0425201496599839,
+    "pitch": -0.09971782498836641,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 25.067
+   },
+   "CCArch": {
+    "eye": [
+     -106.3864,
+     4.0986,
+     -224.9986
+    ],
+    "yaw": 0.7578444409035823,
+    "pitch": 0.2773626746835296,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 40.8
+   },
+   "CCDoor2": {
+    "eye": [
+     -85.2644,
+     5.1176,
+     -229.2355
+    ],
+    "yaw": 0.28383530377437544,
+    "pitch": 0.3587408462477033,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 49
+   },
+   "JAngle": {
+    "eye": [
+     481.2708,
+     0.6781211111111134,
+     -105.8017
+    ],
+    "yaw": 0.8214621430899456,
+    "pitch": 0.17277391246148946,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 42
+   },
+   "JArchway": {
+    "eye": [
+     475.1066,
+     1.3077,
+     -101.782
+    ],
+    "yaw": 0.5423541622355198,
+    "pitch": 0.117339753659806,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 43
+   },
+   "TOMatch": {
+    "eye": [
+     559.8552,
+     1.39,
+     -255.1583
+    ],
+    "yaw": 1.5649466888103902,
+    "pitch": 0.25168074500498083,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 43
+   },
+   "TOPortal": {
+    "eye": [
+     572.4996,
+     1.122,
+     -252.3282
+    ],
+    "yaw": 1.4209420149694207,
+    "pitch": 0.18382219974782468,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 47
+   },
+   "MPMatch": {
+    "eye": [
+     433.9397,
+     3.189,
+     516.6765
+    ],
+    "yaw": 1.5676212677235812,
+    "pitch": 0.2474670312050231,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 38.46
+   },
+   "MPGate": {
+    "eye": [
+     451.5745,
+     3.413,
+     517.0937
+    ],
+    "yaw": 1.5419505580052444,
+    "pitch": 0.1769729124434566,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 42
+   },
+   "LNMatch": {
+    "eye": [
+     707.9244,
+     83.0691,
+     -483.9445
+    ],
+    "yaw": -0.9718502361041252,
+    "pitch": -0.21119551013468552,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 25.04
+   },
+   "LNEast": {
+    "eye": [
+     591.2544,
+     17.14,
+     -588.2886
+    ],
+    "yaw": -0.9436866312725812,
+    "pitch": -0.04667328637762493,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 38
+   },
+   "LNTow": {
+    "eye": [
+     509.686,
+     4.746,
+     -647.2882
+    ],
+    "yaw": -1.0724867553390733,
+    "pitch": 0.31529173876917255,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 46
+   },
+   "JUPath": {
+    "eye": [
+     -753.8005,
+     4.208,
+     483.4737
+    ],
+    "yaw": 2.2177113574772025,
+    "pitch": 0.178526192101909,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 41
+   },
+   "JUFront": {
+    "eye": [
+     -699.8974,
+     4.314,
+     486.3919
+    ],
+    "yaw": -2.568811539859455,
+    "pitch": 0.18217723401157226,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 51
+   },
+   "TNMatch": {
+    "eye": [
+     584.5567,
+     118.6615,
+     -223.1264
+    ],
+    "yaw": -0.7377660242897135,
+    "pitch": -0.3753233440952589,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 13.6786
+   },
+   "TNWest": {
+    "eye": [
+     363.1108,
+     -0.017,
+     -358.0379
+    ],
+    "yaw": 0.5246616339335228,
+    "pitch": 0.15584574706486287,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 37
+   },
+   "TNClose": {
+    "eye": [
+     429.8802,
+     -0.026,
+     -379.0816
+    ],
+    "yaw": -0.9409023899290025,
+    "pitch": 0.12184338363656676,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 40
+   },
+   "WDWest": {
+    "eye": [
+     246,
+     49,
+     1902
+    ],
+    "yaw": 1.2982484531686524,
+    "pitch": 0.01794381621313356,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 38
+   },
+   "WDHigh": {
+    "eye": [
+     256.12,
+     84.3,
+     1948.5
+    ],
+    "yaw": 1.026018667339985,
+    "pitch": -0.15729119313395434,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 46
+   },
+   "WDGlaze": {
+    "eye": [
+     384,
+     3.347,
+     1872
+    ],
+    "yaw": 2.4353288815454346,
+    "pitch": 0.22089159337481365,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 46
+   },
+   "WVTown5": {
+    "eye": [
+     483.7,
+     3.173333333333341,
+     1971.12
+    ],
+    "yaw": -0.5707987240657074,
+    "pitch": 0.36699984149949333,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 59.5
+   },
+   "VXRound": {
+    "eye": [
+     471.415,
+     2.936500000000001,
+     2047.37
+    ],
+    "yaw": -2.358176595059,
+    "pitch": 0.15710850083140326,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 41
+   },
+   "VXGate": {
+    "eye": [
+     456.143,
+     2.8182555555555555,
+     2039.7
+    ],
+    "yaw": -2.646649704279088,
+    "pitch": 0.1338970207544573,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 38.9
+   },
+   "VXCorner": {
+    "eye": [
+     476,
+     2.95,
+     2048
+    ],
+    "yaw": -2.2367655641740063,
+    "pitch": 0.2512000501170295,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 49
+   },
+   "WAMatch": {
+    "eye": [
+     312.011,
+     3.4632222222222198,
+     1933.81
+    ],
+    "yaw": 0.42648559609347786,
+    "pitch": 0.4177363532472214,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 57.1
+   },
+   "WAEntry": {
+    "eye": [
+     312.625,
+     3.5500000000000003,
+     1925.77
+    ],
+    "yaw": 0.5162641083450982,
+    "pitch": 0.0863721608472892,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 36.577
+   },
+   "VCGable": {
+    "eye": [
+     36.47,
+     4.544777777777779,
+     1842.03
+    ],
+    "yaw": -0.9261519545891048,
+    "pitch": 0.24700515368280856,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 52
+   },
+   "WCLab": {
+    "eye": [
+     -358.3537,
+     68.3841,
+     1672.9908
+    ],
+    "yaw": 1.971115690365426,
+    "pitch": -0.14333541332731853,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 32.1092
+   },
+   "VCPark": {
+    "eye": [
+     -178.234,
+     2.971,
+     1699.689
+    ],
+    "yaw": 1.763886670668435,
+    "pitch": 0.2761706242098284,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 51
+   },
+   "VCReturn": {
+    "eye": [
+     -182.221,
+     3.337,
+     1748.729
+    ],
+    "yaw": 0.8425164542557683,
+    "pitch": 0.2352654755249953,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 48
+   },
+   "VCWay": {
+    "eye": [
+     -160.732,
+     14.9,
+     1740.19
+    ],
+    "yaw": 1.628428416808992,
+    "pitch": -0.07979799923284238,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 52
+   },
+   "TSBoards": {
+    "eye": [
+     173.4831,
+     12.3,
+     -28.7021
+    ],
+    "yaw": 2.0405238410986164,
+    "pitch": -0.03128691375680994,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 46
+   },
+   "TSBlue": {
+    "eye": [
+     166.4945,
+     12.295,
+     -72.8616
+    ],
+    "yaw": -0.06993303637002808,
+    "pitch": 0.16184504651281134,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": false,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 58
+   },
+   "starlane": {
+    "eye": [
+     170.0591,
+     12.392999999999999,
+     -17.4601
+    ],
+    "yaw": -0.06399986859139803,
+    "pitch": 0.24529837618477646,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": true,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 58
+   },
+   "smartroom": {
+    "eye": [
+     173.2835,
+     12.395999999999999,
+     -24.3264
+    ],
+    "yaw": 1.5016609305439494,
+    "pitch": -0.03597786967299142,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": true,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 58
+   },
+   "wvtown": {
+    "eye": [
+     486.494,
+     3.0464222222222297,
+     1977.505
+    ],
+    "yaw": -0.553931080780863,
+    "pitch": 0.18152378953856502,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": true,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 58
+   },
+   "netentry": {
+    "eye": [
+     471.249,
+     2.816099999999999,
+     2040.198
+    ],
+    "yaw": -2.549472606403393,
+    "pitch": 0.17182965210484055,
+    "dimensions": [
+     1440,
+     810
+    ],
+    "campus": "seu",
+    "walk": true,
+    "q": 1,
+    "light": "day",
+    "rain": 0,
+    "verticalFov": 58
+   }
+  }
+ },
+ "traversal": {
+  "qFinal": {
+   "new-path": {
+    "total": 16,
+    "passed": 16,
+    "byEntrance": {
+     "starlane": 8,
+     "landing": 3,
+     "plaque": 5
+    },
+    "expected": {
+     "go": 12,
+     "block": 4
+    },
+    "steps": 7493
+   },
+   "halls": {
+    "total": 81,
+    "passed": 81,
+    "byEntrance": {
+     "taoapt": 36,
+     "meiapt": 28,
+     "jiao": 12,
+     "netentry": 1,
+     "wvtown": 1,
+     "tao910": 1,
+     "wva1": 1,
+     "wvwing": 1
+    },
+    "expected": {
+     "go": 81
+    },
+    "steps": 92764
+   },
+   "chairs": {
+    "total": 24,
+    "passed": 24,
+    "uniquePositions": 24
+   }
+  },
+  "lowFinal": {
+   "new-path": {
+    "total": 16,
+    "passed": 16,
+    "byEntrance": {
+     "starlane": 8,
+     "landing": 3,
+     "plaque": 5
+    },
+    "expected": {
+     "go": 12,
+     "block": 4
+    },
+    "steps": 7493
+   },
+   "halls": {
+    "total": 81,
+    "passed": 81,
+    "byEntrance": {
+     "taoapt": 36,
+     "meiapt": 28,
+     "jiao": 12,
+     "netentry": 1,
+     "wvtown": 1,
+     "tao910": 1,
+     "wva1": 1,
+     "wvwing": 1
+    },
+    "expected": {
+     "go": 81
+    },
+    "steps": 92764
+   },
+   "chairs": {
+    "total": 24,
+    "passed": 24,
+    "uniquePositions": 24
+   }
+  }
+ },
+ "visualChecks": {
+  "wx2": {
+   "campus": "seu",
+   "quality": 1,
+   "captures": [
+    "night-starlane",
+    "night-smartroom",
+    "night-library",
+    "night-wvtown",
+    "night-netentry",
+    "rain-jiao",
+    "rain-meiapt",
+    "rain-taoapt",
+    "rain-wvtwin",
+    "rain-netentry",
+    "snow-plaque",
+    "snow-lanapt",
+    "snow-chemhall",
+    "snow-civilgate",
+    "gold-library",
+    "gold-lecture",
+    "gold-jizhong",
+    "gold-infotech",
+    "gold-taonew",
+    "gold-juapt",
+    "gold-wvwing",
+    "gold-wvpark"
+   ],
+   "portrait": 0,
+   "WebGLErrors": 0
+  },
+  "mobile2": {
+   "campus": "seu",
+   "quality": 1,
+   "captures": [
+    "tao910",
+    "tao910-mobile",
+    "wva1",
+    "wva1-mobile",
+    "wvwing",
+    "wvwing-mobile",
+    "wvtown",
+    "wvtown-mobile",
+    "netentry",
+    "netentry-mobile",
+    "smartroom",
+    "smartroom-mobile",
+    "starlane",
+    "starlane-mobile"
+   ],
+   "portrait": 7,
+   "WebGLErrors": 0
+  },
+  "lowFinal": {
+   "campus": "seu",
+   "quality": 0,
+   "captures": [
+    "LWFace",
+    "LWStep",
+    "TA01",
+    "EXGarden",
+    "CTMatch",
+    "JAngle",
+    "TOMatch",
+    "LNMatch",
+    "TNWest",
+    "WDWest",
+    "WAMatch",
+    "VCGable",
+    "starlane",
+    "smartroom",
+    "wvtown",
+    "netentry",
+    "tao910",
+    "wva1"
+   ],
+   "portrait": 0,
+   "WebGLErrors": 0
+  },
+  "nucheck": {
+   "campus": "nus",
+   "quality": 0,
+   "captures": [
+    "start"
+   ],
+   "portrait": 0,
+   "WebGLErrors": 0
+  },
+  "ntcheck": {
+   "campus": "ntu",
+   "quality": 0,
+   "captures": [
+    "start"
+   ],
+   "portrait": 0,
+   "WebGLErrors": 0
+  }
+ },
+ "site": {
+  "pairs": 67,
+  "details": 8,
+  "startKeys": 222,
+  "places": 124,
+  "footprints": 306,
+  "references": 566,
+  "galleryFiles": 143,
+  "sizeBytes": 99854911,
+  "resampledImages": 79,
+  "tested": {
+   "decoded": 142,
+   "anchorPositions": [
+    {
+     "width": 390,
+     "y": 125.1,
+     "key": "r-smartSchool"
+    },
+    {
+     "width": 1425,
+     "y": 93.9,
+     "key": "r-smartSchool"
+    },
+    {
+     "width": 390,
+     "y": 125.1,
+     "key": "r-smartSchool"
+    },
+    {
+     "width": 390,
+     "y": 125.2,
+     "key": "r-wvA1lab"
+    },
+    {
+     "width": 1425,
+     "y": 93.6,
+     "key": "r-libAcross"
+    }
+   ],
+   "classroomLaunch": true,
+   "parcelLinks": 8,
+   "horizontalOverflow": 0
+  }
+ },
+ "offline": {
+  "pairs": 117,
+  "details": 10,
+  "startKeys": 222,
+  "places": 124,
+  "footprints": 306,
+  "references": 566,
+  "galleryFiles": 245,
+  "tested": {
+   "decoded": 244,
+   "anchorPositions": [
+    {
+     "width": 390,
+     "y": 125.5,
+     "key": "r-smartSchool"
+    },
+    {
+     "width": 1425,
+     "y": 94.0,
+     "key": "r-smartSchool"
+    },
+    {
+     "width": 390,
+     "y": 125.5,
+     "key": "r-smartSchool"
+    },
+    {
+     "width": 390,
+     "y": 125.2,
+     "key": "r-wvA1lab"
+    },
+    {
+     "width": 1425,
+     "y": 93.9,
+     "key": "r-libAcross"
+    }
+   ],
+   "classroomLaunch": true,
+   "parcelLinks": 8,
+   "horizontalOverflow": 0,
+   "frontPageLinks": 20
+  }
+ },
+ "footprints": {
+  "unchanged": 306,
+  "fields": [
+   "id",
+   "d",
+   "x",
+   "z",
+   "bounds"
+  ],
+  "linked": 155
+ },
+ "reference": {
+  "records": 32,
+  "sources": 32,
+  "images": 54,
+  "uniqueHashes": 54,
+  "totalSourceURLs": 477,
+  "totalImageLinks": 461,
+  "index": {
+   "libAcross": {
+    "url": "https://jbjsc.seu.edu.cn/2012/0729/c18724a202526/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/a6/53/437a751e4d33a1f21decf02f8da7/db0cee26-cd72-4e33-88bb-4c47d761e312_d.jpg",
+      "sha256": "8afc837cae03e94b2323375392207eaa4154461da2231bd09f9dcd74ea4138ad",
+      "w": 5921,
+      "h": 3947
+     }
+    ]
+   },
+   "libDetail": {
+    "url": "https://seuef.seu.edu.cn/1012/",
+    "images": [
+     {
+      "file": "https://seuef.seu.edu.cn/_upload/article/e1/be/dbb117df4696ac9a2ce13849d158/5b67cf9a-e34b-4168-b520-d4626227dd02.jpg",
+      "sha256": "589eb27e12afb5cd16ea989221ae9767c44acde5dbad60669f1ddc3c2b332e0f",
+      "w": 656,
+      "h": 437
+     },
+     {
+      "file": "https://seuef.seu.edu.cn/_upload/article/e1/be/dbb117df4696ac9a2ce13849d158/e037ab8c-962a-4018-91f7-2ded45804edd.jpg",
+      "sha256": "f35957887115d51a01fea8c9a2251e00a96cfdff24c187a9b80e8ca44a694a09",
+      "w": 656,
+      "h": 428
+     },
+     {
+      "file": "https://seuef.seu.edu.cn/_upload/article/e1/be/dbb117df4696ac9a2ce13849d158/9ce3cfdb-93fd-44a1-99bb-754b3a1f1e07.jpg",
+      "sha256": "144237ca063033e79dda39ee0243e2cf12c48bbb6a6d2a5ef2f76a60ceafe342",
+      "w": 632,
+      "h": 437
+     }
+    ]
+   },
+   "libCorner": {
+    "url": "https://arch.seu.edu.cn/2022/0610/c9118a411434/page.htm",
+    "images": [
+     {
+      "file": "https://arch.seu.edu.cn/_upload/article/images/94/57/a6a3ec764d6ea9583ca3cde4269a/6db0be81-c26e-4898-b488-03920abda93c.jpg",
+      "sha256": "b4f0239754c1f9c87fb7052a2b8d8839365afe5641648e4b0a3fbb5ca41584c0",
+      "w": 1080,
+      "h": 714
+     }
+    ]
+   },
+   "teachCorner": {
+    "url": "https://jbjsc.seu.edu.cn/2012/0530/c7402a68831/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/e7/c9/3ab3b26b443b80734578a45cc314/20afe5d9-db0d-4af4-a131-7c4e71ace03e.jpg",
+      "sha256": "71f0752594f0d38866d95ffdb6875dc392f401b4886902c031ea68a2bb36db01",
+      "w": 720,
+      "h": 342
+     },
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/e7/c9/3ab3b26b443b80734578a45cc314/047b43a7-b6d4-48a6-aa98-19c4436274a5.jpg",
+      "sha256": "a9a63c88b185764629f4ffde6e199ca90eca140adfaf42d4805fe0d6f6a83124",
+      "w": 720,
+      "h": 422
+     },
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/e7/c9/3ab3b26b443b80734578a45cc314/3ac52a4a-bd06-483f-a67e-acc4440be735.jpg",
+      "sha256": "346e9ff8e27ee51759400004602ad3caf3c93c2fba3161ba351bac66342e667c",
+      "w": 720,
+      "h": 351
+     },
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/e7/c9/3ab3b26b443b80734578a45cc314/99c992fe-90c2-4d4e-b6b1-1165c6aba3ce.jpg",
+      "sha256": "6b2d714f93d4dfe89737cc7d307759d8509cc2ba0440a4b74b6ed2857393d971",
+      "w": 720,
+      "h": 217
+     }
+    ]
+   },
+   "teachPlan": {
+    "url": "https://news.sina.com.cn/c/2020-10-09/doc-iivhvpwz1024718.shtml",
+    "images": [
+     {
+      "file": "https://n.sinaimg.cn/spider2020109/88/w1080h608/20201009/726a-kaaxtfp0604748.jpg",
+      "sha256": "07686ceef08dfb0654e3fbdf5bc7fb646d0198857f93d08d9f2c380b5ec6b8e0",
+      "w": 1080,
+      "h": 608
+     },
+     {
+      "file": "https://n.sinaimg.cn/spider2020109/88/w1080h608/20201009/51a1-kaaxtfp0604747.jpg",
+      "sha256": "e8ec1e9d78c0d876407f9bfc12dd5affcdfcd1183a01b259f7a244a7289ff733",
+      "w": 1080,
+      "h": 608
+     }
+    ]
+   },
+   "starRoof": {
+    "url": "https://news.seu.edu.cn/2018/0313/c5485a209414/page.htm",
+    "images": [
+     {
+      "file": "https://news.seu.edu.cn/_upload/article/images/ec/a6/748ba038496db2e4e47bbf669a89/76380c7c-1077-4cb7-9cb3-9a99cb6f6674.jpg",
+      "sha256": "303f9e82d38353fbecfdde8f603db6d92fe9dc419ee66d5f06674306ce8b84ec",
+      "w": 600,
+      "h": 800
+     },
+     {
+      "file": "https://news.seu.edu.cn/_upload/article/images/ec/a6/748ba038496db2e4e47bbf669a89/b2015524-19a8-4d52-85b1-811f9bc49b22.jpg",
+      "sha256": "bb2eeedf8b1be0084b40c65921f2188ebb86156c4c5e67f794d7ba74083180ac",
+      "w": 600,
+      "h": 530
+     }
+    ]
+   },
+   "starFloor": {
+    "url": "https://www.sohu.com/a/282326107_656118",
+    "images": [
+     {
+      "file": "http://5b0988e595225.cdn.sohucs.com/images/20181217/1dbd729aaa6e4ba389079bac2d2c5665.jpeg",
+      "sha256": "be81c01a4c392f8015783025465b5008294a6d50006ca004e58fc23127e74dfa",
+      "w": 522,
+      "h": 735
+     }
+    ]
+   },
+   "smartSchool": {
+    "url": "https://www.sohu.com/a/361664956_407294",
+    "images": [
+     {
+      "file": "https://5b0988e595225.cdn.sohucs.com/images/20191220/340608c696864ad0bc8935bc4e079700.jpeg",
+      "sha256": "74eee9eb7c35bfad58ec4a6209c5f79292c402aa337b3208dcb5d6f8a1a04560",
+      "w": 1080,
+      "h": 721
+     },
+     {
+      "file": "https://5b0988e595225.cdn.sohucs.com/images/20191220/3f0352b172264333b4b6bedb9ecd9468.jpeg",
+      "sha256": "e480ce0593093c888ffeb9b9593cad764d5753ca50e860dd4b672a6d9a259a1d",
+      "w": 900,
+      "h": 549
+     },
+     {
+      "file": "https://5b0988e595225.cdn.sohucs.com/images/20191220/147039d7919d4718a92e54e98e120843.jpeg",
+      "sha256": "266163a544ea991df7f46d8766d0adea11929d5599febd2166e71c6a212f1790",
+      "w": 1080,
+      "h": 720
+     },
+     {
+      "file": "https://5b0988e595225.cdn.sohucs.com/images/20191220/6a341f4c85dc47878c34c1c3088f9f81.jpeg",
+      "sha256": "f50ba2d3c10070f4cbf332e433756f5857912e226298b475f21a843c074ac987",
+      "w": 1080,
+      "h": 721
+     }
+    ]
+   },
+   "jzPhoto": {
+    "url": "https://seuef.seu.edu.cn/1010/list.htm",
+    "images": [
+     {
+      "file": "https://seuef.seu.edu.cn/_upload/article/85/15/5a598dfa461d8d69f5a1969bdaef/e78b8fe7-78c6-468f-b0d8-bdf6aebce9e7.jpg",
+      "sha256": "e5294927182d000ed4f2fd9acfcf9dcaed5934dd73d72dc91e490d894dceed23",
+      "w": 629,
+      "h": 422
+     }
+    ]
+   },
+   "elecFore": {
+    "url": "https://jbjsc.seu.edu.cn/2023/0412/c44715a445581/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/d9/01/2e778cb040109b08a8f5514371b0/54ec5c49-9c58-4331-83b3-0d19dd5d821f_d.jpg",
+      "sha256": "54e199d9621381c2ea84fa1fd5fc152bfddfcfc69f5f9301acb18bb6d56338a8",
+      "w": 4000,
+      "h": 3000
+     }
+    ]
+   },
+   "elecEast": {
+    "url": "https://jbjsc.seu.edu.cn/2023/0412/c18724a441552/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/4b/07/bd1d4b4e49dc9f308464128b427a/62e067ff-1b4a-4641-81dc-e1751cfa8e67_d.jpg",
+      "sha256": "f6171e8b59b1c0e64eceba8bf48483735329327bf697078936eb591512df1f08",
+      "w": 2667,
+      "h": 1500
+     }
+    ]
+   },
+   "elecSite": {
+    "url": "https://radio.seu.edu.cn/2019/0916/c15987a286296/page.htm",
+    "images": [
+     {
+      "file": "https://radio.seu.edu.cn/_upload/article/images/8a/b5/bbf8e06f46ae931f076c25d4d1a7/95f6f821-f2e6-4cf1-9da4-ac25d175f374_d.jpg",
+      "sha256": "5c56cdd99126b39b0a99ba5abb72e1dff4b82910db016bb015a785099b49f8d5",
+      "w": 843,
+      "h": 764
+     }
+    ]
+   },
+   "elecRise": {
+    "url": "https://radio.seu.edu.cn/2019/0130/c1589a262700/page.htm",
+    "images": [
+     {
+      "file": "https://radio.seu.edu.cn/_upload/article/images/ae/e8/998229a14c2f8b52c5e8a39d9277/7eec9168-7996-4a72-9345-659d554514f5.png",
+      "sha256": "2f72d84c77e119f6af9c99b94e47a6dc922e31fada5471603f22f899af577932",
+      "w": 553,
+      "h": 415
+     }
+    ]
+   },
+   "ctPair": {
+    "url": "https://jbjsc.seu.edu.cn/2017/0920/c18724a198634/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/0e/58/968aaaa3413d8355da9489e1371e/df86a750-71e0-4d59-a921-2054e0fb86ee_d.jpg",
+      "sha256": "ba0bce9720d2e2987dc04068ed8858d0d70ecd1a5018555f721466e2300e3bce",
+      "w": 2272,
+      "h": 1278
+     }
+    ]
+   },
+   "ctSide": {
+    "url": "https://civil.seu.edu.cn/2015/1009/c19885a131797/page.htm",
+    "images": [
+     {
+      "file": "https://civil.seu.edu.cn/_upload/article/30/98/161a9230451a8184326eca3df7f2/927610ee-d611-4faa-896a-b1051a70954e_d.jpg",
+      "sha256": "920973435fa8bcfec5c681dc4a5cabac7148a57869544225368b696ae8c82a84",
+      "w": 6000,
+      "h": 4000
+     },
+     {
+      "file": "https://civil.seu.edu.cn/_upload/article/30/98/161a9230451a8184326eca3df7f2/009107d7-40c1-4b91-bcdb-99ea552b85c2_d.jpg",
+      "sha256": "e736289f1b0b719c70d4afe0c0c249f23648cb06f5f0e292b41dba83b4c3bbe7",
+      "w": 6000,
+      "h": 4000
+     }
+    ]
+   },
+   "chemWall": {
+    "url": "https://jbjsc.seu.edu.cn/2012/0729/c18749a68736/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/a3/a6/e03c0b5f4c0c921e20ff7093aaa7/2c2cf6d1-3fd6-4ab1-9cd7-fc4cecac1d18.jpg",
+      "sha256": "c2e8e568cf8ed6c6b5f4dacd64d46b4c6eb81cd70850f4958cab05a1515e0623",
+      "w": 900,
+      "h": 600
+     }
+    ]
+   },
+   "jiaoRed": {
+    "url": "https://seuef.seu.edu.cn/1014/list.htm",
+    "images": [
+     {
+      "file": "https://seuef.seu.edu.cn/_upload/article/10/9c/12899ce242fd88e756ab21df3d1d/31b1f960-e608-4cac-b403-04634694ccb7.jpg",
+      "sha256": "41a5052e7cca443ee3f9a3a38a8a041f761ddaec2dc8f84b0a904a31ca9a4b9a",
+      "w": 728,
+      "h": 485
+     },
+     {
+      "file": "https://seuef.seu.edu.cn/_upload/article/10/9c/12899ce242fd88e756ab21df3d1d/870662f2-94bd-4135-a7af-3a8482d2b256.jpg",
+      "sha256": "6125b21070a26118607295a4e3c668cd595c4ef8a75c38948f3b9d438d7230a6",
+      "w": 728,
+      "h": 485
+     }
+    ]
+   },
+   "jiaoCourt": {
+    "url": "https://seuaa.seu.edu.cn/2023/1228/c51495a477424/page.htm",
+    "images": [
+     {
+      "file": "https://seuaa.seu.edu.cn/_upload/article/images/a8/6b/e69199774fee9a3a38fd930129bc/c1d1450d-99f5-43da-927e-c8503c675db7.jpg",
+      "sha256": "a477645712197adfed6456c0312bb2f05b0a514dbd0bff3585f65eb5880545d3",
+      "w": 553,
+      "h": 214
+     }
+    ]
+   },
+   "plumWindows": {
+    "url": "https://jbjsc.seu.edu.cn/2012/0530/c18724a202533/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/0d/71/40230e5a4a0395dad991dea8c75d/5e9cb07e-3666-4588-8902-97ab0f21b509.jpg",
+      "sha256": "82b175ee737dae6577660b965a781f22eea03f49fd6aa10ab6fc3e243a60a333",
+      "w": 1500,
+      "h": 1125
+     },
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/0d/71/40230e5a4a0395dad991dea8c75d/2050c067-3c12-451c-9bd2-30f7e6897da3.jpg",
+      "sha256": "443830907ca0f29c78b1a99ba9d36c831aa85930db168e5ec928b4127c70dba7",
+      "w": 750,
+      "h": 1125
+     }
+    ]
+   },
+   "peachWindows": {
+    "url": "https://jbjsc.seu.edu.cn/2012/0530/c18724a202534/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/bc/9c/2059b9934fe69e919d928bff55cd/d4b8ab67-c6f5-4b48-8a9e-b5583c6f8575.jpg",
+      "sha256": "1f95a11eac551b3f4acc4d99e34326a97a0ade32c7864de9fddd3d6b09c23d8a",
+      "w": 900,
+      "h": 605
+     },
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/bc/9c/2059b9934fe69e919d928bff55cd/0975e60b-7bb7-4bf0-bb59-3716c1572538.jpg",
+      "sha256": "c728f78e77ec3861e14fc8ab7264dfd0d75f0ba2ccea590944d7412381cb95f9",
+      "w": 1500,
+      "h": 1125
+     }
+    ]
+   },
+   "citrusHousing": {
+    "url": "https://jbjsc.seu.edu.cn/2012/0530/c7402a68832/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/5f/c2/3d09486a473ead2dd53f3296f09b/cf3a8358-9e2d-44ec-9889-eeed31473d24.jpg",
+      "sha256": "c0305ad80eee4454a7898e4417c8add76cb4fff3787bc13d985d76c8d50ceaca",
+      "w": 1125,
+      "h": 750
+     }
+    ]
+   },
+   "lanAugust": {
+    "url": "https://jbjsc.seu.edu.cn/2025/0829/c44715a537566/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/47/86/827bea1a4a5c928778d40f812082/196eac9a-4d12-4b87-927d-50d13f06fcb7_d.jpg",
+      "sha256": "84d42445af8a3877b79eea66ebb7a845261ebc95daca4342d1167b69ecfd791d",
+      "w": 3360,
+      "h": 1697
+     }
+    ]
+   },
+   "peachNorth": {
+    "url": "https://jbjsc.seu.edu.cn/2017/0920/c18724a198638/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/4f/41/a3d224bf422eaa8a9e7e2e96db8a/642c523e-a1d7-4bb1-805d-4f7d40936fe2_d.jpg",
+      "sha256": "894c774610310aa71123876e21e688e2e869c09258e8e68e8fc98eff29073970",
+      "w": 2667,
+      "h": 1500
+     }
+    ]
+   },
+   "peachNear": {
+    "url": "https://jbjsc.seu.edu.cn/2019/0726/c21230a281735/page.htm",
+    "images": [
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/86/ed/2fc7e6634249a819d39d26bb1419/713e833c-ec42-4653-b9de-4cb94478cd38_d.jpg",
+      "sha256": "e34fd748da01a1326b83dbdbb8cb4b3f6b2f4166f9fc2571d027e6cb02484f10",
+      "w": 5184,
+      "h": 3456
+     },
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/86/ed/2fc7e6634249a819d39d26bb1419/78b9647d-8675-451f-8a46-d25dd8aaae64_d.jpg",
+      "sha256": "ce6806b6f3dbe3840972379825d11086b567ad5e7be04608dd1106d83841f384",
+      "w": 5184,
+      "h": 3456
+     },
+     {
+      "file": "https://jbjsc.seu.edu.cn/_upload/article/images/86/ed/2fc7e6634249a819d39d26bb1419/6f2458b5-4af0-46f1-b5ca-97331fd2783b_d.jpg",
+      "sha256": "f180b4387c1ba2f0d96d384522ab78af9a1a00bd587dafeb95c8f3a6b1d787c8",
+      "w": 5184,
+      "h": 3456
+     }
+    ]
+   },
+   "wvTowers": {
+    "url": "https://js.ifeng.com/c/8iRGkMIe3CY",
+    "images": [
+     {
+      "file": "https://x0.ifengimg.com/ucms/2025_15/2E10B4F3D4A5F545A44BB90025E316B952FEC253_size1185_w1080_h810.png",
+      "sha256": "eefee1978aec8ac4d6be2bcc364884f874ec75f804382558e3927fb465ec34ea",
+      "w": 1080,
+      "h": 810
+     }
+    ]
+   },
+   "wvParallel": {
+    "url": "https://js.ifeng.com/c/8Z48NUWgLFh",
+    "images": [
+     {
+      "file": "https://x0.ifengimg.com/ucms/2024_17/05A02DBCF95363F8A42F367F78345F14F7E2044A_size852_w1080_h431.png",
+      "sha256": "5f7ae09322e341109c36f1a08afa880adf5b75ae63e3cee4b2f5c01f838c5435",
+      "w": 1080,
+      "h": 431
+     }
+    ]
+   },
+   "wvTownSign": {
+    "url": "https://f.qianzhan.com/tesexiaozhen/detail/180103-423ab477.html",
+    "images": [
+     {
+      "file": "https://img3.qianzhan.com/news/201801/03/20180103-63dde34c5e388cde_600x5000.jpg",
+      "sha256": "a85a3021a4639515789072fb2e09c2c01d730a0ccd6518664ab46b9ddf83b0d3",
+      "w": 600,
+      "h": 379
+     }
+    ]
+   },
+   "wvDoor": {
+    "url": "https://www.ceramicschina.com/PG_ViewNews_134261.html",
+    "images": [
+     {
+      "file": "https://img1.ceramicschina.com/Upfiles/2024-05-08/2024050813531336568.jpg",
+      "sha256": "34063af7f0446083568a9ac14f4927b8192970bc1dde28ba01b68684227c0421",
+      "w": 600,
+      "h": 800
+     },
+     {
+      "file": "https://img1.ceramicschina.com/Upfiles/2024-05-08/2024050813531314264.jpg",
+      "sha256": "452c526aad0fe6fd6e119f801b8f64fc7603e388b3f0f88ad4ef0d830108929e",
+      "w": 600,
+      "h": 450
+     },
+     {
+      "file": "https://img1.ceramicschina.com/Upfiles/2024-05-08/2024050813532650155.jpg",
+      "sha256": "27bc81c2734f9d1710cb82b885d1cbc995c523890080a7efd905e0fb9724f69d",
+      "w": 600,
+      "h": 800
+     }
+    ]
+   },
+   "wvFive": {
+    "url": "https://www.sohu.com/a/984466045_120379089",
+    "images": [
+     {
+      "file": "https://q0.itc.cn/images01/20260206/f08f981053e84b27b9cf27003fee0da5.jpeg",
+      "sha256": "5327cfa3a1ee7786924a5fc04dd7e5a9ccc9fd9b6e0ec479175096f30c6ac987",
+      "w": 1080,
+      "h": 848
+     },
+     {
+      "file": "https://q0.itc.cn/images01/20260206/38344de306a44f9a9e2c72ec3e4e6a3d.jpeg",
+      "sha256": "2ae5b703b7cdb4019ea85e2c789c53aec70b122bb77a4e0bf79233a60a3293e7",
+      "w": 1079,
+      "h": 607
+     }
+    ]
+   },
+   "wvRoofNear": {
+    "url": "https://www.sohu.com/a/1065366251_120095606",
+    "images": [
+     {
+      "file": "https://q7.itc.cn/images01/20260820/534013531bae49f89725769bf4fb12bf.png",
+      "sha256": "de791a7a2c94dfeb591f1fc555c69f7f1fa8ee12c27685df22957a0821ffc9df",
+      "w": 1168,
+      "h": 720
+     }
+    ]
+   },
+   "wvA1lab": {
+    "url": "https://ncrl.seu.edu.cn/sysgk/list.htm",
+    "images": [
+     {
+      "file": "https://ncrl.seu.edu.cn/_upload/article/83/f3/d7c1e8d24bef94a760f5a89c0a28/97a8c73a-8342-4637-9cf2-93413a739ea8.jpg",
+      "sha256": "33328bcf695716f3420ee66ba3db1f73d789f0e50979cde34c0f38e5fcf8afd5",
+      "w": 1280,
+      "h": 1706
+     }
+    ]
+   },
+   "wvSouthLab": {
+    "url": "https://www.thepaper.cn/newsDetail_forward_27120703",
+    "images": [
+     {
+      "file": "https://imagepphcloud.thepaper.cn/pph/image/301/605/636.jpg",
+      "sha256": "2ece65b48df49c4ce6f0f829b1d36f975522cc580a0df82ce053bfc8b6ce2c6e",
+      "w": 1080,
+      "h": 730
+     },
+     {
+      "file": "https://imagepphcloud.thepaper.cn/pph/image/301/605/637.jpg",
+      "sha256": "e2254f1dce4280a4f4849dab510e70faae579d7f5739c302f1855fbe17a7c626",
+      "w": 1080,
+      "h": 731
+     },
+     {
+      "file": "https://imagepphcloud.thepaper.cn/pph/image/301/605/633.jpg",
+      "sha256": "5a4e4ff1d029b08fc7ed34def72ebc28264b98cb45fec34fe61b93880ea33dc8",
+      "w": 1080,
+      "h": 809
+     },
+     {
+      "file": "https://imagepphcloud.thepaper.cn/pph/image/301/605/631.jpg",
+      "sha256": "b271f39fd8571b38ee7503f21cb326f5ff2fe24405353f1c3d670204fe25a0ca",
+      "w": 1080,
+      "h": 809
+     }
+    ]
+   }
+  }
+ },
+ "offlinePlayback": {
+  "pause": true,
+  "resume": true,
+  "seek": 0.44,
+  "route": 9,
+  "finished": true,
+  "frames": 1804,
+  "errors": 0,
+  "peak": 0.999422,
+  "walks": [
+   "starlane",
+   "wva1",
+   "tao910",
+   "netentry",
+   "jumeal"
+  ],
+  "standaloneNetworkRequests": 0
+ }
+}

@@ -53,12 +53,45 @@ const RainTree=(()=>{
  function distant(){
   // At walking height a leaf cluster here is only a few pixels across.
   // Match the projected area and vertical tint of the two-lobed crown.
-  const g=new T.OctahedronGeometry(1,0),p=g.attributes.position,c=[];
-  for(let i=0;i<p.count;i++){
-   const k=.753+.264*p.getY(i);c.push(k,k,k);
-   p.setXYZ(i,p.getX(i)*1.168,p.getY(i)*.912+.071,p.getZ(i)*1.166)
+  const g=new T.BufferGeometry(),positions=[],colours=[],faces=[];
+  // Six shared vertices instead of 24 different normals at a hard pole.
+  // Preserve the crown outline, shading from leaf centre to underside.
+  for(const [x,y,z] of [[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,1,0],[0,-1,0]]){
+   const k=.766+.226*y;
+   positions.push(x*1.168,y*.912+.071,z*1.166);
+   colours.push(k,k,k)
   }
-  g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g
+  for(let j=0;j<4;j++)faces.push(4,(j+1)%4,j,5,j,(j+1)%4);
+  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colours,3));
+  g.setIndex(faces);g.computeVertexNormals();return g
+ }
+ // Each outer twig ends in three clusters. When they occupy only a
+ // few pixels, fit a single ellipsoid along the actual tip-to-tip axis.
+ // The middle tip determines their tile, so no group can straddle bins.
+ function triples(rows){
+  const n=rows.reduce((n,row)=>n+(row[8]===row?1:0),0);
+  if(!n)return null;
+  const m=new Float32Array(n*16),color=new Float32Array(n*3),radius=new Float32Array(n);
+  const obj=new T.Object3D(),tint=new T.Color(),sample=new T.Color(),index=new Uint32Array(rows.length);
+  let k=0;
+  for(let i=0;i<rows.length;i++){
+   const a=rows[i];if(!a[8])continue;
+   const b=rows[i+1],c=rows[i+2];
+   const dx=a[0]-c[0],dz=a[2]-c[2];
+   const angle=Math.atan2(-dz,dx),span=Math.hypot(dx,dz)*.5;
+   const leaf=(a[3]+b[3]+c[3])*.3333;
+   const height=(a[4]+b[4]+c[4])*.3333;
+   const dy=Math.max(a[1],b[1],c[1])-Math.min(a[1],b[1],c[1]);
+   const width=.951*leaf+.817*span,thickness=leaf*1.044,tall=1.173*height+dy*.455;
+   obj.position.set((a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3);
+   obj.rotation.y=angle;obj.scale.set(width,tall,thickness);obj.updateMatrix();
+   obj.matrix.toArray(m,k*16);
+   tint.setHex(a[6]).add(sample.setHex(b[6])).add(sample.setHex(c[6])).multiplyScalar(.321).toArray(color,k*3);
+   radius[k]=1.29*Math.max(width,tall,thickness);
+   index[i]=++k;i+=2
+  }
+  return {m,color,index,radius}
  }
  function stand(s,rows,shade=()=>{}){
   const shared=D.k==='nus',batch=shared?(grove??=batches(Branches)):batches();
@@ -139,6 +172,7 @@ const RainTree=(()=>{
       const pos=s.v(...tip),shape=r()*tau;
       live.push([...pos,radius*(.968+.096*r()),(.386+.392*r())*kk,radius*.877,[0x6a8939,0x718c34,0x739540,0x537331,0x768e38,0x60863a][Math.floor(6*r())],shape])
      }
+     if(shared)for(let i=1;i<=3;i++)live[live.length-i][8]=live[live.length-2];
     }
    }
    const [u,v]=s.pt(x,z);
@@ -154,7 +188,7 @@ const RainTree=(()=>{
   const mesh=clusterGeometry([[-.168,-.062,.074,.813,.676,.862,.746],[.148,.18,-.151,.876,.796,.867,1.051]]);
   treeParts.push({material:mat},{material:detail.mat});
   const opt={detail,span:109,max:796,type:'elm',lowDetail:true};
-  if(shared)Object.assign(opt,{far:distant(),threshold:174,grove:true});
+  if(shared)Object.assign(opt,{far:distant(),threshold:174,grove:true,triples});
   tileRows(live,mesh,mat,opt);
   const rind=new T.MeshLambertMaterial({vertexColors:true,map:bark(),side:T.DoubleSide});
   const trunk=wood.build(rind,false,true);

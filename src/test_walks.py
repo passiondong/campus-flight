@@ -1,4 +1,4 @@
-"""Check the three-campus directory, walking collisions, stairs and seat actions."""
+"""Check the five-campus directory, walking collisions, stairs and seat actions."""
 import argparse
 import math
 from pathlib import Path
@@ -8,9 +8,11 @@ from test import launch, sync_playwright
 
 ROOT = Path(__file__).resolve().parent
 POINTS = {
-    'xdu': 'xzhuyuan xhaitang xdingxiang xstudent xxinyuan xportico xlecture xclass xmeals xcounter'.split(),
-    'nus': 'ysthall ystcourt ystglass ystcircle ystpiano yststairs yihstairs yihroad'.split(),
-    'ntu': 'arccourt arcdeck arcgarden nshops ntrade lwnentry lwnhall lwnread lwnlevel'.split(),
+    'nwpu': 'nwpu hezun cast qizhen qzl sail nwlib nwdoor nwfoyer nwdesk nwstack nwstairs nwstudy westclass eastclass npufood yuntian aoxiang xingtian qixiang qinling airpark transport npuarts'.split(),
+    'seu': 'seustone gate bookwall lakewalk bridge gatewalk parterre arena lantern wvsouth valley wvnotch wvcourt wvlab wvpark wvrib wvceni wvtown wvtwin wvplaza wva5 wva1 wvwing wvroof wvcross wvnwalk wvswalk wvsign wvnorth wvpool starshow pavilion starlane smartroom'.split(),
+    'xdu': 'xstudent xmeals xzhuyuan xcounter xhaitang xdingxiang xxinyuan xportico xlecture xclass qiuzhen tower clock rotunda xbikes xinfo xtype xprint'.split(),
+    'nus': 'ysthall yihstairs ystcourt ystglass yststairs ystcircle ystpiano yihroad e4 engdrive2 e40706 office ridgebus green erc lkfoyer riady oculus riadycafe flavours'.split(),
+    'ntu': 'arccourt lwnentry arcgarden arcdeck ntrade nshops lwnhall lwnread lwnlevel garden heritage chcwell nanyanglake circlebend hivecourt gaia gaiaeast waterfall lakebench'.split(),
 }
 
 
@@ -168,13 +170,19 @@ def directory(browser):
             for name, value in (('avatar', '1'), ('q', 'auto'), ('season', sky)):
                 page.locator(f'select[name={name}]').select_option(value)
             page.locator('input[name=meter]').uncheck()
+        for key, names in POINTS.items():
+            page.locator(f'.choices a[href="#{key}"]').tap()
+            page.wait_for_selector(f"#walks-{key}:visible")
+            assert page.locator("main a:visible").count() == len(names)
         links = page.locator('main a').evaluate_all('a=>a.map(k=>k.href)')
         places = []
         for link in links:
             url = urlsplit(link)
             query = parse_qs(url.query)
             assert url.path.endswith('/CampusFlight.html'), link
-            places.append((url.fragment, query.pop('walk')[0]))
+            point = query.pop('walk')[0]
+            places.append((url.fragment, point))
+            assert query['light'] == ['night' if point == 'starshow' else 'day']
             settings = ('1', 'auto', sky, '0') if alt else ('0', '0', 'summer', '1')
             assert [query[k][0] for k in ('avatar','q','season','meter')] == list(settings), link
         assert sorted(places) == sorted((k, n) for k, names in POINTS.items() for n in names)
@@ -196,12 +204,12 @@ def check(browser, entry, campus):
         page.get_by_title('搜索地标和建筑', exact=False).tap()
     else:
         page.keyboard.press('/')
-    page.locator('#results nav[aria-label="三校漫步"] button').click()
+    page.locator('#results nav[aria-label="五校漫步"] button').click()
     rows = page.locator('#results .found')
     assert rows.count() == len(POINTS[campus])
     assert set(page.evaluate('photoWalks[D.k]')) == set(POINTS[campus])
     page.locator('#results .kentBack').click()
-    page.locator('#results nav[aria-label="三校漫步"] button').click()
+    page.locator('#results nav[aria-label="五校漫步"] button').click()
     if campus == 'xdu':
         rows.last.tap()
     else:
@@ -213,22 +221,22 @@ def check(browser, entry, campus):
      return Math.hypot(camera.position.x-x,camera.position.z-z)<1
     }''')
     assert page.evaluate('window.openTime') == first
-    assert page.evaluate('findPlaces("三校漫步").filter(e=>e.kind==="walk").length') == 27
+    assert page.evaluate('findPlaces("五校漫步").filter(e=>e.kind==="walk").length') == sum(map(len, POINTS.values()))
     print(campus, 'in-game walk menu OK', flush=True)
     for name in POINTS[campus]:
         offset, height, gl_error, calls = page.evaluate(START, name)
-        assert offset < .3 and math.isfinite(height) and gl_error == 0 and calls, (name, offset, errors)
+        assert offset < .3 and math.isfinite(height) and gl_error == 0 and calls, (name, offset, height, gl_error, calls, errors)
     print(campus, len(POINTS[campus]), 'starts', flush=True)
     forward = {
         'xdu': [('xzhuyuan', 19, .4, '竹园餐厅')],
         'nus': [('yststairs', 16, 5, 'YST'), ('yihstairs', 16, 5, '')],
         'ntu': [('lwnentry', 30, 4, 'Lee Wee Nam')],
     }
-    for name, length, height, target in forward[campus]:
+    for name, length, height, target in forward.get(campus, []):
         moved, gained, room = page.evaluate(FORWARD, name)
         assert moved > length and gained > height and target in room, (name, moved, gained, room)
         print('forward', name, round(moved, 1), 'm', flush=True)
-    for room, spec in PATHS[campus].items():
+    for room, spec in PATHS.get(campus, {}).items():
         for path, data in page.evaluate(WALK, spec).items():
             assert data['rise'] < .25 and data['length'] > 2, (path, data)
             if path == 'helix':

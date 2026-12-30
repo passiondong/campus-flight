@@ -434,11 +434,11 @@ function libraryPlaque(s){
    #include <emissivemap_fragment>
    totalEmissiveRadiance*=1.+2.23*boost;`)
  };
- const a=mesh(new T.PlaneGeometry(9.945,1.839),m,false,true);
- a.position.set(...s.v(0,12.04,47.693));a.rotation.y=-s.angle;a.name='李文正图书馆';
+ const a=mesh(new T.PlaneGeometry(7.181,1.377),m,false,true);
+ a.position.set(...s.v(0,11.367,47.693));a.rotation.y=-s.angle;a.name='李文正图书馆';
  for(const k of [-1,1]){
-  s.box(0,12.04+k*1.031,47.655,10.86,.043,.051,0x947744);
-  s.box(k*5.412,12.04,47.655,.043,2.09,.053,0x947744);
-  for(let j of [-1,1])s.box(k*5.26,12.04+j*.896,47.643,.084,.084,.109,0xd5bb77)
+  s.box(0,11.367+k*.738,47.655,7.736,.043,.051,0x947744);
+  s.box(k*3.845,11.367,47.655,.043,1.489,.053,0x947744);
+  for(let j of [-1,1])s.box(k*3.738,11.367+j*.624,47.643,.084,.084,.109,0xd5bb77)
  }
 }

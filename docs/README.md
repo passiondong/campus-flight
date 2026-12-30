@@ -1,16 +1,32 @@
-# 从东门出发
+# 五校漫步、驾驶与飞行
 
-在 [出发页](index.html) 选校区、车和天气。只想带走一个文件，在出发页下方选「下载四校离线版」，等浏览器完成打包后再打开。在线入口的 HTML 还要读取旁边的资源，请使用页面上的下载按钮。用开启图形加速的 Chrome 或 Edge 打开，游戏不要求登录、安装程序或连接地图服务。推荐电脑键鼠。手机适合浏览地图和飞行，驾驶和室内活动的完整操作以键鼠为准。
+在 [出发页](index.html) 选校区、车和天气。只想带走一个文件，在出发页下方选「下载五校离线版」，等浏览器完成打包后再打开。在线入口的 HTML 还要读取旁边的资源，请使用页面上的下载按钮。用开启图形加速的 Chrome 或 Edge 打开，游戏不要求登录、安装程序或连接地图服务。推荐电脑键鼠。手机适合浏览地图和飞行，驾驶和室内活动的完整操作以键鼠为准。
 
 [开始顺风车](CampusFlight.html?drive=sedan&ride=shuttle#seu)　·　[试试驾驶舱](CampusFlight.html?drive=sedan&camera=cockpit&dest=arena#seu)　·　[流畅档试驾](CampusFlight.html?q=0&drive=sedan&dest=arena#seu)　·　[约 57 秒实机演示](CampusFlight.mp4)
 
 在集成显卡上可以试试[流畅档顺风车](CampusFlight.html?drive=sedan&ride=shuttle&q=0#seu)。流畅档会降低内部渲染分辨率，合影保持全景清晰。想仔细看材质和合影景深，可以改回标准或精细。
 
 想先看看季节变化，在出发页点**夏冬对照**。选择「路上」「空中」或「昼夜」，左右拖动分界线，点图片下方的链接就能出发。新加坡的两所大学显示**晴雨对照**。
+## 每校试一站
+
+从[五校漫步](walks.html)挑选 115 个出发点。学校选项卡右侧显示各校精选路线。游戏内按 `/` 或点放大镜，输入地名就能换位置。直接把链接发给朋友，他们就能从同一位置、同一时段出发。
+
+| 校区 | 短路线 |
+| --- | --- |
+| [西工大长安校区](CampusFlight.html?walk=nwpu&avatar=1#nwpu) | 东门到何尊广场，沿[启真湖](CampusFlight.html?walk=qizhen&light=gold&avatar=0#nwpu)走到[图书馆南门](CampusFlight.html?walk=nwdoor&avatar=1#nwpu)。右边上楼，左边下楼。走上[扶梯](CampusFlight.html?walk=nwstairs&avatar=1#nwpu)后松开移动键，到[窗边](CampusFlight.html?walk=nwstudy&avatar=1#nwpu)按 X 入座。再到[启翔湖](CampusFlight.html?walk=qixiang&avatar=0#nwpu)找黑天鹅，或从展示坪走上运输机舷梯，平台止于舱门外 |
+| [东南大学九龙湖校区](CampusFlight.html?walk=bridge&avatar=0#seu) | 看九曲桥旁的野鸭，去[至善亭](CampusFlight.html?walk=starshow&light=night&avatar=0#seu)按 X 看灯光，沿南边的路去[无线谷镜池](CampusFlight.html?walk=wvpool&light=night&avatar=0#seu) |
+| [西电南校区](CampusFlight.html?walk=clock&avatar=0#xdu) | 在钟塔广场看草坪上的灰喜鹊，再去图书馆试试[打字机](CampusFlight.html?walk=xtype&avatar=0#xdu)和[3D 打印机](CampusFlight.html?walk=xprint&avatar=0#xdu)。靠近设备按 X |
+| [新国大肯特岗](CampusFlight.html?walk=green&avatar=1#nus) | 穿过 Town Green 看八哥起飞，再到[李棕中心食堂](CampusFlight.html?walk=flavours&avatar=0#nus)取餐、入座、还盘 |
+| [南大云南园](CampusFlight.html?walk=nanyanglake&avatar=0#ntu) | 在南洋湖栈桥旁看水獭，走到[临水凉亭](CampusFlight.html?walk=lakebench&avatar=1#ntu)坐下，或去[Gaia](CampusFlight.html?walk=gaia&avatar=0#ntu)看木构回廊 |
+
+## 头盔视角
+
+打开[西工大低空飞行](CampusFlight.html?jet=1&camera=helmet#nwpu)或[无线谷低空飞行](CampusFlight.html?jet=valley&camera=helmet#seu)。按 4 进入矢量飞行，X 切换头盔与外部视角，C 循环尾随、肩后、第一人称和迎面视角。WASD 移动，E/Q 升降，Shift 加速，空格刹停。N 锁定或释放地标，Z 简化仪表，Tab 隐藏界面，1 回到步行。手机用底栏选交通方式。
+
 
 ## 在街上试试流畅度
 
-从[四校街景对照](streets.html)选择一个地点，拖动白线看更新前后的游戏画面。勾选「进游戏显示帧率」，再点「从这里漫步」。也可以直接[从东大东门发车](CampusFlight.html?drive=sl63&q=0&meter=1#seu)。
+从[五校街景对照](streets.html)选择一个地点，拖动白线看更新前后的游戏画面。勾选「进游戏显示帧率」，再点「从这里漫步」。也可以直接[从东大东门发车](CampusFlight.html?drive=sl63&q=0&meter=1#seu)。
 
 - **自动**会随设备与持续帧率调整渲染尺寸和远处细节。菜单和文字保持原尺寸。
 - **流畅**优先降低图形负载。高分屏笔记本、集成显卡或远程桌面可以先试这一档。
@@ -148,7 +164,7 @@
 | [、]、反斜杠 | 左转灯、右转灯、双闪 |
 | N，M，K | 选择目的地、在地图选点、开启或取消辅助巡航 |
 | X，数字键 | 对话、操作物品、选择回答。车辆需要停稳，步行时走近并面向对方 |
-| J，Z | 驾驶时 J 看顺风车，步行时 J 看借阅卡。Z 打开四校采风册 |
+| J，Z | 驾驶时 J 看顺风车，步行时 J 看借阅卡。Z 打开采风册 |
 | R，G | 驾驶时回正到附近道路，离车起飞 |
 | Y，C | 在室外步行时借还自行车，C 切换骑行或步行视角 |
 | H，Esc | 查看分模式的操作说明，关闭面板或退出当前模式 |
@@ -176,7 +192,7 @@
 
 标准或精细画质下，合影时按 **F** 在「人像」「浅景深」「全清晰」之间切换。想拍清身后的校园建筑，可以选「全清晰」。流畅档默认保留清晰背景。
 
-在 [东门见林夏](CampusFlight.html?meet=1&avatar=1#seu)，按 X 交谈，选「一起合张照吧」。按 C 切换并肩、挥手和比耶，拖动调整视角，按 L 换光线。X 拍照，P 下载，R 重拍，X 返回。四校都可以邀请附近站立的同学或路人合影。合影不占用地标明信片的位置，采风册每校只保留最近一张合影的缩略图。画面由游戏角色生成，不调用设备摄像头。
+在 [东门见林夏](CampusFlight.html?meet=1&avatar=1#seu)，按 X 交谈，选「一起合张照吧」。按 C 切换并肩、挥手和比耶，拖动调整视角，按 L 换光线。X 拍照，P 下载，R 重拍，X 返回。五校都可以邀请附近站立的同学或路人合影。合影不占用地标明信片的位置，采风册每校只保留最近一张合影的缩略图。画面由游戏角色生成，不调用设备摄像头。
 
 可以从 [东大的林夏](CampusFlight.html?drive=sedan&friend=host&frame=court#seu)、[西电的黎阳](CampusFlight.html?drive=sedan&friend=host&frame=library#xdu)、[新国大的 Priya](CampusFlight.html?drive=sedan&friend=host&frame=library#nus) 或 [南洋理工的 Ryan](CampusFlight.html?drive=sedan&friend=host&frame=hive#ntu) 开始。四所学校各有三个取景点。
 
@@ -193,7 +209,7 @@
 
 ## 飞行和地图
 
-打开 [四校飞行地图](atlas.html)，选校区、季节和航线。点击地标图可直达指定视点，「建筑索引」支持按校区、楼名、编号、建模方式和高度检索。地图也可以切换卫星底图与建筑高度。
+打开 [五校飞行地图](atlas.html)，选校区、季节和航线。点击地标图可直达指定视点，「建筑索引」支持按校区、楼名、编号、建模方式和高度检索。地图也可以切换卫星底图与建筑高度。
 
 | 操作 | 效果 |
 |---|---|
@@ -217,14 +233,15 @@
 
 ## 文件和复用
 
-- 另行导出的 `Models/{xdu,seu,nus,ntu}.glb` 是四份自包含 glTF 2.0 夏季静态模型。导入 Blender 时选 glTF 2.0。地形、道路、建筑和植被共用同一个局部原点，单位米，+X 东、+Y 上、−Z 北。四校原点独立。夏冬切换、天气、水面反射、交通、人群、音效、交互和主要视觉效果由网页程序生成。GLB 的树木、材质和灯光表现较简化。
-- `data/buildings.csv` 为 UTF-8 BOM 建筑表。对应的四份 GeoJSON、校界 `boundary.geojson`、地标 `stops.geojson` 均为 WGS84 近似经纬度，坐标顺序为经度、纬度。模型参数、中心、高程基准近似量和航线列表见 `data/index.json`。
-- `scene_id` 是本版校区代码加序号，可和 GLB 各建筑节点的 `extras.sceneId` 对应。少量并入邻楼的轮廓没有独立节点。局部共享的梁柱、窗框、家具等合并到 `Structures and street furniture`，不能靠隐藏单个楼体节点完整隐藏所有细节。
+- 五校版的夏季静态模型单独导出。在本机完整资料包中打开 `Models-Five/index.html` 可按学校选择，也可从源码按[导出说明](https://github.com/passiondong/campus-flight/blob/main/BUILD.md)复现。网页版无需下载 GLB。驾驶、人物和天气请在游戏中体验。
+- 旧版中另行导出的 `Models/{xdu,seu,nus,ntu}.glb` 是四份自包含 glTF 2.0 夏季静态模型。导入 Blender 时选 glTF 2.0。地形、道路、建筑和植被共用同一个局部原点，单位米，+X 东、+Y 上、−Z 北。四校原点独立。夏冬切换、天气、水面反射、交通、人群、音效、交互和主要视觉效果由网页程序生成。GLB 的树木、材质和灯光表现较简化。
+- `data/buildings.csv` 为 UTF-8 BOM 建筑表。对应的五份校区建筑 GeoJSON、校界 `boundary.geojson`、地标 `stops.geojson` 均为 WGS84 近似经纬度，坐标顺序为经度、纬度。模型参数、中心、高程基准近似量和航线列表见 `data/index.json`。
+- `scene_id` 是本版校区代码加序号，只有同一版本导出的模型才可和 GLB 各建筑节点的 `extras.sceneId` 对应。少量并入邻楼的轮廓没有独立节点。局部共享的梁柱、窗框、家具等合并到 `Structures and street furniture`，不能靠隐藏单个楼体节点完整隐藏所有细节。
 - `height_m` 为建模高度，`model_base_y_m` 为局部基底，`tower_m` 为单列构架顶高。楼层、入口与地面会随模型简化。屋顶取色是材质色提示，树木、行人和车流为示意。使用 `height_source`、`source_note`、`state`、`entry_approx`、`plan_source` 和 `reference` 核对依据。建筑名称优先保留地图记录，别名和校方资料可能与其有差异。
 - 经纬度换算近似式为 `lon=lon0+x/mx` 和 `lat=lat0-z/my`。每校的 `center` 与 `metresPerDegree` 分别保存 `[lon0,lat0]` 和 `[mx,my]`。本项目供虚拟游览，不能作为测绘、工程、无人机飞行、校内通行或应急指引。
 
 ## 直达地址
-在 HTML 文件名后组合查询参数和校区代号，例 [冬季日落的东南大学](CampusFlight.html?season=winter&light=gold#seu)、[南洋理工的飘雪特效](CampusFlight.html?season=snow#ntu)、[新加坡国立大学的流畅漫游](CampusFlight.html?q=0&tour=1#nus)。可用 `q=0/1/2`、`season=summer/rain/winter/snow`、`light=day/gold/night` 和 `flight=序号`、`stop=序号` 或 `tour=1`。序号从 1 开始。也可以用建筑表的编号直达，如 [梅园食堂](CampusFlight.html?building=seu-0000#seu)。网页版按需读取本站的资源，下载的单文件版可以完全离线运行。引用的外部资料链接另需联网。
+在 HTML 文件名后组合查询参数和校区代号，例 [冬季日落的东南大学](CampusFlight.html?season=winter&light=gold#seu)、[南洋理工的飘雪特效](CampusFlight.html?season=snow#ntu)、[新加坡国立大学的流畅漫游](CampusFlight.html?q=0&tour=1#nus)。可用 `q=auto/0/1/2`、`season=summer/rain/winter/snow`、`light=day/gold/night` 和 `flight=序号`、`stop=序号` 或 `tour=1`。序号从 1 开始。也可以用建筑表的编号直达，如 [梅园食堂](CampusFlight.html?building=seu-0000#seu)。网页版按需读取本站的资源，下载的单文件版可以完全离线运行。引用的外部资料链接另需联网。
 
 
 [数据来源与误差](SOURCES.md) · [街景素材和场馆依据](STREET-ASSETS.md) · [验证记录](验证报告.md)

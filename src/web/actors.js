@@ -98,6 +98,7 @@ class CampusRig{
   this.stop()
  }
  style(person){
+  this.pendingPose=0;this.posedOnce=false;this.deferred=false;
   ActorDetail.choose(this);
   if(!this.fit)Portraits.wear(this,person);this.owner=person;this.root.name=person.name||person.id||this.type;
   this.dress();
@@ -164,12 +165,18 @@ class CampusRig{
  }
  aim(bone,end,dir,k=1,remember=true){
   const b=this.bones[bone],t=this.bones[end];if(!b||!t)return;
-  const current=t.getWorldPosition(new V()).sub(b.getWorldPosition(new V())).normalize();
-  const base=b.parent.getWorldQuaternion(new T.Quaternion()).invert();
+  // The child chain shares a single ancestor transform. Resolve only this
+  // link while fitting wrists, fingers and toes. Three will propagate the
+  // final pose to the whole skeleton when the scene is drawn.
+  b.updateWorldMatrix(true,false);
+  t.updateWorldMatrix(t.parent!==b,false);
+  const current=new V().setFromMatrixPosition(t.matrixWorld).sub(new V().setFromMatrixPosition(b.matrixWorld)).normalize();
+  const base=new T.Quaternion();
+  b.parent.matrixWorld.decompose(Posture.origin,base,Posture.scale);base.invert();
   const correction=new T.Quaternion().setFromUnitVectors(current.applyQuaternion(base),dir.clone().normalize().applyQuaternion(base));
   if(remember)this.before.push([b,b.quaternion.clone()]);
   if(k<1)correction.slerp(new T.Quaternion(),1-k);
-  b.quaternion.premultiply(correction);b.updateMatrixWorld(true)
+  b.quaternion.premultiply(correction);b.updateWorldMatrix(false,false)
  }
  greetPalm(){
   // Retain the shoulder, sweep and elbow from the clip. Rotate only the
@@ -268,6 +275,8 @@ class CampusRig{
  }
  dispose(){
   this.stop();this.root.removeFromParent();this.mix.uncacheRoot(this.body);
-  this.skeletons.forEach(s=>s.dispose());this.materials.forEach(m=>m.dispose());this.shadow.material.dispose();this.shadow.geometry.dispose()
+  this.skeletons.forEach(s=>s.dispose());
+  const release=typeof SurfaceStream!=='undefined'?SurfaceStream.retire:m=>m.dispose();
+  this.materials.forEach(release);release(this.shadow.material);this.shadow.geometry.dispose()
  }
 }

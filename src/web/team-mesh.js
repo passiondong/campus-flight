@@ -419,7 +419,11 @@ const TeamMesh=(()=>{
    this.count=0
   }
   free(){
-   const m=this.mesh;m.removeFromParent();m.dispose();m.geometry.dispose();m.material.dispose();m.customDepthMaterial.dispose();this.tex.dispose()
+   const m=this.mesh;m.removeFromParent();m.dispose();m.geometry.dispose();
+   // A cut from the arena to a distant block can retire the entire
+   // animated crowd before the first skinning shader has finished linking.
+   SurfaceStream.retire(m.material);SurfaceStream.retire(m.customDepthMaterial);
+   this.tex.dispose()
   }
  }
  const complexion=[0xe7af84,0xc9946e,0x89513a,0x734633,0xc38660,0xe6b492,0xae7353,0x633b2d,0xd79b76];

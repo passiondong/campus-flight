@@ -144,8 +144,66 @@ const SEURim=(()=>{
   const p=plans.get(D)?.yan.find(q=>q.u>=x);
   return p&&Math.abs((x-p.x)*p.s-(z-p.z)*p.c)<10.573+b
  }
+ // Along the field the water is on the left of the westbound line.
+ // Keep both through lanes intact. A separate strip behind each group
+ // of parked vehicles connects to the existing brick footway at its ends.
+ const pockets=[
+  [-602,-573,[-590,-582.8,-576.7]],
+  [-560,-548,[-556.8,-550.9]],
+  [-539,-514,[-535.9,-529.7,-523.5,-517.3]],
+  [-505,-480,[-501.7,-495.6,-483.5]],
+  [-470,-446,[-465.3,-453.3]],
+  [-435,-412,[-430.6]],
+  [-401,-379,[-385.4]]
+ ];
+ function setback(x){
+  for(const [a,b] of pockets)if(x>a-3.46&&x<b+3.46)return 2.487*Math.min(1,1+(x-a)/3.46,1+(b-x)/3.46);
+  return 0
+ }
+ function trackBank(d,info){
+  const road=d.roads[362];
+  if(road?.[4]!=='南高南路'||road[2][7]?.[0]!==-565.7)return;
+  const ps=road[2],meta=info.get(ps);
+  if(!meta)return;
+  meta.trackBank=true;
+  if(typeof streetData==='undefined')return;
+  const cars=streetData.seu.parking;
+  if(cars.some(q=>q[4]==='ju-river'))return;
+  for(const [,,row]of pockets)for(const x of row){
+   const j=x<ps[7][0]?7:6,[a,b]=ps[j],[u,v]=ps[j+1],angle=Math.atan2(b-v,a-u);
+   const z=b+(x-a)*(v-b)/(u-a);
+   cars.push([x,z+4.732/Math.cos(angle),angle,1,'ju-river'])
+  }
+ }
+ function bankEdge(pts,asphalt){
+  const out=pts.map(p=>{
+   const s=p.z>690?setback(p.x):0;
+   return {...p,x:p.x-s*p.nx,z:p.z-s*p.nz,shift:s}
+  });
+  const corner=(p,d)=>{const x=p.x-p.nx*d,z=p.z-p.nz*d;return [x,height(x,z)+.049,z]};
+  let t=0;
+  for(let i=1;i<out.length;i++){
+   const a=pts[i-1],b=pts[i],A=out[i-1],B=out[i];
+   if(!A.shift&&!B.shift)continue;
+   const t1=t+Math.hypot(b.x-a.x,b.z-a.z)/6;
+   const p=corner(a,3.47),q=corner(b,3.47),c=corner(A,3.501),d=corner(B,3.501);
+   asphalt.tri(c,p,q,0xf4f1ea,[0,t,1,t,1,t1]);
+   asphalt.tri(c,q,d,0xf4f1ea,[0,t,1,t1,0,t1]);
+   t=t1
+  }
+  return out
+ }
+ function bankTree(x,z){
+  if(x< -606||x> -375||z<717||z>767)return;
+  const grade=x< -565.7?-12/109:-33.5/228.4,h=Math.hypot(1,grade);
+  const edge=(z-751.9-grade*(x+565.7))/h;
+  if(edge<5.99||edge>7.36||!setback(x))return;
+  const d=8.088-edge;
+  return [x-grade*d/h,z+d/h]
+ }
  function prepare(d,info){
   if(d.k!=='seu'||plans.has(d)||d.roads[89]?.[4]!=='南高西路')return;
+  trackBank(d,info);
   const strips=[],plots=[],bounds=new Map();
   for(const [name,ps]of reaches.concat(canals,eastSide)){
    const {nodes,ring,A,shores}=survey(ps);
@@ -368,12 +426,12 @@ const SEURim=(()=>{
  function cars(){
   if(!plans.get(D)?.yan.length)return;
   for(const [x,z,a,occupied,lot]of streetData.seu.parking){
-   if(!occupied||lot!=='yanhu'&&lot!=='east-bank')continue;
+   if(!occupied||lot!=='yanhu'&&lot!=='east-bank'&&lot!=='ju-river')continue;
    const c=Math.cos(a),s=Math.sin(a),h=height(x,z);
    const poly=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([u,v])=>[x+2.247*c*u-.923*s*v,z+2.247*s*u+.923*c*v]);
    addShape(poly,h-.137,h+1.38)
   }
  }
  const replaced=ps=>!!plans.get(D)?.channelLines.has(ps);
- return {prepare,contains,edge,bounds,eastGrove,noLamp,replaced,planting}
+ return {prepare,contains,edge,bounds,bankEdge,bankTree,eastGrove,noLamp,replaced,planting}
 })();

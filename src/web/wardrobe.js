@@ -76,9 +76,12 @@ const Wardrobe={
   }
   this.ready=true
  },
+ // Fitted pieces are shared immutable geometries. Normalising the same
+ // skin weights for every passer-by also perturbs a live wearer's data.
+ weighted:new WeakSet(),tracks:new WeakMap(),
  build(instance,asset,face){
   const spec=this.models.get(face);
-  const body=asset.scene.clone(true),skeleton=body.getObjectByName('skeleton');
+  const body=asset.scene.clone(true);
   const remove=[];body.traverse(o=>{if(o.isMesh)remove.push(o)});
   remove.forEach(o=>o.removeFromParent());
   const bones=this.bones.map(n=>body.getObjectByName(n));
@@ -87,17 +90,21 @@ const Wardrobe={
   const make=b=>{
    const target=spec.joints[b.name];
    if(target)b.position.copy(b.parent.worldToLocal(new V(...target)));
-   b.updateMatrixWorld(true);
+   b.updateWorldMatrix(false,false);
    for(const c of b.children)if(c.isBone)make(c)
   };
   body.updateMatrixWorld(true);make(pelvis);body.updateMatrixWorld(true);
   StudentGear.rig(instance,body.getObjectByName('chest'),spec.joints.chest);
   const skin=new T.Skeleton(bones);
-  skin.calculateInverses();
   for(const [tag,g,slot] of Atelier.pieces(spec,instance.custom,instance.fixed)){
    const obj=new T.SkinnedMesh(g,this.materials.get(tag));obj.name=tag;
    Atelier.layer(instance,obj,slot);
-   obj.bind(skin,new T.Matrix4());obj.normalizeSkinWeights();body.add(obj)
+   obj.bind(skin,new T.Matrix4());
+   const weight=g.attributes.skinWeight;
+   if(!this.weighted.has(weight)){
+    obj.normalizeSkinWeights();this.weighted.add(weight)
+   }
+   body.add(obj)
   }
   const faceGroup=new T.Group();faceGroup.name='Portrait / '+face;
   const original=Portraits.models.get(face);
@@ -111,6 +118,11 @@ const Wardrobe={
   faceGroup.scale.setScalar(f);
   ReadingFrames.attach(faceGroup,face);
   instance.portrait=faceGroup;instance.faceId=face;
+  // Clips only contain rest-pose offsets. The mixer, action, playback
+  // time and all pose data belong to the individual rig.
+  let cache=this.tracks.get(asset);
+  if(!cache)this.tracks.set(asset,cache=new WeakMap());
+  if(cache.has(spec))return {body,clips:cache.get(spec)};
   const clips=asset.animations.map(clip=>{
    let tracks=clip.tracks.filter(t=>t.name.endsWith('.quaternion')||t.name==='hips.position').map(t=>{
     if(t.name!=='hips.position')return t;
@@ -124,6 +136,7 @@ const Wardrobe={
    });
    return new T.AnimationClip(clip.name,clip.duration,tracks)
   });
+  cache.set(spec,clips);
   return {body,clips}
  },
  shade(instance,m){

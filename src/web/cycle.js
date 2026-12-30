@@ -263,6 +263,7 @@ class CyclePose{
   this.bicycle.removeFromParent();this.helmet.removeFromParent();
   if(this.hair)this.hair.geometry=this.originalHair;
   a.shadow.scale.set(1,1,1);
-  this.material.dispose();a.cycle=null
+  // Teleporting can return the rider before a new helmet shader has linked.
+  SurfaceStream.retire(this.material);a.cycle=null
  }
 }

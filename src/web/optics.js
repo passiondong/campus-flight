@@ -169,7 +169,7 @@ function drawScene(camera=Avatar.camera){
  if((quality<2&&!closeUp)||screenInfo.failed||!renderer.capabilities.isWebGL2||w*h>9440000){
   focusBand.value.set(0,0,0);
   if(sensor)clearOptics();
-  StreetView.render(camera);return
+  StreetView.render(camera);EdgeResolve.apply(w,h);return
  }
  if(sensor&&(sensor.width!==w||sensor.height!==h||sensor.userData.quality!==quality))clearOptics();
  if(!sensor){

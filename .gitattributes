@@ -12,6 +12,8 @@ src/web/xdu.js linguist-generated=true
 src/web/seu.js linguist-generated=true
 src/web/nus.js linguist-generated=true
 src/web/ntu.js linguist-generated=true
+src/web/nwpu.js linguist-generated=true
+src/web/hinterland.js linguist-generated=true
 *.webp binary
 *.avif binary
 *.bin binary

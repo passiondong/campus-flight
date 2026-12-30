@@ -4,13 +4,12 @@
 function elevationPanel(t,x,y,z,w,h,col){
  t.tops.quad(t.v(x-w/2,y,z),t.v(x+w/2,y,z),t.v(x+w/2,y+h,z),t.v(x-w/2,y+h,z),col,1,1,t.i)
 }
-// Alternating narrow fins in the information complex, green panels on
-// the biomedical tower and a pale, punched skin on the energy buildings.
+// Green panels on the biomedical tower and a pale, punched skin on the energy buildings.
 function labElevation(t,w,d,lo,H,n,theme){
- const bio=theme==='bio',info=theme==='white',rise=H-lo,floor=rise/n;
- const frame=bio?0x293b4e:info?0xe6e8e7:0xdee0db;
- const inner=bio?0x44526a:info?0xb8c0c3:0xc0c8ca;
- t.block(0,0,w,d,lo,rise,n,bio?0x96bce5:info?0xe0e9fa:0xf2f4f6,0x89979e,2);
+ const bio=theme==='bio',rise=H-lo,floor=rise/n;
+ const frame=bio?0x293b4e:0xdee0db;
+ const inner=bio?0x44526a:0xc0c8ca;
+ t.block(0,0,w,d,lo,rise,n,bio?0x96bce5:0xf2f4f6,0x89979e,2);
  if(lo>0)t.cap(rectangle(0,0,w,d),lo-.023,0xd3d2cf);
  for(let m=0;m<4;m++){
   const end=m%2,a=setAxis(t,0,0,m*PI/2),W=end?d:w,Z=(end?w:d)/2;
@@ -18,31 +17,9 @@ function labElevation(t,w,d,lo,H,n,theme){
    const [X,Y,V]=a.v(x,y,Z+off);
    a.f.box(X,Y,V,u,h,depth,c,-a.angle)
   };
-  const count=Math.round(W/(info?2.273:bio?1.844:2.58)),dx=W/count;
+  const count=Math.round(W/(bio?1.844:2.58)),dx=W/count;
   const mid=H-rise/2;
-  if(info){
-   for(let k=0;k<count;k++){
-    const x=W*((k+.5)/count-.5);
-    const b=(k+2*m)%9;
-    // Paired vents are interrupted by narrow service strips at irregular bays.
-    const width=dx*(b===2?.578:b===6?.321:.493);
-    trim(x,mid,width,rise,frame,.536,.226);
-    trim(x-width*.5,mid,.067,rise,inner,.631,.178);
-    if(b===3||b===8){
-     const row=(k*7+m*3)%(n-2);
-     elevationPanel(a,x+dx*.5,lo+floor*row,Z+.245,dx*.573,2*floor-.14,0x596773);
-     for(let j=0;j<9;j++)trim(x+dx*.5,lo+floor*(row+.193+.219*j),dx*.501,.081,0x9aa7ad,.179,.266)
-    }
-    if(k%3===1)trim(x+dx*.5,mid,.058,rise,0xb8c3cc,.25,.176)
-   }
-   for(let j=0;j<n;j++){
-    const y=lo+floor*j,band=j%3===0;
-    trim(0,y+.36,W+.165,.711,0xc3cbcf,.17,.089);
-    trim(0,y+(band?.054:.097),W+.77,band?.36:.132,band?0xf0f1ef:0xcbced0,band?.99:.516,.168);
-    trim(0,y+floor*.723,W,.073,0x82919a,.107,.09)
-   }
-   for(const side of [-1,1])trim(side*(W*.5-.153),mid,.481,rise+.326,frame,.766,.127)
-  }else if(bio){
+  if(bio){
    // Generous strips of blue reflective glass. The lime blades span one
    // floor at alternating levels, including the end faces.
    for(let k=0;k<=count;k++){
@@ -103,33 +80,55 @@ function labElevation(t,w,d,lo,H,n,theme){
 
 // Entrance garden and the striped name stone at the information complex.
 function infoGarden(s){
- const ivory=0xe2e0d5;
- for(let i=0;i<6;i++){
-  const x=43.218+i*5.947,z0=-.966+(i%2)*2.58;
-  const wave=(j,a)=>[x+1.385*Math.sin(j*.569+i*.381)+a,z0+j*1.353];
-  const point=(p,top)=>{
-   const [a,b]=s.pt(...p);
-   return [a,height(a,b)+top,b]
+ const ivory=0xe2e0d5,white=0xf3f2ea,cap=0xd6d5cb;
+ // The pale walls undulate in height along east-west strips. Keep the
+ // crosswalk between the two groups open and follow the local DEM.
+ const point=(x,z,h)=>{
+  const [u,v]=s.pt(x,z);return [u,height(u,v)+h,v]
+ };
+ const plot=(left,right,z,i)=>{
+  const n=28,phase=i*.211;
+  const top=t=>{
+   const h=.179+.735*Math.pow(.5+.5*Math.sin(t*.413+phase),2.28)+.268*Math.cos(t*.276-.29*phase)**2;
+   return .028+h*Math.min(1,t*.296,(n-t)*.313)
   };
-  for(let j=0;j<24;j++){
-   const top=t=>.162+.241*(.5+.5*Math.sin(t*.534+i))+.104*Math.sin(t*.124);
-   const U=wave(j,-1.687),V=wave(j,1.686),X=wave(j+1,-1.687),Z=wave(j+1,1.686);
-   const a=point(U,top(j)),b=point(V,top(j)),c=point(X,top(j+1)),d=point(Z,top(j+1));
-   s.tops.quad(a,c,d,b,i%2?0x789250:0x7c934f,1,1,s.i);
-   s.tops.quad(point(U,-.078),point(X,-.078),c,a,ivory,1,1,s.i);
-   s.tops.quad(point(Z,-.078),point(V,-.078),b,d,ivory,1,1,s.i);
-   for(const edge of [-1,1]){
-    const l=point(wave(j,edge*1.708),top(j)+.063),u=point(wave(j+1,edge*1.708),top(j+1)+.063);
-    s.f.bar([l[0],l[2]],[u[0],u[2]],(l[1]+u[1])/2,.198,.154,ivory)
+  const x=j=>lerp(left,right,j/n),edge=a=>z+a*1.739;
+  for(let j=0;j<n;j++){
+   let p=x(j),q=x(j+1),y=top(j),h=top(j+1);
+   const A=point(p,edge(-1),y),B=point(p,edge(1),y),C=point(q,edge(1),h),F=point(q,edge(-1),h);
+   s.tops.quad(A,B,C,F,i%2?0x748554:0x657844,1,1,s.i);
+   for(let a of [-1,1]){
+    const z=edge(a);
+    const low=point(p,z,-.144),high=point(q,z,-.144),P=point(p,z,y+.163),Q=point(q,z,h+.163);
+    const wall=[low,high,Q,P];
+    s.tops.quad(...(a>0?wall:wall.reverse()),ivory,1,1,s.i);
+    const L=point(p,z-a*.334,y+.163),R=point(q,z-a*.334,h+.163);
+    s.tops.quad(...(a>0?[P,Q,R,L]:[L,R,Q,P]),white,1,1,s.i);
+    const S=point(p,z-a*.334,y-.049),T=point(q,z-a*.334,h-.049);
+    s.tops.quad(...(a>0?[S,L,R,T]:[T,R,L,S]),cap,1,1,s.i)
    }
-   addShape([a,b,d,c].map(v=>[v[0],v[2]]),Math.min(a[1],c[1])-.95,Math.max(a[1],c[1]),(x,z)=>{
-    const q=((x-a[0])*(c[0]-a[0])+(z-a[2])*(c[2]-a[2]))/((c[0]-a[0])**2+(c[2]-a[2])**2);
-    return lerp(a[1],c[1],clamp(q,0,1))
+   addShape([A,B,C,F].map(v=>[v[0],v[2]]),Math.min(A[1],F[1])-1.29,Math.max(A[1],F[1]),(u,v)=>{
+    const r=((u-A[0])*(F[0]-A[0])+(v-A[2])*(F[2]-A[2]))/((F[0]-A[0])**2+(F[2]-A[2])**2);
+    return lerp(A[1],F[1],clamp(r,0,1))
    })
   }
-  if(i%2===0)for(const j of [1.16,12.331,20.26])planted.push([...s.pt(...wave(j,.031)),62+3*i,1])
+  for(let a of [-1,1]){
+   let u=a<0?left:right,h=top(a<0?0:n);
+   const p=[point(u,edge(-1),-.24),point(u,edge(1),-.24),point(u,edge(1),h),point(u,edge(-1),h)];
+   s.tops.quad(...(a<0?p:p.reverse()),0x637844,1,1,s.i)
+  }
+ };
+ for(let i=0;i<7;i++){
+  let z=4.927+i*6.884;
+  plot(46.581+i*.49,61.148,z,i);
+  plot(66.354,84.516-i*.273,z+.223,i)
  }
- const t=setAxis(s,71.252,26.681,-1.109);
+ for(let [x,z] of [[44.4,7.21],[45.39,26.237],[47.1,48.68],[60.27,53.6],[75.294,51.143],[84.628,41.141],[87.422,3.691],[83.84,-1.337]]){
+  const [a,b]=s.pt(x,z),y=height(a,b)-s.base;
+  s.f.box(a,s.base+y+.048,b,3.232,.169,3.157,0x718157,-s.angle);
+  planted.push([a,b,53,1])
+ }
+ const t=setAxis(s,84.705,14.325,-1.256);
  const y=height(t.x,t.z)-t.base;
  const rock=h=>{
   const k=1-.421*h*h-.293*h,dx=.095*Math.sin(7*h),u=-.343*h;
@@ -241,21 +240,107 @@ function biomed(s){
  const f=setAxis(s,0,0,PI);
  lobby(f,0,32.19,.12,9.3,4,red)
 }
+// The longer return of the south block follows the east side of the mapped
+// podium. Retain the courtyard behind the return and the link to the north.
 function electronics(s){
- Object.assign(s.b,{sourceLabel:'信息电子教学综合楼 · 东南大学基本建设处',sourceUrl:'https://jbjsc.seu.edu.cn/2023/0412/c18724a441552/page.htm'});
- const white=0xebebeb,steel=0x7b8287,glassTint=0x8399ae;
- // Two staggered slab towers. The lower links leave an open entrance forecourt.
- const t=setAxis(s,41.28,-30.37),u=setAxis(s,-6.29,47.72);
- labElevation(t,59.66,21.39,-.62,55.8,14,'white');
- labElevation(u,65.42,20.28,6.27,55.8,13,'white');
- u.block(-1.41,0,59.9,20.2,-2.53,8.62,1,0xa9b8c5,steel,2);
- for(let f of [t,u]){
-  for(let j of [-1,1]){
-   f.box(0,57.39,8.54*j,f===u?60.64:52.72,3.76,.27,white);
-   for(let i=-11;i<=11;i++)f.box(i*2.27,57.36,j*8.91,.14,3.65,.17,steel)
+ Object.assign(s.b,{sourceLabel:'信息电子教学综合楼 · 东南大学基本建设处',sourceUrl:'https://jbjsc.seu.edu.cn/2023/0412/c44715a445581/page.htm'});
+ const white=0xebebeb,steel=0x7b8287,glassTint=0x8399ae,cap=0xc5cdd1;
+ const H=58.136,lo=8.181;
+ const trim=t=>(x,y,z,w,h,d,c)=>t.f.box(...t.v(x,y,z),w,h,d,c,-t.angle);
+ const B=trim(s);
+ const tower=(x,z,w,d,y)=>{
+  s.block(x,z,w,d,y,H-y,0,0x526575,0x959a9e);
+  if(y>0)s.cap(rectangle(x,z,w,d),y-.032,0xb6babb);
+  const r=setAxis(s,x,z);
+  terraceBorder(r,0,0,w-.189,d-.16,H,false);
+  for(let j=-2;j<=2;j++)roofUnit(r,2.611*j,-.58,H+.047)
+ };
+ tower(41.163,-30.474,59.896,21.378,-1.286);
+ tower(-14.355,47.392,52.587,20.492,lo);
+ tower(23.228,39.137,22.568,37.002,lo);
+ // Break the ceramic skin every TWO storeys. A recessed vertical fin
+ // switches bays in successive groups. Short end walls are mostly opaque.
+ const skin=(x,z,ang,w,count,base,floors,style)=>{
+  const f=setAxis(s,x,z,ang),bar=trim(f),bay=w/count,dy=(H-base)/floors;
+  const end=style==='blind',main=style==='court'||end;
+  const g=end?.173:.473,pr=style==='court'?[8,4,6,3,10,5]:[4,12,6,14,8,16,4];
+  for(let j=0;j<=count;j++){
+   const X=(j-count/2)*bay,U=X+bay*.5,edge=j===0?-1:j===count?1:0;
+   const W=bay*(1-g)*(edge?.501:1);
+   const color=j%3===0?0xe2e6e6:j%3===1?0xeceeed:0xe7eae9;
+   bar(X-edge*W/2,(H+base)/2,.282,W,H-base,.544,color);
+   if(j===count)continue;
+   if(end){
+    const k=[1,3,4,8,10,11,12][j%7];
+    for(let m=0;m<floors;m++)if((m+2*j)%4!==k%4&&j!==2||j>2)
+     elevationPanel(f,U,base+m*dy+.026,.407,bay*.156,dy-.057,j%2?0xd6dbdc:0xc5ced1)
+   }else{
+    bar(U+.077*bay,(H+base)*.5,.169,.044,H-base,.173,0xc3ced1);
+    for(let m=0;m<floors;m++){
+     const y=base+dy*m;
+     const dark=(m*21+11*j+3)%13;
+     elevationPanel(f,U,y+.119,.047,bay*.456,dy-.141,[0x889ea6,0x537483,0x627e87,0x4e626d,0x658893][dark%5]);
+     if(main&&quality){
+      bar(U-bay*.08,y+1.312,.213,bay*.282,.084,.117,0xb3c1c7);
+      bar(U-bay*.08,y+.315,.215,bay*.281,.095,.11,0xbac9cd);
+      if((m+j*7)%23===6&&m<floors-1){
+       bar(U-bay*.08,y+.847,.365,bay*.239,.766,.153,0x395365);
+       bar(U-bay*.08,y+.432,.418,bay*.284,.086,.352,white)
+      }
+     }
+    }
+   }
+   for(let k=0;k<floors/2;k++){
+    const row=Math.min(k,pr.length-1);
+    if(j!==pr[row]%count&&j!==(pr[row]+Math.floor(count/2))%count)continue;
+    const x=U+bay*.297;
+    bar(x,base+(k*2+1)*dy,.583,.185,dy*2-.147,.669,0xd7dbdc);
+    bar(x-.092,base+(k*2+1)*dy,.867,.039,dy*2-.116,.116,0x9a9fa4)
+   }
   }
+  for(let j=0;j<floors;j++){
+   const y=base+j*dy;
+   bar(0,y+.112,.123,w,.443,.234,0xbcc6ca);
+   if(!end)bar(0,y+dy*.791,.153,w,.081,.174,0xb3c3c9);
+   if(j%2===0){
+    bar(0,y,.331,w+.613,.151,1.042,white);
+    bar(0,y-.107,.559,w+.37,.066,.543,0x9ba5a8)
+   }
+  }
+  bar(0,H-.075,.29,w+.972,.274,1.017,white);
+  for(let a of [-1,1])bar(a*w*.5,(H+base)*.5,.229,.488,H-base,.636,white)
+ };
+ skin(41.163,-19.785,0,59.896,21,-.454,14,'court');
+ skin(41.163,-41.163,PI,59.896,21,-.454,14,'back');
+ skin(71.111,-30.474,-PI/2,21.378,8,-.454,14,'blind');
+ skin(11.215,-30.474,PI/2,21.378,8,-.454,14,'blind');
+ skin(-3.068,57.638,0,75.16,27,lo,12,'outer');
+ skin(-14.355,37.146,PI,52.587,19,lo,12,'back');
+ skin(-40.648,47.392,PI/2,20.492,7,lo,12,'blind');
+ skin(34.512,39.137,-PI/2,37.002,13,lo,12,'court');
+ skin(11.944,28.891,PI/2,16.51,6,lo,12,'blind');
+ skin(23.228,20.636,PI,22.568,8,lo,12,'back');
+ // Glazing behind the circular columns of the recessed two-level base.
+ s.block(-14.349,47.336,52.598,17.291,-1.951,10.101,2,0x90aeba,steel,2);
+ s.block(22.008,39.365,20.144,33.224,-1.952,10.102,2,0x95afba,steel,2);
+ for(let i=0;i<5;i++){
+  const z=57.138-i*8.762;
+  s.post(34.135,3.596,z,.662,9.133,0xd9dcdd);
+  for(let h of [.32,3.98,7.604])s.f.post(...s.v(34.135,h,z),.678,.093,0xa1a9ac)
  }
- for(let j=0;j<5;j++)s.post(-15.67+7.31*j,2.28,57.92,.48,7.94,white);
+ for(let i=0;i<=8;i++)s.post(-39.625+i*8.172,3.786,57.005,.525,8.777,0xd0d4d4);
+ for(let j=0;j<21;j++)B(32.22,3.966,22.851+j*1.649,.181,8.271,.076,0x485b60);
+ for(let y of [2.055,4.253,6.162])B(32.251,y,39.36,.184,.129,33.244,0x42545a);
+ B(32.347,4.351,39.364,.158,.664,33.267,0x71939c);
+ B(32.358,8.008,39.154,5.433,.319,37.875,cap);
+ B(-3.041,8.014,56.354,75.272,.304,3.161,cap);
+ // Open stair screen beside the east curtain wall. Slats are separate
+ // from the sunshades of the lower connecting bridge.
+ s.block(27.232,18.07,12.888,5.2,15.354,39.914,0,0x536e79,steel);
+ for(let j=0;j<6;j++)B(33.902,35.281,15.525+j*1.006,.221,40.266,.086,steel);
+ for(let j=0;j<61;j++)B(34.069,15.541+j*.656,17.904,.558,.113,5.417,0xa9b6ba);
+ B(34.082,55.307,17.903,.669,.752,5.449,cap);
+
  for(let p of [1,2]){
   const a=p===1?setAxis(s,-17.78,-33.65):setAxis(s,-40.55,11.1,PI/2);
   let w=p===1?58.86:37.62,d=p===1?28.61:26.5;
@@ -269,17 +354,21 @@ function electronics(s){
   }
   solarRoof(a,0,0,16.53,w-6,d-4,17,10)
  }
- s.block(23.44,8.7,21.45,58.2,5.79,9.72,2,glassTint,0x939899,2);
- s.box(23.44,5.86,8.7,22.06,.39,57.86,white);
- for(let i=0;i<66;i++)s.box(34.374,10.57,-19.83+i*.874,.553,9.61,.126,0x394858);
- s.box(34.339,15.546,8.694,.561,.286,58.423,0x949fa6);
+ // The through court is open below the bridge. Thin fins line both sides.
+ s.block(23.179,0.488,21.313,41.01,7.211,8.426,2,glassTint,0x939899,2);
+ for(const q of [-1,1]){
+  const x=q>0?34.006:12.361;
+  for(let i=0;i<69;i++)B(x,11.419,-19.762+i*.594,.573,8.28,.086,i%4?0x455866:0x344353);
+  for(let y of [7.334,15.552])B(x,y,0.479,.617,.323,41.221,0xa4aeb4)
+ }
+ s.box(23.216,7.224,0.485,22.174,.334,41.225,0xb9bec1);
+ s.box(23.221,15.774,0.485,22.195,.216,41.355,cap);
+ for(let j=0;j<11;j++)B(23.281,15.938,-18.814+j*3.724,21.925,.169,.283,0x939b9e);
  s.block(-36.02,-13.05,13.17,12.62,-1.83,16.51,3,0x98aebd,steel,2);
  s.block(-33.96,34.26,14.02,13.1,5.93,9.06,2,glassTint,steel,2);
  s.block(-37.81,46.21,7.04,23.45,-1.87,7.67,1,white,0x8c9195,2);
- s.block(21.42,29.65,18.6,16.57,-2.84,8.72,1,0xacc1c7,steel,2);
  s.box(24.95,5.12,-17.58,24.64,.47,5.87,white);
- for(let j=0;j<17;j++)s.box(12.57,10.61,-17.6+j*3.22,.53,9.77,.39,steel);
  infoGarden(s);
- lobby(s,-3,57.99,.1,14.8,6);
- lobby(s,51.17,-19.43,.19,8,3)
+ lobby(s,-3,56.426,.1,14.8,6);
+ lobby(s,51.17,-19.16,.19,8,3)
 }

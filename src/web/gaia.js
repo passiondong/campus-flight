@@ -119,6 +119,7 @@ function gaia(s){
    const postColour=[0xdca877,0xd6a272,0xdeaf82,0xe1ad7a][i%4];
    colln.box(0,roof*.5,0,.5,roof,.53,postColour);
    colln.box(0,.094,0,.544,.188,.581,0x979080);
+   ModelSurface.blades(timberStudy,colln,0,roof*.5,0,.508,roof,.539,-side,postColour);
    if(Math.abs(t)>leave+1){
     const node=local(t,inner);
     node.box(0,roof*.5,-.17*side,.34,roof,.4,amber);
@@ -259,8 +260,10 @@ function gaia(s){
    if(open){
     strut(.03,.99);strut(2.27,2.68)
    }else strut(.03,2.68);
+   GaiaStudy.lattice(screen,z,d,j,open);
    if(j%4===0)pts.push([x,v])
   }
+  GaiaStudy.settee(screen,z,d,t);
   for(let j=1;j<pts.length;j++){
    const [x,Z]=pts[j-1],[X,V]=pts[j],u=(x+X)/2,v=(Z+V)/2,L=Math.hypot(X-x,V-Z)+.04;
    const a=Math.atan2(V-Z,X-x);
@@ -269,15 +272,8 @@ function gaia(s){
    recordBox(...screen.v(u+.25,.54,v),L,1.08,.355,screen.angle+a)
   }
  }
- const chairs=[];
- for(let t of [-80,-75.8,-71.6,-62,-36,-31.8,-27.6,-23.4,-19.2,19.5,23.7,27.9,32.1,71.3,75.5,79.7]){
-  const a=local(t,2);
-  for(let q of [-3.41,3.41]){
-   if(q>0&&((t<-19&&t>-34)||(t<-63&&t>-78))||q<0&&((t>18&&t<33)||(t>65&&t<79)))continue;
-   commonTable(a,0,q,.01,chairs,0,6,0xd3a669)
-  }
- }
- bistroChairs(chairs);
+ GaiaStudy.tables(local);
+ GaiaStudy.lamps(s,local,spans,crossings,floor);
  for(let t of [-48,50]){
   const court=local(t,2);
   const ring=court.ring(0,0,3.45,28,1.09);

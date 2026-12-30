@@ -1,8 +1,17 @@
 # 街景素材、场馆依据与改动
 
-这个项目使用开源的 [Three.js r160](https://github.com/mrdoob/three.js/tree/r160)。画面由浏览器实时绘制。所有任务和对白均为游戏创作。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。四校地理范围与地图数据库见 [地理数据来源](SOURCES.md)。
+这个项目使用开源的 [Three.js r160](https://github.com/mrdoob/three.js/tree/r160)。画面由浏览器实时绘制。所有任务和对白均为游戏创作。角色造型、车漆、车牌、商铺菜单和场馆内的名字仅用于游戏。五校地理范围与地图数据库见 [地理数据来源](SOURCES.md)。
 
-## 四校街景的实景参照
+## 五校新场景和动物
+
+[五校漫步](walks.html)共有 115 个出发位置，[街景对照](streets.html)提供 22 组同机位游戏截图。[五校实景笔记](https://github.com/passiondong/campus-flight/blob/main/references/five-campuses.md)列出新增十五组的参照照片和可玩入口。照片用来观察比例、光线和材料。地形与建筑数据详见[地理来源](SOURCES.md)。
+
+- 西工大启翔湖的黑天鹅参考[西工大新闻网](https://news.nwpu.edu.cn/info/1002/82948.htm)和[黑天鹅外形](https://www.birdfact.com/birds/black-swan)。颈部由多段连接，低头取食时喙部接近水面。
+- 东大九曲桥旁的水鸟参考[校园野鸭记述](https://www.fx361.com/page/2020/0412/25429980.shtml)。西电钟塔广场的灰喜鹊参考[校园救助报道](https://finance.sina.com.cn/roll/2025-07-21/doc-infhfvxi3139570.shtml)。
+- 新国大草坪的爪哇八哥参考[自然史记录](https://lkcnhm.nus.edu.sg/wp-content/uploads/sites/10/2022/07/NIS-2022-0075.pdf)和[Birds of Singapore](https://singaporebirds.com/species/javan-myna)。南洋湖的水獭参考[南洋理工校园摄影](https://www.ntu.edu.sg/hey/search-stories/detail/otters--owls-and-campus-cats--one-student-s-heartwarming-shots-of-ntu-wildlife)。
+- 动物的数量、具体地点、水中路线、受惊起飞和互动距离根据游戏需要编排，不能据此判断现实分布。模型、动画和水面尾迹由程序生成。
+
+## 早期四校街景的实景参照
 
 [街景对照](streets.html)中的图片来自本项目更新前后、相同视场和机位的第一人称渲染。图中行人和车流会移动。街景参考只用于核对可见特征，未将网页照片、全景瓦片或第三方 3D 模型嵌入游戏。道路空间以项目地图为基础，颜色、路面文字、绿植密度、校车站位和班次都有艺术处理。
 

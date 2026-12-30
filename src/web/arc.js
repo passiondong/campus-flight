@@ -289,7 +289,7 @@ function theArc(s){
  // Continuous double-storey screen, with repeating glass panels behind the metal fins.
  facadeLoop(s,upper,6.38,19.28,2,0xe6f1ef,2,3.2);
  facadeLoop(s,shrink(inner,1.83,voidX,voidZ),6.5,19.28,2,0xb1d4d5,2,2.9);
- arcLouvres(s,upper,outlineCurve,skirt,roof);
+ arcLouvres(s,upper,outlineCurve,skirt,roof);ArcLight.court(s,outlineCurve);
  // Model the occupied ring as an annulus. The inner void remains navigable from above.
  const clear=s.ring(voidX,voidZ,12.84,56);
  const all=upper.concat(clear);
@@ -352,7 +352,7 @@ function arcLouvres(s,glass,edge,skirt,roof){
  }
  ctx.globalCompositeOperation='source-over';
  const map=new T.MeshLambertMaterial({map:texture(ctx,true),vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false});
- map.emissive.setHex(0x685e50);
+ map.emissive.setHex(0x685e50);ArcLight.fins(map);
  map.name='The Arc · ventilated sun screen';
  const bronze=0x959490,shade=0x9e9284,edgeTint=0xaea392;
  for(let j=0;j<edge.length;j++){

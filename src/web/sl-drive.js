@@ -13,6 +13,8 @@ class SLDash{
   this.display=display;this.car=car;this.resources=[];
   this.wake=this.cooldown=-1;
   const sl=display.roadster;
+  this.instruments=sl.screen;
+  this.fullPanel=sl.screen.map;
   this.shell=new T.Group();this.shell.name='SL · cockpit overlays';
   sl.body.add(this.shell);this.shell.visible=false;
   this.glass=new SLWindshield(this);
@@ -59,6 +61,21 @@ class SLDash{
   }
   c.restore()
  }
+ // In the chase view the entire dashboard fits in a few dozen pixels.
+ // Keep the same animated gauges and route at 1/16 the upload size. Do
+ // not resize a live WebGL texture or touch the original cockpit atlas.
+ refreshPanel(full=true){
+  const car=this.car,sl=this.display.roadster;
+  if(!full&&!this.smallPanel){
+   const c=document.createElement('canvas');c.width=256;c.height=128;
+   c.getContext('2d').scale(.25,.25);
+   this.smallPanel=new T.CanvasTexture(c);
+   this.smallPanel.colorSpace=this.fullPanel.colorSpace;
+   this.smallPanel.anisotropy=this.fullPanel.anisotropy
+  }
+  this.instruments.map=full?this.fullPanel:this.smallPanel;
+  sl.drawScreen(Math.abs(car.v*3.6),car.rpm,car.gear<0?-1:car.ratio,this.track,lights==='night')
+ }
  frame(dt,inside){
   const car=this.car,sl=this.display.roadster;
   inside=inside&&!key.has('KeyQ');
@@ -71,13 +88,15 @@ class SLDash{
   this.cooldown-=dt;
   if(this.cooldown<=0&&(inside||Journey.cam===0&&sl.roof<.72)){
    this.cooldown=inside?(quality===0?.108:.066):.54;
-   sl.drawScreen(Math.abs(car.v*3.6),car.rpm,car.gear<0?-1:car.ratio,this.track,lights==='night')
+   this.refreshPanel(inside||!FramePace.adaptive||quality===2)
   }
   if(!inside)return;
   this.glass.frame(dt,car.v);
   this.mirror(dt)
  }
  dispose(){
+  this.instruments.map=this.fullPanel;
+  this.smallPanel?.dispose();this.smallPanel=null;
   this.picture?.dispose();this.parking?.dispose();this.rearLCD?.removeFromParent();
   for(const o of this.mirrors)o.removeFromParent();
   FleetArt.detach(this.shell,this.resources)

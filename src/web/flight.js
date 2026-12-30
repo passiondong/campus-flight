@@ -1,5 +1,6 @@
 'use strict';
 const schools={
+ nwpu:NWPU.school,
  xdu:{title:'西安电子科技大学',sub:'南校区',city:'西安',en:'XDU',home:[656,208,623,121,21,13]},
  seu:{title:'东南大学',sub:'九龙湖校区',city:'南京',en:'SEU',home:[130,274,543,-135,10]},
  nus:{title:'新加坡国立大学',sub:'肯特岗校区',city:'新加坡',en:'NUS',home:[301,302,645,-129,-28]},
@@ -51,7 +52,7 @@ function weather(){
  sky.material.uniforms.lightDir.value.copy(sun.position).normalize();
  roofMat.color.set(snow?0xffffff:rain?0xabb5c3:0xffffff);
  foliage.material.color.set(snow?0xe6e2d6:0xffffff);renderer.shadowMap.needsUpdate=true;
- adjustLight();RainDrive.light(rain);lightAxis.copy(sun.position);trackSun(true);
+ adjustLight();RainDrive.light(rain);Hinterland.weather();lightAxis.copy(sun.position);trackSun(true);
  $('summer').classList.toggle('active',!winter);$('winter').classList.toggle('active',winter)
 }
 function view(x,y,z,tx,tz,ty=0){
@@ -115,7 +116,7 @@ function step(dt){
 }
 let lastFrame=0,prev=new V(),speed=0,contextLost=false,surfacesBuilt=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{
- event.preventDefault();contextLost=true;
+ event.preventDefault();contextLost=true;WaterSight.reset(true);
  WarmView.clear();
  $('loading').hidden=false;$('loading').textContent='正在恢复 3D 图形，如长时间未恢复可刷新网页。';
  retireLostContext()
@@ -166,21 +167,21 @@ async function load(k,direct=false){
  window.CampusAction?.stop();
  if(CampusLens.active)CampusLens.leave();
  surfacesBuilt=false;WarmView.clear();FramePace.reset();resize();
- const resumeAir=RotorFlight.active,resumeJet=QuickTravel.active;QuickTravel.drop();
+ const resumeAir=RotorFlight.active,resumeJet=QuickTravel.active,helmet=VectorVisor.active;
+ QuickTravel.drop();
  CampusAccess.reset();CourtDay.clear();RotorFlight.destroy();
  Journey.resetWorld();
  key.clear();joy.x=joy.y=0;drag=null;zeroStick();
  stopTour();closePanel();if(mapOpen)toggleMap();hideInfo();$('loading').hidden=false;
- school=schools[k];D=maps[k];location.hash=k;
- // Let the canvas worker start during the map decode, ahead of the
- // long room construction passes and their high-priority continuations.
- if(k==='nus')CampusPrint.start();
+ school=schools[k];D=maps[k];NWPU.prepare(D);location.hash=k;
+ // Start the canvas worker before the long construction passes.
+ CampusPrint.start();
  $('loading').textContent='正在构建'+school.title+' · '+school.sub+'…';
  let img=new Image();img.src=D.sat;await Promise.all([img.decode(),Grove.prepare()]);
  if(direct)window.StreetLife?.preload();
  Arrival.stage(1);
  if(direct)await Arrival.pause();
- if(world)destroyWorld();await makeWorld(img);indexBuildings();indexSurfaces();setPeople();reset(false);renderer.shadowMap.enabled=quality>0;weather();setupUI();prev.copy(camera.position);
+ if(world)destroyWorld();await makeWorld(img);indexBuildings();indexSurfaces();setPeople();reset(false);CampusSun.configure();weather();setupUI();prev.copy(camera.position);
  surfacesBuilt=true;WarmView.surfaces();Arrival.stage(2);
  if(direct)await Arrival.pause();
  await Journey.setup(k);CourtDay.setup();SurfaceStream.prepare();
@@ -193,5 +194,9 @@ async function load(k,direct=false){
  $('loading').hidden=true;loading=false;window.ready=true;
  if(!direct)WarmView.launch();
  if(resumeAir)RotorFlight.enter({height:39});
- else if(resumeJet){const [x,z,h]=RotorZone.sites[D.k];await QuickTravel.pick('jet',{x,y:height(x,z)+.15,z,h})}
+ else if(resumeJet){
+  const [x,z,h]=RotorZone.sites[D.k];
+  await QuickTravel.pick('jet',{x,y:height(x,z)+.15,z,h});
+  if(helmet)QuickTravel.jetView(2)
+ }
 }

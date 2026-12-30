@@ -30,13 +30,58 @@ function motorRoad(x,z,except=null,margin=0){
  }
  return false
 }
+// The centre lines in the routing data omit the kerbs. A shoe can be
+// 13.5 cm below the rendered sidewalk even on a perfectly flat road.
+// Reuse the final, clipped vertex arrays, including the mitres at bends.
+// Only integer triangle references and a small grid are extra storage.
+const WalkPaving=(()=>{
+ const cells=new Map(),sources=[];
+ function clear(){cells.clear();sources.length=0}
+ function collect(geometry){
+  const a=geometry.attributes.position.array,id=sources.push(a)-1;
+  for(let j=0;j<a.length;j+=9){
+   const x0=Math.floor(Math.min(a[j],a[j+3],a[j+6])/8);
+   const x1=Math.floor(Math.max(a[j],a[j+3],a[j+6])/8);
+   const z0=Math.floor(Math.min(a[j+2],a[j+5],a[j+8])/8);
+   const z1=Math.floor(Math.max(a[j+2],a[j+5],a[j+8])/8);
+   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){
+    const key=x*2048+z;
+    let bin=cells.get(key);
+    if(!bin)cells.set(key,bin=[]);
+    bin.push(id,j)
+   }
+  }
+ }
+ function above(x,z,y){
+  const bin=cells.get(Math.floor(x/8)*2048+Math.floor(z/8));
+  if(!bin)return y;
+  let top=y;
+  for(let i=0;i<bin.length;i+=2){
+   const p=sources[bin[i]],j=bin[i+1];
+   const ax=p[j],az=p[j+2],bx=p[j+3]-ax,bz=p[j+5]-az,cx=p[j+6]-ax,cz=p[j+8]-az;
+   const det=bx*cz-cx*bz;
+   if(Math.abs(det)<1e-7)continue;
+   const dx=x-ax,dz=z-az,u=(dx*cz-dz*cx)/det;
+   if(u<-.00001||u>1.00001)continue;
+   const v=(dz*bx-dx*bz)/det;
+   if(v<-.00001||u+v>1.00001)continue;
+   const value=p[j+1]*(1-u-v)+p[j+4]*u+p[j+7]*v;
+   // Keep separate storeys, bridges and tunnels on their own walk meshes.
+   if(value>top&&value-y<.324)top=value
+  }
+  return top
+ }
+ return {clear,collect,above}
+})();
 function roadSurface(){
+ WalkPaving.clear();
  const builders={},mats=[];
  function mk(key){
   if(!builders[key])builders[key]=new Batch();
   return builders[key]
  }
  function streetTexture(mode){
+  if(mode==='npuGateway')return NWPU.gatePaint();
   if(mode==='granite')return HeritageTrail.granite();
   if(mode.startsWith('seu'))return SEUWays.streetPaint(mode);
   let c=canvas(512,512),path=mode==='path'||mode==='sidewalk',road=mode==='lane'||mode==='asphalt';
@@ -65,9 +110,11 @@ function roadSurface(){
  }
  function offsetShape(pts,ps,from,to,offset,material){
   const details=SEUWays.road(ps),mozhou=details?.mozhou;
+  const gateway=D.k==='nwpu'&&from===-10.5&&to===10.5&&D.roads.some(r=>r[2]===ps&&r[4]==='东祥路');
   const g=mk(material),pedestrian=from>0&&material==='seuStone'||material==='sidewalk'||material==='seuWalk'||material==='seuCityWalk';
   let dist=0;
   function strip(kit,A,B,C,E,len){
+   if(gateway&&NWPU.approach(mk,A,B,C,E))return;
    let col=material==='asphalt'||material==='lane'?Curbside.paint(ps,(A[0]+C[0])*.5,(A[2]+C[2])*.5):0xffffff;
    let v=material==='lane'?9:material==='path'?5:6;
    let t=dist/v,l=t+len/v;
@@ -135,7 +182,7 @@ function roadSurface(){
   if(!street&&D.k==='seu'&&(ps===D.roads[435]?.[2]||ps===D.roads[591]?.[2]||ps===D.roads[440]?.[2]))continue;
   if(!street&&path.length<7&&!HeritageTrail.onPath(ps)||Math.min(...ps.map(([x,z])=>Math.max(Math.abs(x),Math.abs(z))))>D.r-80)continue;
   let pts=[];
-  const detail=SEUWays.road(ps),step=detail?.bays?1.424:detail?.mozhou||detail?.city?2.238:5;
+  const detail=SEUWays.road(ps),step=detail?.trackBank?1.15:detail?.bays?1.424:detail?.mozhou||detail?.city?2.238:5;
   for(let j=0;j<path.out.length;j++){
    let edge=path.out[j],n=Math.max(1,Math.ceil(edge.l/(HeritageTrail.onPath(ps)?1.31:step)));
    let prev=path.out[j-1]||edge;
@@ -181,7 +228,8 @@ function roadSurface(){
      // A continuous median replaces the two overlapping inner pavements.
      if((detail?.arterial||detail?.city||detail?.ring||detail?.circle)&&side<0)continue;
      const inside=side*half,outside=side*(half+(detail?.city?2.663:detail?.arterial?3.036:detail?.ring?2.331:detail?.station?2.19:detail?.i===226?2.352:1.38));
-     offsetShape(pts,ps,Math.min(inside,outside),Math.max(inside,outside),.135,detail?.active?'seuWalk':detail?.city?'seuCityWalk':'sidewalk')
+     const line=side<0&&detail?.trackBank?SEURim.bankEdge(pts,mk('seuEmpty')):pts;
+     offsetShape(line,ps,Math.min(inside,outside),Math.max(inside,outside),.135,detail?.active?'seuWalk':detail?.city?'seuCityWalk':'sidewalk')
     }
    }
    if(detail?.ring){
@@ -206,11 +254,12 @@ function roadSurface(){
   let o=builders[k].build(m,false,false);
   if(o){
    partition(o,520,k==='curb'?485:k==='path'?570:780);
-   const kind=k==='seuJog'||k==='seuStone'?'path':k==='seuWalk'||k==='seuCityWalk'?'sidewalk':k.startsWith('seu')?'asphalt':k;
+   const kind=k==='seuJog'||k==='seuStone'?'path':k==='seuWalk'||k==='seuCityWalk'?'sidewalk':k.startsWith('seu')||k==='npuGateway'?'asphalt':k;
    if(k==='seuJog'||k==='seuStone'||k==='seuCityWalk')m.userData.seuPaint=-2;
    o.userData.surface=kind;
    m.userData.surface=kind;
-   if(k==='seuWalk'||k==='seuTwo'||k==='seuDivided'||k==='seuSix'||k==='seuWide')m.userData.seuPaint=k==='seuWalk'?-1:2;
+   if((kind==='sidewalk'||k==='seuStone')&&!o.geometry.index)WalkPaving.collect(o.geometry);
+   if(k==='npuGateway'||k==='seuWalk'||k==='seuTwo'||k==='seuDivided'||k==='seuSix'||k==='seuWide')m.userData.seuPaint=k==='seuWalk'?-1:2;
    seasonal(m,'paving');mats.push(m)
   }
  }

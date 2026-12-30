@@ -1,33 +1,46 @@
 {
  "xdu": {
-  "count": 1628,
-  "total": 2703790,
+  "count": 1709,
+  "total": 3048366,
   "bad": 0,
+  "shared": 0,
   "number_of_ids": 115,
   "unmatched": [],
   "render_error": 0
  },
  "seu": {
-  "count": 3456,
-  "total": 4012967,
+  "count": 4494,
+  "total": 8928721,
   "bad": 0,
-  "number_of_ids": 231,
+  "shared": 0,
+  "number_of_ids": 283,
   "unmatched": [],
   "render_error": 0
  },
  "nus": {
-  "count": 3395,
-  "total": 2452100,
+  "count": 6793,
+  "total": 12633920,
   "bad": 0,
-  "number_of_ids": 443,
+  "shared": 30,
+  "number_of_ids": 445,
   "unmatched": [],
   "render_error": 0
  },
  "ntu": {
-  "count": 1940,
-  "total": 3499371,
+  "count": 2428,
+  "total": 5376155,
   "bad": 0,
-  "number_of_ids": 352,
+  "shared": 2,
+  "number_of_ids": 353,
+  "unmatched": [],
+  "render_error": 0
+ },
+ "nwpu": {
+  "count": 1348,
+  "total": 2015997,
+  "bad": 0,
+  "shared": 0,
+  "number_of_ids": 105,
   "unmatched": [],
   "render_error": 0
  }
