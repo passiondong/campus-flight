@@ -34,7 +34,9 @@ body.driving .mapcard:not(.large) #scale{font-size:12px;font-weight:600;bottom:7
 #nextTurn small{letter-spacing:0;font-size:11px;color:#d4e9e3}
 #turnIcon{height:39px;width:39px;border-radius:12px;background:var(--mint);display:grid;place-items:center;color:#10382f;flex-shrink:0}
 #dismissRoute{margin-left:auto;padding:0 5px;font-size:20px;font-weight:400;color:#bcd9d7}
-#navPin{transform:translate(-50%,-100%);display:grid;place-items:center;gap:5px;color:white;padding:0 7px;pointer-events:none;z-index:0}
+#navPin{transform:translate(-50%,-100%);display:grid;place-items:center;gap:5px;color:white;padding:0 7px;z-index:-1}
+/* The moving waypoint sits behind fixed controls, even if their hit areas meet. */
+@media(pointer:coarse) and (max-height:440px),(pointer:coarse) and (max-width:540px){#navPin span{display:none}#navPin{min-height:0}}
 #navPin span{background:#13272edb;text-align:center;border-radius:6px;padding:2px 7px;font-size:12px}
 #navPin::after{content:"";width:12px;height:12px;transform:rotate(45deg);background:#6ff3ce;border:2px solid white;box-shadow:0 1px 5px #062f32ab}
 #walkTools{right:var(--pad);bottom:calc(var(--pad) + 67px);gap:5px}
@@ -60,6 +62,7 @@ body:has(#panel:not([hidden])) :is(#nextTurn,#gearHint,#talkKey,#navPin){display
  .dashIcons button{padding:0 9px}
  #gearHint{font-size:11px}
 }
+@media(min-width:961px) and (max-width:1024px) and (pointer:fine){body.walking #nextTurn{bottom:calc(var(--pad) + 175px)}}
 @media(max-width:920px){
  .hud kbd,#gearHint{display:none}
  .bottom button{padding:0 9px}
@@ -115,7 +118,7 @@ body.walking #walkTools{bottom:var(--pad)}
 body.walking #talkKey{bottom:calc(var(--pad) + 74px)}
 @media(max-width:750px),(pointer:coarse){body.walking #walkTools{bottom:calc(var(--pad) + 163px)}body.walking #talkKey{bottom:calc(var(--pad) + 86px)}}
 
-#personTag{position:absolute;transform:translate(-50%,-100%);pointer-events:none;background:#112e33de;color:#ecfbf7;padding:6px 12px;font-size:13px;font-weight:650;border-radius:100px;box-shadow:0 3px 12px #172a2938;letter-spacing:.04em}
+#personTag{position:absolute;z-index:-1;transform:translate(-50%,-100%);pointer-events:none;background:#112e33de;color:#ecfbf7;padding:6px 12px;font-size:13px;font-weight:650;border-radius:100px;box-shadow:0 3px 12px #172a2938;letter-spacing:.04em}
 #personTag.story{color:#ffe897;border:1px solid #efbe51aa}
 #panel:has(.chatRole){background:linear-gradient(135deg,#0c242df1,#143b3bef);padding:17px 19px 19px;top:auto;bottom:calc(var(--pad) + 55px);left:var(--pad);width:min(400px,calc(100% - 2*var(--pad)));max-height:min(72vh,560px)}
 #panel:has(.chatRole) header{border:0;padding:0 0 3px;font-size:23px;line-height:1.2;position:initial;box-shadow:none;background:none}

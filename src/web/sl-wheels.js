@@ -83,6 +83,35 @@ SLRoadster.prototype.cloneWheels=function(){
   this.wheels.push({wheel,hub:ch,front:!rear,side:left?1:-1,base:ch.quaternion.clone()})
  }
 };
+// Share a second wheel profile for compact on-screen tyres. Generate it
+// from the same ten spokes, tread, hub and calliper as the near model.
+// Only the two reflective alloys share a finish at this size.
+SLRoadster.prototype.rollingParts=function(){
+ if(this.rolling)return this.rolling;
+ const {Form,dye}=VehicleForm;
+ const model=Object.create(this);
+ const f=model.form=new Form('SL · wheel profile',true);
+ model.low=true;model.frame=f.body;
+ for(const k of ['chrome','piano'])model[k]=dye(this.alloy,this[k].tint);
+ model.wheelset();
+ const hub=model.sourceWheel,wheel=hub.children[0];
+ f.finish([hub,wheel]);f.compact();
+ this.form.owned.push(...f.owned);
+ const compact=[];
+ const pair=(source,target)=>{
+  for(const part of source.children){
+   if(!part.isMesh)continue;
+   const replacement=target.children.find(t=>t.isMesh&&t.material===part.material);
+   // A novel trim must survive even if it has no matching compact part.
+   if(replacement||part.material===this.polished)
+    compact.push({part,original:part.geometry,small:replacement?.geometry})
+  }
+ };
+ for(const rim of this.wheels){
+  pair(rim.hub,hub);pair(rim.wheel,wheel)
+ }
+ return this.rolling=compact
+};
 SLRoadster.prototype.previewWheels=function(seconds,lock){
  for(const q of this.wheels){
   q.hub.quaternion.copy(q.base);if(q.front)q.hub.rotateY(lock);

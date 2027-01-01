@@ -218,9 +218,15 @@ const SEUWays=(()=>{
   ps.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));
   c.closePath();c.clip();c.translate(-135,53);c.rotate(-.064);
   c.fillStyle='#849d43a2';c.fillRect(-290,-30,580,320);
+  // Broad, slightly uneven mowing runs seen in the aerial photograph.
+  // Keep one continuous colour field beneath all four radial paths.
   for(let j=-38;j<38;j++){
-   c.fillStyle=j%2?'#cddb9326':'#44743612';
-   c.fillRect(j*7.4,-30,7.27,320)
+   const x=j*7.4;
+   c.fillStyle=j%2?'#cddb9318':'#4474360c';
+   c.fillRect(x,-30,7.27,320);
+   c.fillStyle='#dbc1780d';
+   const r=Math.cos(j*6.679);
+   c.fillRect(x+2.46+.34*r,12+46*Math.cos(j*1.415),1.611+r*.62,179+63*r)
   }
   c.restore();
   const allee=axis([-159.93,-321.6,-.059]);
@@ -838,12 +844,14 @@ const SEUWays=(()=>{
    s.box(q*.833,7.946,0,1.7,.074,.103,silver);
    s.post(q*1.48,7.836,0,.25,.142,0x828d90);
    s.post(q*1.48,7.727,0,.179,.124,0xf7e7b7);
+   const [u,v]=s.pt(q*1.48,0);
+   outreachLamp(x,z,u,s.base+7.661,v,q>0);
    for(let j=0;j<4;j++){
     const pt=m=>[q*(.073+.353*m),7.398+.191*m-.0136*m*m,0];
     brace(s,pt(j),pt(j+1),.032,0xc3c9c8,4)
    }
   }
-  lamps.push(x,s.base+7.761,z);return true
+  return true
  }
  function boards(f){
   const rows=streetPlates.filter(p=>!p.isStop&&roadLabels[p.name]);
@@ -1561,7 +1569,7 @@ const SEUWays=(()=>{
   state.get(D).stripes=touched
  }
  function build(f){
-  const steel=new Batch(),original=seed,beds=new SEUHedges();
+  const steel=new Batch(),original=seed,beds=new SEUHedges(true);
   eastern(f,steel);western(f,steel);northern(f,steel);avenue(f,steel,beds);flagCourt(f,steel,beds);
   forecourt(axis(eas),'east',56,68,19);
   forecourt(axis(west),'west',52,69,1);

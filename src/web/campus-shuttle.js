@@ -132,7 +132,7 @@ const CampusShuttle=(()=>{
    [-350.6,141.3],[-341.8,129.9],[-337.88,126.3],[-335.72,124.55],[-333.09,124.32],
    [-331.05,125.43],[-329.57,126.79],[-322.23,135.24],[-320.38,137.59],
    [-320.9,140.01],[-322.06,142.79],...road(3286).slice(1)];
-  const route=loopSampler(pts),stop=segments(road(1400)).length+3.7;
+  const route=trafficRoute(pts),stop=segments(road(1400)).length+3.7;
   return {route,stop,v:0,d:stop,dwell:8,speed:6.12,shuttle:true,color:shuttleLivery.nus}
  }
  function approach(t,dt){

@@ -103,6 +103,7 @@ function collide(position,delta){
  return block
 }
 function pilotStep(dt,u,v,h,turn){
+ if(WalkUp.step(dt,u||v||h||turn))return;
  if(walking&&Venues.lift?.moving){Venues.lift.step(dt);return}
  if(window.Hoops?.active){Hoops.step(dt);return}
  if(Riding.active){Riding.tick(dt,u,v,h);return}

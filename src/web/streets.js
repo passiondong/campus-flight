@@ -1,5 +1,12 @@
 'use strict';
 let paths=[],traffic=[],lamps=[],lampLights,trafficGroups=[],streetSeason=[],ticker=0;
+// An overhanging lantern can be metres from its post. Keep the emitting
+// point for night lights, and a separate origin at kerb height for traffic.
+const lampFeet=[];
+function outreachLamp(x,z,u,y,v,paired=false){
+ lampFeet[lamps.length]={x,z,paired};
+ lamps.push(u,y,v)
+}
 function segments(points){
  let out=[],length=0;
  for(let i=1;i<points.length;i++){
@@ -35,7 +42,7 @@ function mark(f,x,z,angle,t){
 }
 function bridges(f){
  streetPlates=[];wayboard=null;
- paths=[];lamps=D.valley?ValleyLayout.fixtures.slice():[];traffic=[];trafficGroups=[];streetSeason=[];
+ paths=[];lampFeet.length=0;lamps=D.valley?ValleyLayout.fixtures.slice():[];traffic=[];trafficGroups=[];streetSeason=[];
  const lane=new Batch(),lightGrid=new Set(),foot=new Batch();
  function barSlope(p,q,y,v,w,h,col){
   let l=Math.hypot(q[0]-p[0],q[1]-p[1]);

@@ -61,18 +61,36 @@ const FramePace=(()=>{
   const ceiling=compact&&choice===3?Math.min(dpr,1.24):Math.min(dpr,quality?1.32:1)*(quality?1:.87);
   const native=Math.min(ceiling,Math.sqrt((quality?1520000:1040000)/pixels));
   const floor=Math.min(native,Math.max(Math.sqrt((compact?245000:485000)/pixels),compact?.78:.55));
-  return Math.max(floor,native*[1,.898,.8,.712,.606][level])
+  const ideal=Math.max(floor,native*[1,.898,.8,.712,.606][level]);
+  // With nearest sampling on a dense display, a near-integer ratio can
+  // cause alternating 3- and 4-pixel stripes on diagonals. Snap only when
+  // the closest integer ratio is within the current pixel budget.
+  if(simple&&nearest&&dpr>=1.5){
+   const exact=dpr/Math.max(1,Math.round(dpr/ideal));
+   if(exact>=floor*.971&&exact>=ideal*.965&&exact<=ideal*1.042)return exact
+  }
+  return ideal
  }
  function size(w,h){
   const r=ratio(w,h);
   if(renderer.domElement.width!==Math.floor(w*r)||renderer.domElement.height!==Math.floor(h*r)||
     Math.abs(renderer.getPixelRatio()-r)>.0001)renderer.setDrawingBufferSize(w,h,r)
  }
+ // At high pixel density some compositors spend most of the frame
+ // resampling the canvas and repainting large blurred HUD shadows. Test
+ // actual delivered cadence, not the platform name. Never shrink controls.
+ const nearest=window.CSS?.supports?.('image-rendering','crisp-edges');
+ let simple=false,recovered=0,launch=0;
+ function hudMode(on){
+  if(simple===on)return;
+  simple=on;recovered=0;
+  document.body.classList.toggle('economyHud',on)
+ }
  function clear(){
   start=last=n=slow=work=0
  }
  function reset(){
-  clear();level=credit=until=0;paused=false;fps=0;
+  clear();level=credit=until=launch=0;paused=false;fps=0;hudMode(false);
   if(meter)label.textContent='测量中'
  }
  function select(index){
@@ -104,6 +122,19 @@ const FramePace=(()=>{
   const dt=now-last;last=now;
   work+=Math.min(dt,68);n++;if(dt>32)slow++;
   const elapsed=now-start;
+  // A dense driving start can miss an entire second of input before the
+  // first normal meter sample. React to a string of slow frames, never to
+  // the single upload on first paint. Keep the regular recovery hysteresis.
+  if(!launch)launch=now;
+  if(automatic()&&quality!==2&&!loading&&level<4&&now>=until&&
+     now-launch<3800&&n>=7&&elapsed>=259&&elapsed<1130){
+   const ms=work/n,late=slow/n;
+   if(ms>29&&late>.43||level>=2&&ms>25&&late>.18){
+    drift(Math.min(4,level+(ms>33||late>.58?2:1)),now);
+    until=now+545;n=slow=work=0;start=now;
+    return
+   }
+  }
   if(elapsed<1130||n<5)return;
   const ms=work/n,late=slow/n;
   fps=Math.round(n*1000/elapsed);
@@ -112,14 +143,22 @@ const FramePace=(()=>{
    label.dataset.load=fps<27?'busy':'ok'
   }
   n=slow=work=0;start=now;
-  if(!automatic()||quality===2||now<until||loading)return;
+  if(!automatic()||quality===2||loading)return;
+  const dense=(devicePixelRatio||1)>=1.5&&innerWidth*innerHeight>235000;
+  if(simple){
+   recovered=ms<24?recovered+1:0;
+   if(!dense||level<2||recovered>=5){hudMode(false);size(innerWidth,innerHeight)}
+  }else if(dense&&level>=2&&fps<23&&late>.45){
+   hudMode(true);size(innerWidth,innerHeight)
+  }
+  if(now<until)return;
   if(ms>22.15||late>.18){
    drift(Math.min(4,level+(ms>30||late>.45?2:1)),now);credit=0
   }else if(ms<18.65&&late<.04){
    if(++credit>=5&&level>0)drift(level-1,now)
   }else credit=0
  }
- const info=()=>({choice,level,fps,meter,width:renderer.domElement.width,height:renderer.domElement.height});
+ const info=()=>({choice,level,fps,meter,simple,width:renderer.domElement.width,height:renderer.domElement.height});
  return {base,prepare,create,size,select,reset,sample,suspend,info,show,
   get outdoor(){return automatic()&&quality===1?Math.min(1,level*.334):0},
   get adaptive(){return automatic()},get meter(){return meter},get choice(){return choice},get level(){return level},

@@ -53,7 +53,11 @@ function natatorium(s){
  const rise=(sn,end=false)=>y0+dy*Math.sqrt(Math.max(0,1-(end?1:.864)*sn*sn));
  const pier=rise(1);
  const trim=(x,y,z,w,h,d,k)=>s.f.box(...s.v(x,y,z),w,h,d,k,-s.angle);
- const deck=new Batch();
+ const deck=new Batch(),lawn=new Batch(),beds=new SEUHedges(true);
+ const planted=Object.create(s);
+ planted.floor=(x,z)=>height(...s.pt(x,z))-s.base+.049;
+ const light=ArchitecturalLight;
+ light.group();
  const patchOnGround=(x,z,w,d,l,col)=>groundPatch(deck,...s.pt(x,z),w,d,s.angle,l,col);
  for(let i=-3;i<=3;i++){
   const x=i*rx*2;
@@ -82,6 +86,15 @@ function natatorium(s){
    }
    const z=19.76*side;
    const g=side*19.977;
+   // Dark stone footing hides the exposed indoor slab. Break it on
+   // either side of the operable entrance instead of sealing the doorway.
+   const plinth=(lo,hi)=>{
+    const x0=(lo+hi)*.5;
+    trim(x0,.024,side*19.91,hi-lo,.744,.138,0x9da099);
+    trim(x0,.382,side*19.936,hi-lo,.065,.19,0xc1c4bc)
+   };
+   if(south){plinth(x-rx,natSouth-1.42);plinth(natSouth+1.42,x+rx)}
+   else plinth(x-rx,x+rx);
    // Five tall bays, the larger head beam and two low awning windows.
    for(const y of [.514,1.38,2.456,3.36,4.313,5.178,6.258,7.109,7.861,8.439,9.465,10.178]){
     const left=i===-3?1:.864,right=i===3?1:.864;
@@ -104,30 +117,28 @@ function natatorium(s){
    for(let n=0;n<9;n++)trim(x,3.295+n*.094,g+.141*side,1.832,.044,.081,0x737e82);
    for(const q of [-1,1]){
     if(south&&q===1)continue;
-    for(let j=-1;j<=1;j++)trim(x+q*2.141+j*.404,1.963,z+.105*side,.049,1.023,.121,0xcfd3d3);
-    trim(x+q*2.14,1.461,z+.122*side,1.949,.071,.117,0xb7bdbf)
+    const mid=x+q*2.135;
+    for(let j=-2;j<=2;j++)trim(mid+j*.445,1.974,z+.111*side,j%2?.041:.065,.948,.129,0xd3d9da);
+    for(const y of [1.533,2.413])trim(mid,y,z+.119*side,1.857,.073,.14,0xd8dedd);
+    trim(mid,1.458,z+.14*side,1.992,.057,.248,0x9fa8a7)
    }
    // Ground strips follow the actual gradient of Nangong North Road.
    if(!south){
-    patchOnGround(x,side*22.143,10.054,3.922,.049,0x628647);
+    groundPatch(lawn,...s.pt(x,side*22.143),10.054,3.922,s.angle,.049,
+     new T.Color().setRGB(.618,1.008,.598));
     for(const v of [20.061,24.105])patchOnGround(x,side*v,10.023,.127,.06,0xb3b6aa)
    }
    if(side>0){
-    for(let j=0;j<12;j++){
-     const u=x+(j-5.5)*.814;
-     if(Math.abs(u-natSouth)<2.037)continue;
-     const v=23.676,bot=height(...s.pt(u,v))-s.base;
-     trim(u,bot+.195,v,.836,.48,.829,0x53723e);
-     for(let k=0;k<3;k++){
-      const l=(j+1)*(k+1)+x;
-      s.f.post(...s.v(u+.21*Math.sin(l),bot+.433+.06*Math.cos(3.41*l),v+.261*Math.cos(l)),.268,.264,
-       k===1?0x839445:0x688641)
-     }
-    }
+    // Interrupted bands of privet below the forked piers. Leave the
+    // paved entrance and the projection of each stone pier clear.
+    if(south)beds.bed(planted,x-2.224,23.661,5.368,.457,.395,0x899e5c);
+    else beds.bed(planted,x,23.661,9.83,.457,.395,0x899e5c);
     if(!south)for(const u of [x-3.18,x+3.18]){
      const v=22.228,y=height(...s.pt(u,v))-s.base;
      trim(u,y+.244,v,.116,.598,.145,0x485251);
-     trim(u,y+.464,v+.085,.083,.141,.022,0xe9daab)
+     trim(u,y+.464,v+.085,.083,.141,.022,0xe9daab);
+     light.glow(s,u,y+.464,v+.109,.244,.309,0xffebbf,.601);
+     light.pool(s,u,.067,v+.146,2.433,1.357,0xffedc1,.264,true)
     }
    }
    if(edge){
@@ -175,11 +186,36 @@ function natatorium(s){
  patchOnGround(-51.01,0,15.126,11.741,.066,0xc2beb2);
  patchOnGround(natSouth,24.751,3.194,6.474,.059,0xbdbbb0);
  patchOnGround(0,26.025,86.25,2.719,.055,0xc2c1b6);
+ // Both sheets use the existing road and lawn atlases. UVs are fixed in
+ // site metres across the clipped terrain triangles, including the slope.
+ for(const sheet of [lawn,deck]){
+  const scale=sheet===lawn?.347:.231;
+  for(let i=0,j=0;i<sheet.p.length;i+=3,j+=2){
+   const x=sheet.p[i]-s.x,z=sheet.p[i+2]-s.z;
+   sheet.uv[j]=(s.c*x+s.s*z)*scale;sheet.uv[j+1]=(s.s*x-s.c*z)*scale;
+   if(sheet===deck){
+    const gain=2.554;
+    for(let k=i;k<i+3;k++)sheet.c[k]*=gain
+   }else{
+    const edge=Math.abs(s.c*z-s.s*x);
+    const shade=1-.32*clamp((21.014-edge)*1.27,0,1)-.35*clamp(edge-22.767,0,1);
+    for(let k=i;k<i+3;k++)sheet.c[k]*=shade
+   }
+  }
+ }
+ const grass=seasonal(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),'paving');
+ grass.userData.turf=true;
+ lawn.build(grass,false,false).name='游泳馆 · 窗下草地';
  const stone=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ stone.userData.courtPaving=true;
  deck.build(stone,false,false).name='游泳馆 · 西入口与檐下绿地';
  seasonal(stone,'paving');
- const gm=new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,opacity:.367,
-  roughness:.108,metalness:.47,envMapIntensity:.87,side:T.DoubleSide});
+ beds.finish();
+ light.pool(s,natSouth,.078,22.37,3.156,4.396,0xd7eaff,.26,true);
+ light.strip(s,[natSouth-1.176,3.82,19.915],[natSouth+1.176,3.82,19.915],.24,0xd8eeff,1.24);
+ light.finish('游泳馆 · 草坪矮灯');
+ const gm=CampusLight.glass(new T.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false,
+  opacity:.758,side:T.DoubleSide}));
  gm.name='Natatorium glazing';gm.userData.translucent=true;
  glazing.build(gm,false,false);
  R.shell(tiles,soffit);

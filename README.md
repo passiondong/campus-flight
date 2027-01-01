@@ -10,6 +10,14 @@
 
 [玩法手册](docs/README.md) · [开发与发布](BUILD.md) · [验证记录](docs/验证报告.md) · [实机短片，约 57 秒](docs/CampusFlight.mp4)
 
+## 五校自驾与步行接驳
+
+[选择 15 条观光路线](https://passiondong.github.io/campus-flight/drives.html) · [新国大 E4 办公室](https://passiondong.github.io/campus-flight/drives.html#nus/e4) · [西工大启翔湖](https://passiondong.github.io/campus-flight/drives.html#nwpu/qixiang) · [东大游泳馆](https://passiondong.github.io/campus-flight/drives.html#seu/pool) · [西电钟塔](https://passiondong.github.io/campus-flight/drives.html#xdu/tower) · [南洋理工云南园](https://passiondong.github.io/campus-flight/drives.html#ntu/falls)
+
+每所学校有三条路线。先看实景预览，点左上角「步行」放大下车后的路线。车辆停稳后按 F 或回车下车，沿青色箭头走。按 K 跟走或停步，移动键随时接管。手机点「下车」后点导航卡片。遇到障碍物可以自己绕过，再回到箭头旁继续。
+
+[本次实测和画面参考](references/drive-and-walk.md) · [游玩说明](https://passiondong.github.io/campus-flight/manual.html)
+
 ## 五校漫步
 
 [挑选起点、天气和视角](https://passiondong.github.io/campus-flight/walks.html) · 共 115 处。默认第一人称、流畅画质，显示帧率。长按或右键复制地点链接，朋友打开就能从同一处出发。步行时点放大镜或按 `/`，在「五校漫步」里换到附近的地点。天气选「冬季」时，国内三校下雪，新加坡两校下雨。选「飘雪」可在五校看雪。

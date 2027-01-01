@@ -283,6 +283,29 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
  .air-starts div a:not(#campusWalks){font-size:13px;padding-inline:4px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Keep the live tour and its destination next to each other at touch size. */
+.road-trip{min-height:48px;background:#302b20;border:1px solid #665535;border-radius:13px;display:flex;align-items:center;padding:2px;gap:2px}
+.road-trip #cruiseNow{font-weight:650;min-height:42px;border-radius:10px;color:#ffdfa4;padding:0 14px}
+.road-trip #cruiseNow:hover,.road-trip #cruiseNow:focus-visible{background:#513f24;color:#fff2ce}
+.road-trip label{display:flex;align-items:center;position:relative;margin-right:2px}
+.road-trip label svg{width:14px;height:14px;position:absolute;right:11px;pointer-events:none;color:#ffdb91}
+.road-trip select{appearance:none;font:inherit;font-size:14px;font-weight:570;min-height:39px;min-width:132px;padding:0 30px 0 12px;color:#fff4dc;background:#453921;border-radius:9px;border:none;cursor:pointer}
+.road-trip select:hover{background:#554528}
+@media(max-width:1104px){
+ .air-starts .road-trip,.air-starts #visorNow{flex:1 1 auto;justify-content:space-between}
+ .air-starts div{flex-basis:100%}
+ .road-trip label,.road-trip select{flex:1}
+}
+@media(max-width:815px){
+ .air-starts .road-trip,.air-starts #visorNow{width:auto}
+}
+@media(max-width:620px){
+ .air-starts .road-trip,.air-starts #visorNow{width:100%}
+ .road-trip #cruiseNow{gap:10px;padding:0 16px}
+ .road-trip select{width:100%;min-width:0}
+}
+
 .onboard #meet{color:var(--mint);font-weight:640}
 .onboard #meet+a{margin-left:0}
 @media(max-width:590px){.onboard #meet{padding:9px 11px;background:#18342b;border-radius:9px}.onboard #meet+a{margin-right:auto}}

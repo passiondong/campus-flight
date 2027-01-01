@@ -3,6 +3,14 @@ window.StreetLife={
  active:false,actors:new Set(),people:[],extras:[],hold:null,clock:0,actorsSeen:[],conversations:0,
  preload(){
   if(!this.pending){
+   if(!ActorArt.wait){
+    PackedMesh.prime();
+    if(typeof GuestCast!=='undefined')GuestCast.prime().catch(()=>{});
+    // Decode the costume sheets while the skeleton and heads are built.
+    // FleetArt.image shares the task with all later garment constructors.
+    for(const k of Object.keys(CFAssets))if(/^(?:casual-|cast-|look-study).*\.webp$/.test(k))
+     FleetArt.image(k).catch(()=>{})
+   }
    this.pending=Promise.all([ActorArt.load(),StageKit.prepare()]);
    // init() joins this promise and reports any load failure.
    this.pending.catch(()=>{})
@@ -208,7 +216,12 @@ window.StreetLife={
    const actor=this.show(p);actor.deferred=false;
    if(window.CampusAction?.crowd?.draw(p,actor,dt)||RoadReaction.draw(p,actor,dt))continue;
    if(actor.cycle)actor.cycle.step(dt,p);
-   else{const next=this.poseDue(actor,p,dt,frustum);if(next){actor.frame(next,p);actor.posedOnce=true}}
+   else{
+    const next=this.poseDue(actor,p,dt,frustum);
+    // The clock starts at zero. Newly leased rigs must already have a
+    // position, outfit and pose before their first colour or shadow pass.
+    if(next||!actor.posedOnce){actor.frame(next,p);actor.posedOnce=true}
+   }
   }
   Promenade.frame(dt);
   window.RoadFleet?.step(dt);

@@ -660,6 +660,10 @@ const GuestCast=(()=>{
    uv.setXYZ(i,.5+around/216,1-(y+95)*640/(712*240),guard)
   }
  }
+ let prep;
+ function prime(){
+  return prep??=plates()
+ }
  async function plates(){
   if(typeof GuestSkin==='undefined')return;
   await Promise.all(Object.keys(configs).map(async key=>{
@@ -2317,7 +2321,7 @@ const GuestCast=(()=>{
   // Hosts and their source arrays remain pristine. Guest resources are
   // constructed lazily, once for each identity actually used in this scene.
   for(const id of Object.keys(configs))if(!w.models.get(GuestIdentity.resolve(id)))throw Error('Missing head base for '+id);
-  await plates()
+  await prime()
  }
  function dress(a){
   const key=a.guest,cfg=configs[key];if(!cfg)return;
@@ -2542,6 +2546,6 @@ const GuestCast=(()=>{
   if(!a.note?.track||a.talk>=a.note.time)m.y=Math.max(m.y,table[2]*f);
   if(!a.simple&&m.y>.031)a.teeth.visible=true
  }
- return {setup,dress,surface,expression}
+ return {setup,prime,dress,surface,expression}
 })();
 

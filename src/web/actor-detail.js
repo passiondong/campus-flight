@@ -1,4 +1,23 @@
 'use strict';
+// A rigid vertex needs one matrix. Keep the original accumulation order
+// for weighted joints and preserve the unweighted pelvis and thigh frames
+// used by the skirt drape when running or sitting.
+T.ShaderChunk.skinbase_vertex=`
+#ifdef USE_SKINNING
+ mat4 boneMatX=getBoneMatrix(skinIndex.x);
+ #ifdef CAMPUS_DRAPE
+  mat4 boneMatY=getBoneMatrix(skinIndex.y);
+  mat4 boneMatZ=getBoneMatrix(skinIndex.z);
+ #else
+  mat4 boneMatY=mat4(0.);
+  mat4 boneMatZ=mat4(0.);
+  if(skinWeight.y!=0.) boneMatY=getBoneMatrix(skinIndex.y);
+  if(skinWeight.z!=0.) boneMatZ=getBoneMatrix(skinIndex.z);
+ #endif
+ mat4 boneMatW=mat4(0.);
+ if(skinWeight.w!=0.) boneMatW=getBoneMatrix(skinIndex.w);
+#endif
+`;
 // Cluster small triangles only on actors projected below conversational size.
 // Each cluster uses an original vertex, preserving rig weights and UVs. Close-ups,
 // the player, swimmers and seated drivers keep all source geometry.
@@ -9,6 +28,10 @@ const ActorDetail={
   if(!g.index||g.index.count<(cache===this.distant?900:3500))return g;
   const p=g.attributes.position;
   const n=p.count,cell=new Map(),keep=new Uint32Array(n);
+  // Preserve the cell token for the UV pass. Some costumes share a
+  // single position between distinct atlas islands and normal seams.
+  const Index=n>65535?Uint32Array:Uint16Array;
+  const slot=new Index(n);
   const weight=new Float32Array(n);
   const round=Math.round;
   for(let i=0;i<n;i++){
@@ -19,9 +42,10 @@ const ActorDetail={
    weight[i]=(x-a)**2+(y-b)**2+(z-c)**2;
    if(j===undefined){cell.set(id,i);j=i;keep[j]=j}
    else if(weight[i]<weight[keep[j]])keep[j]=i;
+   slot[i]=j;
   }
   const groups=new Map();
-  const remap=new Uint16Array(n);
+  const src=new Index(n),sample=new Index(n),remap=slot;
   const uv=g.attributes.uv,atlas=g.attributes.finishing;
   const color=g.attributes.color;
   const finishes=atlas?new Map():null;
@@ -29,8 +53,7 @@ const ActorDetail={
   // Split only across texture seams. The selected position and skinning remain
   // identical on both sides, so the surface is closed.
   for(let i=0;i<n;i++){
-   const id=(round(p.getX(i)/space)*1024+round(p.getY(i)/space))*1024+round(p.getZ(i)/space);
-   const j=keep[cell.get(id)];
+   const j=keep[slot[i]];
    let key;
    if(atlas){
     // Stage data has contiguous runs of one paint and one atlas tile.
@@ -44,29 +67,37 @@ const ActorDetail={
     }
     key=((tag*n+j)*512+round(uv.getX(i)*6))*512+round(uv.getY(i)*6)
    }else key=j*256+(uv?(round(uv.getX(i)*5)*8+round(uv.getY(i)*5)):0);
-   if(!groups.has(key))groups.set(key,{j,i,k:groups.size});
-   const group=groups.get(key);
-   if(weight[i]<weight[group.i])group.i=i;
-   remap[i]=group.k
+   let k=groups.get(key);
+   if(k===undefined){
+    groups.set(key,k=groups.size);src[k]=j;sample[k]=i
+   }else if(weight[i]<weight[sample[k]])sample[k]=i;
+   remap[i]=k
   }
-  const out=new T.BufferGeometry(),ids=g.index.array,newIndex=[];
-  const anchors=Array.from(groups.values());
+  const out=new T.BufferGeometry(),ids=g.index.array;
+  // Reuse the reduced topology across all material variants and actors.
+  const IndexOut=groups.size>65535?Uint32Array:Uint16Array;
+  const newIndex=new IndexOut(ids.length);
+  let count=0;
   for(let i=0;i<ids.length;i+=3){
    const a=remap[ids[i]],b=remap[ids[i+1]],c=remap[ids[i+2]];
-   const x=anchors[a].j,y=anchors[b].j,z=anchors[c].j;
-   if(x!==y&&x!==z&&y!==z)newIndex.push(a,b,c)
+   const x=src[a],y=src[b],z=src[c];
+   if(x!==y&&x!==z&&y!==z){
+    newIndex[count++]=a;newIndex[count++]=b;newIndex[count++]=c
+   }
   }
+  const size=groups.size;
   for(const [key,attr] of Object.entries(g.attributes)){
    const original=attr.array,s=attr.itemSize;
-   const data=new original.constructor(anchors.length*s);
+   const data=new original.constructor(size*s);
+   const from=key==='uv'||key==='normal'||atlas&&key!=='position'?sample:src;
    let k=0;
-   for(const {i,j} of anchors){
-    const a=(key==='uv'||key==='normal'||atlas&&key!=='position'?i:j)*s;
+   for(let i=0;i<size;i++){
+    const a=from[i]*s;
     for(let h=0;h<s;h++)data[k++]=original[a+h]
    }
    out.setAttribute(key,new T.BufferAttribute(data,s,attr.normalized))
   }
-  out.setIndex(newIndex);out.computeBoundingSphere();
+  out.setIndex(new T.BufferAttribute(newIndex.slice(0,count),1));out.computeBoundingSphere();
   cache.set(g,out);return out
  },
  // A single adaptive PN edge pass rounds only the silhouette and the

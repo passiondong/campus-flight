@@ -3,7 +3,8 @@
 // view, clipped ribbons and individual domes. Heights follow the surface at
 // both edges. No tree collisions, pathfinding edits or global random calls.
 class SEUHedges{
- constructor(){
+ constructor(shoots=false){
+  this.bud=77127;this.fringe=shoots&&quality?[]:null;
   this.b=new Batch();this.seed=3847863;
   this.step=quality===0?2.15:1.21
  }
@@ -12,7 +13,8 @@ class SEUHedges{
   return this.seed/4294967296
  }
  foliage(){
-  const n=256,c=canvas(n),r=()=>this.next()*n;
+  const n=256,c=canvas(n*2),r=()=>this.next()*n;
+  c.scale(2,2);
   // An approximately 2 m patch, repeated continuously across the crowns.
   c.fillStyle='#aca99e';c.fillRect(0,0,n,n);
   for(const [count,r0,r1,tones,opacity]of [
@@ -23,14 +25,18 @@ class SEUHedges{
    c.globalAlpha=opacity;
    for(let i=0;i<count;i++){
     const x=r(),y=r(),a=r0+this.next()*r1,b=a*(.36+.522*this.next()),phi=this.next()*PI;
-    c.fillStyle=tones[(this.next()*tones.length)|0];
+    const tone=tones[(this.next()*tones.length)|0];
+    const leaf=count>1000&&b>1.226;
     for(let u=x+a<n?0:-n;u<=(x<a?n:0);u+=n)for(let v=y+a<n?0:-n;v<=(y<a?n:0);v+=n){
-     c.beginPath();c.ellipse(x+u,y+v,a,b,phi,0,tau);c.fill()
+     c.fillStyle=tone;c.beginPath();c.ellipse(x+u,y+v,a,b,phi,0,tau);c.fill();
+     if(leaf){
+      c.fillStyle='#202f2364';c.beginPath();c.ellipse(x+u,y+v,a,b,phi,0,PI);c.fill()
+     }
     }
    }
   }
   c.globalAlpha=1;
-  const map=texture(c,true);map.anisotropy=4;return map
+  return texture(c,true)
  }
  // Each vertex carries a world position, diffuse multiplier and two
  // texture coordinates. The dull, shadowed underside meets the ground.
@@ -49,7 +55,7 @@ class SEUHedges{
   const edge=r-c,m=Math.ceil(edge*2/this.step),rib=[[-r+.08,-.117,.32],[-r,h*.621,.81],[-r+c*.26,h*.897,.97]];
   for(let j=0;j<=m;j++)rib.push([edge*(2*j/m-1),h*(.965+.051*Math.sin(j/m*PI)),1.11]);
   rib.push([r-c*.26,h*.897,.97],[r,h*.621,.81],[r-.08,-.117,.32]);
-  let offset=0,prev;
+  let offset=0,prev,first;
   const u0=this.next(),v0=this.next();
   const length=Math.hypot(points[1][0]-points[0][0],points[1][1]-points[0][1]);
   const tip=Math.min(.234,r*.22,length*.244);
@@ -66,12 +72,16 @@ class SEUHedges{
    const slice=rib.map(([side,y,tone],j)=>{
     const noise=this.next()-.5;
     const u=side*(.943+.057*blend)+noise*.035;
-    const v=y*(.909+.091*blend)+noise*.062;
+    const v=y*(.898+.102*blend)+noise*.084;
     const X=x+dz*u,Z=z-dx*u;
     if(j)dist+=Math.hypot(rib[j][0]-rib[j-1][0],rib[j][1]-rib[j-1][1]);
-    return [s.v(X,s.floor(X,Z)+v,Z),tone*(.876+.193*this.next()),u0+dist*.483,v0+t*.497]
+    return [s.v(X,s.floor(X,Z)+v,Z),tone*(.824+.265*this.next()),u0+dist*.611,v0+t*.629]
    });
-   if(!prev)end(slice,false);
+   if(this.fringe&&prev){
+    const j=slice.length-4;
+    this.shoots([prev[3],slice[3]],color);this.shoots([prev[j],slice[j]],color)
+   }
+   if(!prev){first=slice;end(slice,false)}
    else for(let j=1;j<slice.length;j++)this.patch(prev[j-1],slice[j-1],slice[j],prev[j],col);
    prev=slice
   };
@@ -87,6 +97,7 @@ class SEUHedges{
    offset+=d;
    if(a===k-1)station(u,v,angle,offset,0)
   }
+  if(this.fringe)for(let row of [first,prev])for(let j=4;j<row.length-3;j++)this.shoots([row[j-1],row[j]],color);
   end(prev,true)
  }
  bed(s,x,z,w,d,h,c){
@@ -109,9 +120,53 @@ class SEUHedges{
   }
   for(let i=2;i<steps;i++)this.patch(prev[0],prev[i-1],prev[i],null,col)
  }
+ // Reuse the same foliage map for beds built by different campus
+ // modules. The weak key retires with its world on a campus change.
+ static cache=new WeakMap();
+ shoots(pts,color){
+  if(!this.fringe)return;
+  const p=pts[0][0],q=pts[1][0];
+  const d=Math.hypot(q[0]-p[0],q[2]-p[2]);
+  if(d<.23)return;
+  const n=Math.ceil(d/1.13);
+  for(let i=0;i<n;i++){
+   const v=this.grow(),k=(i+.15+v*.724)/n;
+   const h=.76+.684*this.grow(),j=Math.max(.258,d/n);
+   const x=lerp(p[0],q[0],k),y=lerp(p[1],q[1],k)-.023,z=lerp(p[2],q[2],k);
+   this.fringe.push([x,y,z,j,h,.831+this.grow()*.294,color,-Math.atan2(q[2]-p[2],q[0]-p[0])])
+  }
+ }
+ grow(){return (this.bud=Math.imul(this.bud,16807)>>>0)/4294967296}
+ sprigs(){
+  const pos=[],rgb=[];
+  // Short shoots below the eye. Bright folds at the top, cool dark
+  // bases. Keep the number of triangles independent of the texture size.
+  for(let k=0;k<12;k++){
+   const x=(k+this.grow())/12-.5,z=(this.grow()-.5)*.286;
+   const a=k*2.39996,c=Math.cos(a),s=Math.sin(a);
+   const r=.043+.069*this.grow(),w=.011+this.grow()*.016,h=.028+.059*this.grow();
+   const base=[x,-.037,z],tip=[x+c*r,h,z+s*r];
+   const side=d=>[x+c*r*.5+d*s*w,h*.59,z+s*r*.5-d*c*w];
+   const f=.681+.57*this.grow(),tone=[f*.719,f*.818,f*.635];
+   for(let d of [-1,1]){
+    pos.push(...base,...side(d),...tip);
+    rgb.push(.243,.306,.217,...tone,f*1.18,f*1.102,f*.732)
+   }
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.computeVertexNormals();
+  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  tileRows(this.fringe,g,mat,{cast:false,type:'hedge',max:22,span:43})
+ }
  finish(){
   if(!this.b.p.length)return;
-  const mat=new T.MeshLambertMaterial({map:this.foliage(),vertexColors:true,side:T.DoubleSide});
+  let mat=SEUHedges.cache.get(world);
+  if(!mat){
+   mat=new T.MeshLambertMaterial({map:this.foliage(),vertexColors:true,side:T.DoubleSide});
+   SEUHedges.cache.set(world,mat)
+  }
+  if(this.fringe?.length)this.sprigs();
   const o=this.b.build(mat,false,true);
   o.name='Jiulonghu · clipped hedges and topiary';
   partition(o,158,859)

@@ -29,6 +29,22 @@ const Curbside=(()=>{
    D.roads[3284][2]=[[-366.9,182.5],[-373.26,183.67],[-383.68,185.37],[-389.32,187.26]];
    D.roads[3285][2][0]=D.roads[2154][2][0]=D.roads[3284][2].at(-1)
   }
+  // Leave clearance for the coach's outer corners on the new 1080 bend
+  // and the car's right side by the projecting Xidian entrance. Keep both
+  // endpoints and ease the lane shift along the neighbouring straight.
+  if(D.k==='nus'){
+   const loop=streetData.nus.drives[1][2];
+   if(loop.length===99&&loop[3][0]===-301.48)loop.splice(3,3,
+    [-308.916,90.959],[-304.69,86.38],[-300.257,82.104],[-291.69,68.784],[-290.276,65.54],[-289.234,62.667])
+  }
+  if(D.k==='xdu'){
+   const loop=streetData.xdu.drives[10][2];
+   if(loop.length===22&&loop[9][0]===225.15)loop.splice(10,0,
+    [159.655,-194.249],[127.613,-210.667],[94.013,-228.417],[74.771,-239.091])
+   const east=streetData.xdu.drives[23][2];
+   if(east.length===21&&east[19][0]===67.37)east.splice(20,0,
+    [93,-226.557],[129,-207.482],[155.4,-193.767])
+  }
   roads.clear();crossings.clear();
   function use(i){
    const [kind,w,ps,flag,name]=D.roads[i];
@@ -290,7 +306,10 @@ const Curbside=(()=>{
    if(!clear([x,z],pad)||ponds.some(p=>inside(x,z,p)))return false;
    if(localHits(x,z).some(p=>p.top>height(x,z)+.29&&p.bot<height(x,z)+5))return false;
    if(D.b.some(b=>Math.abs(b.x-x)<180&&Math.abs(b.z-z)<180&&inside(x,z,b.p)))return false;
-   for(let i=0;i<lamps.length;i+=3)if((x-lamps[i])**2+(z-lamps[i+2])**2<.91)return false;
+   for(let i=0;i<lamps.length;i+=3){
+    const p=lampFeet[i];
+    if((x-(p?.x??lamps[i]))**2+(z-(p?.z??lamps[i+2]))**2<.91)return false
+   }
    return true
   };
   const paths=new SEUHedges(),site={v:(x,y,z)=>[x,y,z],floor:height};

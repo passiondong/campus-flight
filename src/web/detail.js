@@ -3,12 +3,18 @@ function cross2(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])}
 function inRing(x,z,p){
  let odd=false;
  for(let i=0,j=p.length-1;i<p.length;j=i++){
-  const [a,b]=p[i],[c,d]=p[j];
-  if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)odd=!odd
+  const b=p[i][1],d=p[j][1];
+  if((b>z)===(d>z))continue;
+  const a=p[i][0];
+  if(x<(p[j][0]-a)*(z-b)/(d-b)+a)odd=!odd
  }
  return odd
 }
-function inside(x,z,rings){return inRing(x,z,rings[0])&&!rings.slice(1).some(ps=>inRing(x,z,ps))}
+function inside(x,z,rings){
+ if(!inRing(x,z,rings[0]))return false;
+ for(let i=1;i<rings.length;i++)if(inRing(x,z,rings[i]))return false;
+ return true
+}
 function outlineAzimuth(b){
  let ps=b.p[0],longest=0,out;
  for(let j=0;j<ps.length;j++){

@@ -2,6 +2,24 @@
 // East entrance, Xidian. The two stones share the same tonal range, but
 // differ in grain, profile, lettering and colour. The angular outline is
 // a visual study. It deliberately does not import a photo or a signature.
+// A narrow apron along the portal lawn. Follow the local grade at each
+// edge so that its paving reads as one shallow arc and drains at the sides.
+function xidianStoneApron(mk){
+ const floor=mk('sidewalk'),curb=mk('curb');
+ const point=(x,d,y=.053)=>{
+  const [u,v]=arterial(557.02+d-.0017*x*x,75.674-x);
+  return [u,height(u,v)+y,v]
+ };
+ for(let j=0;j<20;j++){
+  const x=(j-10)*1.896,u=x+1.896;
+  for(let i=0;i<3;i++){
+   const a=6.76+i*2.34,b=a+2.34;
+   floor.quad(point(x,a),point(x,b),point(u,b),point(u,a),0xc0cde1,.64,.76)
+  }
+  curb.quad(point(x,13.78),point(x,14.02),point(u,14.02),point(u,13.78),j%3?0x767a7b:0x7a8188);
+  curb.quad(point(x,14.02),point(x,14.02,-.09),point(u,14.02,-.09),point(u,14.02),0x60646a)
+ }
+}
 function eastStones(origin){
  const site=(x,z)=>{
   const [u,v]=arterial(x,z);
@@ -9,31 +27,67 @@ function eastStones(origin){
  };
  function letterStone(s,outline,w,h,ground,deep,upright){
   const W=upright?512:1792,H=upright?768:288,c=canvas(W,H),bitmap=c.createImageData(W,H),pixels=bitmap.data;
-  // Quartz flecks and gradual colour changes on sawn pink granite.
   let bits=upright?52:1972;
   const random=()=>((bits=(Math.imul(1664525,bits)+1013904223)>>>0)>>>8)/16777216;
-  for(let v=0,k=0;v<H;v++)for(let u=0;u<W;u++){
-   const fade=Math.pow(v/H,6);
-   let p=15*Math.sin(u*.032+Math.cos(.09*v)*.51)*Math.cos(v*.037)+5*Math.cos((u+v)*.26)+55*(random()-.54);
-   if(random()<.075)p-=55*random();
-   pixels[k++]=203+p*.85-23*fade;pixels[k++]=177+p-23*fade;pixels[k++]=165+p-20*fade;pixels[k++]=255
+  // Several octaves of mineral variation in the existing stone atlas.
+  // The compressed grit and darkened water line follow individual chips.
+  const field=canvas(W,H);
+  field.fillStyle='#808080';field.fillRect(0,0,W,H);
+  for(const [span,a] of [[153,.79],[76,.48],[28,.42],[12,.28],[5,.24]]){
+   const w=Math.ceil(W/span),h=Math.ceil(H/span);
+   const level=canvas(w,h),data=level.createImageData(w,h),u=data.data;
+   for(let j=0;j<u.length;j+=4){
+    u[j]=u[j+1]=u[j+2]=random()*255;u[j+3]=255
+   }
+   level.putImageData(data,0,0);field.globalAlpha=a;
+   field.drawImage(level.canvas,0,0,W,H)
+  }
+  const speck=field.getImageData(0,0,W,H).data;
+  const rough=new Uint8Array(W*H);
+  for(let v=0,k=0;v<H;v++){
+   const y=v/H,base=Math.max(0,(y-.755)*4);
+   const shift=Math.round(14*Math.sin(y*3.25)+1.45*Math.cos(v*.21));
+   for(let u=0;u<W;u++){
+    const vein=speck[4*(W*v+Math.min(W-1,Math.max(0,u+shift)))]-128;
+    const chip=random(),p=vein*.448+33*(random()-.5)-(chip<.093?51*random():0);
+    const line=base*base*(21+44*random()+.84*vein);
+    rough[k>>2]=clamp(167+vein*.88+.218*p-line*.63,5,239);
+    pixels[k++]=(upright?201:163)+p-line*.84;
+    pixels[k++]=(upright?177:157)+p-line;
+    pixels[k++]=(upright?166:163)+p-line*1.24;
+    pixels[k++]=255
+   }
   }
   c.putImageData(bitmap,0,0);
   const paint=(char,x,y,sz,tilt)=>{
-   StoneNames.letter(c,char,x+sz*.012,y+sz*.024,sz,sz,'#fff6d5','#efcfb5',sz*.022,tilt);
-   StoneNames.letter(c,char,x,y,sz,sz,'#a12821','#68221a',sz*.024,tilt)
+   c.save();c.translate(x,y);
+   if(!upright)c.transform(.891,-.042,-.099,1.268,0,0);
+   StoneNames.letter(c,char,sz*.01,sz*.022,sz,sz,'#f5e9db','#dfd7ca',sz*.016,tilt);
+   StoneNames.letter(c,char,0,0,sz,sz,upright?'#a22c22':'#94171b','#641612',sz*.017,tilt);
+   c.restore()
   };
   if(upright){
    for(const [row,x,y] of [['全心全意为人',.69,.165],['民服务',.46,.147],['毛泽东',.283,.53]]){
     [...row].forEach((ch,j)=>paint(ch,W*(x+.005*Math.sin(j*1.67)),H*(y+j*.136),W*(x<.3?.137:.175),-.043+.039*Math.cos(j)))
    }
-  }else [...'西安电子科技大学'].forEach((char,i)=>paint(char,W*(.146+i*.1013),H*(.485+.021*Math.sin(i*2.16)),W*.064,-.068+.049*Math.sin(i*4.5)));
+  }else [...'西安电子科技大学'].forEach((char,i)=>paint(char,W*(.157+i*.0958),H*(.483+.021*Math.sin(i*2.16)),W*(.059+.004*Math.cos(i*2)),.04*Math.sin(i*4.5)-.049));
+  // The recessed lettering and stone share a one-channel height map.
+  // No stencil pass or polygon for individual brush strokes.
+  const ink=c.getImageData(0,0,W,H).data;
+  for(let k=0;k<rough.length;k++){
+   const i=k*4,red=Math.max(0,ink[i]-ink[i+1]-32);
+   if(red>0)rough[k]=Math.max(0,rough[k]-red*1.6)
+  }
+  const relief=new T.DataTexture(rough,W,H,T.RedFormat);
+  relief.name='Xidian · dressed stone';relief.flipY=true;
+  relief.minFilter=T.LinearMipmapLinearFilter;relief.magFilter=T.LinearFilter;
+  relief.generateMipmaps=relief.needsUpdate=true;
   const g=new T.BufferGeometry(),faces=T.ShapeUtils.triangulateShape(outline.map(p=>new T.Vector2(...p)),[]);
   const bevel=upright?.14:.17;
   const vertices=outline.map(([x,y])=>s.v(x,y+ground,deep));
   const rim=outline.map(([x,y])=>s.v(x*(1+.42/w),y+ground+(y/h-.5)*bevel*(1.11+random()),deep-bevel*(1+random()*1.32)));
   const back=outline.map(([x,y])=>s.v(x*(.95+random()*.064),y+ground-random()*.185,-deep+.138*random()));
-  const colours=[0xcdafa2,0xe4cec1,0xdbbfae,0xc89f90,0xddc5b4];
+  const colours=upright?[0xcdafa2,0xe4cec1,0xdbbfae,0xc89f90,0xddc5b4]:[0xb4aaa5,0xa59c96,0xd1cac3,0xb6b0ad,0xc5bdb6];
   for(let j=0;j<vertices.length;j++){
    const n=(j+1)%vertices.length,a=vertices[j],b=vertices[n],q=rim[n],p=rim[j];
    const face=(...v)=>s.tops.tri(...v,colours[Math.floor(random()*colours.length)],undefined,s.i);
@@ -43,7 +97,7 @@ function eastStones(origin){
   g.setAttribute('position',new T.Float32BufferAttribute(vertices.flat(),3));
   g.setAttribute('uv',new T.Float32BufferAttribute(outline.flatMap(([x,y])=>[x/w+.5,y/h]),2));
   g.setIndex(faces.flat());g.computeVertexNormals();
-  const m=new T.MeshStandardMaterial({map:texture(c),roughness:.864,metalness:.013,side:T.DoubleSide});
+  const m=new T.MeshStandardMaterial({map:texture(c),bumpMap:relief,bumpScale:.034,roughness:.879,metalness:.013,side:T.DoubleSide});
   // Low floods are inset into the foreground. Anchor the beam pattern
   // to the cut stone's UVs, so lettering darkens with the mineral grain.
   m.customProgramCacheKey=()=>upright?'eastTablet':'eastWall';
@@ -56,26 +110,40 @@ function eastStones(origin){
     '#include <opaque_fragment>'
    ].join('\n'))
   };
-  const o=mesh(g,m,true,true);o.name=upright?'题词石':'长安校区 · 东门校名石';
+  const o=mesh(g,m,true,true);o.name=upright?'题词石':'南校区 · 东门校名石';
   const a=w*.491;
   recordPrism(s,[[-a,-deep],[a,-deep],[a,deep],[-a,deep]],ground-.2,ground+h);
   return o
  }
  const gate=site(557.02,75.674);
  let border=[];
- for(let i=0;i<=33;i++)border.push([(i/33-.5)*30.6,-.14+.136*Math.sin(4.6*i)]);
+ for(let i=0;i<=65;i++){
+  const t=i/65;
+  border.push([(t-.5)*30.6,-.122+.089*Math.sin(4.6*i)+.253*Math.exp(-((t-.63)**2)*32)])
+ }
  border.push([15.38,.62],[15.21,1.42],[15.32,3.43],[15.03,3.94]);
- for(let i=1;i<31;i++)border.push([(1-i/31-.5)*30.37,3.96+.051*Math.sin(i*18.29)]);
+ for(let i=1;i<73;i++)border.push([(.5-i/73)*30.37,3.945+.031*Math.sin(i*7.81)+.029*Math.cos(i*2.27)]);
  border.push([-15.19,3.869],[-15.32,3.687],[-15.27,1.79],[-15.22,.54]);
  letterStone(gate,border,31.04,4.07,0,1.02,false);
  for(const q of [-1,1]){
   for(let j=0;j<3;j++){
-   const a=q*(15.1+j*4.38),z=-3.85-1.86*Math.sin(3*j);
+   const a=q*(14.67+j*5.06),z=-6.31-1.86*Math.sin(3*j);
    planted.push([...gate.pt(a,z),147-10*j,3]);
    const p=q*(3.51+j*4.69);
    gate.box(p,.147,3.68,.316,.234,.278,0x6c7470);
    gate.box(p,.265,3.673,.334,.094,.218,0xfff1c4)
   }
+ }
+ // Two staggered rows of granite coping frame the grass. Sample the
+ // street grade at each joint rather than placing a level floating strip.
+ for(let j=0;j<40;j++){
+  const x=(j-19.5)*.948,z=6.419-Math.abs(x)**2*.0017;
+  const place=(u,v,w,d,h,l,c)=>{
+   const [a,b]=gate.pt(u,v);
+   gate.f.box(a,height(a,b)+l,b,w,h,d,c,-gate.angle)
+  };
+  place(x,z,.942,.351,.22,.049,[0xcbc9bf,0xb4b4ae,0xd1ccc3,0xbebbb8][j%4]);
+  place(x-.316,z+.287,.932,.211,.099,.014,j%2?0x71777a:0x61676c)
  }
  const s=site(487,73.71),H=1.49,marble=0xa7abad;
  // The narrow planted strip ends at the last of the three side landings.

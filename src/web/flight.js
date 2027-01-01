@@ -175,14 +175,27 @@ async function load(k,direct=false){
  stopTour();closePanel();if(mapOpen)toggleMap();hideInfo();$('loading').hidden=false;
  school=schools[k];D=maps[k];NWPU.prepare(D);location.hash=k;
  // Start the canvas worker before the long construction passes.
- CampusPrint.start();
+ CampusPrint.start();SurfaceBake.start(k);
  $('loading').textContent='正在构建'+school.title+' · '+school.sub+'…';
- let img=new Image();img.src=D.sat;await Promise.all([img.decode(),Grove.prepare()]);
- if(direct)window.StreetLife?.preload();
+ let img=new Image();img.src=D.sat;
+ const terrain=Promise.all([img.decode(),Grove.prepare()]);
+ // Decode road textures and vehicles independently while we place buildings.
+ window.StreetFX?.preload();
+ StreetCoach.prepare().catch(()=>{});
+ const actors=window.StreetLife?.preload();
+ await terrain;
  Arrival.stage(1);
  if(direct)await Arrival.pause();
- if(world)destroyWorld();await makeWorld(img);indexBuildings();indexSurfaces();setPeople();reset(false);CampusSun.configure();weather();setupUI();prev.copy(camera.position);
- surfacesBuilt=true;WarmView.surfaces();Arrival.stage(2);
+ if(world)destroyWorld();
+ WarmView.begin();
+ const token=WarmView.ticket;
+ if(direct&&WarmView.early){
+  await Promise.all([actors,StreetFX.preload()]);
+  WarmView.actors(token)
+ }
+ try{await makeWorld(img)}finally{SurfaceBake.stop()}
+ indexBuildings();indexSurfaces();setPeople();reset(false);CampusSun.configure();weather();setupUI();prev.copy(camera.position);
+ surfacesBuilt=true;await StreetFX.prepare();WarmView.surfaces();Arrival.stage(2);
  if(direct)await Arrival.pause();
  await Journey.setup(k);CourtDay.setup();SurfaceStream.prepare();
  step(0);visibility(true);

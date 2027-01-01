@@ -106,6 +106,10 @@ function sportsPaint(c){
  }
 }
 function courtLines(s,hall=false,ju=false,roof=false,tao=false,mei=null){
+ const key=JSON.stringify(['lines',s,hall,ju,roof,tao,mei?.w,mei?.d]);
+ return campusSheet(key,()=>paintLines(s,hall,ju,roof,tao,mei))
+}
+function paintLines(s,hall,ju,roof,tao,mei){
  const c=canvas(1024,512),cream='#fff9e1',bb=s==='basketball',ten=s==='tennis',vb=s==='volleyball',bd=s==='badminton',sand=s==='beachvolleyball';
  const W=mei?mei.w:ju?(ten?34.661:32.564):bb?31.8:ten?36:bd?17:tao?33.74:vb||sand?24:32;
  const H=mei?mei.d:ju?(ten?20.713:13.808):bb?18.1:ten?18.1:bd?8.6:tao?(sand?30.6:14.43):vb||sand?15.3:16;

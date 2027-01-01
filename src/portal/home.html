@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#091716">
 <title>云游校园 · 东南大学九龙湖与五校漫游</title>
-<meta name="description" content="开敞篷车逛东大九龙湖、看三座球场的比赛，沿云南园喷泉走进南大华裔馆，在新国大和西电散步。">
+<meta name="description" content="开敞篷车逛东大九龙湖、看三座球场的比赛，沿云南园喷泉走进南大华裔馆，在新国大、西电和西工大散步。五校都有可分享的观光巡航路线。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect fill='%230d2b2b' width='36' height='36' rx='10'/%3E%3Cpath fill='%23a3f6cd' d='M4 27L20 5 32 27 19 22zM14 27l5-2 4 2-5 4z'/%3E%3C/svg%3E">
 <style>/*PORTAL_STYLE*/</style>
 </head>
@@ -58,6 +58,10 @@
   </div>
   <div id="campuses" aria-label="切换校区" role="group"><a class="mobileMap" href="atlas.html"><svg aria-hidden="true"><use href="#map"/></svg>飞行地图</a></div>
   <div class="air-starts">
+   <section class="road-trip" aria-label="观光巡航">
+    <a id="cruiseNow" href="CampusFlight.html?drive=sl63&amp;cruise=arena#seu"><svg aria-hidden="true"><use href="#play"/></svg>观光巡航</a>
+    <label><select id="rideChoice" aria-label="巡航目的地"></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+   </section>
    <a id="visorNow" href="CampusFlight.html?jet=valley&amp;camera=helmet#seu"><svg aria-hidden="true"><use href="#jet"/></svg><span id="visorTitle">无线谷 · 第一人称飞行</span><svg aria-hidden="true"><use href="#go"/></svg></a>
    <div><a id="campusWalks" href="walks.html#seu"><b>五校漫步</b><svg aria-hidden="true"><use href="#go"/></svg></a>
     <a id="anchorOne"></a><a id="anchorTwo"></a><a id="anchorThree"></a></div>
@@ -73,7 +77,7 @@
    </div>
    <a id="shoot" class="soft" href="CampusFlight.html?drive=sedan&amp;friend=host&amp;frame=court#seu"><svg><use href="#camera"/></svg>跟林夏采风</a>
   </div>
-  <div class="onboard"><span><kbd>WASD</kbd> 驾驶</span><span><kbd>K</kbd> 辅助巡航</span><span><kbd>F</kbd> 上下载具</span><span><kbd>C</kbd> 换视角</span><span><kbd>X</kbd> 互动</span><span><kbd>H</kbd> 帮助</span><button type="button" id="compare" aria-haspopup="dialog" aria-controls="seasons"><svg aria-hidden="true"><use href="#dial"/></svg>夏冬对照</button><a id="meet" href="CampusFlight.html?meet=1&amp;avatar=1#seu">找林夏合影 <svg><use href="#rightarrow"/></svg></a><a href="#promenadeTrips">下课以后</a><a href="manual.html">全部操作 <svg><use href="#rightarrow"/></svg></a></div>
+  <div class="onboard"><span><kbd>WASD</kbd> 驾驶</span><span><kbd>K</kbd> 辅助巡航</span><span><kbd>F</kbd> 上下载具</span><span><kbd>C</kbd> 换视角</span><span><kbd>X</kbd> 互动</span><span><kbd>H</kbd> 帮助</span><button type="button" id="compare" aria-haspopup="dialog" aria-controls="seasons"><svg aria-hidden="true"><use href="#dial"/></svg>夏冬对照</button><a id="meet" href="CampusFlight.html?meet=1&amp;avatar=1#seu">找林夏合影 <svg><use href="#rightarrow"/></svg></a><a href="drives.html" id="driveMap">巡航路线图 <svg><use href="#rightarrow"/></svg></a><a href="#promenadeTrips">下课以后</a><a href="manual.html">全部操作 <svg><use href="#rightarrow"/></svg></a></div>
   <noscript>浏览和切换校园需要 JavaScript。<a href="CampusFlight.html">打开游戏文件</a></noscript>
  </section>
  <!--JOURNEYS-->
@@ -103,6 +107,7 @@
  <section id="files" aria-labelledby="resource-title">
   <div class="heading"><div><div class="eyeline"><i></i>FIELD NOTES</div><h2 id="resource-title">地图与资料</h2></div><p><!--COUNTS--></p></div>
   <div class="resources">
+    <a href="drives.html" id="tourLibrary"><svg><use href="#car"/></svg><span>五校自驾<small>预览 15 条路线，选车出发</small></span></a>
     <a href="walks.html"><svg><use href="#pin"/></svg><span>五校漫步<small>115 个起点，可选视角与天气</small></span></a>
     <a href="atlas.html"><svg><use href="#map"/></svg><span>五校飞行地图<small>查找建筑、航线与卫星底图</small></span></a>
     <a href="portraits.html"><svg><use href="#camera"/></svg><span>四人肖像对照<small>同机位看正面、侧脸与微笑</small></span></a>

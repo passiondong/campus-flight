@@ -54,7 +54,7 @@ const SurfaceStream=(()=>{
     tone=vec4(tint*pigment*light,base.a);
     st=(tex*vec3(uv,1.)).xy;range=-mvPosition.z;
    }`,
-  fragmentShader:`
+  fragmentShader:aerialTransmittance+`
    #include <common>
    varying vec4 tone;
    varying vec2 st;
@@ -68,8 +68,7 @@ const SurfaceStream=(()=>{
     // Ground is single-sided. From below a lake the two-sided preview
     // would otherwise show the buried satellite wash until linking ends.
     if(col.a<flags.z||(flags.z<0.&&!gl_FrontFacing))discard;
-    float d=flags.w*range;
-    gl_FragColor=vec4(mix(haze,col.rgb,exp(-d*d)),col.a);
+    gl_FragColor=vec4(mix(haze,col.rgb,campusAir(range,flags.w)),col.a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`
@@ -83,7 +82,8 @@ const SurfaceStream=(()=>{
   if(!a||!mirror||!FramePace.adaptive||a.isRenderTargetTexture||a.isVideoTexture)return a;
   const img=a.image;
   if(!img||img.width*img.height<250000||renderer.properties.get(a).__webglTexture||
-   !(img instanceof HTMLCanvasElement||img instanceof HTMLImageElement&&img.complete&&img.naturalWidth))return a;
+   !(img instanceof HTMLCanvasElement||img instanceof HTMLImageElement&&img.complete&&img.naturalWidth||
+     window.ImageBitmap&&img instanceof ImageBitmap))return a;
   let record=monitors.get(a);
   if(record&&record.version===a.version)return record.texture;
   if(record){record.texture.dispose();monitors.delete(a);return a}
@@ -243,7 +243,11 @@ const SurfaceStream=(()=>{
   }
   // Bound the number of new links and never keep an invisible backlog
   // across a teleport. The next pass will request any remaining materials.
-  if(tasks.length>=16)return temporary(m);
+  // A junction can reveal several furnished rooms at once. Even an
+  // asynchronous link has a CPU cost on integrated graphics. Keep showing
+  // their original geometry with the proxy while resolving the materials.
+  const budget=!first&&FramePace.adaptive?(FramePace.budget>=2?2:5):16;
+  if(tasks.length>=budget)return temporary(m);
   s={version:m.version,queued:true,ready:false};
   bank.set(m,s);tasks.push(o);pending.push(s);
   return temporary(m)

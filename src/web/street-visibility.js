@@ -172,12 +172,16 @@ const StreetView=(()=>{
   b[to*3]=c[j*3];b[to*3+1]=c[j*3+1];b[to*3+2]=c[j*3+2];
   o.count++
  }
- function upload(mesh){
+ function upload(mesh,first=0){
   if(!mesh)return;
   mesh.visible=mesh.count>0;
-  if(!mesh.visible)return;
+  if(!mesh.visible||first>=mesh.count)return;
   for(const attr of [mesh.instanceMatrix,mesh.instanceColor]){
-   attr.clearUpdateRanges();attr.addUpdateRange(0,attr.itemSize*mesh.count);attr.needsUpdate=true
+   // An earlier pass may not yet have reached the GPU.
+   const ranges=attr.updateRanges;
+   let start=first*attr.itemSize;
+   if(ranges.length)start=Math.min(start,ranges[0].start);
+   attr.clearUpdateRanges();attr.addUpdateRange(start,attr.itemSize*mesh.count-start);attr.needsUpdate=true
   }
  }
  // Dot a plane with the cell's furthest corner. The padding covers
@@ -441,6 +445,22 @@ const StreetView=(()=>{
    }
   }
  }
+ // The seats and room fittings are static. Across turns and reflections
+ // keep the identical prefix of source IDs and only stream the changed
+ // tail. A colour change or an edited layout invalidates the whole row.
+ function beginLayer(dst,changed){
+  dst.sourceIds??=new Uint32Array(dst.instanceMatrix.count);
+  dst.firstChanged=changed?0:dst.count;
+  dst.count=0
+ }
+ function selectSlot(dst,matrix,color,i){
+  const h=dst.count;
+  if(h<dst.firstChanged){
+   if(dst.sourceIds[h]===i){dst.count++;return}
+   dst.firstChanged=h
+  }
+  dst.sourceIds[h]=i;copySlot(dst,matrix,color,i)
+ }
  function interior(r,source){
   if(!source.geometry.boundingSphere)source.geometry.computeBoundingSphere();
   const base=source.geometry.boundingSphere;
@@ -542,8 +562,9 @@ const StreetView=(()=>{
     continue
    }
    cache.stamp=stamp;cache.level=level;cache.trim=trim;
+   const paint=cache.color!==src.instanceColor.version;
    cache.color=src.instanceColor.version;cache.pose=src.instanceMatrix.version;
-   hi.count=0;if(lo)lo.count=0;
+   beginLayer(hi,paint);if(lo)beginLayer(lo,paint);
    const matrix=src.instanceMatrix.array,color=src.instanceColor.array;
    for(let o of blocks){
     if(!inFrustum(o.x,o.y,o.z,o.r)||RoomDepth.hidden(o.x,o.y,o.z,o.r))continue;
@@ -557,11 +578,11 @@ const StreetView=(()=>{
      const sq=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2;
      if(trim&&sq>22*22&&d*d<sq*trim)continue;
      const dst=lo&&sq>near*near?lo:hi;
-     copySlot(dst,matrix,color,i)
+     selectSlot(dst,matrix,color,i)
     }
    }
-   upload(hi);temporary.push(hi);
-   if(lo){upload(lo);temporary.push(lo)}
+   upload(hi,hi.firstChanged);temporary.push(hi);
+   if(lo){upload(lo,lo.firstChanged);temporary.push(lo)}
   }
  }
  let shadowTarget,shadowCamera;
@@ -573,9 +594,15 @@ const StreetView=(()=>{
    shadowCamera.position.set(0,4900,0);
    shadowTarget=new T.WebGLRenderTarget(1,1,{depthBuffer:false,stencilBuffer:false})
   }
-  const active=renderer.getRenderTarget();
+  // Several batches deliberately disable frustum culling. Even an empty
+  // 1 px view would compile their full colour shaders in linear space.
+  // Keep the sun's depth passes, skip only this throwaway colour pass.
+  const active=renderer.getRenderTarget(),direct=renderer.renderBufferDirect;
+  renderer.renderBufferDirect=function(cam){
+   if(cam!==shadowCamera)return direct.apply(this,arguments)
+  };
   try{renderer.setRenderTarget(shadowTarget);renderer.render(scene,shadowCamera)}
-  finally{renderer.setRenderTarget(active)}
+  finally{renderer.renderBufferDirect=direct;renderer.setRenderTarget(active)}
  }
  // An enclosed start may face away from the only view of the street.
  // Collect materials through the real portal, using the normal culling
@@ -601,6 +628,28 @@ const StreetView=(()=>{
    return
   }
   WarmView.queueVisible(cam,extra);SurfaceStream.draw(cam,view)
+ }
+ // Evaluate all four tyres together, using the nearest hub. Only swap
+ // geometry for this lens. Steering, suspension and axle transforms stay
+ // on their original nodes, including when driving backwards.
+ function compactWheels(cam,preview,view){
+  const car=Journey.display,sl=car?.roadster;
+  if(!sl||sl.low||view||preview||!car.root.visible||FramePace.budget<2||
+     CampusLens.active||SocialView.active||CampusAccess.active)return null;
+  const p=cam.position;
+  if(car.root.position.distanceToSquared(p)<3.85**2)return null;
+  const width=renderer.domElement.height*Math.abs(cam.projectionMatrix.elements[5])*.358;
+  const min=(width/(sl.smallRims?111:97))**2;
+  for(const {hub} of sl.wheels){
+   const m=hub.matrixWorld.elements;
+   if((p.x-m[12])**2+(p.y-m[13])**2+(p.z-m[14])**2<min){
+    sl.smallRims=false;return null
+   }
+  }
+  sl.smallRims=true;
+  const compact=sl.rollingParts();
+  for(const {part,small} of compact)if(small)part.geometry=small;else hide(part);
+  return compact
  }
  function render(cam,view=0,preview=null){
   const at=cam.position;
@@ -628,6 +677,7 @@ const StreetView=(()=>{
    }
    return
   }
+  let wheels;
   try{
    const room=Venues.current;
    const box=!view&&(room?.enclosedView?.(at,frustum)||room?.classrooms&&SeminarKit.sealed(room,at,frustum));
@@ -642,6 +692,7 @@ const StreetView=(()=>{
     }
     sliceRoom(room,at,view,box);draw(cam,view,preview,extra);return
    }
+   if(D.k==='seu'&&FramePace.adaptive&&quality<2&&!CampusLens.active)SEUFields.distant(at,hide);
    for(const r of Venues.rooms){
     if(!r.root.visible||r===Venues.current)continue;
     const q=Venues.local(r.site,at);
@@ -690,8 +741,10 @@ const StreetView=(()=>{
     hide(meadow?.flower);hide(meadow?.grass);hide(meadow?.tips);
     for(const r of Venues.rooms)if(!r.viewBounds&&(r.site.x-at.x)**2+(r.site.z-at.z)**2>104**2)hide(r.root)
    }
+   wheels=compactWheels(cam,preview,view);
    draw(cam,view,preview)
   }finally{
+   if(wheels)for(const {part,original} of wheels)part.geometry=original;
    for(const item of suppressed)item.visible=true;suppressed.length=0;
    for(const o of temporary)o.visible=false;temporary.length=0;
    RoomDepth.stop();StreetIndex.finish();

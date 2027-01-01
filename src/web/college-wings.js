@@ -145,7 +145,7 @@ const CollegeWings=(()=>{
     if(j!==count&&j%2===0)trim(s,0,y+.487,v+.05,pane,.049,.109,0x627583)
    }
   }
-  const paneMat=new T.MeshStandardMaterial({color:0x92c2d8,transparent:true,opacity:.46,roughness:.21,
+  const paneMat=new T.MeshStandardMaterial({color:0x92c2d8,transparent:true,forceSinglePass:true,opacity:.46,roughness:.21,
    metalness:.24,envMapIntensity:1.084,depthWrite:false,side:T.DoubleSide});
   const face=skin.build(paneMat,false,false);
   face.name='Central Avenue · stair window';

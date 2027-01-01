@@ -53,6 +53,9 @@ const NWPU=(()=>{
     const turn=Math.atan2(b-v,a-u);
     return [mt(x-Math.sin(turn)*1.43),mt(z+Math.cos(turn)*1.43)]
    });
+   // The sampler wraps distance at the last vertex. Include the return
+   // segment in the sampled polyline as well as in the loop length.
+   pts.push(pts[0]);
    traffic.drives.push([Math.round(length),priority,pts])
   }
   shuttle([[182,-53],[345,-53],[351,-80],[352,-410],[214,-410],[12,-411],[-78,-412],[-78,-388],[5,-388],[5,-344],[22,-264],[75,-185],[156,-100]]);

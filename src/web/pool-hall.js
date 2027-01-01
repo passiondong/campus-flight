@@ -111,7 +111,12 @@ class AquaticHall extends RoomKit{
      'float bounced=(washA*.76+washB*.69)*(.27+.92*poolNight);',
      'vec3 concreteLight=(hue*soft+vec3(.89,.95,1.08)*bounced)*diffuseColor.rgb+caustic;',
      'outgoingLight=mix(concreteLight+.164*outgoingLight,outgoingLight,clamp(outside,0.,1.));',
-     '#include <opaque_fragment>'
+     // A narrow wash under the concrete reveals implies the interior
+    // spill without adding a point light per bay.
+    'float shellReveal=smoothstep(18.88,19.88,wall)*(1.-smoothstep(21.21,23.12,wall));',
+    'outgoingLight*=1.-.26*shellReveal*(1.-poolNight);',
+    'outgoingLight+=vec3(.068,.087,.108)*poolNight*shellReveal*(.68+.32*poolSide);',
+    '#include <opaque_fragment>'
     ].join('\n'))
    };
    return m

@@ -36,7 +36,7 @@ const CampusAccess={
   // Leave the football pitch visible until the visitor requests a flight.
   if(!near&&natural&&!RotorFlight.model&&range<6.68){
    hudHidden(this.hint,false);
-   const label='F / Enter　呼叫直升机';
+   const label=streetTouch.matches?'呼叫直升机':'F / Enter　呼叫直升机';
    if(this.hint.textContent!==label)this.hint.textContent=label;
    return
   }
@@ -47,7 +47,7 @@ const CampusAccess={
    if(find.lastChild.textContent!==action)find.lastChild.textContent=action
   }
   if(!near)return;
-  const label='F / Enter　'+(near.kind==='air'?'登机':'上车')+'　·　'+near.title;
+  const label=(streetTouch.matches?'':'F / Enter　')+(near.kind==='air'?'登机':'上车')+'　·　'+near.title;
   if(this.hint.textContent!==label)this.hint.textContent=label
  },
  async act(){
@@ -68,7 +68,7 @@ const CampusAccess={
   }
   if(Journey.driving){
    if(Math.abs(Journey.car.v)>1.15){
-    Journey.auto=false;Journey.autoBrake=true;notice('正在刹车　·　停稳后按 F 或 Enter 下车');return
+    Journey.auto=false;Journey.autoBrake=true;notice(streetTouch.matches?'正在刹车，停稳后点「下车」':'正在刹车　·　停稳后按 F 或 Enter 下车');return
    }
    this.begin('car',false);return
   }
@@ -266,7 +266,7 @@ const CampusAccess={
   camera.near=.42;resize();
   if(inward){
    if(air){
-    f.enter({parked:true,fromDoor:true});notice('已登机　·　E 起飞　F / Enter 离机')
+    f.enter({parked:true,fromDoor:true});notice(streetTouch.matches?'已登机　·　点「起飞」出发':'已登机　·　E 起飞　F / Enter 离机')
    }else Journey.takeSeat(true)
   }else{
    let floor=pedestrianY(p.x,p.z,true,air?Infinity:Journey.display.bodyY+1.78);
@@ -277,7 +277,7 @@ const CampusAccess={
     Avatar.mode=true;Avatar.display()
    }
    Journey.hud();Journey.routeTime=0;Journey.updateDisplay(0);prev.copy(camera.position);
-   notice((air?'已离机':'已下车')+'　·　F / Enter '+(air?'重新登机':'重新上车')+'　 G 飞行')
+   if(air||!WalkUp.begin())notice((air?'已离机':'已下车')+(streetTouch.matches?'':'　·　F / Enter '+(air?'重新登机':'重新上车')+'　 G 飞行'))
   }
   this.last=old;this.lens=old.clone();this.blend=.413;this.timer=0;
   trackSun(true);visibility(true)

@@ -10,8 +10,17 @@ button svg{flex-shrink:0}
 [hidden],.clean .hud,.clean #labels,.clean #toast{display:none!important}
 #view,#labels,.hud{position:fixed;inset:0;width:100%;height:100%;outline:none}
 #view{cursor:grab}#view:active{cursor:grabbing}
+/* Only used at sustained low frame rates. Keep all action targets and
+   the native text scale. The photo camera always uses normal sampling. */
+body.economyHud:not(.usingLens) *{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.economyHud:not(.usingLens) .glass{background-color:#10292edf}
+@supports (image-rendering:crisp-edges){
+ @media (min-resolution:1.5dppx){
+  body.economyHud:not(.usingLens) #view{image-rendering:crisp-edges}
+ }
+}
 #labels,.hud{pointer-events:none}
-.hud>*:not(#compass):not(#touch),#labels button,#touch>*{pointer-events:auto}
+.hud>*:not(#compass):not(#touch):not(#personTag),#labels button,#touch>*{pointer-events:auto}
 .glass,#loading,#toast{background:var(--dark);box-shadow:0 5px 22px #10202620,0 1px 4px #10202612;border:1px solid var(--edge);border-radius:17px;backdrop-filter:blur(18px)}
 .left,.right,.group,.options{display:flex;align-items:center;gap:4px}
 .left,.right{position:absolute;top:var(--pad)}
@@ -306,7 +315,9 @@ body.driving .mapcard:not(.large) #scale{font-size:12px;font-weight:600;bottom:7
 #nextTurn small{letter-spacing:0;font-size:11px;color:#d4e9e3}
 #turnIcon{height:39px;width:39px;border-radius:12px;background:var(--mint);display:grid;place-items:center;color:#10382f;flex-shrink:0}
 #dismissRoute{margin-left:auto;padding:0 5px;font-size:20px;font-weight:400;color:#bcd9d7}
-#navPin{transform:translate(-50%,-100%);display:grid;place-items:center;gap:5px;color:white;padding:0 7px;pointer-events:none;z-index:0}
+#navPin{transform:translate(-50%,-100%);display:grid;place-items:center;gap:5px;color:white;padding:0 7px;z-index:-1}
+/* The moving waypoint sits behind fixed controls, even if their hit areas meet. */
+@media(pointer:coarse) and (max-height:440px),(pointer:coarse) and (max-width:540px){#navPin span{display:none}#navPin{min-height:0}}
 #navPin span{background:#13272edb;text-align:center;border-radius:6px;padding:2px 7px;font-size:12px}
 #navPin::after{content:"";width:12px;height:12px;transform:rotate(45deg);background:#6ff3ce;border:2px solid white;box-shadow:0 1px 5px #062f32ab}
 #walkTools{right:var(--pad);bottom:calc(var(--pad) + 67px);gap:5px}
@@ -332,6 +343,7 @@ body:has(#panel:not([hidden])) :is(#nextTurn,#gearHint,#talkKey,#navPin){display
  .dashIcons button{padding:0 9px}
  #gearHint{font-size:11px}
 }
+@media(min-width:961px) and (max-width:1024px) and (pointer:fine){body.walking #nextTurn{bottom:calc(var(--pad) + 175px)}}
 @media(max-width:920px){
  .hud kbd,#gearHint{display:none}
  .bottom button{padding:0 9px}
@@ -387,7 +399,7 @@ body.walking #walkTools{bottom:var(--pad)}
 body.walking #talkKey{bottom:calc(var(--pad) + 74px)}
 @media(max-width:750px),(pointer:coarse){body.walking #walkTools{bottom:calc(var(--pad) + 163px)}body.walking #talkKey{bottom:calc(var(--pad) + 86px)}}
 
-#personTag{position:absolute;transform:translate(-50%,-100%);pointer-events:none;background:#112e33de;color:#ecfbf7;padding:6px 12px;font-size:13px;font-weight:650;border-radius:100px;box-shadow:0 3px 12px #172a2938;letter-spacing:.04em}
+#personTag{position:absolute;z-index:-1;transform:translate(-50%,-100%);pointer-events:none;background:#112e33de;color:#ecfbf7;padding:6px 12px;font-size:13px;font-weight:650;border-radius:100px;box-shadow:0 3px 12px #172a2938;letter-spacing:.04em}
 #personTag.story{color:#ffe897;border:1px solid #efbe51aa}
 #panel:has(.chatRole){background:linear-gradient(135deg,#0c242df1,#143b3bef);padding:17px 19px 19px;top:auto;bottom:calc(var(--pad) + 55px);left:var(--pad);width:min(400px,calc(100% - 2*var(--pad)));max-height:min(72vh,560px)}
 #panel:has(.chatRole) header{border:0;padding:0 0 3px;font-size:23px;line-height:1.2;position:initial;box-shadow:none;background:none}
@@ -1520,6 +1532,92 @@ body.with-rail #door{bottom:138px}
  body.with-rail #bikePedals{gap:5px;right:9px}
  body.with-rail #bikePedals button{width:59px;height:59px}
 }
+
+/* Keep the same K / F controls on compact layouts. The switcher,
+   route and speedometer have separate hit areas on a touch screen. */
+@media(max-width:1030px),(pointer:coarse),(max-height:570px){
+ body.driving.with-rail:not(.streetMap):not(.clean) #driverTools:not([hidden]){display:flex!important;bottom:max(79px,calc(env(safe-area-inset-bottom) + 74px))!important}
+ body.driving.with-rail #driverTools kbd,body.driving.with-rail #driverTools:has(#cruise:not([hidden])) #roadButton{display:none}
+ body.driving.with-rail #driverTools button{padding:0 12px;min-height:38px}
+ body.driving.with-rail #camToggle{display:none}
+ body.driving.with-rail #dash .dashIcons button{padding:0;flex:1;min-width:0}
+}
+@media(pointer:coarse),(max-width:760px){
+ body.with-rail{--tool-top:max(85px,calc(var(--pad) + 71px))}
+ body.driving.with-rail #toast{top:auto;bottom:calc(197px + env(safe-area-inset-bottom));width:max-content;max-width:88vw;padding:7px 12px;transform:translateX(-50%);font-size:12px;white-space:normal;text-align:center}
+ body.with-rail #mobileMap{top:calc(var(--tool-top) + 3px)}
+ body.with-rail .mobility{left:calc(var(--pad) + 51px);top:var(--tool-top)}
+ body.driving.with-rail #driverTools:not([hidden]){top:calc(var(--tool-top) + 2px);left:calc(var(--pad) + 149px);transform:none;right:auto}
+ body.driving.with-rail:not(.streetMap):not(.clean) #driverTools:not([hidden]){bottom:auto!important}
+ body.driving.with-rail #laneReturn{display:none}
+ body.driving.with-rail #dash{top:var(--tool-top);height:fit-content;padding:7px 5px 4px;gap:4px}
+ body.driving.with-rail #dash .dashIcons button{min-height:36px}
+ body.driving.with-rail #dash .dashIcons svg{width:19px}
+ body.driving.with-rail .dialRow{margin:5px 2px 3px}
+ body.with-rail #nextTurn{top:calc(var(--tool-top) + 55px);max-width:min(290px,calc(100vw - 152px));min-height:51px;line-height:1.27}
+ body.with-rail #nextTurn>span:nth-child(2){min-width:0}
+ body.with-rail #turnName{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px}
+ body.with-rail #turnSub{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:11px;margin-top:3px}
+ body.with-rail #dismissRoute{padding:6px;min-width:27px;text-align:center}
+}
+@media(max-height:540px) and (pointer:coarse), (max-height:540px) and (max-width:760px){
+ body.driving.with-rail #toast{bottom:max(78px,calc(env(safe-area-inset-bottom) + 68px));max-width:max(70vw,calc(100vw - 270px));padding:5px 8px}
+}
+@media(max-width:720px){
+ body.with-rail{--tool-top:68px}
+}
+@media(max-width:720px) and (min-height:541px),(max-width:540px){
+ body.driving.with-rail #dash{top:calc(var(--tool-top) + 56px)}
+ body.driving.with-rail #driverTools:not([hidden]){left:var(--pad);top:calc(var(--tool-top) + 56px)}
+ body.driving.with-rail .hud:has(#nextTurn:not([hidden])) #driverTools:not([hidden]){top:calc(var(--tool-top) + 129px)}
+ body.driving.with-rail #driverTools button{min-width:65px}
+}
+@media(max-width:376px){
+ body.with-rail .right #seasons button{padding:0 8px;gap:0;min-width:34px;font-size:0}
+ body.with-rail #nextTurn{gap:3px;padding:5px}
+ body.with-rail #dismissRoute{padding:4px}
+}
+@media(max-width:700px) and (max-height:540px) and (orientation:landscape){
+ body.driving.with-rail #pad{left:12px;bottom:20px}
+ body.driving.with-rail #bikePedals{gap:6px;right:10px;bottom:21px}
+ body.driving.with-rail #bikePedals button{height:59px;width:59px}
+ body.driving.with-rail .mode-rail{width:min(340px,calc(100vw - 266px));left:calc(50% - 8px);min-width:0}
+ body.driving.with-rail .mode-rail button{padding:0 2px;min-width:0;flex:1;font-size:10px}
+ body.driving.with-rail .mode-rail [data-travel=jet],body.driving.with-rail .mode-rail [data-travel=fly]{flex:1.34}
+ body.driving.with-rail .mode-rail .mode-open{flex:.88}
+ body.driving.with-rail #nextTurn{max-width:min(245px,42vw)}
+}
+@media(max-width:540px) and (max-height:410px) and (orientation:landscape){
+ body.driving.with-rail .mode-rail button{font-size:0;gap:0;height:39px}
+ body.driving.with-rail .mode-rail button span{font-size:0}
+ body.driving.with-rail #nextTurn{top:118px}
+}
+
+/* A car door and a person standing beside it are separate actions. */
+body.walking.with-rail:has(.board-near:not([hidden])) #talkKey{bottom:201px}
+@media(max-width:1030px),(pointer:coarse),(max-height:570px){
+ body.walking.with-rail:has(.board-near:not([hidden])) #talkKey{bottom:max(133px,calc(env(safe-area-inset-bottom) + 121px))}
+ body.driving.with-rail:not(.swimming) #talkKey{bottom:max(134px,calc(env(safe-area-inset-bottom) + 125px))}
+}
+@media(pointer:coarse),(max-width:760px){
+ body.walking.with-rail :is(.board-near,#talkKey),body.driving.with-rail #talkKey{width:max-content;min-height:42px;max-width:max(158px,calc(100vw - 312px));font-size:13px}
+ body.with-rail #talkCaption,.with-rail .board-near{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.driving.with-rail #junctionToast{bottom:202px;max-width:90vw;white-space:normal;text-align:center}
+ body.walking.with-rail:has(#nextTurn:not([hidden])) #toast{top:calc(var(--tool-top) + 146px)}
+}
+@media(max-width:565px){
+ body.walking.with-rail:not(.swimming) :is(.board-near,#talkKey){left:auto;right:12px;transform:none;max-width:calc(100vw - 150px)}
+ body.driving.with-rail:not(.swimming) #talkKey{bottom:202px;max-width:86vw}
+ body.driving.with-rail:has(#talkKey:not([hidden])) #toast{bottom:253px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ body.walking.with-rail #pad{left:9px}
+ body.walking.with-rail:has(.board-near:not([hidden])) #talkKey{bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px));left:auto;right:12px;transform:none;max-width:calc(50vw - 105px)}
+ body.walking.with-rail:has(#nextTurn:not([hidden])) #toast{top:36%}
+ body.driving.with-rail:not(.swimming) #talkKey{bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px))}
+ body.driving.with-rail #junctionToast{bottom:max(80px,calc(env(safe-area-inset-bottom) + 68px))}
+ body.driving.with-rail:has(#talkKey:not([hidden])) #toast{bottom:130px}
+}
 </style><style>/* Reversible free play, no score strip. Let the scene occupy the centre. */
 #playAction{background:#25463f;color:#9dfbda;border-color:#7ffbd450;font-weight:650}
 .action-hud{position:fixed;inset:0;z-index:20;pointer-events:none;font:600 13px/1.27 system-ui,"Microsoft YaHei UI",sans-serif;color:#fff}
@@ -1745,6 +1843,7 @@ const Arrival=(()=>{
  };
  const guide=query.has('jet')?'矢量飞行　/　WASD 移动，E 上升，Q 下降，Shift 加速，底部切换交通方式。':query.has('game')?'篮球主场　/　C 切换镜头，空格暂停，B 比赛数据，N 下一场，X 走到场边。':query.get('air')==='apache'?'直升机　/　W 前飞，A、D 转向，E 上升，Q 下降，空格悬停，K 环校。':
   query.has('walk')?'漫步　/　WASD 行走，拖动环视，X 互动，G 自由飞行，6 呼叫直升机。':
+  query.has('cruise')&&query.has('drive')?'观光巡航　/　上车后自动出发。按 WASD 或滑动摇杆接管，抵达后可下车漫步。':
   query.get('drive')==='sl63'&&!query.has('friend')?'敞篷跑车　/　W 加速，S 刹车，A、D 转向，O 开合车顶，C 视角，F / Enter 下车。':
   query.get('friend')==='host'?'采风　/　等同伴上车，按 K 巡航。到达后按 F / Enter 下车，再按 X 拍照。':
   query.get('friend')==='lin'?'同行　/　按 X 和林夏聊聊。K 巡航，F / Enter 下车，N 选择目的地。':
@@ -1775,7 +1874,8 @@ const Arrival=(()=>{
  byId('arrivalEn').textContent=key.toUpperCase();
  byId('arrivalName').textContent=names[key][0];
  byId('arrivalPlace').textContent=names[key][1];
- byId('arrivalHint').textContent=guide;
+ const phone=matchMedia('(pointer:coarse)').matches&&query.has('drive')&&!query.has('friend')&&query.get('drive')!=='tank';
+ byId('arrivalHint').textContent=phone?(query.has('cruise')?'观光巡航　/　自动出发。拖动摇杆或点「接管」驾驶，停稳后点「下车」漫步。':'驾驶　/　左侧摇杆转向，右侧加速或刹车。点镜头图标切换视角，停稳后点「下车」。'):guide;
  card.hidden=false;show(0);
  return {stage:show,part,pause,done(){
   window.openTime=Math.round(performance.now());
@@ -1940,11 +2040,29 @@ window.addEventListener('unhandledrejection',e=>showLoadError(e.reason));
 // Static hosting or a self-contained copy of the exact same compressed bytes.
 // Only the small lookup table contains records for the three inactive maps.
 window.cfStream=(()=>{
- const manifest={"relief":{"xian":"play/relief-xian.26688f00aa714b6d.bin","nanjing":"play/relief-nanjing.238ed22c812280d2.bin","singapore":"play/relief-singapore.f09839db1249b2cf.bin"},"assets":["play/people.7f65e216abcb5830.bin","play/portrait.a8866d4eaef0640b.bin","play/wardrobe.0c8342e83140c033.bin","play/hair.a00ee606de588e74.bin","play/ground.b16e0313ca9dbfa7.bin","play/streets.139d697f9c586a8a.bin"],"study":"play/look-study.89dfada87750e433.webp","maps":{"seu":"play/seu.02a5a955d6e35f2b.bin","nus":"play/nus.e2973e3a91c53446.bin","xdu":"play/xdu.b53814c92d3d26b4.bin","ntu":"play/ntu.812725bdcf8d1c9b.bin","nwpu":"play/nwpu.0bcd219f5a6e4fef.bin"},"cars":{"family-sedan":"play/family-sedan.66c4e1776424166e.bin","supercar":"play/supercar.e93e6210a583024b.bin"},"index":"play/lookup.f8cf128b41c05ae4.bin","order":["three.min.js","street-vendor.js","drive-model.js","street-junctions.js","drive-roads.js","shelter.js","climate.js","facades.js","sports.js","courtfurniture.js","world.js","sg-ground.js","response.js","night-stone.js","campus-light.js","garden-kit.js","soft-ground.js","campus-places.js","library-garden.js","shore-garden.js","contact.js","entrance.js","auditorium.js","hive-lift.js","hive-sign.js","hive-detail.js","hive-rooms.js","hive-range.js","hive.js","natatorium.js","interior.js","gaia-study.js","gaia.js","academytrees.js","academy.js","concert.js","culture.js","yst.js","uscwater.js","slope-garden.js","yusof.js","usc.js","uhall.js","sea.js","jiulonggate.js","administration.js","eastgate.js","seu-entries.js","college-wings.js","jizhong.js","classrooms.js","institute.js","zhuang.js","research.js","orchards.js","waterside.js","terraces.js","jiao.js","jiulonghu.js","pooldeck.js","northhill.js","halls.js","adm-court.js","adm.js","arc-light.js","arc.js","axis.js","xidian-gallery.js","xidian-museum.js","gym.js","changan.js","xidian-archive.js","xidian-library.js","seu-valley.js","valley.js","stone-names.js","architecture.js","lakeside.js","structure.js","spine.js","southspine.js","academic.js","studenthouse.js","plaza.js","lecture.js","east-stone.js","eastcourt.js","dining.js","laboratories.js","graduate.js","residence.js","xinyuan.js","course.js","wenzheng.js","natural-history.js","landmarks.js","nanyang-corner.js","curbside.js","pavement.js","understory.js","garden-lamps.js","architectural-light.js","valley-evening.js","lake-walk.js","nanyang-lake.js","cascade.js","reflection-court.js","singapore-materials.js","nantah.js","heritage-hall.js","heritage-trail.js","rain-tree.js","garden-verges.js","nantah-gate.js","park.js","planting.js","wave.js","wavecourt.js","town-plaza.js","utown.js","campus-seating.js","riady-commons.js","riady.js","town-green.js","kentridge.js","design-court.js","design-four.js","kent.js","seu-fields.js","seu-services.js","seu-north.js","seu-facilities.js","seu-stream.js","seu-northeast.js","seu-loop.js","seu-west.js","seu-eastbank.js","seu-rim.js","seu-future.js","seu-yougu.js","seu-eastlake.js","seu-lakepark.js","seu-youju.js","seu-network.js","seu-metro.js","seu-mei-site.js","seu-rose.js","seu-xinghua.js","seu-bypass.js","seu-suyuan.js","seu-approach.js","seu-avenues.js","seu-youhu.js","seu-plum.js","seu-hedges.js","seu-ways.js","seu-south-road.js","seu-south.js","zhishan-show.js","seu-axis.js","campus.js","lake-birds.js","lawn-birds.js","water.js","grounds.js","canopy.js","traces.js","meadow.js","nature.js","frontage.js","detail.js","lanes.js","mobility.js","roadlight.js","footpaths.js","people.js","seu-coach.js","campus-shuttle.js","traffic.js","wayfinding.js","jiuqu.js","streets.js","batching.js","visibility.js","sky.js","body-batches.js","playback.js","flybys.js","routes.js","xidian-square.js","nwpu-campus.js","changan-evening.js","nwpu-building.js","nwpu-sail.js","qixiang.js","nwpu-grounds.js","changan-arrival.js","changan-gallery.js","changan-reading.js","changan-gallery-floor.js","nwpu-venues.js","footing.js","sound.js","gamepad.js","pilot.js","transit.js","scatter.js","edge-resolve.js","optics.js","campus-sun.js","frame-pace.js","flight.js","orbit.js","destination.js","itinerary.js","heightmap.js","atlas.js","kent-catalogue.js","search.js","street-display.js","regional-depth.js","pasir-panjang.js","district.js","hinterland-view.js","ranges.js","street-environment.js","street-hud.js","journey.js","drive-nav.js","venue.js","west-hill.js","life-sciences.js","techno-edge.js","eng7.js","eng-ea.js","eng-grade.js","eng4-block.js","campus-print.js","eng4-house.js","engineering-way.js","engineering-life.js","engineering-arcade.js","cde-bakery.js","eng-three.js","campus-lift.js","engineering-design.js","engineering-one.js","engineering-two.js","to-gather.js","utown-erc.js","create-campus.js","eng-walk.js","court-verge.js","engineering-lawn.js","eng4-lift.js","eng4-office.js","kent-gallery.js","kent-reading.js","kent-north.js","kent-link.js","kent-talk.js","arts-forum.js","arts-coffee.js","arts-study.js","arts-corner.js","arts-link.js","arts-wings.js","arts-lecture.js","arts-ten.js","arts-podium.js","deck-hill.js","deck-house.js","med-surface.js","med-library.js","med-envelope.js","med-spiral.js","med-lobby.js","med-media.js","med-stacks.js","med-study.js","med-commons.js","med-approach.js","tahir.js","tahir-light.js","tahir-skin.js","tahir-portico.js","tahir-lobby.js","tahir-wing.js","tahir-hall.js","tahir-screen.js","ribbon.js","tahir-drive.js","wet-sciences.js","medical-four.js","frontier.js","frontier-light.js","frontier-shell.js","frontier-core.js","frontier-green.js","frontier-market.js","frontier-west.js","frontier-dining.js","seated-cast.js","frontier-upper.js","frontier-memory.js","frontier-pit.js","frontier-rooms.js","frontier-bridge.js","frontier-lawn.js","science-sixteen.js","sixteen-light.js","sixteen-skin.js","sixteen-lobby.js","sixteen-drive.js","science-letters.js","science-ramp.js","science-stop.js","science-arrival.js","sixteen-landings.js","sixteen-nine.js","science-lecture.js","sixteen-hall.js","science-talk.js","sixteen-teaching.js","lim-tjoe.js","lim-skin.js","lim-stair.js","lim-seats.js","lim-room.js","science-way.js","science-lower.js","science-colonnade.js","science-pair.js","pair-outside.js","pair-lecture.js","science-crossing.js","college-walk.js","museum-walk.js","science-walk.js","college-south.js","college-garden.js","college-tower.js","college-foyer.js","tembusu-stage.js","tembusu-rooms.js","college-kickers.js","tembusu-club.js","acacia-workshop.js","acacia-wing.js","acacia-court.js","tembusu-forum.js","college-dining.js","college-halls.js","tembusu-west.js","tembusu-studio.js","college-north.js","north-hallway.js","north-facade.js","north-garden.js","north-pool.js","north-themes.js","north-life.js","north-rooms.js","north-dining.js","north-sport.js","arts-four.js","arts-four-skin.js","arts-four-inside.js","arts-four-base.js","arts-passage.js","deck-kitchen.js","deck-canopy.js","campus-window.js","computing-one.js","computing-history.js","computing-foyer.js","computing-link.js","sea-terrace.js","sea-stair.js","sea-commons.js","terrace-tree.js","terrace-food.js","sea-business.js","terrace-gallery.js","sea-makers.js","sea-walk.js","sea-rooms.js","sea-garden.js","sea-front.js","sea-drop.js","sea-drive.js","sea-valley.js","sea-plaza.js","sea-entry.js","business-school.js","hon-building.js","hon-floors.js","hon-walk.js","hon-skin.js","hon-arrival.js","hon-ground.js","hon-study.js","hon-books.js","hon-coffee.js","hon-gallery.js","seminar-kit.js","hon-seminar.js","hon-pods.js","hon-access.js","biz-two.js","biz-two-plate.js","biz-two-skin.js","biz-two-road.js","biz-two-bank.js","biz-two-club.js","biz-two-class.js","biz-two-halls.js","biz-two-roof.js","biz-two-link.js","biz-lecture.js","biz-rake.js","biz-podium.js","biz-porch.js","biz-junction.js","biz-cafe-walk.js","computing-two.js","computing-skin.js","computing-flight.js","computing-passage.js","computing-break.js","computing-print.js","computing-gate.js","computing-side.js","computing-basement.js","computing-study.js","computing-lab.js","computing-printlab.js","computing-tutorial.js","biz-type.js","biz-entrance.js","biz-glass.js","biz-shell.js","biz-atrium.js","biz-foyer.js","biz-banners.js","biz-careers.js","biz-spread.js","biz-gallery.js","biz-pods.js","biz-seminar.js","biz-lab.js","biz-offices.js","biz-arcade.js","biz-arrival.js","faculty-skywalk.js","shaw-house.js","shaw-face.js","alumni-screen.js","shaw-ground.js","shaw-concourse.js","shaw-water.js","shaw-foyer.js","shaw-pictures.js","shaw-terrace.js","shaw-art.js","kent-guild.js","guild-entry.js","guild-hall.js","guild-tennis.js","guild-pool.js","guild-poolside.js","guild-cafe.js","guild-gym.js","ridge-house.js","ridge-court.js","library.js","library-visit.js","locomotion-core.js","native-stride.js","capture-data.js","capture.js","stage-kit.js","actor-detail.js","packed-mesh.js","portrait.js","wrist.js","atelier.js","wardrobe.js","pace.js","action-look.js","actors.js","street-life.js","conversations.js","belts.js","driver.js","road-fleet.js","avatar.js","grove.js","arbor.js","canopy-zones.js","verge-shade.js","dynamic-shades.js","tyre-traces.js","parking.js","cockpit.js","student-gear.js","field-notes.js","campus-lens.js","portrait-pair.js","pedestrian-space.js","crossings.js","room-depth.js","street-shells.js","street-visibility.js","pool-hall.js","pool-wing.js","pool-water.js","pool-athlete.js","aquatics.js","pool-visit.js","road-probe.js","coachwork.js","lamps.js","companion.js","rideshare.js","social-motion.js","social-view.js","detail-faces.js","face-art.js","cast-material.js","skin-light.js","salon.js","court-shoes.js","knitwear.js","couture.js","collection.js","articulation.js","expression.js","frames.js","guest-skin.js","guest-cast.js","cycle.js","riding.js","east-garden.js","arena.js","arena-court.js","basketball.js","hoops.js","arena-nav.js","meiyuan.js","juyuan.js","taoyuan.js","mealtime.js","meal-props.js","kit-print.js","rain-drive.js","rain-glass.js","umbrellas.js","land-stream.js","street-index.js","player-cards.js","pace-cards.js","guest-cards.js","studio-light.js","lookbook.js","persona.js","tour-guide.js","vehicle-form.js","sl-body.js","sl-fascia.js","sl-wheels.js","sl-trim.js","sl-cabin.js","sl-top.js","sl-drive.js","apache-body.js","apache-glass.js","apache-gear.js","apache-rotor.js","apache-cockpit.js","rotor-motor.js","rotor-zone.js","rotor-base.js","rotor-vfx.js","rotor-flight.js","rotor-hud.js","stride.js","smart-feet.js","gesture.js","kinesthetics.js","team-mesh.js","team-pose.js","tracked.js","vehicle-boarding.js","vehicle-action.js","campus-access.js","traffic-motion.js","campus-traffic.js","court-match.js","court-park.js","court-day.js","travel-dock.js","pack-option.js","jetpack.js","vector-visor.js","surface-stream.js","warm-view.js","campus-travel.js","museum-print.js","fossil-cast.js","sauropods.js","sperm-whale.js","fossil-light.js","fossil-stage.js","natural-collections.js","heritage-loft.js","case-life.js","museum-map.js","museum-notes.js","museum-visitors.js","history-gallery.js","scenic-start.js","nwpu-places.js","street-pose.js","promenade.js","ui.js","flight-avatar.js","arcade-kit.js","arcade-fx.js","arcade-surface.js","crowd-response.js","campus-action.js"],"common":"play/engine.94a4b622869c0c2a.bin","code":"play/campus.2d3344d70e4c77ad.bin"},pending=new Map(),failed=new Set(),models=new Map(),campuses=new Map();
+ const manifest={"relief":{"xian":"play/relief-xian.26688f00aa714b6d.bin","nanjing":"play/relief-nanjing.238ed22c812280d2.bin","singapore":"play/relief-singapore.f09839db1249b2cf.bin"},"assets":["play/people.7f65e216abcb5830.bin","play/portrait.a8866d4eaef0640b.bin","play/wardrobe.0c8342e83140c033.bin","play/hair.a00ee606de588e74.bin","play/ground.b16e0313ca9dbfa7.bin","play/streets.139d697f9c586a8a.bin"],"study":"play/look-study.89dfada87750e433.webp","maps":{"seu":"play/seu.02a5a955d6e35f2b.bin","nus":"play/nus.e2973e3a91c53446.bin","xdu":"play/xdu.b53814c92d3d26b4.bin","ntu":"play/ntu.812725bdcf8d1c9b.bin","nwpu":"play/nwpu.0bcd219f5a6e4fef.bin"},"cars":{"family-sedan":"play/family-sedan.66c4e1776424166e.bin","supercar":"play/supercar.e93e6210a583024b.bin"},"index":"play/lookup.f8cf128b41c05ae4.bin","order":["three.min.js","street-vendor.js","drive-model.js","street-junctions.js","drive-roads.js","shelter.js","climate.js","facades.js","sports.js","courtfurniture.js","world.js","sg-ground.js","response.js","night-stone.js","campus-light.js","garden-kit.js","soft-ground.js","campus-places.js","library-garden.js","shore-garden.js","contact.js","entrance.js","auditorium.js","hive-lift.js","hive-sign.js","hive-detail.js","hive-rooms.js","hive-range.js","hive.js","natatorium.js","interior.js","gaia-study.js","gaia.js","academytrees.js","academy.js","concert.js","culture.js","yst.js","uscwater.js","slope-garden.js","yusof.js","usc.js","uhall.js","sea.js","jiulonggate.js","administration.js","eastgate.js","seu-entries.js","college-wings.js","jizhong.js","classrooms.js","institute.js","zhuang.js","research.js","orchards.js","waterside.js","terraces.js","jiao.js","jiulonghu.js","pooldeck.js","northhill.js","halls.js","adm-court.js","adm.js","arc-light.js","arc.js","axis.js","xidian-gallery.js","xidian-museum.js","gym.js","changan.js","xidian-archive.js","xidian-library.js","seu-valley.js","valley.js","stone-names.js","architecture.js","lakeside.js","structure.js","spine.js","southspine.js","academic.js","studenthouse.js","plaza.js","lecture.js","east-stone.js","eastcourt.js","dining.js","laboratories.js","graduate.js","residence.js","xinyuan.js","course.js","wenzheng.js","natural-history.js","landmarks.js","nanyang-corner.js","curbside.js","pavement.js","understory.js","garden-lamps.js","architectural-light.js","valley-evening.js","lake-walk.js","nanyang-lake.js","cascade.js","reflection-court.js","singapore-materials.js","nantah.js","heritage-hall.js","heritage-trail.js","rain-tree.js","garden-verges.js","nantah-gate.js","park.js","planting.js","wave.js","wavecourt.js","town-plaza.js","utown.js","campus-seating.js","riady-commons.js","riady.js","town-green.js","kentridge.js","design-court.js","design-four.js","kent.js","seu-fields.js","seu-services.js","seu-north.js","seu-facilities.js","seu-stream.js","seu-northeast.js","seu-loop.js","seu-west.js","seu-eastbank.js","seu-rim.js","seu-future.js","seu-yougu.js","seu-eastlake.js","seu-lakepark.js","seu-youju.js","seu-network.js","seu-metro.js","seu-mei-site.js","seu-rose.js","seu-xinghua.js","seu-bypass.js","seu-suyuan.js","seu-approach.js","seu-avenues.js","seu-youhu.js","seu-plum.js","seu-hedges.js","seu-ways.js","seu-south-road.js","seu-south.js","zhishan-show.js","seu-axis.js","campus.js","lake-birds.js","lawn-birds.js","water.js","grounds.js","canopy.js","traces.js","meadow.js","nature.js","frontage.js","detail.js","lanes.js","mobility.js","roadlight.js","footpaths.js","people.js","seu-coach.js","campus-shuttle.js","traffic.js","wayfinding.js","jiuqu.js","streets.js","batching.js","visibility.js","sky.js","body-batches.js","playback.js","flybys.js","routes.js","xidian-square.js","nwpu-campus.js","changan-evening.js","nwpu-building.js","nwpu-sail.js","qixiang.js","nwpu-grounds.js","changan-arrival.js","changan-gallery.js","changan-reading.js","changan-gallery-floor.js","nwpu-venues.js","footing.js","sound.js","gamepad.js","pilot.js","transit.js","scatter.js","edge-resolve.js","optics.js","campus-sun.js","frame-pace.js","flight.js","orbit.js","destination.js","itinerary.js","heightmap.js","atlas.js","kent-catalogue.js","search.js","street-display.js","regional-depth.js","pasir-panjang.js","district.js","hinterland-view.js","ranges.js","street-environment.js","street-hud.js","journey.js","scenic-drives.js","drive-nav.js","venue.js","west-hill.js","life-sciences.js","techno-edge.js","eng7.js","eng-ea.js","eng-grade.js","eng4-block.js","campus-print.js","eng4-house.js","engineering-way.js","engineering-life.js","engineering-arcade.js","cde-bakery.js","eng-three.js","campus-lift.js","engineering-design.js","engineering-one.js","engineering-two.js","to-gather.js","utown-erc.js","create-campus.js","eng-walk.js","walk-up.js","court-verge.js","engineering-lawn.js","eng4-lift.js","eng4-office.js","kent-gallery.js","kent-reading.js","kent-north.js","kent-link.js","kent-talk.js","arts-forum.js","arts-coffee.js","arts-study.js","arts-corner.js","arts-link.js","arts-wings.js","arts-lecture.js","arts-ten.js","arts-podium.js","deck-hill.js","deck-house.js","med-surface.js","med-library.js","med-envelope.js","med-spiral.js","med-lobby.js","med-media.js","med-stacks.js","med-study.js","med-commons.js","med-approach.js","tahir.js","tahir-light.js","tahir-skin.js","tahir-portico.js","tahir-lobby.js","tahir-wing.js","tahir-hall.js","tahir-screen.js","ribbon.js","tahir-drive.js","wet-sciences.js","medical-four.js","frontier.js","frontier-light.js","frontier-shell.js","frontier-core.js","frontier-green.js","frontier-market.js","frontier-west.js","frontier-dining.js","seated-cast.js","frontier-upper.js","frontier-memory.js","frontier-pit.js","frontier-rooms.js","frontier-bridge.js","frontier-lawn.js","science-sixteen.js","sixteen-light.js","sixteen-skin.js","sixteen-lobby.js","sixteen-drive.js","science-letters.js","science-ramp.js","science-stop.js","science-arrival.js","sixteen-landings.js","sixteen-nine.js","science-lecture.js","sixteen-hall.js","science-talk.js","sixteen-teaching.js","lim-tjoe.js","lim-skin.js","lim-stair.js","lim-seats.js","lim-room.js","science-way.js","science-lower.js","science-colonnade.js","science-pair.js","pair-outside.js","pair-lecture.js","science-crossing.js","college-walk.js","museum-walk.js","science-walk.js","college-south.js","college-garden.js","college-tower.js","college-foyer.js","tembusu-stage.js","tembusu-rooms.js","college-kickers.js","tembusu-club.js","acacia-workshop.js","acacia-wing.js","acacia-court.js","tembusu-forum.js","college-dining.js","college-halls.js","tembusu-west.js","tembusu-studio.js","college-north.js","north-hallway.js","north-facade.js","north-garden.js","north-pool.js","north-themes.js","north-life.js","north-rooms.js","north-dining.js","north-sport.js","arts-four.js","arts-four-skin.js","arts-four-inside.js","arts-four-base.js","arts-passage.js","deck-kitchen.js","deck-canopy.js","campus-window.js","computing-one.js","computing-history.js","computing-foyer.js","computing-link.js","sea-terrace.js","sea-stair.js","sea-commons.js","terrace-tree.js","terrace-food.js","sea-business.js","terrace-gallery.js","sea-makers.js","sea-walk.js","sea-rooms.js","sea-garden.js","sea-front.js","sea-drop.js","sea-drive.js","sea-valley.js","sea-plaza.js","sea-entry.js","business-school.js","hon-building.js","hon-floors.js","hon-walk.js","hon-skin.js","hon-arrival.js","hon-ground.js","hon-study.js","hon-books.js","hon-coffee.js","hon-gallery.js","seminar-kit.js","hon-seminar.js","hon-pods.js","hon-access.js","biz-two.js","biz-two-plate.js","biz-two-skin.js","biz-two-road.js","biz-two-bank.js","biz-two-club.js","biz-two-class.js","biz-two-halls.js","biz-two-roof.js","biz-two-link.js","biz-lecture.js","biz-rake.js","biz-podium.js","biz-porch.js","biz-junction.js","biz-cafe-walk.js","computing-two.js","computing-skin.js","computing-flight.js","computing-passage.js","computing-break.js","computing-print.js","computing-gate.js","computing-side.js","computing-basement.js","computing-study.js","computing-lab.js","computing-printlab.js","computing-tutorial.js","biz-type.js","biz-entrance.js","biz-glass.js","biz-shell.js","biz-atrium.js","biz-foyer.js","biz-banners.js","biz-careers.js","biz-spread.js","biz-gallery.js","biz-pods.js","biz-seminar.js","biz-lab.js","biz-offices.js","biz-arcade.js","biz-arrival.js","faculty-skywalk.js","shaw-house.js","shaw-face.js","alumni-screen.js","shaw-ground.js","shaw-concourse.js","shaw-water.js","shaw-foyer.js","shaw-pictures.js","shaw-terrace.js","shaw-art.js","kent-guild.js","guild-entry.js","guild-hall.js","guild-tennis.js","guild-pool.js","guild-poolside.js","guild-cafe.js","guild-gym.js","ridge-house.js","ridge-court.js","library.js","library-visit.js","locomotion-core.js","native-stride.js","capture-data.js","capture.js","stage-kit.js","actor-detail.js","packed-mesh.js","portrait.js","wrist.js","atelier.js","wardrobe.js","pace.js","action-look.js","actors.js","street-life.js","conversations.js","belts.js","driver.js","road-fleet.js","avatar.js","grove.js","arbor.js","canopy-zones.js","verge-shade.js","dynamic-shades.js","tyre-traces.js","parking.js","cockpit.js","student-gear.js","field-notes.js","campus-lens.js","portrait-pair.js","pedestrian-space.js","crossings.js","room-depth.js","street-shells.js","street-visibility.js","pool-hall.js","pool-wing.js","pool-water.js","pool-athlete.js","aquatics.js","pool-visit.js","road-probe.js","coachwork.js","lamps.js","companion.js","rideshare.js","social-motion.js","social-view.js","detail-faces.js","face-art.js","cast-material.js","skin-light.js","salon.js","court-shoes.js","knitwear.js","couture.js","collection.js","articulation.js","expression.js","frames.js","guest-skin.js","guest-cast.js","cycle.js","riding.js","east-garden.js","arena.js","arena-court.js","basketball.js","hoops.js","arena-nav.js","meiyuan.js","juyuan.js","taoyuan.js","mealtime.js","meal-props.js","kit-print.js","rain-drive.js","rain-glass.js","umbrellas.js","land-stream.js","street-index.js","player-cards.js","pace-cards.js","guest-cards.js","studio-light.js","lookbook.js","persona.js","tour-guide.js","vehicle-form.js","sl-body.js","sl-fascia.js","sl-wheels.js","sl-trim.js","sl-cabin.js","sl-top.js","sl-drive.js","apache-body.js","apache-glass.js","apache-gear.js","apache-rotor.js","apache-cockpit.js","rotor-motor.js","rotor-zone.js","rotor-base.js","rotor-vfx.js","rotor-flight.js","rotor-hud.js","stride.js","smart-feet.js","gesture.js","kinesthetics.js","team-mesh.js","team-pose.js","tracked.js","vehicle-boarding.js","vehicle-action.js","campus-access.js","traffic-motion.js","campus-traffic.js","court-match.js","court-park.js","court-day.js","travel-dock.js","pack-option.js","jetpack.js","vector-visor.js","surface-stream.js","warm-view.js","campus-travel.js","museum-print.js","fossil-cast.js","sauropods.js","sperm-whale.js","fossil-light.js","fossil-stage.js","natural-collections.js","heritage-loft.js","case-life.js","museum-map.js","museum-notes.js","museum-visitors.js","history-gallery.js","scenic-start.js","nwpu-places.js","street-pose.js","promenade.js","ui.js","flight-avatar.js","arcade-kit.js","arcade-fx.js","arcade-surface.js","crowd-response.js","campus-action.js"],"common":"play/engine.94a4b622869c0c2a.bin","code":"play/campus.e4e2970784a31d3c.bin"},pending=new Map(),failed=new Set(),models=new Map(),campuses=new Map();
  const embedded=/*LOCAL*/null;
  const text=new TextDecoder(),assets=window.CFAssets={};
  const params=new URLSearchParams(location.search);
  const first=manifest.maps?.[location.hash.slice(1)]?location.hash.slice(1):'seu';
+ // Hand desktop decoders the already verified blobs as each pack arrives.
+ // The same bitmap backs the Three texture, the rear view and the CPU cloth
+ // atlas. Do not repeat WebP decoding on the first driver or street draw.
+ const images=new Map();
+ const bitmap=typeof createImageBitmap==='function'&&/Google/.test(navigator.vendor)&&
+  !matchMedia('(pointer:coarse)').matches&&(navigator.deviceMemory||8)>=6;
+ function preloadImage(name,bytes){
+  if(!bitmap||!name.endsWith('.webp')||name==='terrazzo-normal.webp'||bytes.length<24576)return;
+  try{
+   const blob=new Blob([bytes],{type:'image/webp'});
+   const task=createImageBitmap(blob,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});
+   images.set(name,task.catch(()=>null))
+  }catch{} // Older implementations reject the options object.
+ }
+ function bitmapFor(name){
+  const job=images.get(name);
+  images.delete(name);return job
+ }
  let loaded=0;
  const announce=n=>{
   const line=document.getElementById('arrivalStatus');
@@ -1992,7 +2110,8 @@ window.cfStream=(()=>{
   let start=4+size;
   for(const [key,len] of table){
    if(start+len>data.length)throw Error('文件不完整 · '+key);
-   assets[key]=data.subarray(start,start+len);start+=len
+   assets[key]=data.subarray(start,start+len);start+=len;
+   preloadImage(key,assets[key])
   }
  }
  function vehicle(name){
@@ -2061,7 +2180,7 @@ window.cfStream=(()=>{
    b.onclick=()=>location.reload();b.style.cssText='color:#0f3338;background:#9ef7d4;margin-left:12px;padding:9px 16px;border-radius:9px;border:none;cursor:pointer';el.append(b)
   }
  }
- return {loadMap,vehicle,offline:!!embedded,ready:()=>setup().catch(error),get loaded(){return loaded},get schools(){return [...campuses.keys()]}}
+ return {loadMap,vehicle,bitmapFor,offline:!!embedded,ready:()=>setup().catch(error),get loaded(){return loaded},get schools(){return [...campuses.keys()]}}
 })();
 cfStream.ready();
 

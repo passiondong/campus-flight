@@ -7,6 +7,56 @@ const WarmView={
  // any one program. Use the real camera, output target and scene lights.
  // Renderer diagnostics remain enabled. Lazy materials keep their normal path.
  seenScreen:false,seenTarget:false,
+ early:false,
+ begin(){
+  this.early=false;SurfaceStream.reset();
+  if(contextLost||!FramePace.adaptive||!renderer.extensions.has('KHR_parallel_shader_compile'))return;
+  CampusSun.configure();SurfaceStream.warm(camera);
+  this.early=SurfaceStream.ready
+ },
+ // Once the shared rig is ready, submit its common shader variants in
+ // parallel with the remaining construction. Use the live skin materials
+ // and return all actors to the normal pool. No second wardrobe or draw.
+ actors(token){
+  if(token!==this.ticket||contextLost||!this.early||!loading||
+     !Wardrobe.ready||!scene.environment||!FramePace.adaptive)return;
+  const q=new URLSearchParams(location.search);
+  if(!q.has('walk')&&!q.has('drive'))return;
+  const list=new T.Group(),loans=[],seen=new Set();
+  try{
+   const road=q.has('drive')&&quality===1;
+   for(const face of ['lin','kai','lan',...road?['ning','ye','shen','jay']:[]]){
+    if(!Wardrobe.models.has(face))continue;
+    const summer=face==='kai'||face==='lan';
+    const role=face==='lin'?{face,self:true}:summer?{face,outfit:11,outreach:11}:{face};
+    const actor=ActorArt.get('walker',role);loans.push(actor);
+    actor.body.traverse(o=>{
+     const m=o.material;
+     if(!o.isMesh||!m||Array.isArray(m)||!o.geometry?.attributes?.position)return;
+     if(face!=='lin'&&(summer?!m.userData.training:!o.visible||!m.userData.garment))return;
+     if(m.userData.collection&&quality===0)return;
+     if(m.name.startsWith('Summer')&&face==='lin')return;
+     const key=m.customProgramCacheKey();
+     if(seen.has(key))return;
+     seen.add(key);list.children.push(o)
+    })
+   }
+   const stage=StageKit.preview();
+   if(stage)list.children.push(stage);
+   if(list.children.length){
+    renderer.compile(list,camera,scene);renderer.getContext().flush()
+   }
+  }finally{list.children=[];for(const a of loans)ActorArt.release(a)}
+ },
+  // Read metadata for parallel links in one batch before submitting real
+ // draws. A late uniform query after a draw otherwise flushes the driver's
+ // pending work for each different garment or facade.
+ metadata(){
+  if(!FramePace.adaptive||contextLost)return;
+  for(const p of renderer.info.programs){
+   if(p.program&&p.isReady?.())p.getUniforms()
+  }
+ },
  queueVisible(cam,extra){
   const key=renderer.getRenderTarget()?'seenTarget':'seenScreen';
   if(this[key])return;
@@ -111,6 +161,7 @@ const WarmView={
    renderer.compile(list,cam,scene);
    if(key==='seenScreen'&&quality<2)this.secondary(cam);
    renderer.getContext().flush();
+   this.metadata();
    if(warm.length&&!contextLost&&key==='seenScreen')this.preroll(cam,warm)
   }finally{
    list.children=[];sample?.dispose();crown?.dispose();
@@ -178,6 +229,24 @@ const WarmView={
     })
    }
   }
+  // A street can turn back on itself. The closest walkers at spawn
+  // do not cover the cuts on the next block. Exercise one copy of each
+  // shared daytime cloth program on the same actors used for early links.
+  // Only the tiny pre-presentation scissor sees the inactive layers.
+  if(Journey.driving&&quality===1&&!snowAmount.value){
+   for(const face of ['lin','ning','ye','shen','jay']){
+    if(!Wardrobe.models.has(face))continue;
+    const rig=ActorArt.get('walker',{face,self:face==='lin'});
+    walkup.push(rig);
+    for(const {obj:o,slot}of rig.layers||[]){
+     const m=o.material;
+     if(!m.userData.garment||slot!==1&&!(face==='lin'&&m.userData.collection))continue;
+     const key=m.customProgramCacheKey();
+     if(styles.has(key))continue;
+     styles.add(key);items.push(o);warm.push(o)
+    }
+   }
+  }
   if(quality!==1||D.k==='seu'||Venues.current?.exitSight)return;
   // A driver may compile the skinning path on the first actual draw,
   // even for a fully linked material. Prime a sample of what is just
@@ -223,6 +292,10 @@ const WarmView={
   add(waterMesh);add(sky);add(precipitation);add(TyreTraces.marks);add(TyreTraces.dust);
   const reverse=DriverCab.dash&&Journey.driving?(DriverCab.dash.parking??=new ParkingCamera(DriverCab.dash)):null;
   if(reverse){
+   // ShaderMaterial objects do not use the temporary street surface.
+   // Link their linear variants before the first gear change as well.
+   this.auxiliary?.forEach(add);
+   this.auxiliary=null;
    group.children.push(reverse.tracks);
    // Prepare the linear-output lane, terrace and paving variants
    // alongside the guide. A first shift into reverse should not
@@ -261,13 +334,16 @@ const WarmView={
  // expensive, shared wall/roof/terrain programs for the active colour spaces.
  surfaces(){
   CampusPrint.finish();
-  SurfaceStream.reset();SurfaceStream.warm(camera);
+  if(!this.early){SurfaceStream.reset();SurfaceStream.warm(camera)}
+  this.early=false;
   if(!SurfaceStream.ready)return;
   const seen=new Set(),g=new T.Group(),normal=renderer.getRenderTarget();
   world.traverse(o=>{
    const m=o.material;
    if(!o.isMesh||!m||seen.has(m)||!o.geometry?.attributes?.position)return;
    if(m!==roofMat&&m!==groundMaterial&&!wallMaterials.includes(m)&&o!==waterMesh&&!m?.isShaderMaterial)return;
+   // A turn can expose water or a skylight nested inside an otherwise
+   // hidden room. Link the custom programs for the main camera too.
    seen.add(m);g.children.push(o)
   });
   g.children.push(sky);
@@ -283,6 +359,7 @@ const WarmView={
      const key=[m.type,+!!o.isInstancedMesh,+!!o.instanceColor,m.side,+m.transparent,+!!m.alphaTest,
       +!!m.map,+!!m.vertexColors,m.customProgramCacheKey()].join('/');
      if(letters.has(key)||letters.size>=49)return;
+     if(FramePace.adaptive&&(m.name.startsWith('Snow')||m.customProgramCacheKey()==='snowTracks'&&!snowAmount.value))return;
      letters.add(key);common.children.push(o)
     });
     if(FramePace.adaptive&&D.k!=='seu'){
@@ -308,6 +385,12 @@ const WarmView={
     common.children=[]
    }
    if(reflectionTarget){
+    // Linear reflection passes substitute small details and many signs.
+    // Keep the shared facade, ground and lake programs in that colour space.
+    if(FramePace.adaptive){
+     this.auxiliary=g.children.filter(o=>o!==sky&&o!==waterMesh&&o.material.isShaderMaterial);
+     g.children=g.children.filter(o=>o===sky||o===waterMesh||o.material===roofMat||wallMaterials.includes(o.material)||o.material===groundMaterial)
+    }
     renderer.setRenderTarget(reflectionTarget);renderer.compile(g,camera,scene)
    }
    renderer.getContext().flush()
@@ -322,7 +405,7 @@ const WarmView={
   }
  },
  clear(){
-  this.ticket++;this.seenScreen=this.seenTarget=false;
+  this.ticket++;this.early=false;this.seenScreen=this.seenTarget=false;this.auxiliary=null;
   // The last indoor frame can still be linking when a map is replaced.
   // Retire those program queries before disposing the outgoing materials.
   // Only unfinished links wait. This never runs on the per-frame path.
@@ -363,6 +446,13 @@ const WarmView={
     add(p.root,items,seen);ActorArt.release(p)
    }
    if(items.length)batch(items);
+   // Walking starts can also lead to driving. Queue the custom variants
+   // after first paint without fetching any room atlases.
+   if(this.auxiliary?.length&&reflectionTarget){
+    const old=renderer.getRenderTarget();
+    try{renderer.setRenderTarget(reflectionTarget);batch(this.auxiliary)}
+    finally{renderer.setRenderTarget(old);this.auxiliary=null}
+   }
    queue(()=>{
     const use=[],re=/^Grass • |^Lawn • |^Wildflowers • |^East gate |^South Engineering |^Street · (sidewalk|curb|Four raised)|^View privet |^九龙湖游泳馆/;
     scene.traverse(o=>{

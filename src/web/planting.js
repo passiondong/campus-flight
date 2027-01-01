@@ -11,16 +11,37 @@ function gardenBeds(){
   const [x,z]=ps[i-1],[a,c]=ps[i],u=a-x,v=c-z,l2=u*u+v*v;
   if(l2>.01)line.push([x,z,u,v,l2,w/2,Math.min(a,x)-w-4,Math.min(c,z)-w-4,Math.max(a,x)+w+4,Math.max(c,z)+w+4])
  }
+ // The same footpaths are tested for every little clump in Yunnan Garden.
+ // Index their existing padded bounds; the exact segment and bank rules
+ // below still decide placement. Preserve ordering and the seeded sequence.
+ const lanes=new Map(),key=(x,z)=>Math.floor(x/20)*65536+Math.floor(z/20);
+ for(const edge of line){
+  for(let i=Math.floor(edge[6]/20);i<=Math.floor(edge[8]/20);i++)
+   for(let j=Math.floor(edge[7]/20);j<=Math.floor(edge[9]/20);j++){
+    const k=i*65536+j;
+    if(!lanes.has(k))lanes.set(k,[]);
+    lanes.get(k).push(edge)
+   }
+ }
+ const empty=[];
+ const bounded=rings=>{
+  let minX=Infinity,minZ=Infinity,maxX=-Infinity,maxZ=-Infinity;
+  for(const [x,z] of rings[0]){
+   minX=Math.min(minX,x);maxX=Math.max(maxX,x);minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z)
+  }
+  return (x,z)=>x>=minX&&x<=maxX&&z>=minZ&&z<=maxZ&&inside(x,z,rings)
+ };
+ const halls=structures.map(b=>bounded(b.p)),pools=water.map(a=>bounded(a[1]));
  function clear(x,z,size,bank=false){
   if(Nantah.clear(x,z)||!inside(x,z,park[1]))return false;
   if(Math.hypot(x-229.25,z-662.36)<9||Math.hypot(x-174,z-594)<6.1)return false;
-  for(let [a,b,u,v,ll,w,x0,z0,x1,z1] of line){
+  for(let [a,b,u,v,ll,w,x0,z0,x1,z1] of lanes.get(key(x,z))||empty){
    if(x<x0||z<z0||x>x1||z>z1)continue;
    let t=clamp(((x-a)*u+(z-b)*v)/ll,0,1);
    if((x-a-t*u)**2+(z-b-t*v)**2<(size+w)**2)return false
   }
-  if(!bank)for(let a of water)if(inside(x,z,a[1]))return false;
-  for(let b of structures)if(inside(x,z,b.p))return false;
+  if(!bank)for(const pool of pools)if(pool(x,z))return false;
+  for(const hall of halls)if(hall(x,z))return false;
   return true
  }
  const shrubs=[];

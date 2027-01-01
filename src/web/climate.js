@@ -1,7 +1,7 @@
 'use strict';
 const snowAmount={value:0},rainAmount={value:0},phase={value:0},night={value:0};
 let sites=[],groundMaterial=null,seasonNodes=[],treeParts=[],leafColors=[],precipitation;
-// One 85 KiB R8 mip chain for gravel, grass and roof grit. World-space
+// One 85 KiB R8 mip chain for gravel, grass, soil and roof grit. World-space
 // derivatives select an area average when a texel becomes subpixel. Keep
 // the seeded layout independent of tree placement and time of day.
 const mineralGrain={value:null};
@@ -83,7 +83,9 @@ const fragments={
  vec2 soil=mat2(.8,-.6,.6,.8)*xz;
  float root=texture2D(mineralMap,soil*.00234375).r;
  float sod=texture2D(mineralMap,xz*.01484375).r;
- float stain=noise2(xz*.085)*.5+root*.27+sod*.23;
+ // Sample the seeded field at a third scale for broad changes in soil
+ // dampness. Hardware filtering also integrates it on distant hills.
+ float stain=texture2D(mineralMap,xz*(.085/256.)+.351).r*.5+root*.27+sod*.23;
  float fine=texture2D(mineralMap,soil*.079).r-.5;
  al*=1.+.199*fine;
  al*=mix(1.,.72+stain*.52,grass);
@@ -129,7 +131,7 @@ const fragments={
  `
 };
 function seasonal(m,type){
- m.customProgramCacheKey=()=>type+(m.userData.sway?'_leaves':'')+(m.userData.leafCards||'');
+ m.customProgramCacheKey=()=>type+(type==='wall'||type==='roof'?'_'+D.k:'')+(m.userData.sway?'_leaves':'')+(m.userData.leafCards||'');
  m.onBeforeCompile=shader=>{
   if(type==='ground'||type==='roof')shader.uniforms.mineralMap=grainMap();
   if(type==='ground'||type==='paving'){

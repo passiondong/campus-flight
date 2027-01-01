@@ -9,8 +9,17 @@ button svg{flex-shrink:0}
 [hidden],.clean .hud,.clean #labels,.clean #toast{display:none!important}
 #view,#labels,.hud{position:fixed;inset:0;width:100%;height:100%;outline:none}
 #view{cursor:grab}#view:active{cursor:grabbing}
+/* Only used at sustained low frame rates. Keep all action targets and
+   the native text scale. The photo camera always uses normal sampling. */
+body.economyHud:not(.usingLens) *{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.economyHud:not(.usingLens) .glass{background-color:#10292edf}
+@supports (image-rendering:crisp-edges){
+ @media (min-resolution:1.5dppx){
+  body.economyHud:not(.usingLens) #view{image-rendering:crisp-edges}
+ }
+}
 #labels,.hud{pointer-events:none}
-.hud>*:not(#compass):not(#touch),#labels button,#touch>*{pointer-events:auto}
+.hud>*:not(#compass):not(#touch):not(#personTag),#labels button,#touch>*{pointer-events:auto}
 .glass,#loading,#toast{background:var(--dark);box-shadow:0 5px 22px #10202620,0 1px 4px #10202612;border:1px solid var(--edge);border-radius:17px;backdrop-filter:blur(18px)}
 .left,.right,.group,.options{display:flex;align-items:center;gap:4px}
 .left,.right{position:absolute;top:var(--pad)}

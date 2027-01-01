@@ -24,7 +24,7 @@ const Journey={
  },
  async setup(k){
   this.roads=new StreetCourse();
-  await window.StreetFX?.prepare();
+  window.StreetFX?.refresh();
   Venues.loaded();
   await window.StreetLife?.init(this.roads);
   this.ready=true;this.hud();this.navClock=0;
@@ -91,6 +91,9 @@ const Journey={
   if(document.pointerLockElement)document.exitPointerLock();
   stopTour();closePanel();hideInfo();if(mapOpen)toggleMap();
   if(walking)walkMode(false);
+  if(this.objective?.driveGoal){
+   this.objective=this.objective.driveGoal;this.lastArrival=null;this.route=null
+  }
   this.driving=true;this.autoBrake=false;this.clearInput();this.aim=this.tilt=0;this.glanceTime=0;
   this.door=fresh?0:.56;this.hint=7;this.routeTime=0;this.impactLine='';
   this.head=this.car.h;this.eyeLift=this.queueLift=0;this.zoom=1;this.camDistance=7.9;
@@ -152,7 +155,7 @@ const Journey={
   camera.position.copy(point);yaw=h;pitch=-.055;
   walkMode(true);this.hud();this.routeTime=0;this.updateDisplay(.04);
   prev.copy(camera.position);
-  notice('已停车　·　F / Enter 上车　X 互动　G 飞行')
+  if(!WalkUp.begin())notice(streetTouch.matches?'已停车　·　靠近车辆点「上车」':'已停车　·　F / Enter 上车　X 互动　G 飞行')
  },
  fly(){
   if(!this.car||!this.driving)return;
@@ -176,7 +179,7 @@ const Journey={
  cycle(){
   if(!this.driving)return;
   this.cam=(this.cam+1)%3;this.aim=this.tilt=0;this.glanceTime=0;
-  this.camera(.01,true);notice((this.display.isTank?CampusTank.views:['跟车视角','驾驶位','引擎盖视角'])[this.cam]+'　·　C 切换')
+  this.camera(.01,true);notice((this.display.isTank?CampusTank.views:['跟车视角','驾驶位','引擎盖视角'])[this.cam]+(streetTouch.matches?'':'　·　C 切换'))
  },
  beams(){
   if(!this.driving)return;
@@ -362,6 +365,7 @@ const Journey={
   }
   Venues.step(dt);
   if(D.k==='nus')EngineeringWalk.frame();
+  WalkUp.frame();
   window.Avatar?.frame(dt);
   window.StreetLife?.step(dt);
   window.StreetFX?.frame(dt);
@@ -406,10 +410,13 @@ const Journey={
   document.body.classList.toggle('cockpit',this.cam===1);
   hudHidden($('cruise'),!this.route||!this.objective);
   $('cruise').classList.toggle('piloting',this.auto);
+  const exitText=streetTouch.matches&&Math.abs(b.v)>1.15?'停车':'下车';
+  const exit=$('parkNow').lastChild;
+  if(exit.textContent!==exitText)exit.textContent=exitText;
   const cruiseText=this.auto?'接管':'巡航';
   if($('cruise').lastChild.textContent!==cruiseText)$('cruise').lastChild.textContent=cruiseText;
   hudHidden($('junctionToast'),!b.stopReason);
-  if(b.stopReason)writeDial('junctionToast','前后留意'+b.stopReason+'　·　换向或按 R 回正');
+  if(b.stopReason)writeDial('junctionToast','前后留意'+b.stopReason+(streetTouch.matches?'　·　点「更多」可回正':'　·　换向或按 R 回正'));
   hudHidden($('gearHint'),this.hint<=0||!!b.stopReason)
  },
  updateInteraction(){
@@ -451,7 +458,7 @@ const Journey={
   this.updateInteraction();
   if(this.action){this.action.run();return}
   if(this.driving||this.car&&walking&&CampusAccess.nearby()){CampusAccess.act();return}
-  if(walking)notice('靠近同学或互动点按 X　·　F / Enter 上下载具')
+  if(walking)notice(streetTouch.matches?'走近同学或车辆，点提示按钮互动':'靠近同学或互动点按 X　·　F / Enter 上下载具')
  },
  roof(){
   const sl=this.display?.roadster;
@@ -492,6 +499,7 @@ const Journey={
  },
  hotkey(e){
   if(!this.ready)return false;
+  if(walking&&/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space|Escape)$/.test(e.code))WalkUp.cancel();
   // Latch manual takeover even when keydown and keyup land between frames.
   if(this.driving&&this.auto&&/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Space)$/.test(e.code)){
    this.auto=false;notice('已接管驾驶')
@@ -508,6 +516,7 @@ const Journey={
   }
   if(walking&&D.k==='seu')actions.KeyJ=()=>LibraryGame.pocket();
   if(this.driving&&D.k==='seu')actions.KeyJ=()=>Lifts.menu();
+  if(walking&&e.code==='KeyK'&&WalkUp.label())actions.KeyK=WalkUp.toggle;
   if(walking){actions.KeyU=()=>PlayerStyle.wave();actions.KeyC=()=>Avatar.toggle();actions.KeyY=()=>Riding.toggle()}
   if(this.driving)Object.assign(actions,{KeyC:()=>this.cycle(),KeyB:()=>this.beams(),KeyG:()=>this.fly(),KeyR:()=>this.rescue(),KeyL:()=>this.cycle(),KeyT:()=>this.choices(),KeyO:()=>this.display?.roadster?this.roof():this.cycle(),KeyK:()=>this.toggleAuto()});
   if(this.driving)Object.assign(actions,{BracketLeft:()=>this.indicate(-1),BracketRight:()=>this.indicate(1),Backslash:()=>this.indicate(2)});

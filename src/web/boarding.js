@@ -20,6 +20,7 @@ const Arrival=(()=>{
  };
  const guide=query.has('jet')?'矢量飞行　/　WASD 移动，E 上升，Q 下降，Shift 加速，底部切换交通方式。':query.has('game')?'篮球主场　/　C 切换镜头，空格暂停，B 比赛数据，N 下一场，X 走到场边。':query.get('air')==='apache'?'直升机　/　W 前飞，A、D 转向，E 上升，Q 下降，空格悬停，K 环校。':
   query.has('walk')?'漫步　/　WASD 行走，拖动环视，X 互动，G 自由飞行，6 呼叫直升机。':
+  query.has('cruise')&&query.has('drive')?'观光巡航　/　上车后自动出发。按 WASD 或滑动摇杆接管，抵达后可下车漫步。':
   query.get('drive')==='sl63'&&!query.has('friend')?'敞篷跑车　/　W 加速，S 刹车，A、D 转向，O 开合车顶，C 视角，F / Enter 下车。':
   query.get('friend')==='host'?'采风　/　等同伴上车，按 K 巡航。到达后按 F / Enter 下车，再按 X 拍照。':
   query.get('friend')==='lin'?'同行　/　按 X 和林夏聊聊。K 巡航，F / Enter 下车，N 选择目的地。':
@@ -50,7 +51,8 @@ const Arrival=(()=>{
  byId('arrivalEn').textContent=key.toUpperCase();
  byId('arrivalName').textContent=names[key][0];
  byId('arrivalPlace').textContent=names[key][1];
- byId('arrivalHint').textContent=guide;
+ const phone=matchMedia('(pointer:coarse)').matches&&query.has('drive')&&!query.has('friend')&&query.get('drive')!=='tank';
+ byId('arrivalHint').textContent=phone?(query.has('cruise')?'观光巡航　/　自动出发。拖动摇杆或点「接管」驾驶，停稳后点「下车」漫步。':'驾驶　/　左侧摇杆转向，右侧加速或刹车。点镜头图标切换视角，停稳后点「下车」。'):guide;
  card.hidden=false;show(0);
  return {stage:show,part,pause,done(){
   window.openTime=Math.round(performance.now());

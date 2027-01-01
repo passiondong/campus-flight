@@ -249,19 +249,13 @@ const StreetPose=(()=>{
   Posture.arm(a,a.root,side,wrist.clone(),pole.clone(),along.clone());
   if(a.distant)return;
   const key=name=>name+suffix;
-  const dir=Posture.pos(a,key('middle_01')).sub(Posture.pos(a,w)).normalize();
-  const edge=Posture.pos(a,key('index_01')).sub(Posture.pos(a,key('pinky_01')));
+  const {forward:dir,edge,wrist:bone}=Posture.handBasis(a,key);
   const flat=v=>v.addScaledVector(dir,-v.dot(dir)).normalize();
   const axis=flat(edge),q=a.root.getWorldQuaternion(new T.Quaternion());
   const target=flat(across.clone().applyQuaternion(q));
   const roll=Math.atan2(dir.dot(axis.clone().cross(target)),axis.dot(target));
-  const bone=a.bones[w],elbow=a.bones[arm];
-  const goal=new T.Quaternion().setFromAxisAngle(dir,roll).multiply(bone.getWorldQuaternion(new T.Quaternion()));
-  const alongArm=Posture.pos(a,w).sub(Posture.pos(a,arm)).normalize();
   const shared=training?.707*Math.sin(roll):clamp(roll*.47,-.998,.998);
-  elbow.rotateOnAxis(alongArm.applyQuaternion(elbow.getWorldQuaternion(new T.Quaternion()).invert()),shared);
-  elbow.updateMatrixWorld(true);
-  bone.quaternion.copy(elbow.getWorldQuaternion(new T.Quaternion()).invert().multiply(goal));bone.updateMatrixWorld(true);
+  Posture.roll(bone,a.bones[arm],dir,roll,shared);
   if(a.simple)return;
   const toward=inward.clone().applyQuaternion(q).normalize();
   const finger=['index','middle','ring','pinky'];
@@ -270,17 +264,16 @@ const StreetPose=(()=>{
    const id=finger[k],f=key(id+'_01'),m=key(id+'_02'),t=key(id+'_03');
    const curl=bends[k],spread=(1.48-k)*.058;
    const bend=(scale)=>v.copy(dir).multiplyScalar(Math.cos(curl*scale)).addScaledVector(toward,Math.sin(curl*scale)).addScaledVector(target,spread).normalize();
-   a.aim(f,m,bend(.661));a.aim(m,t,bend(1.453));
-   const tip=a.bones[t];
+   const tip=Posture.bend(a,bone,f,m,t,bend(.661).clone(),bend(1.453));
    if(tip){
-    const spin=dir.clone().cross(toward).normalize().applyQuaternion(tip.getWorldQuaternion(new T.Quaternion()).invert());
+    const spin=dir.clone().cross(toward).normalize().applyQuaternion(Posture.readRotation(tip).invert());
     a.before.push([tip,tip.quaternion.clone()]);
     tip.rotateOnAxis(spin,curl*.306);tip.updateMatrixWorld(true)
    }
   }
   const thumb=dir.clone().multiplyScalar(.637).addScaledVector(target,.585).addScaledVector(toward,.591).normalize();
-  a.aim(key('thumb_01'),key('thumb_02'),thumb);
-  a.aim(key('thumb_02'),key('thumb_03'),dir.clone().addScaledVector(toward,.912).addScaledVector(target,-.157))
+  Posture.bend(a,bone,key('thumb_01'),key('thumb_02'),key('thumb_03'),thumb,
+   dir.clone().addScaledVector(toward,.912).addScaledVector(target,-.157))
  }
  // Turn the fingertips relative to the instrument instead of continuing
  // through it. Re-use the hand solver's restore stack for every digit.

@@ -506,7 +506,8 @@ const SEUSouth=(()=>{
    s.box(0,1.24,0,.696,2.74,.37,grey);s.box(0,.33,0,.739,.831,.431,0x737f88);
    s.box(0,11.267,-5.984,.483,.226,1.556,grey);
    s.box(0,11.137,-5.984,.401,.085,1.369,0xfff2c6);
-   lamps.push(x,y+10.879,z)
+   const [u,v]=s.pt(0,-5.984);
+   outreachLamp(x,z,u,y+11.079,v)
   }
   // Fixed hardware only. No simulated right-of-way or real-time signals.
   for(const q of [-1,1]){

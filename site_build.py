@@ -75,6 +75,16 @@ def guide():
 def portal():
     directory = SRC/"portal"
     html = read(directory/"home.html")
+    maps = json.loads(read(directory/"drive-lines.json"))
+    for school, data in maps.items():
+        for stop in data["journeys"]:
+            picture = DOCS / "gallery" / "drives" / f"{school}-{stop}.webp"
+            if not picture.is_file():
+                raise FileNotFoundError(picture)
+    rides = read(SRC/"web/scenic-drives.js")
+    route_code = read(directory/"drives.js").replace("/*DRIVE_MAPS*/",compact(maps))
+    page = read(directory/"drives.html").replace("/*DRIVE_STYLE*/",read(directory/"drives.css"))
+    save(DOCS/"drives.html",page.replace("/*DRIVE_CODE*/",rides+"\n"+route_code))
     from src.kent_directory import build as kent_directory
     kent_directory(DOCS)
     for feature in ('expressions.html','district.html','portraits.html','walkthrough.html',
@@ -88,7 +98,7 @@ def portal():
     maps = list(stats["maps"].values())
     html = html.replace("<!--COUNTS-->",f"{stats['records']:,} 条建筑记录　·　{sum(len(s['campus']['poi']) for s in maps)} 处地标　·　{sum(len(s['flights']) for s in maps)} 条航线")
     html = html.replace("<!--STOP_COUNT-->",str(sum(len(s['campus']['poi']) for s in maps)))
-    script = read(directory/"home.js").replace("/*EXTRA*/",read(directory/"extra.js"))
+    script = read(directory/"home.js").replace("/*EXTRA*/",rides+"\n"+read(directory/"extra.js"))
     html = html.replace("/*PORTAL_JS*/",script)
     save(DOCS/"index.html",html.replace("<!--PRIVATE_RESOURCES-->",""))
     return html

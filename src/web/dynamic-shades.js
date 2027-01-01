@@ -123,7 +123,7 @@ const ContactLight=(()=>{
   const modest=FramePace.budget>=2;
   const size=modest?512:[512,1024,1536][quality],radius=indoors?15:modest?21:[21,26,38][quality];
   if(!target||N!==size){
-   target?.dispose();target=new T.WebGLRenderTarget(size,size,{magFilter:T.LinearFilter,minFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});
+   target?.dispose();target=new T.WebGLRenderTarget(size,size,{format:T.RedFormat,magFilter:T.LinearFilter,minFilter:T.LinearFilter,depthBuffer:false,stencilBuffer:false});
    target.texture.name='Nearby shadow coverage';target.texture.generateMipmaps=false;
    N=size;buffer.value=target.texture
   }
@@ -144,11 +144,10 @@ const ContactLight=(()=>{
    for(const t of RoadFleet.shown){
     if(!t.proxy||!close(t,1.26))continue;
     const car=t.proxy;car.root.updateMatrixWorld(true);
-    // A texel of the moving contact mask covers about 8 cm at 512 px.
-    // Use the same 4.5 cm silhouette as the rolling traffic LOD. The
-    // nearby body in the colour pass keeps its panel and tyre detail.
+    // An 8.2 cm shadow texel needs only the outer silhouette. Retain
+    // transparent window outlines and full close-up bodywork.
     const coarse=modest&&FramePace.adaptive&&!CampusLens.active&&!SocialView.active;
-    cast(car.hull,false,coarse?car.model.street:null);cast(car.glass)
+    cast(car.hull,false,coarse?car.model.traffic:null);cast(car.glass)
    }
   }
   if(Avatar.active)body(Avatar.rig);

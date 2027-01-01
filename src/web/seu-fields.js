@@ -2,7 +2,7 @@
 // Three distinct sports grounds. The track centrelines and bearings come
 // from the existing polygons. Local +U is towards the north end, +V east.
 const SEUFields=(()=>{
- const plans=new WeakMap(),aprons=[];
+ const plans=new WeakMap(),aprons=[],overlays=new WeakMap();
  function prepare(d){
   if(d.k!=='seu'||plans.has(d))return;
   const plots=[];
@@ -307,7 +307,24 @@ const SEUFields=(()=>{
   const mat=new T.MeshLambertMaterial({map,alphaTest:.47,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
   const floor=new Batch();groundPatch(floor,p.x-p.S*v,p.z+p.C*v,w,d,p.ang,.049);
   const o=floor.build(mat,false,false);
-  if(o){seasonal(mat,'paving');o.name='Jiulonghu track · '+p.k}
+  if(o){
+   seasonal(mat,'paving');o.name='Jiulonghu track · '+p.k;
+   if(!overlays.has(world))overlays.set(world,[]);
+   overlays.get(world).push({o,p,w,d,v})
+  }
+ }
+ // The terrain already carries fieldPaint at map resolution. A sliver
+ // on the horizon does not need the second, 3K layer of sand and lane ink.
+ function distant(eye,hide){
+  const layers=overlays.get(world);
+  if(!layers)return;
+  for(const {o,p,w,d,v} of layers){
+   const dx=eye.x-p.x,dz=eye.z-p.z;
+   const u=Math.max(0,Math.abs(dx*p.C+dz*p.S)-w*.5);
+   const t=Math.max(0,Math.abs(dz*p.C-dx*p.S-v)-d*.5);
+   const range=clamp(Math.abs(eye.y-p.h)*7+34,88,480);
+   if(u*u+t*t>range*range)hide(o)
+  }
  }
  function net(batch,s,x,z,A,B,w,h,cell,colour){
   const y=height(...s.pt(x,z))-s.base,d=height(...s.pt(A,B))-s.base;
@@ -1768,5 +1785,5 @@ const SEUFields=(()=>{
  function viewSeat(){
   yaw=Venues.seat.facing+(Avatar.mode?2.472:0);pitch=Avatar.mode?-.186:-.15;Avatar.range=0
  }
- return {prepare,paint,interior,northStrip,build,action,viewSeat,aprons,groveFloor,southGrove}
+ return {prepare,paint,distant,interior,northStrip,build,action,viewSeat,aprons,groveFloor,southGrove}
 })();

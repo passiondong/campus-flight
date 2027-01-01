@@ -247,6 +247,7 @@ function roadSurface(){
   }else offsetShape(pts,ps,-half,half,HeritageTrail.onPath(ps)?.162:.026,HeritageTrail.onPath(ps)?'granite':SEUWays.walk(ps)||'path')
  }
  if(D.k==='seu'){SEUSouth.median(mk('seuEmpty'));Liangjiang.paint(mk);SEULoop.median(mk);SEULoop.surface(mk);SEUWest.surface(mk);SEUAvenues.surface(mk);EastLake.paving(mk);SEUApproach.surface(mk)}
+ if(D.k==='xdu')xidianStoneApron(mk);
  if(D.valley)ValleyLayout.driveway(mk('asphalt'));
  for(let k in builders){
   const tex=k==='curb'?null:streetTexture(k);

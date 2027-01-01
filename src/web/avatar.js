@@ -55,7 +55,7 @@ window.Avatar={
    yaw=seat.facing+(this.mode?(seat.dir<0?1:-1)*1.873:0);pitch=this.mode?-.291:-.698
   }else if(Mealtime.carrying){pitch=this.mode?-.147:-.428}
   this.display();
-  notice(this.mode?'第三人称　·　Shift 冲刺　Ctrl 慢走　C 换视角':'第一人称　·　C 切换跟随视角')
+  notice(streetTouch.matches?(this.mode?'第三人称':'第一人称'):this.mode?'第三人称　·　Shift 冲刺　Ctrl 慢走　C 换视角':'第一人称　·　C 切换跟随视角')
  },
  lectureView(){
   // Look down the rake of the benches toward the centre of the slide.
@@ -300,12 +300,11 @@ const Footwork={
   Posture.setPelvis(rig,hip.lerp(root.localToWorld(animated),weight));
   // Retarget in the character's reference frame. Imported bone axes are
   // not aligned with world axes and may differ on the left and right.
-  const e=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),inv=new T.Quaternion();
+  const e=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),retarget=Posture.chain();
   const pose=(name,x,y,z)=>{
    const bone=body[name],ref=base[name];if(!ref)return;
    q.setFromEuler(e.set(x,y,z)).multiply(ref.orientation).premultiply(rot);
-   q.premultiply(bone.parent.getWorldQuaternion(inv).invert());
-   bone.quaternion.slerp(q,weight);bone.updateMatrix()
+   retarget(bone,q,weight)
   };
   const {lean,twist,sway,pelvisYaw,pelvisRoll}=r;
   pose('hips',lean*.22,pelvisYaw,pelvisRoll);
@@ -370,11 +369,11 @@ const Footwork={
   const q=root.getWorldQuaternion(new T.Quaternion());
   const converse=this.smooth(rig.gestureWeight||0),rest=1-converse;
   const tilt=Math.sin(1.724*offset+.4);
+  const retarget=Posture.chain();
   const pose=(name,x,y,z=0)=>{
    const b=rig.bones[name],goal=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'YXZ'));
    goal.multiply(rig.strideBase[name].orientation).premultiply(q);
-   b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(goal));
-   b.updateWorldMatrix(false,false)
+   retarget(b,goal)
   };
   if(seated){
    // A chair uses a relaxed upright spine, distinct from the lean over a

@@ -145,6 +145,7 @@ function waterBodies(){
    }
   }
  }
+ if(D.k==='ntu')NanyangCascade.headwater(sheet,utility);
  if(!sheet.p.length){waterMesh=null;return}
  if(!mirrorCam)mirrorCam=new T.PerspectiveCamera();
  if(!reflectionTarget){
@@ -170,7 +171,7 @@ function waterBodies(){
     worldPos=wp.xyz;albedo=color.rgb;reflection=projectReflection*vec4(wp.x,uWaterHeight,wp.z,1.);
     gl_Position=projectionMatrix*viewMatrix*wp;
    }`,
-  fragmentShader:weatherCommon+`
+  fragmentShader:aerialTransmittance+weatherCommon+`
    uniform vec2 admJets[18];
    uniform vec3 uSky,uHorizon,uSun;
    uniform float uDusk;uniform sampler2D uDome;
@@ -258,6 +259,22 @@ function waterBodies(){
     }
     #endif
     #if NANYANG_JETS
+    // The small plunge basin carries froth out of the white water.
+    // Keep the inexpensive colour falloff separate from the lake above.
+    if(worldPos.y<1.4){
+     vec2 delta=uv-vec2(219.07,531.54);
+     float radius=dot(delta,delta);
+     if(radius<1110.){
+      vec2 reach=mat2(.9532,-.3022,.3022,.9532)*delta;
+      float r=length(reach*vec2(.51,1.))+.59*(fineWave-.5);
+      float curl=.5+.5*sin(r*13.34-seconds*5.421+a*4.133);
+      float eddy=(1.-smoothstep(1.07,4.814,r))*curl*curl;
+      float white=(1.-smoothstep(.58,1.97,r))*(.221+.411*a+.352*b);
+      vec3 tea=mix(vec3(.051,.059,.037)*(.77+.394*a+.113*b)*shade,env*.857,.176+.61*clarity);
+      vec3 creek=tea+vec3(.656,.775,.751)*shade*(white+.106*eddy);
+      col=mix(col,creek,1.-smoothstep(211.,1110.,radius));
+     }
+    }
     if(granite>.5){
      // A wet black stone plaza. Use the same oval and stations as the
      // spray emitters. Solve the nearest station without an emitter loop.
@@ -305,7 +322,7 @@ function waterBodies(){
     col+=vec3(.04,.054,.046)*smoothstep(.8,.98,b)*shade;
     col+=vec3(.34,.46,.54)*wetRings(worldPos)*shade*exposed(worldPos);
     col=mix(col,vec3(.55,.65,.77)*shade,snowfall*exposed(worldPos)*(.16+.38*smoothstep(.61,.88,noise2(uv*.19))));
-    float fog=1.-exp(-uFade*uFade*dist*dist);
+    float fog=1.-campusAir(dist,uFade);
     gl_FragColor=vec4(mix(col,uHorizon,fog),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -321,7 +338,7 @@ function reflectWater(time,force=false){
  const lens=Avatar.camera,p=lens.position,uniform=waterParams;
  LakeBirds.step(p);LawnBirds.step(p,phase.value);
  const r=Venues.lapPool||Venues.pool,local=r&&Venues.local(r.site,p);
- const pool=!!(r&&r.root.visible&&Math.abs(local.x-12.3)<46&&Math.abs(local.z)<29&&local.y>.418&&local.y<12.48);
+ const pool=!!(r&&r.root.visible&&Math.abs(local.x-12.3)<46&&Math.abs(local.z)<29&&local.y>.418&&local.y<12.48&&!Aquatics.passing(r,local));
  uniform.uFade.value=scene.fog.density;
  const economy=!quality&&!pool;
  if(Venues.current&&Venues.current===Venues.arena||!pool&&(p.y>216||!reflectSites.length)||

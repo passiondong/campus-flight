@@ -163,12 +163,12 @@ class CampusRig{
   this.before.push([b,b.quaternion.clone()]);
   b.rotateX(dx);b.rotateY(dy);b.rotateZ(dz)
  }
- aim(bone,end,dir,k=1,remember=true){
+ aim(bone,end,dir,k=1,remember=true,readyParent=null){
   const b=this.bones[bone],t=this.bones[end];if(!b||!t)return;
   // The child chain shares a single ancestor transform. Resolve only this
   // link while fitting wrists, fingers and toes. Three will propagate the
   // final pose to the whole skeleton when the scene is drawn.
-  b.updateWorldMatrix(true,false);
+  b.updateWorldMatrix(b.parent!==readyParent,false);
   t.updateWorldMatrix(t.parent!==b,false);
   const current=new V().setFromMatrixPosition(t.matrixWorld).sub(new V().setFromMatrixPosition(b.matrixWorld)).normalize();
   const base=new T.Quaternion();

@@ -209,19 +209,22 @@ function bowl(s){
  }
  bowlMark(setAxis(s,0,0,-PI/2-.074));
  function bowlMark(g){
-  const c=canvas(1792,366);
-  c.font='bold 177px "Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';
-  c.fillStyle='#faf7ef';c.shadowColor='#38251c';c.shadowBlur=9;c.shadowOffsetY=6;
-  for(let [i,ch] of [...'远望谷体育馆'].entries())c.fillText(ch,192+i*282,128,199);
-  c.font='bold 63px Arial,sans-serif';
-  for(let [i,ch] of [...'INVENGO GYMNASIUM'].entries())c.fillText(ch,896+(i-8)*93,286,88);
+  const map=campusSheet('invengo',()=>{
+   const c=canvas(1792,366);
+   c.font='bold 177px "Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';
+   c.fillStyle='#faf7ef';c.shadowColor='#38251c';c.shadowBlur=9;c.shadowOffsetY=6;
+   for(let [i,ch] of [...'远望谷体育馆'].entries())c.fillText(ch,192+i*282,128,199);
+   c.font='bold 63px Arial,sans-serif';
+   for(let [i,ch] of [...'INVENGO GYMNASIUM'].entries())c.fillText(ch,896+(i-8)*93,286,88);
+   return texture(c)
+  });
   let geo=new T.PlaneGeometry(1,1,42,13),p=geo.attributes.position;
   for(let i=0;i<p.count;i++){
    const h=18.487+p.getY(i)*4.49,a=.481*p.getX(i),d=r((h-9.1)/12.3)+.18;
    p.setXYZ(i,...g.v(Math.sin(a)*d,h,Math.cos(a)*d))
   }
   geo.computeVertexNormals();
-  mesh(geo,new T.MeshBasicMaterial({map:texture(c),transparent:true,depthWrite:false}),false,false)
+  mesh(geo,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}),false,false)
  }
 }
 function trainingHall(s){

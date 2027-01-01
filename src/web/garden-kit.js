@@ -239,7 +239,11 @@ class GardenKit{
  }
  build(){
   if(!Object.keys(this.lines).length)return;
-  const atlas=this.texture(),m=this.material(atlas,false),f=this.material(atlas,true);
+  // Plants use the same random stream after painting the leaf mask.
+  // A cache hit must leave the subsequent stems at the exact same positions.
+  const {atlas,resume}=campusSheet('leaves:'+this.state,()=>({atlas:this.texture(),resume:this.state}));
+  this.state=resume;
+  const m=this.material(atlas,false),f=this.material(atlas,true);
   for(const [kind,rows] of Object.entries(this.lines)){
    const mat=kind==='bloom'?f:m,near=this.shape(kind,false),detail=this.shape(kind,true);
    const reach=kind==='climber'?526:kind==='palm'?375:kind==='sedge'?123:kind==='bloom'?198:289;

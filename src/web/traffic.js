@@ -92,7 +92,39 @@ function loopSampler(pts){
   const v=edges[lo],p=out||[0,0],u=d-v.t;
   p[0]=v.x+v.c*u;p[1]=v.z+v.s*u;return p
  }
- return {point,total}
+ return {point,total,edges}
+}
+// The same circular route is shared by several vehicles. Gather the
+// heading change across the wheelbase at ~1 m intervals. A pair of
+// squared-speed passes brakes before the corner and eases off afterwards,
+// including when the bend crosses the index seam.
+function trafficRoute(pts){
+ const route=loopSampler(pts),s=route.total;
+ if(s<1){route.limit=()=>1;return route}
+ const n=Math.ceil(s),step=s/n,caps=new Float32Array(n);
+ const edges=route.edges;
+ let last=edges.at(-1);
+ for(const e of edges){
+  const turn=Math.abs(Math.atan2(e.s*last.c-e.c*last.s,e.c*last.c+e.s*last.s));
+  if(turn>.003){
+   const end=Math.floor((e.t+2.39)/step);
+   for(let j=Math.ceil((e.t-2.39)/step);j<=end;j++)caps[(n*4+j)%n]+=turn
+  }
+  last=e
+ }
+ for(let j=0;j<n;j++)caps[j]=caps[j]>.065?Math.max(4.41,Math.min(81,9.8/caps[j])):81;
+ for(let j=2*n-1;j>=0;j--){
+  const i=j%n;caps[i]=Math.min(caps[i],caps[(i+1)%n]+step*4.64)
+ }
+ for(let j=0;j<2*n;j++){
+  const i=j%n;caps[i]=Math.min(caps[i],caps[(i+n-1)%n]+step*3.42)
+ }
+ for(let j=0;j<n;j++)caps[j]=Math.sqrt(caps[j]);
+ route.limit=d=>{
+  const t=d/step,v=Math.floor(t),a=(v%n+n)%n;
+  return caps[a]+(caps[a+1===n?0:a+1]-caps[a])*(t-v)
+ };
+ return route
 }
 function cars(){
  let saved=seed;seed=8837;
@@ -100,7 +132,7 @@ function cars(){
  const data=streetData[D.k];
  parkedCars(data);
  for(let [length,major,pts] of data.drives){
-  const route=loopSampler(pts),offset=route.total*rand(),speed=(major>.59?7:4.75)+1.67*rand();
+  const route=trafficRoute(pts),offset=route.total*rand(),speed=(major>.59?7:4.75)+1.67*rand();
   const count=Math.max(1,Math.round(length/(tropic?195:299)));
   for(let i=0;i<count;i++){
    let shuttle=i===0&&length>881&&major>.63;
@@ -110,7 +142,7 @@ function cars(){
  }
  if(D.k==='nus')traffic.push(CampusShuttle.loop());
  window.RoadFleet?.spawn();
- for(let [id,t] of traffic.entries())Object.assign(t,{id,v:t.v??t.speed,spin:0,w:t.shuttle?1.15:.94,l:t.shuttle?4.51:2.23,matrix:new T.Matrix4()});
+ for(let [id,t] of traffic.entries())Object.assign(t,{id,v:t.v??Math.min(t.speed,t.route.limit(t.d)),spin:0,w:t.shuttle?1.15:.94,l:t.shuttle?4.51:2.23,matrix:new T.Matrix4()});
  for(let shuttle of [false,true]){
   const rows=traffic.filter(v=>v.shuttle===shuttle);
   if(!rows.length)continue;

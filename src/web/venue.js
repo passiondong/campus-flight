@@ -217,13 +217,17 @@ class RoomKit{
  }
  label(text,x,y,z,w,h,rot=0,ink='#12343c',bg=null,sub='',family='Microsoft YaHei UI'){
   const W=clamp(Math.round(w/h*180),120,1536),H=Math.round(W*h/w);
-  let c=canvas(W,H);
-  if(bg){c.fillStyle=bg;c.fillRect(0,0,W,H)}
-  c.fillStyle=ink;c.textBaseline='middle';c.textAlign='center';
-  c.font='bold '+Math.round(H*(sub?.43:.65))+'px "'+family+'", sans-serif';
-  c.fillText(text,W/2,H*(sub?.376:.52),W*.925);
-  if(sub){c.font='500 '+Math.round(H*.18)+'px Arial,sans-serif';c.fillText(sub,W/2,H*.763,W*.9)}
-  const m=new T.MeshBasicMaterial({map:CampusPrint.make(c),transparent:!bg,depthWrite:!!bg});
+  const draw=()=>{
+   let c=canvas(W,H);
+   if(bg){c.fillStyle=bg;c.fillRect(0,0,W,H)}
+   c.fillStyle=ink;c.textBaseline='middle';c.textAlign='center';
+   c.font='bold '+Math.round(H*(sub?.43:.65))+'px "'+family+'", sans-serif';
+   c.fillText(text,W/2,H*(sub?.376:.52),W*.925);
+   if(sub){c.font='500 '+Math.round(H*.18)+'px Arial,sans-serif';c.fillText(sub,W/2,H*.763,W*.9)}
+   return CampusPrint.make(c)
+  };
+  const map=D.k==='nus'?draw():campusSheet(JSON.stringify(['plate',text,W,H,ink,bg,sub,family]),draw);
+  const m=new T.MeshBasicMaterial({map,transparent:!bg,depthWrite:!!bg});
   const obj=new T.Mesh(new T.PlaneGeometry(w,h),m);
   CampusPrint.bind(obj);
   obj.name=text;obj.position.set(x,y,z);obj.rotation.y=rot;this.root.add(obj);
@@ -306,7 +310,12 @@ class RoomKit{
   const m=new T.MeshStandardMaterial(opt);
   const maps=this.maps,ao=this.ao;
   const lights=this.decks;
-  m.customProgramCacheKey=()=> 'libraryLight_'+key+(lights?'_raised':'');
+  // Identical lighting expressions can share one program. Material
+  // roughness and metalness remain per draw. Keep specialised rooms on
+  // their own keys when they override the grain or lighting function.
+  const common=this.grain===RoomKit.prototype.grain&&this.illuminate===RoomKit.prototype.illuminate;
+  const signature=common&&key!=='floor'&&key!=='wood'?'solid':key;
+  m.customProgramCacheKey=()=> 'libraryLight_'+signature+(lights?'_raised':'');
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{insideNight:Venues.night,insideGold:Venues.gold,roomSurface:maps[key==='wood'?'birch':key==='floor'?'terrazzo':'render'],shadeLow:{value:ao[0]},shadeHigh:{value:ao[1]}});
    s.vertexShader='varying vec3 roomPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nroomPos=(instanceMatrix*vec4(position,1.)).xyz;');

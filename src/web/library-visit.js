@@ -269,7 +269,7 @@ Object.assign(LibraryGame,{
   }
   const o=r.wayline,pts=Journey.objective?.course?.path;
   o.visible=false;
-  if(!pts?.length||!walking||Journey.driving||Venues.seat||which||mapOpen||document.body.classList.contains('clean'))return;
+  if(!pts?.length||Journey.objective.course.approach||!walking||Journey.driving||Venues.seat||which||mapOpen||document.body.classList.contains('clean'))return;
   const m=new T.Matrix4(),h=new T.Color();let total=0;
   for(let i=1;i<pts.length&&total<o.instanceMatrix.count;i+=2){
    const p=pts[i],next=pts[i+1]||p;

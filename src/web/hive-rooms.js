@@ -13,13 +13,12 @@ const HiveCourt=(()=>{
   if(Math.abs(x)>W||Math.abs(z)>Dp)return land;
   return Math.max(land+.056,lerp(floors[0],land+.061,t*t*(3-2*t)))
  }
- function paving(s,columns){
+ const sandstone=SurfaceBake.prepare(['ntu'],function(W,Dp){
   // Sandstone strips fan out from the rounded building cores. Form three
   // continuous fields and a small continuous fan in the atrium centre.
   let salt=338331;
   const r=()=>(salt=salt*48271%2147483647)/2147483647;
   const w=1280,h=1024,c=canvas(w,h);
-  const U=x=>w*(.5+x/(2*W)),V=z=>h*(.5+z/(2*Dp));
   c.fillStyle='#928a79';c.fillRect(0,0,w,h);
   c.save();c.translate(.5*w,.5*h);c.scale(w/(2*W),h/(2*Dp));
   function fan(x,z,limit){
@@ -58,7 +57,11 @@ const HiveCourt=(()=>{
    const k=(r()-.521)*56+7*Math.sin(x*.025)*Math.sin(y*.046)+(r()<.024?-41:0);
    for(let j=0;j<3;j++)pixels.data[4*i+j]+=k
   }
-  c.putImageData(pixels,0,0);
+  c.putImageData(pixels,0,0);return c
+ },W,Dp);
+ function paving(s,columns){
+  const c=sandstone(),{width:w,height:h}=c.canvas;
+  const U=x=>w*(.5+x/(2*W)),V=z=>h*(.5+z/(2*Dp));
   function contact(x,z,v,d,f){
    c.save();c.translate(U(x),V(z));c.scale(v*w/(2*W),d*h/(2*Dp));
    const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(34,29,20,'+f+')');g.addColorStop(1,'rgba(34,27,17,0)');

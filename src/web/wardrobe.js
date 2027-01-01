@@ -1,4 +1,25 @@
 'use strict';
+// The contact map, mirrors and colour pass can all draw the same pose.
+// Compare the actual 32-bit palette, including sign bits. We still run
+// Three's bone math on every pass, including mid-frame pose changes.
+class CampusSkeleton extends T.Skeleton{
+ update(){
+  const texture=this.boneTexture;
+  if(!texture){super.update();return}
+  const data=this.boneMatrices;
+  if(this.palette!==data){
+   this.palette=data;
+   this.words=new Uint32Array(data.buffer,data.byteOffset,this.bones.length*16);
+   this.previous=this.words.slice()
+  }
+  this.boneTexture=null;
+  try{super.update()}finally{this.boneTexture=texture}
+  const a=this.words,b=this.previous;
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i]){
+   b.set(a);texture.needsUpdate=true;break
+  }
+ }
+}
 // Guest IDs are stable for shared links and saved games. Keep a separate fit
 // key so the cut patterns, body bind poses and face maps can stay shared.
 const GuestIdentity={
@@ -95,7 +116,7 @@ const Wardrobe={
   };
   body.updateMatrixWorld(true);make(pelvis);body.updateMatrixWorld(true);
   StudentGear.rig(instance,body.getObjectByName('chest'),spec.joints.chest);
-  const skin=new T.Skeleton(bones);
+  const skin=new CampusSkeleton(bones);
   for(const [tag,g,slot] of Atelier.pieces(spec,instance.custom,instance.fixed)){
    const obj=new T.SkinnedMesh(g,this.materials.get(tag));obj.name=tag;
    Atelier.layer(instance,obj,slot);

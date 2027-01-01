@@ -47,7 +47,7 @@ Object.assign(Journey,{
    const to=this.objective;
    panel.insertAdjacentHTML('beforeend','<p class="streetTag">目的地</p>');
    button(panel,to.name,()=>{closePanel();if(!mapOpen)toggleMap()},'row streetActive','在地图上查看');
-   if(this.driving)button(panel,this.auto?'接管驾驶':'辅助巡航 (K)',()=>{closePanel();this.toggleAuto()},'row',this.auto?'恢复手动驾驶':'按路线低速行驶，遇障碍会停车');
+   if(this.driving)button(panel,this.auto?'接管驾驶':streetTouch.matches?'辅助巡航':'辅助巡航 (K)',()=>{closePanel();this.toggleAuto()},'row',this.auto?'恢复手动驾驶':'按路线低速行驶，遇障碍会停车');
    button(panel,'结束导航',()=>{this.abortRoute();closePanel()},'row')
   }
   button(panel,'在地图上选点',()=>{
@@ -80,12 +80,17 @@ Object.assign(Journey,{
   }
   if(D.k==='seu'&&Math.hypot(x+145,z+128)<6)this.objective.stop={x:-143.9,z:-202.8};
   if(D.k==='seu'&&Math.hypot(x+138,z+10)<8)this.objective.stop={x:120,z:64};
+  if(this.driving){
+   const key=CampusRides[D.k]?.find(([id,short,long])=>(long||short)===name)?.[0];
+   if(key)WalkUp.park(this.objective,key)
+  }
   this.routeTime=0;this.route=null;
   this.lastArrival=null;
   this.updateRoute(true);drawMap();
-  if(!silent)notice('导航至 '+name+(this.driving?'　·　K 辅助巡航':''))
+  if(!silent)notice('导航至 '+name+(this.driving?streetTouch.matches?'　·　点「巡航」出发':'　·　K 辅助巡航':''))
  },
  abortRoute(silent=false){
+  WalkUp.cancel();
   this.objective=null;this.turn=null;this.route=null;this.auto=false;this.pickGoal=false;
   this.track=null;
   $('nextTurn').hidden=$('navPin').hidden=true;
@@ -135,7 +140,8 @@ Object.assign(Journey,{
   else if(facing!==null&&inDist<115)label=facing>0?'右转':'左转';
   const target=facing!==null&&inDist<115?guiding.name:address?.name;
   const signal=facing!==null&&inDist<clamp(7+Math.abs(p.v)*2.46,12,31)?Math.sign(facing):0;
-  return {distance,az,signal,to:r.dest,label:label+' · '+(target||'校内道路'),left:remaining,progress:t}
+  const icon=label==='掉头'?'uTurn':label==='左转'?'leftTurn':label==='右转'?'rightTurn':null;
+  return {distance,az,signal,icon,to:r.dest,label:label+' · '+(target||'校内道路'),left:remaining,progress:t}
  },
  updateRoute(){
   if(!this.objective)return;
@@ -154,15 +160,22 @@ Object.assign(Journey,{
   const arrive=guide.left<(driving?(this.auto?3.35:7.4):to.field?31:to.inside?1.35:3.55);
   const label=arrive?(driving?'靠边停车':'已到达'):guide.distance<1?guide.label:Math.round(guide.distance)+' m　'+guide.label;
   writeDial('turnName',label);
-  const extra=arrive&&driving?(to.lift?' · X '+(to.lift==='wait'?'接人':'送达'):' · F / Enter 下车'):arrive&&to.field?' · X 航拍':to.inside?'':' · '+Math.round(guide.left)+' m';
-  writeDial('turnSub',to.name+extra);
-  const deg=guide.az-(driving?this.car.h:yaw);
-  $('turnIcon').firstChild.style.transform='rotate('+deg+'rad)';
+  const extra=arrive&&driving?(to.lift?' · X '+(to.lift==='wait'?'接人':'送达'):streetTouch.matches?' · 点下车':' · F / Enter 下车'):arrive&&to.field?' · X 航拍':to.inside?'':' · '+Math.round(guide.left)+' m';
+  const follow=driving?'':WalkUp.label();
+  writeDial('turnSub',follow?(to.name.length>9?Math.round(guide.left)+' m':to.name)+' · '+follow:to.name+extra);
+  // The preview arrow and the written instruction describe the same bend.
+  // On foot, keep the continuous bearing to the destination instead.
+  const arrow=$('turnIcon'),icon=arrive?(driving?'park':'check'):guide.icon||'north';
+  if(arrow.dataset.shape!==icon){
+   arrow.dataset.shape=icon;
+   arrow.innerHTML=streetIcon(icon,27)
+  }
+  if(icon==='north')arrow.firstChild.style.transform='rotate('+(guide.az-(driving?this.car.h:yaw))+'rad)';
   hudHidden($('nextTurn'),false);
   if(arrive&&this.lastArrival!==(driving?'car':'walk')){
    this.lastArrival=driving?'car':'walk';
    if(this.auto){this.auto=false;this.autoBrake=true}
-   notice((driving?(to.lift?'停稳后按 X 交谈':'到达停车点，按 F / Enter 下车'):'已到达')+' · '+to.name)
+   notice((driving?(to.lift?'停稳后按 X 交谈':streetTouch.matches?'到达停车点，点「下车」步行':'到达停车点，按 F / Enter 下车'):'已到达')+' · '+to.name)
   }
   if(!driving&&to.mealGoal&&Venues.current===Venues.canteen){Mealtime.guide(to.mealGoal);return}
   if(!driving&&to.poolGoal&&Venues.current===Venues.pool){Aquatics.guide(to.poolGoal);return}
@@ -212,25 +225,62 @@ Object.assign(Journey,{
   window.StreetLife?.drawMap(c,point,s);
   c.restore()
  },
- toggleAuto(){
+ startRide(key){
+  const stop=CampusRides[D.k]?.find(([id])=>id===key);
+  if(!stop||!this.driving||this.car.spec.tracked)return;
+  const label=stop[2]||stop[1];
+  const goal=this.hints().find(p=>p[0]===label)||school.poi.find(p=>p[0]===label);
+  if(!goal){notice('路线暂不可用，可在导航中另选目的地');return}
+  this.navigate(label,goal[1],goal[2],true);
+  if(!this.route?.edges.length){notice('附近道路暂时不通，已切换为手动驾驶');return}
+  this.toggleAuto(true)
+ },
+ toggleAuto(prepared=false){
   if(!this.driving)return;
   if(this.auto){this.auto=false;notice('已接管驾驶');return}
   if(!this.objective){this.choices();return}
-  this.routeTime=0;this.updateRoute();
+  if(prepared!==true){this.routeTime=0;this.updateRoute()}
   if(!this.route?.edges.length||this.turn.left<3.55){notice('已在停车点附近');return}
   const b=this.car,r=this.route,start=r.edges[0],heading=Motor.turn(b.h,Math.atan2(start.c,-start.s));
   let changed=false;
   if(Math.abs(heading)>1.71){
-   if(Math.abs(b.v)>.16){notice('停车后按 K 调头，或手动转向导航方向');return}
+   if(Math.abs(b.v)>.16){notice(streetTouch.matches?'停车后点「巡航」调头，或手动转向':'停车后按 K 调头，或手动转向导航方向');return}
    const h=Math.atan2(start.c,-start.s);
    if(Math.hypot(start.x-b.x,start.z-b.z)>5.2||this.contact(start.x,start.z,h,b)){
-    notice('车道暂时无法调头，请手动调整或按 R 回正');return
+    notice(streetTouch.matches?'暂时无法调头，点「更多」再选「回正」':'车道暂时无法调头，请手动调整或按 R 回正');return
    }
    const m=b.mileage;
    b.setPose(start.x,start.z,h);b.mileage=m;this.head=h;RoadFleet.spawnArea(b);this.updateRoute();changed=true
   }
   this.auto=true;this.autoBrake=false;this.hint=0;
-  notice((changed?'已调头　·　':'')+'辅助巡航　·　按方向键或 WASD 接管')
+  const tip=streetTouch.matches?'拖动摇杆或点「接管」':'按方向键或 WASD 接管';
+  notice((changed?'已调头　·　':'')+(prepared===true?'观光巡航':'辅助巡航')+'　·　'+tip)
+ },
+ // Build the curvature profile once per route. Consecutive short edges
+ // of a round corner contribute to the same lateral acceleration bound.
+ cruisePlan(r){
+  const corners=[];
+  for(let i=1;i<r.edges.length;i++){
+   const a=r.edges[i-1],e=r.edges[i],d=Math.abs(Math.atan2(e.c*a.s-e.s*a.c,e.c*a.c+e.s*a.s));
+   if(d>.003){
+    const list=this.roads.at(this.roads.blockers,e.x,e.z);
+    let edge=0;
+    if(list)for(const z of list){
+     const dx=z.x-e.x,dz=z.z-e.z;
+     const dist=dx*dx+dz*dz;
+     if(dist<13)edge=Math.max(edge,clamp((3.36+z.r-Math.sqrt(dist))*.91,0,1))
+    }
+    corners.push({t:e.t,d,edge})
+   }
+  }
+  for(let i=0;i<corners.length;i++){
+   const k=corners[i];
+   let curve=k.d;
+   for(let j=i-1;j>=0&&corners[j].t>k.t-3.4;j--)curve+=corners[j].d;
+   for(let j=i+1;j<corners.length&&corners[j].t<k.t+3.4;j++)curve+=corners[j].d;
+   k.v2=clamp(15.9/curve,8.7,88)
+  }
+  return {corners:corners.filter(k=>k.v2<88),accel:0}
  },
  assist(input,dt){
   const b=this.car,r=this.route,g=this.turn;
@@ -238,25 +288,56 @@ Object.assign(Journey,{
    this.auto=false;return
   }
   if(b.impact>.12||b.stopReason){this.auto=false;input.hold=true;return}
-  const t=g.progress||0,left=Math.max(0,r.length-t);
-  const ahead=Math.min(10.5,3.46+Math.abs(b.v)*.64);
-  const q=r.at(Math.min(r.length,t+ahead));
-  const heading=Math.atan2(q[0]-b.x,b.z-q[1]),err=Motor.turn(b.h,heading);
-  const limit=b.spec.steer/(1+b.v*b.v*.0128);
-  const target=Math.atan2(2*(b.spec.front+b.spec.rear)*Math.sin(err),Math.max(2.6,Math.hypot(q[0]-b.x,q[1]-b.z)));
-  input.steer=clamp(target/limit,-1,1);
-  let wanted=Math.min(9,Math.sqrt(Math.max(.14,left-2.45)*4));
-  for(let i=1;i<r.edges.length;i++){
-   const e=r.edges[i],prev=r.edges[i-1],d=e.t-t;
-   if(d<0)continue;
-   if(d>34)break;
-   const mid=Math.abs(Motor.turn(Math.atan2(e.s,e.c),Math.atan2(prev.s,prev.c)));
-   if(mid>.10)wanted=Math.min(wanted,(mid>.22?3.45:5.45)+Math.max(0,d-5)*.22)
+  const v=Math.abs(b.v),p=b.spec,wet=b.wet;
+  const u=r.pilot??=this.cruisePlan(r);
+  // The dashboard updates at 60 ms intervals. Travel since the last
+  // projection keeps the target moving on faster animation frames.
+  if(g!==u.guide){u.guide=g;u.start=b.mileage}
+  const t=Math.min(r.length,(g.progress||0)+clamp(b.mileage-u.start,0,1.46));
+  const left=Math.max(0,r.length-t);
+  // Query only turns in the local braking and acceleration window.
+  let lo=0,hi=u.corners.length;
+  while(lo<hi){
+   const m=(lo+hi)>>1;
+   if(u.corners[m].t<t-22)lo=m+1;else hi=m
   }
-  wanted=Math.min(wanted,9-5.6*Math.abs(input.steer));
+  let close=0;
+  for(let i=lo;i<u.corners.length;i++){
+   const k=u.corners[i];if(k.t>t+14)break;
+   const d=Math.abs(k.t-t-4.56);if(d<9)close=Math.max(close,k.edge*Math.min(1,(9-d)*.16))
+  }
+  // Follow a shorter chord near trees, poles and parked vehicles.
+  const ahead=Math.min(9.5,3.024+v*.593-close*(.72+v*.045));
+  const q=r.at(Math.min(r.length,t+ahead)),trail=p.rear*(.465+.28*close);
+  const dx=q[0]-b.x,dz=b.z-q[1],s=Math.sin(b.h),c=Math.cos(b.h),lat=dx*c-dz*s,along=dx*s+dz*c+trail;
+  const limit=p.steer/(1+b.v*b.v*.0128);
+  const target=Math.atan2(2*(p.front+p.rear)*lat,Math.max(6.76,lat*lat+along*along));
+  const angle=u.command??b.steer/limit;
+  input.steer=u.command=clamp(angle+clamp(target/limit-angle,-5.1*dt,5.1*dt),-1,1);
+  // Work in squared speed. Approach each bend along its deceleration
+  // curve and keep its speed limit until the rear has cleared it.
+  let wanted=Math.min(81,Math.max(.14,left-2.24)*4);
+  for(let i=lo;i<u.corners.length;i++){
+   const k=u.corners[i];
+   const d=k.t-t;
+   if(d< -22)continue;
+   if(d>32)break;
+   const side=k.v2*(1.-.153*wet);
+   wanted=Math.min(wanted,side+Math.max(0,d-4.5)*4.46+Math.max(0,-d-1.25)*5.8)
+  }
+  wanted=Math.min(Math.sqrt(wanted),9-5.62*Math.abs(input.steer));
+  const road=wanted;
   if(window.RoadFleet)wanted=RoadFleet.cruise(b,r,t,wanted);
-  input.throttle=clamp((wanted-b.v)*.53+.14,0,1);
-  input.brake=clamp((b.v-wanted)*.36,0,1)
-  if(wanted<.03){input.throttle=0;input.brake=clamp(b.v*.39+.17,.15,1);input.hold=b.v<.46}
+  // A crossing or cut-in takes precedence over the comfort ramp.
+  const emergency=wanted<.04||wanted<road-.1&&v>wanted+.63;
+  if(emergency){
+   u.accel=-2.55;
+   input.throttle=0;input.brake=clamp((v-wanted)*.36,.08,1);
+   if(wanted<.03){input.brake=clamp(b.v*.39+.17,.15,1);input.hold=v<.46}
+   return
+  }
+  const desired=clamp((wanted-b.v)*1.6,-3,2.31);
+  u.accel+=clamp(desired-u.accel,-6.2*dt,5.3*dt);
+  Motor.pedals(b,u.accel,this.display?.pitch||0,input)
  }
 });

@@ -1193,7 +1193,7 @@ const Collection=(()=>{
       transformed.z+=loose*pace*(.0061*swing-.0041);
      }
     `);
-   if(pleated(style)&&FaceStudio.female(a.fit))s.vertexShader=s.vertexShader.replace('#include <skinning_vertex>',lapMotion);
+   if(pleated(style)&&FaceStudio.female(a.fit))s.vertexShader='#define CAMPUS_DRAPE\n'+s.vertexShader.replace('#include <skinning_vertex>',lapMotion);
    s.fragmentShader=common+Couture.bump+weave+`
      uniform float indoor;
      uniform vec3 dye;

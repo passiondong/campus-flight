@@ -500,14 +500,31 @@ const Wenzheng=(()=>{
     b(0,(hi+base)/2,z-d*.5,w,hi-base,d+.005,0xc9c2b2);
     for(let j=0;j<16;j++)b(w*((j+.5)/16-.5),hi+.006,z-d*.5,w/16-.016,.012,d-.018,stoneColors[(index+j*5)%9])
    }
-   const tiles=w>29?18:16;
+   // Each slab has three exposed surfaces. The underside and both
+   // concealed ends used to be drawn twice as complete solid boxes.
+   // Retain the supporting course and the original collision profile.
+   const tiles=16,unit=w/tiles;
    for(let j=0;j<count;j++){
-    const y=lerp(hi,lo,j/count),Z=z+run*(j+.5);
-    b(0,(y+base)/2,Z,w,y-base,run+.002,0xada596);
+    const y=lerp(hi,lo,j/count),Z=z+run*(j+.5),front=Z+run*.5,back=Z-run*.5;
+    const riser=lerp(hi,lo,(j+1)/count);
+    b(0,(y+base)*.5,Z-.007,w,y-base,run-.006,0x8e8579);
     for(let i=0;i<tiles;i++){
-     const x=w*((i+.5)/tiles-.5),a=i<tiles/2?-1:1,n=(j*17+i*7+index+(a+1)*3)%9;
-     b(x,y+.006,Z,w/tiles-.015,.012,run-.009,stoneColors[n]);
-     b(x,y-.059,Z+run*.5,w/tiles-.008,.076,.027,n%3?0xb9af9c:0xb0a690)
+     const l=-half+i*unit+.004,r=l+unit-.008;
+     const n=(j*17+i*7+index+(i<tiles*.5?0:6))%9;
+     const line=(x,f)=>s.v(x,y+.013,f);
+     const lip=x=>s.v(x,y-.007,front+.006);
+     const toe=x=>s.v(x,riser+.009,front+.006);
+     const left=line(l,front-.014),right=line(r,front-.014),a=lip(l),c=lip(r);
+     const tone=stoneColors[n];
+     s.tops.quad(line(l,back),left,right,line(r,back),tone,1,1,s.i);
+     s.tops.quad(a,c,right,left,i%3?0xe4decc:0xdcd5be,1,1,s.i);
+     // Darken each joint where the upright meets the lower tread.
+     // Bake it into the existing six vertex colours. Both triangles
+     // interpolate to the same value along the diagonal.
+     const colors=s.tops.c,start=colors.length;
+     s.tops.quad(toe(l),toe(r),c,a,n%3?0xccc4b3:0xc0b8a7,1,1,s.i);
+     const soot=.518+Math.sin(i*5.118+(index+j)*1.743)*.087;
+     for(const v of [0,3,9])for(let k=0;k<3;k++)colors[start+v+k]*=soot
     }
    }
    for(const a of signs){

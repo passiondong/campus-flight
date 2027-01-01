@@ -190,7 +190,7 @@ const RainTree=(()=>{
   const opt={detail,span:109,max:796,type:'elm',lowDetail:true};
   if(shared)Object.assign(opt,{far:distant(),threshold:174,grove:true,triples});
   tileRows(live,mesh,mat,opt);
-  const rind=new T.MeshLambertMaterial({vertexColors:true,map:bark(),side:T.DoubleSide});
+  const rind=new T.MeshLambertMaterial({vertexColors:true,map:campusSheet('rain-tree:bark',bark),side:T.DoubleSide});
   const trunk=wood.build(rind,false,true);
   const fine=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   if(!shared){twigs.build(fine,false,false);return}

@@ -22,13 +22,13 @@ const TeamMesh=(()=>{
   if(typeof Portraits!=='undefined'&&Portraits.ready){
    for(const [i,key] of ['jay','lin'].entries()){
     const resource=Portraits.materials.get(key+'-skin')?.map;
-    if(resource?.image)a.drawImage(resource.image,512*i,0,512,1024)
+    if(resource?.image)FleetArt.blit(a,resource.image,512*i,0,512,1024)
    }
    for(const [k,id] of ['eye-brown','eyebrow001','eyebrow007','lash'].entries()){
     const b=Portraits.materials.get(id)?.map;
     if(b?.image){
      a.fillStyle=k?'#4e3427':'#ebe6d9';a.fillRect(1024+k*256,0,256,256);
-     a.drawImage(b.image,1024+k*256,0,256,256)
+     FleetArt.blit(a,b.image,1024+k*256,0,256,256)
     }
    }
   }

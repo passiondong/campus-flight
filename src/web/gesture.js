@@ -7,21 +7,13 @@ const Gesture=(()=>{
  // contact point fixed, even when the wrist is bent towards the palm.
  function turnPalm(rig,joint,forward,roll,share){
   const wrist=rig.bones[joint('hand')],arm=rig.bones[joint('forearm')];
-  const hand=wrist.getWorldQuaternion(new T.Quaternion());
-  const goal=new T.Quaternion().setFromAxisAngle(forward,roll).multiply(hand);
-  const axis=Posture.pos(rig,joint('hand')).sub(Posture.pos(rig,joint('forearm'))).normalize();
-  axis.applyQuaternion(arm.getWorldQuaternion(hand).invert());
-  arm.rotateOnAxis(axis,share*roll);arm.updateMatrixWorld(true);
-  wrist.quaternion.copy(wrist.parent.getWorldQuaternion(hand).invert().multiply(goal));
-  wrist.updateMatrixWorld(true)
+  Posture.roll(wrist,arm,forward,roll,share*roll)
  }
  function palm(rig,b,root,amount,run,t,stand){
   const key=b.k>0?'_L':'_R',joint=n=>n+key;
   const body=rig.bones;
   if(!body[joint('index_01')])return;
-  const where=n=>Posture.pos(rig,joint(n));
-  const forward=where('middle_01').sub(where('hand')).normalize();
-  const edge=where('index_01').sub(where('pinky_01'));
+  const {forward,edge,wrist}=Posture.handBasis(rig,joint);
   const aim=new V(1,0,0).applyQuaternion(root);
   const up=forward.clone().cross(aim).normalize();
   const cross=up.clone().cross(forward).normalize();
@@ -56,11 +48,9 @@ const Gesture=(()=>{
    bend=lerp(bend,.072+i*.036,raised+.842*hip)+1.485*folded+(.35-flat*(1.+.61*i))*hip;
    splay+=raised*(i===0?.302:-.286)+hip*.039*(1.18-i);
    const way=(a,spread)=>forward.clone().multiplyScalar(Math.cos(a)).addScaledVector(side,Math.sin(a)).addScaledVector(radial,spread).normalize();
-   rig.aim(joint(def+'1'),joint(def+'2'),way(curl,splay),amount);
-   rig.aim(joint(def+'2'),joint(def+'3'),way(bend,splay*.41),amount);
-   const tip=body[joint(def+'3')];
+   const tip=Posture.bend(rig,wrist,joint(def+'1'),joint(def+'2'),joint(def+'3'),way(curl,splay),way(bend,splay*.41),amount);
    if(tip){
-    const around=forward.clone().cross(side).normalize().applyQuaternion(tip.getWorldQuaternion(new T.Quaternion()).invert());
+    const around=forward.clone().cross(side).normalize().applyQuaternion(Posture.readRotation(tip).invert());
     rig.before.push([tip,tip.quaternion.clone()]);
     tip.rotateOnAxis(around,amount*((.32+.284*run+.427*squeeze)*(1-raised-.701*hip)+.438*folded));
     tip.updateMatrixWorld(true)
@@ -71,20 +61,18 @@ const Gesture=(()=>{
   const thumb=radial.clone().multiplyScalar(.565-.308*run).addScaledVector(forward,.64-.154*run).addScaledVector(side,.614+.37*run).normalize();
   thumb.lerp(radial,thumbUp*.94).lerp(side,peace*.813);
   if(hip)thumb.lerp(radial.clone().addScaledVector(forward,layers?.687:.349).addScaledVector(side,layers?.016:fitted?.649:.187),.924*hip);
-  rig.aim(joint('thumb_01'),joint('thumb_02'),thumb,amount*(.87+.13*active));
   const tip=forward.clone().multiplyScalar(.82-.227*run).addScaledVector(side,.28+.2*run).addScaledVector(radial,.27-.811*run);
   tip.lerp(radial,thumbUp*.87).lerp(radial.clone().negate(),peace*.738);
   if(hip)tip.lerp(radial.clone().addScaledVector(forward,1.156).addScaledVector(side,layers?.043:.232),.842*hip);
-  rig.aim(joint('thumb_02'),joint('thumb_03'),tip,amount*(.92+.08*active))
+  Posture.bend(rig,wrist,joint('thumb_01'),joint('thumb_02'),joint('thumb_03'),thumb,tip,amount*(.87+.13*active),amount*(.92+.08*active))
  }
  // A palm-down contact frame for reading and typing. Roll around the
  // knuckle axis before bending the digits so the thumb stays inside.
  function table(rig,root,k,type,t,rest){
-  const joint=n=>n+(k>0?'_L':'_R'),where=n=>Posture.pos(rig,joint(n));
+  const joint=n=>n+(k>0?'_L':'_R');
   const hand=rig.bones[joint('hand')];
   if(!hand||!rig.bones[joint('index_01')])return;
-  const fwd=where('middle_01').sub(where('hand')).normalize();
-  const edge=where('index_01').sub(where('pinky_01'));
+  const {forward:fwd,edge}=Posture.handBasis(rig,joint);
   const plane=v=>v.addScaledVector(fwd,-fwd.dot(v)).normalize();
   const across=plane(new V(-k,0,0).applyQuaternion(root)),from=plane(edge);
   const spin=Math.atan2(fwd.dot(from.clone().cross(across)),from.dot(across));
@@ -104,18 +92,16 @@ const Gesture=(()=>{
    const spread=(1.55-i)*(type==='rest'?.043:.066);
    const bend=.081+.024*i+typing*.071+.181*press+.021*rest*Math.sin(k+t*1.71+i);
    const point=(offset,d)=>fwd.clone().addScaledVector(across,spread*d).addScaledVector(flat,offset).normalize();
-   rig.aim(joint(finger+'_01'),joint(finger+'_02'),point(.113-bend,1),.975);
-   rig.aim(joint(finger+'_02'),joint(finger+'_03'),point(-bend-.012-.136*typing-.103*press,.73),.962);
-   const tip=rig.bones[joint(finger+'_03')];
+   const tip=Posture.bend(rig,hand,joint(finger+'_01'),joint(finger+'_02'),joint(finger+'_03'),
+    point(.113-bend,1),point(-bend-.012-.136*typing-.103*press,.73),.975,.962);
    if(tip){
-    const axis=flat.clone().cross(fwd).normalize().applyQuaternion(tip.getWorldQuaternion(new T.Quaternion()).invert());
+    const axis=flat.clone().cross(fwd).normalize().applyQuaternion(Posture.readRotation(tip).invert());
     rig.before.push([tip,tip.quaternion.clone()]);
     tip.rotateOnAxis(axis,.143+.053*typing+.115*press)
    }
   }
   const thumb=v=>fwd.clone().multiplyScalar(v).addScaledVector(across,typing?.532:.709).addScaledVector(up,-.212);
-  rig.aim(joint('thumb_01'),joint('thumb_02'),thumb(.692),.892);
-  rig.aim(joint('thumb_02'),joint('thumb_03'),thumb(1.323),.951)
+  Posture.bend(rig,hand,joint('thumb_01'),joint('thumb_02'),joint('thumb_03'),thumb(.692),thumb(1.323),.892,.951)
  }
  // Cache the lowest vertices under each fingertip on first use, then
  // sample that small patch so short and long hands meet the same page.

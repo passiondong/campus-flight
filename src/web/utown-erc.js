@@ -73,7 +73,7 @@ const EducationCentre=(()=>{
  }
  class Atrium extends CDECommons{
   surface(k){
-   if(k==='glass')return CampusLight.theatre(new T.MeshLambertMaterial({transparent:true,opacity:.216,depthWrite:false}),'pane');
+   if(k==='glass')return CampusLight.theatre(new T.MeshLambertMaterial({transparent:true,opacity:.216,depthWrite:false}),'pane',this instanceof Foyer?.274:.149);
    return super.surface(k)
   }
  }
@@ -297,8 +297,10 @@ const EducationCentre=(()=>{
  function trees(rows){
   // Unlike roadside planting, preserved rain trees are rooted in the
   // centre of a bench. Their canopies extend up through both gallery voids.
+  // The small western tree is on the roof rim, outside the penthouse.
+  // Insert it here so the clear zone for the paths below cannot remove it.
   const c=Math.cos(.194),s=Math.sin(.194);
-  for(const [u,v,h,w,a,y] of [[-4.22,-28.16,22.5,7.016,.762,.32],[-14.283,-55.777,18.06,5.33,1.523,5.058],[-23.052,-12.237,14.923,3.694,1.31,.142]]){
+  for(const [u,v,h,w,a,y] of [[-4.22,-28.16,26.28,8.434,.762,.32],[-14.283,-55.777,18.06,5.33,1.523,5.058],[-23.052,-12.237,14.923,3.694,1.31,.142],[-18.82,-.814,5.912,2.163,.531,14.406]]){
    const x=-294.23+c*u-s*v,z=-837.47+c*v+s*u;
    Planting.add(rows,x,anchor()+y,z,anchor()+y,1,h*8,h,w,a);
    if(u===-4.22){

@@ -73,7 +73,7 @@ const PavingRibbon=(()=>{
   }
   function finish(){
    if(!b.p.length)return;
-   let m=new T.MeshLambertMaterial({vertexColors:true,map:sets(stone),side:T.DoubleSide,emissive:0x181919,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+   let m=new T.MeshLambertMaterial({vertexColors:true,map:campusSheet(stone?'path:stone':'path:setts',()=>sets(stone)),side:T.DoubleSide,emissive:0x181919,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
    let o=b.build(m,false,false);o.name=name;
    seasonal(m,'paving');return o
   }

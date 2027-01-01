@@ -3,9 +3,7 @@
 // The texture maps are generated once per scene and shared by all matching bays.
 const ModelSurface=(()=>{
  let grain,owner;
- function timber(){
-  if(owner===world)return grain;
-  owner=world;
+ const wood=SurfaceBake.prepare(['ntu','nwpu'],function(){
   const w=384,h=1024,c=canvas(w,h),img=c.createImageData(w,h);
   let k=213123,s=()=>((k=k*16807%2147483647)/2147483647);
   for(let i=0;i<w;i++)for(let j=0;j<h;j++){
@@ -18,8 +16,12 @@ const ModelSurface=(()=>{
    for(let c=0;c<3;c++)img.data[t+c]=(241-3*c)*f*line+q;
    img.data[t+3]=255
   }
-  c.putImageData(img,0,0);
-  grain=texture(c,true);return grain
+  c.putImageData(img,0,0);return c
+ });
+ function timber(){
+  if(owner===world)return grain;
+  owner=world;
+  grain=texture(wood(),true);return grain
  }
  function cover(b,map,label){
   const m=CampusLight.panel(new T.MeshLambertMaterial({map,vertexColors:true,side:T.DoubleSide}));
@@ -76,7 +78,7 @@ const ModelSurface=(()=>{
   if(beds.length)Understory.row(beds);
   Planting.bind(trees);seed=old
  }
- function lawn(){
+ const lawn=SurfaceBake.prepare(['ntu'],function(){
   let c=canvas(1024),im=c.createImageData(1024,1024),k=31221;
   const r=()=>((k=k*16807%2147483647)/2147483647);
   // Seamless, layered colour variation. A second large scale modulation
@@ -102,8 +104,8 @@ const ModelSurface=(()=>{
    c.fillStyle=i%3?'#365f252c':'#f3e69c4b';
    c.save();c.translate(x,z);c.rotate(r()*PI);c.fillRect(0,0,r()*3,r()*4);c.restore()
   }
-  return texture(c,true)
- }
+  return c
+ });
  function greenRoof(tris){
   const turf=new Batch(),runners=[],v=(x,y,z)=>[x,y+.018,z];
   let old=seed;seed=18472;
@@ -119,7 +121,7 @@ const ModelSurface=(()=>{
     runners.push([...p,.137,.075+.071*rand(),.15,pick([0x719235,0x81a246,0x91aa46,0x648635]),rand()*tau])
    }
   }
-  let m=new T.MeshLambertMaterial({map:lawn(),vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-2});
+  let m=new T.MeshLambertMaterial({map:texture(lawn(),true),vertexColors:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-2});
   m.name='ADM rooftop lawn';
   turf.build(m,false,false);
   let pos=[];

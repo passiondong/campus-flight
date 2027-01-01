@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1717">
+<meta name="description" content="五座校园，十五段实机自驾路线。看一眼沿途和目的地，在浏览器里坐上敞篷车，随时接管方向盘。">
+<title>五校自驾 · 云游校园</title>
+<style>/*DRIVE_STYLE*/</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <symbol id="turn" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+  <symbol id="lines" viewBox="0 0 24 24"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h9a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="foot" viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="M5 13l3-5h6l2 4 4 1M5 21l4-4 3-9m-1 6 4 3 1 5"/></symbol>
+  <symbol id="tune" viewBox="0 0 24 24"><path d="M4 8h4m4 0h8M4 16h8m4 0h4"/><circle cx="10" cy="8" r="2"/><circle cx="14" cy="16" r="2"/></symbol>
+ </defs>
+</svg>
+<header>
+ <a class="brand" href="index.html"><svg><use href="#turn"/></svg>云游校园</a>
+ <strong>五校自驾</strong>
+ <a href="walks.html">五校漫步</a><a href="manual.html">操作说明</a>
+</header>
+<main>
+ <nav id="campuses" aria-label="选择校园"></nav>
+ <div id="routes" role="group" aria-label="选择目的地"></div>
+ <div class="deck">
+  <article aria-labelledby="title">
+   <figure>
+    <img id="cover" alt="" width="896" height="504">
+    <figcaption><span id="place"></span><span>游戏实景</span></figcaption>
+    <div class="intro"><small id="scene"></small><h1 id="title"></h1></div>
+   </figure>
+   <div class="stop"><p id="description"></p><a id="walk"><svg><use href="#foot"/></svg>直接去漫步</a></div>
+  </article>
+  <section class="guide" aria-labelledby="start">
+   <div class="road"><div><small>从这里出发</small><h2 id="start"></h2></div><div class="eta"><strong id="length"></strong><span id="time"></span></div></div>
+   <div class="chart">
+    <canvas id="map" role="img" aria-label="游戏内行车示意图"></canvas>
+    <button type="button" id="lastLeg" aria-pressed="false" aria-controls="map"><svg aria-hidden="true"><use href="#foot"/></svg><span>步行</span></button>
+    <span class="north" aria-hidden="true">N</span>
+    <div class="legend"><span>出发</span><span>停车</span><span id="footnote">目的地</span></div>
+    <button type="button" id="trace"><svg><use href="#lines"/></svg>预览路线</button>
+   </div>
+   <div class="action">
+    <a id="go">开始巡航<svg><use href="#turn"/></svg></a>
+    <button type="button" id="send" title="复制游戏直达链接"><svg><use href="#copy"/></svg><span>复制链接</span></button>
+   </div>
+  </section>
+ </div>
+ <div class="receipt" hidden id="receipt"><input readonly id="link" aria-label="游戏直达链接"><span id="message" role="status"></span></div>
+ <section class="settings" aria-label="出发设置">
+  <h2><svg><use href="#tune"/></svg>出发设置</h2>
+  <label>车辆<select id="vehicle"><option value="sl63">SL 63 · 敞篷</option><option value="sedan">风行 · 轿车</option><option value="sport">凌光 · 跑车</option><option value="suv">山岚 · SUV</option></select></label>
+  <label>视角<select id="cameraMode"><option value="">跟车</option><option value="cockpit">驾驶位</option></select></label>
+  <label>天气<select id="season"><option value="summer">夏日</option><option value="rain">阵雨</option><option value="winter">冬雪</option></select></label>
+  <label>光线<select id="light"><option value="day">白天</option><option value="gold">日落</option><option value="night">夜晚</option></select></label>
+  <label>画质<select id="quality"><option value="auto">自动</option><option value="0">流畅</option><option value="1">标准</option><option value="2">精细</option></select></label>
+ </section>
+ <div class="tips">
+  <p><b>中途想自己开？</b> 按 <kbd>WASD</kbd> 或拖动摇杆接管，按 <kbd>K</kbd> 或点「巡航」继续。停稳后按 <kbd>F</kbd>、回车或点「下车」，沿青色箭头步行。按 <kbd>K</kbd> 或点导航卡片可跟走和停步。</p>
+  <p>行车时间按 SL 63 估算。点地图左上角的「步行」可以放大查看停车后的路线。出发设置在进入游戏后生效。</p>
+ </div>
+ <noscript>预览路线需要 JavaScript。<a href="CampusFlight.html?drive=sl63&amp;cruise=arena#seu">前往东大体育馆</a></noscript>
+</main>
+<footer><span>游戏路线仅供探索</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a><a href="sources.html">地图来源</a></footer>
+<script>/*DRIVE_CODE*/</script>
+</body>
+</html>

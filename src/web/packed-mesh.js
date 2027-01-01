@@ -30,7 +30,21 @@ const PackedMesh={
   if(offset!==bytes.length)throw Error('Incomplete mesh');
   return out.buffer
  },
- async data(key){
+ // Start independent inflater streams together. Keep each promise only
+ // until the corresponding fitting pass claims it, not for a whole session.
+ queue:new Map(),
+ prime(){
+  for(const key of ['profile.bin','uniform.bin','looks.bin','pace.bin','summer.bin','collection.bin','instruments.bin']){
+   if(!CFAssets[key]||this.queue.has(key))continue;
+   const p=this.inflate(key);p.catch(()=>{});this.queue.set(key,p)
+  }
+ },
+ data(key){
+  const p=this.queue.get(key);
+  if(!p)return this.inflate(key);
+  this.queue.delete(key);return p
+ },
+ async inflate(key){
   const stream=new Blob([FleetArt.unpack(key)]).stream().pipeThrough(new DecompressionStream('gzip'));
   return this.unpack(new Uint8Array(await new Response(stream).arrayBuffer()))
  }

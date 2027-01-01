@@ -346,7 +346,8 @@ const SEUAvenues=(()=>{
   brace(s,[0,8.827,0],[0,9.892,-2.643],.047,grey,5);
   s.box(0,10.106,-3.894,.431,.163,1.233,dark);
   s.box(0,10.018,-3.895,.369,.052,1.115,0xfff0cb);
-  lamps.push(x,y+9.977,z);
+  const [u,v]=s.pt(0,-3.895);
+  outreachLamp(x,z,u,y+9.977,v);
   return true
  }
  function structure(f,g,index){

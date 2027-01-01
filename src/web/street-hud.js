@@ -1,5 +1,9 @@
 'use strict';
+const streetTouch=matchMedia('(pointer:coarse)');
 const streetSymbols={
+ leftTurn:'<path d="M18 21v-8a5 5 0 0 0-5-5H4m6-6L4 8l6 6"/>',
+ rightTurn:'<path d="M6 21v-8a5 5 0 0 1 5-5h9m-6-6 6 6-6 6"/>',
+ uTurn:'<path d="M19 21V9a6 6 0 0 0-12 0v10m-5-5 5 5 5-5"/>',
  wheel:'<circle cx="12" cy="12" r="9.3"/><path d="M3 10q9-3 18 0m-18 1q7 1 8 10m10-10q-7 1-8 10"/><circle cx="12" cy="12" r="1.7"/>',
  car:'<path d="m3 11 2-6q.3-1 2-1h10q1.7 0 2 1l2 6v8h-3v-2H6v2H3zm0 0h18M6 14h2m8 0h2M1 9h2m18 0h2"/>',
  way:'<path d="M12 21v-6a5 5 0 0 1 5-5h3m-3-4 4 4-4 4M12 15a5 5 0 0 0-5-5H3m3-4-4 4 4 4"/>',
@@ -60,7 +64,7 @@ function initStreetUI(){
  $('laneReturn').onclick=()=>Journey.rescue();
  $('findCar').onclick=()=>CampusAccess.act();
  $('talkKey').onclick=()=>Journey.interact();
- $('nextTurn').onclick=e=>e.target.id==='dismissRoute'?Journey.abortRoute():Journey.choices();
+ $('nextTurn').onclick=e=>e.target.id==='dismissRoute'?Journey.abortRoute():WalkUp.label()?WalkUp.toggle():Journey.choices();
  $('navPin').onclick=()=>Journey.choices();
  for(const b of document.querySelectorAll('[data-throttle]')){
   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);key.add(b.dataset.throttle);b.classList.add('held')};

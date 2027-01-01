@@ -5,29 +5,33 @@ const FrontierGreen=(()=>{
  const {L,H,white,stone,cement,steel,silver,smoke,grey,dark,ink,wood,ash,cream,navy,red,lemon,green,leaf,grass,
   support,slat,steps,edges,rail,glazing,sign,outer,lift,stair,shaft,roof,top,well}=Frontier;
  function vines(s,curve,y,len=3.441){
-  const w=1024,c=canvas(w,640);
   let seed=95361;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-  // Four independent clusters of creepers with occasional bare stems.
-  for(let j=0;j<4;j++){
-   c.save();c.translate(256*j,0);
-   c.beginPath();c.rect(3,0,250,638);c.clip();
-   for(let k=0;k<39;k++){
-    const x=4+rnd()*248,l=52+Math.pow(rnd(),1.57)*574,f=rnd()*6.283;
-    const bend=(z)=>x+Math.sin(z*.013+f)*7.9*z/l+Math.cos(z*.034+f)*3.95;
-    c.beginPath();c.moveTo(x,0);
-    for(let i=0;i<l;i+=7)c.lineTo(bend(i),i);
-    c.lineWidth=1+rnd()*1.658;c.strokeStyle=rnd()<.28?'#7e7a4c':'#738043';c.stroke();
-    if(rnd()<.136)continue;
-    const g=51+rnd()*86;
-    for(let i=1;i<l;i+=7+rnd()*11){
-     if(i>l*.59&&rnd()<.462)continue;
-     const d=rnd()<.5?-1:1;
-     c.fillStyle='rgb('+[g*.783,g+27+rnd()*16,g*.48].map(x=>x|0)+')';
-     c.beginPath();c.ellipse(bend(i)+3.167*d,i,2.354+rnd()*1.682,5.381+rnd()*3.395,-.655*d,0,tau);c.fill()
+  const paint=campusSheet('creepers',()=>{
+   const w=1024,c=canvas(w,640);
+   // Four independent clusters of creepers with occasional bare stems.
+   for(let j=0;j<4;j++){
+    c.save();c.translate(256*j,0);
+    c.beginPath();c.rect(3,0,250,638);c.clip();
+    for(let k=0;k<39;k++){
+     const x=4+rnd()*248,l=52+Math.pow(rnd(),1.57)*574,f=rnd()*6.283;
+     const bend=(z)=>x+Math.sin(z*.013+f)*7.9*z/l+Math.cos(z*.034+f)*3.95;
+     c.beginPath();c.moveTo(x,0);
+     for(let i=0;i<l;i+=7)c.lineTo(bend(i),i);
+     c.lineWidth=1+rnd()*1.658;c.strokeStyle=rnd()<.28?'#7e7a4c':'#738043';c.stroke();
+     if(rnd()<.136)continue;
+     const g=51+rnd()*86;
+     for(let i=1;i<l;i+=7+rnd()*11){
+      if(i>l*.59&&rnd()<.462)continue;
+      const d=rnd()<.5?-1:1;
+      c.fillStyle='rgb('+[g*.783,g+27+rnd()*16,g*.48].map(x=>x|0)+')';
+      c.beginPath();c.ellipse(bend(i)+3.167*d,i,2.354+rnd()*1.682,5.381+rnd()*3.395,-.655*d,0,tau);c.fill()
+     }
     }
+    c.restore()
    }
-   c.restore()
-  }
+   return {map:texture(c,false),end:seed}
+  });
+  seed=paint.end;
   const b=new Batch();
   edges(curve,(x,z,w,a,l,m,u,v)=>{
    const n=Math.ceil(w/1.283),dx=-Math.sin(a),dz=Math.cos(a);
@@ -45,7 +49,7 @@ const FrontierGreen=(()=>{
    }
   },false);
   if(!b.p.length)return;
-  let mat=new T.MeshLambertMaterial({map:texture(c,false),alphaTest:.353,vertexColors:true,side:T.DoubleSide,emissive:0x1a1a0e});
+  let mat=new T.MeshLambertMaterial({map:paint.map,alphaTest:.353,vertexColors:true,side:T.DoubleSide,emissive:0x1a1a0e});
   let mesh=b.build(mat,false,false);mesh.name='C4 · terrace creepers';seasonal(mat,'paving')
  }
  const ridge=[[8.127,6.794,1.72],[16.74,6.791,1.83],[18.561,7.204,2.551],[25.389,9.605,3.713],[35.017,12.537,5.379],[44.798,15.839,6.304],[46.998,15.808,5.479],[51.634,11.517,4.235],[53.619,8.798,3.46],[53.785,4.162,2.28]];

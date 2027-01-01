@@ -40,7 +40,7 @@ class MobilityDock{
   card.className='mode-list';card.id='modeList';card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','modeHeading');
   curtain.append(card);
   card.innerHTML='<header><div><small>TRAVEL　/　CAMPUS</small><h2 id="modeHeading">更多操作</h2></div><button type="button" aria-label="关闭交通菜单">'+icon('cross',22)+'</button></header><div class="mode-options"></div><footer></footer>';
-  this.footer=card.lastChild;this.footer.textContent='靠近载具按 F 或 Enter 上下。按 C 切换视角。';
+  this.footer=card.lastChild;this.footer.textContent=matchMedia('(pointer:coarse)').matches?'点底部按钮换交通方式，点镜头图标换视角。':'靠近载具按 F 或 Enter 上下。按 C 切换视角。';
   this.list=card.querySelector('.mode-options');
   const btn=card.querySelector('header button');btn.onclick=()=>this.close();
   curtain.onpointerdown=e=>{if(e.target===curtain){e.preventDefault();this.close()}};
@@ -115,7 +115,7 @@ class MobilityDock{
    const action=document.getElementById(key);
    if(!action||action.disabled||action.hidden&&['airExit','softTop'].includes(key))continue;
    const b=document.createElement('button');b.type='button';b.dataset.tool=key;
-   const s=['airTake','airTour','pedalNow','cruise'].includes(key)?action.querySelector('span')?.textContent:null;
+   const s=['airTake','airTour','pedalNow','cruise'].includes(key)?action.querySelector('span')?.textContent:key==='parkNow'?action.lastChild.textContent:null;
    b.innerHTML=MobilityDock.icon(kind,19)+'<strong></strong>';
    b.lastChild.textContent=s||title;
    b.onclick=()=>{this.close();action.click()};this.list.append(b)

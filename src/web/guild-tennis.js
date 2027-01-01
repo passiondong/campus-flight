@@ -55,7 +55,7 @@ const GuildTennis=(()=>{
    else{g.moveTo(i*16,0);g.lineTo(i*16,128);g.moveTo(0,i*16);g.lineTo(128,i*16)}
   }
   g.stroke();
-  return new T.MeshBasicMaterial({map:texture(g,true),side:T.DoubleSide,transparent:true,depthWrite:false,opacity:dark?.586:.891})
+  return new T.MeshBasicMaterial({map:texture(g,true),side:T.DoubleSide,forceSinglePass:true,transparent:true,depthWrite:false,opacity:dark?.586:.891})
  }
  function court(s,r,j,nets,screens,cloth){
   const [x,z,w,d,side,gate]=courts[j];
@@ -125,7 +125,7 @@ const GuildTennis=(()=>{
   for(let j=0;j<3;j++)court(s,r,j,nets,screens,cloth);
   nets.build(netMaterial(false),false,false).name='NUSS · tennis nets';
   screens.build(netMaterial(true),false,false).name='NUSS · wire fence';
-  cloth.build(new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.448,depthWrite:false,side:T.DoubleSide}),false,false).name='NUSS · mesh windscreens'
+  cloth.build(new T.MeshBasicMaterial({vertexColors:true,transparent:true,forceSinglePass:true,opacity:.448,depthWrite:false,side:T.DoubleSide}),false,false).name='NUSS · mesh windscreens'
  }
  return {build,courts}
 })();

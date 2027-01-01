@@ -88,7 +88,7 @@ const NanyangCorner=(()=>{
   const h=at(2.37,8.926,0);
   f.box(...h,.704,.112,.292,0x677076,a);
   f.box(h[0],h[1]-.066,h[2],.591,.029,.232,0xfff5cf,a);
-  lamps.push(h[0],h[1]-.093,h[2]);
+  outreachLamp(x,z,h[0],h[1]-.093,h[2]);
   const cell=(u,v,d=0)=>at(-.783+u,6.707+u*.317+d,v);
   const plate=(l,r,b,t,d,col)=>g.quad(cell(l,b,d),cell(r,b,d),cell(r,t,d),cell(l,t,d),col);
   rod([0,5.761,0],[-1.024,6.587,0],.029,post);

@@ -3,7 +3,7 @@
 // Heatherwick Studio's Nanyang Learning Hub gallery and the 2015 'Circles of
 // Life' ground / level 4 / level 8 plans. Roof offsets and planting estimated.
 const hiveAngle=-46*rad;
-function hiveSkin(){
+const precastPanel=SurfaceBake.prepare(['ntu'],function(){
  // Four precast panels per repeat. Rounded ribs, keyed vertical seams and irregular
  // strip ends follow the off-form concrete seen in Heatherwick Studio's details.
  const w=1024,h=512,c=canvas(w,h),img=c.createImageData(w,h);
@@ -35,8 +35,8 @@ function hiveSkin(){
    img.data[u]=242*g+grain;img.data[u+1]=230*g+grain-clay;img.data[u+2]=213*g+grain-clay*.822;img.data[u+3]=255
   }
  }
- c.putImageData(img,0,0);return texture(c,true)
-}
+ c.putImageData(img,0,0);return c
+});
 // Keep a round silhouette and soft continuous lighting across panel joints.
 // The original UV seam and the narrow shadow reveals between floors stay separate.
 function fairPanels(m){
@@ -347,7 +347,7 @@ function hive(s){
   }
  }
  rangeGroup.last=s.tops.p.length/3;
- const m=CampusLight.panel(new T.MeshLambertMaterial({map:hiveSkin(),side:T.DoubleSide}));
+ const m=CampusLight.panel(new T.MeshLambertMaterial({map:texture(precastPanel(),true),side:T.DoubleSide}));
  m.name='Striated precast concrete';fairPanels(panel.build(m,true));
  // Scalloped landings leave a tall, continuous atrium inside the ring of rooms.
  const corners=[[301,279],[351,254],[429,291],[646,260],[699,257],[752,292],[721,354],[714,421],[718,488],[660,528],[571,476],[474,451],[383,387],[322,343]].map(p=>fit(...p));

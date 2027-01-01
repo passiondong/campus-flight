@@ -276,13 +276,17 @@ EastGarden.shelters=function(f){
 
 EastGarden.signs=function(f){
  // Blue campus wayfinding, small crossing reminders, and a separate plaza panel.
+ const panels=new Map();
  const plate=(x,z,w,h,y,a,paint)=>{
   const base=height(x,z),s=Math.sin(a),c=Math.cos(a);
-  const layer=new Batch(),m=canvas(512,Math.round(512*h/w)),H=m.canvas.height;
-  paint(m,H);
+  const layer=new Batch(),H=Math.round(512*h/w);
+  const copies=panels.get(paint)||new Map();panels.set(paint,copies);
+  if(!copies.has(H)){
+   const m=canvas(512,H);paint(m,H);copies.set(H,texture(m))
+  }
   const point=(u,v)=>[x+c*u+s*.052,base+y+v,z-s*u+c*.052];
   layer.quad(point(-w*.5,-h*.5),point(w*.5,-h*.5),point(w*.5,h*.5),point(-w*.5,h*.5),0xffffff);
-  const map=texture(m);
+  const map=copies.get(H);
   const o=layer.build(new T.MeshStandardMaterial({map,roughness:.441,metalness:.071,emissiveMap:map,emissive:0x525456,envMapIntensity:.391}),false,false);
   o.name='East gate / campus direction';this.surface(o,473);
   f.box(x,base+y,z,w+.052,h+.056,.071,0x697375,a);

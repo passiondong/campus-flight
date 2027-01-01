@@ -47,7 +47,7 @@ function mast(s,x,z){
  s.post(x,y+10.72,z,.158,20.74,0xb3b6b6);s.post(x,y+21.16,z,.196,.39,0xe3cb83);
  plazaFlag(s,x,y+19.08,z)
 }
-function plazaFlag(s,x,y,z,scale=1,turn=.21,design=null,drop=.27){
+function plazaCloth(design){
  const ctx=canvas(768,512);
  if(design)design(ctx);
  else{
@@ -63,8 +63,12 @@ function plazaFlag(s,x,y,z,scale=1,turn=.21,design=null,drop=.27){
    ctx.closePath();ctx.fill()
   }
  }
+ return texture(ctx)
+}
+function plazaFlag(s,x,y,z,scale=1,turn=.21,design=null,drop=.27){
+ const map=design?plazaCloth(design):campusSheet('flag',plazaCloth);
  const g=new T.PlaneGeometry(4.8,3.2,39,13);
- const flap=mesh(g,new T.MeshLambertMaterial({map:texture(ctx),side:T.DoubleSide}),false,false);
+ const flap=mesh(g,new T.MeshLambertMaterial({map,side:T.DoubleSide}),false,false);
  flap.position.set(...s.v(x,y,z));flap.rotation.y=-s.angle-PI+turn;flap.scale.setScalar(scale);
  const attr=g.attributes.position,uv=g.attributes.uv;
  let stamp=-200;

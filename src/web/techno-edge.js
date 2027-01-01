@@ -107,7 +107,7 @@ const TechnoEdge=(()=>{
    if(i%2===0)for(const d of [-1,1])trim(s,1.492+d*3.911,6.318,z,.063,1.028,.063,side)
   }
   for(const d of [-1,1])trim(s,1.492+d*3.951,6.837,6.378,.135,.21,18.444,iron);
-  const o=mesh(new T.PlaneGeometry(8.22,18.43),new T.MeshStandardMaterial({color:0xdbeff1,roughness:.14,metalness:.25,transparent:true,opacity:.258,depthWrite:false,side:T.DoubleSide}),false,false);
+  const o=mesh(new T.PlaneGeometry(8.22,18.43),new T.MeshStandardMaterial({color:0xdbeff1,roughness:.14,metalness:.25,transparent:true,forceSinglePass:true,opacity:.258,depthWrite:false,side:T.DoubleSide}),false,false);
   o.name='Techno Edge · light well';o.rotation.order='YXZ';o.rotation.set(-PI/2,-s.angle,0);o.position.set(...s.v(1.492,6.903,6.378));
   recordPrism(s,atrium,6.756,6.93)
  }

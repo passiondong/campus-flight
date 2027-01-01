@@ -1,7 +1,10 @@
 // A small projected environment strip makes the tree crowns move across
 // the weather screen with the viewer. No scene capture or remote assets.
 const CampusWindow=(()=>{
- function crowns(seed){
+ // A matched pair of lobby panes looks into one reflected canopy.
+ // Never regenerate the same 19,880 leaves for adjacent panes.
+ function crowns(seed){return campusSheet('window:'+seed,()=>drawCrowns(seed))}
+ function drawCrowns(seed){
   const g=canvas(1024,512);
   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   let wash=g.createLinearGradient(0,0,0,512);

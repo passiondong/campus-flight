@@ -67,16 +67,12 @@ const EngineeringWalk=(()=>{
   return eat?points:points.reverse()
  }
  class Trail{
-  constructor(stage,room){
-   this.stage=stage;this.room=room;this.cde=true;this.progress=0;
-   const floor=stage==='office'?7:4,eye=room.site.base+room.level(floor)+1.78;
-   const link=ScienceWalk.walk(stage)||SeaWalk.walk(stage)||artsWalk(stage)||KentLink.walk(room,stage);
-   this.libraryLink=!!link;
-   this.cde=!link||stage==='return';
-   this.path=link||path(stage).map(([x,z,label])=>{
-    let p=room.v(x,room.level(floor),z);
-    p.y=pedestrianY(p.x,p.z,false,eye)??p.y;p.label=label;return p
-   });
+  constructor(stage,room,approach){
+   this.stage=stage;this.room=room;this.progress=0;
+   if(approach){
+    this.approach=true;this.libraryLink=true;this.cde=approach.e4;
+    this.name=approach.name;this.scale=approach.spacing;this.path=approach.points
+   }else this.inside(stage,room);
    this.length=0;this.edges=[];
    for(let i=1;i<this.path.length;i++){
     const a=this.path[i-1],b=this.path[i];
@@ -85,9 +81,19 @@ const EngineeringWalk=(()=>{
     this.length+=l
    }
    this.goal=this.path.at(-1);
-   this.name=ScienceWalk.guide[stage]?.[0]||SeaWalk.guide[stage]?.[0]||(stage==='lunch'?'The Deck · 印度风味':stage==='books'?'中央图书馆 · 四层':stage==='library'?'雲茂潮中文图书馆':floor===7?'E4-07-06 · 办公室':'E4 电梯  /  7 层');
-   this.scale=['clearing','table','tea','teaclear','coolseat','coolclear'].includes(stage)?.763:floor===7?.838:1.426;
    this.makeArrows()
+  }
+  inside(stage,room){
+   const floor=stage==='office'?7:4,eye=room.site.base+room.level(floor)+1.78;
+   const link=ScienceWalk.walk(stage)||SeaWalk.walk(stage)||artsWalk(stage)||KentLink.walk(room,stage);
+   this.libraryLink=!!link;
+   this.cde=!link||stage==='return';
+   this.path=link||path(stage).map(([x,z,label])=>{
+    let p=room.v(x,room.level(floor),z);
+    p.y=pedestrianY(p.x,p.z,false,eye)??p.y;p.label=label;return p
+   });
+   this.name=ScienceWalk.guide[stage]?.[0]||SeaWalk.guide[stage]?.[0]||(stage==='lunch'?'The Deck · 印度风味':stage==='books'?'中央图书馆 · 四层':stage==='library'?'雲茂潮中文图书馆':floor===7?'E4-07-06 · 办公室':'E4 电梯  /  7 层');
+   this.scale=['clearing','table','tea','teaclear','coolseat','coolclear'].includes(stage)?.763:floor===7?.838:1.426
   }
   nearest(p){
    let cost=Infinity,at=0;
@@ -140,7 +146,7 @@ const EngineeringWalk=(()=>{
    const old=this.room.cde?.mesh;
    if(old){old.removeFromParent();old.geometry.dispose()}
    this.mesh=new T.Mesh(g,old?.material??new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.88,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1}));
-   this.mesh.visible=false;this.mesh.name='CDE · 沿路步行';this.steps=steps;
+   this.mesh.visible=false;this.mesh.name=this.approach?'巡航 · 步行接驳':'CDE · 沿路步行';this.steps=steps;
    world.add(this.mesh);this.room.cde=this
   }
   guide(p){
@@ -154,7 +160,7 @@ const EngineeringWalk=(()=>{
    let az=Math.atan2(look.x-p.x,p.z-look.z);
    let label=next.b.label,distance=Math.max(0,next.next-t);
    if(gap>1.64){label=this.libraryLink?'返回步行路线':this.stage==='office'?'返回 E4 七层':'回到 E4 四层';distance=0}
-   else if(off>2.71){label='回到连廊';distance=off}
+   else if(off>2.71){label=this.approach?'回到步道':'回到连廊';distance=off}
    else if(Math.abs(Motor.turn(yaw,az))>2.29&&left>2.01){label='转身继续';distance=0}
    this.hide=gap>1.52||off>18||left<1.33;
    let i=this.steps.findIndex(q=>q.t>t-.51);
@@ -188,5 +194,13 @@ const EngineeringWalk=(()=>{
  function frame(){
   Venues.engineering?.cde?.draw()
  }
- return {start,frame}
+ // A drive finishes beside the E5 drop-off. Reuse the signed indoor
+ // route starting at the steps, after the short walk round the car.
+ function fromDrop(){
+  const room=Venues.engineering;
+  return path('e5').slice(1).map(([x,z,label])=>{
+   const p=room.v(x,room.level(4),z);return [p.x,p.z,label]
+  })
+ }
+ return {start,frame,fromDrop,approach:(holder,route)=>new Trail('walkup',holder,route)}
 })();

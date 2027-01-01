@@ -285,7 +285,7 @@ const WenzhengCourt=(()=>{
    }
   }
   roundel(s,arc);
-  const beds=new SEUHedges(),lampsHere=[];
+  const beds=new SEUHedges(true),lampsHere=[];
   s.floor=(x,z)=>floor(x,z)-s.base;
   const strip=(u,v,w,d,c,up=.034)=>pad(u-w/2,v-d/2,u+w/2,v+d/2,c,up);
   function fixture(u,v,h,small=false){

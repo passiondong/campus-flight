@@ -94,6 +94,7 @@ function equipCourts(f){
  if(nets.p.length){
   const n=canvas(64);n.fillStyle='#1b3436';n.fillRect(0,0,64,5);n.fillRect(0,0,5,64);
   const mat=new T.MeshLambertMaterial({map:texture(n,true),side:T.DoubleSide,transparent:true,depthWrite:false});
+  mat.forceSinglePass=true;
   nets.build(mat,false,false).name='Court nets'
  }
 }

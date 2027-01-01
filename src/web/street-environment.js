@@ -4,11 +4,15 @@
 window.StreetFX=(()=>{
  const maps={},skyState={map:{value:null},warm:{value:0},wind:{value:0}},temp=new V();
  let prepared,preparedLighting,env,dim,condition;
- const groundDetail=`
-  vec2 earthPos=vPlace.xz;
-  vec2 gap=earthPos-openPool.xy;
+ // Opening the ground is only required above the SEU pool basin. Keep
+ // discard out of the main ground program on every other campus.
+ const poolCut=`
+  vec2 gap=vPlace.xz-openPool.xy;
   vec2 laneUV=vec2(dot(gap,openPool.zw),dot(gap,vec2(-openPool.w,openPool.z)));
   if(abs(laneUV.x)<25.012&&abs(laneUV.y)<12.512)discard;
+ `;
+ const groundDetail=`
+  vec2 earthPos=vPlace.xz;
   float nearGrain=(1.-smoothstep(85.,342.,distance(vPlace,cameraPosition)));
   vec3 lawnSample=texture2D(serrated,earthPos*.286).rgb;
   vec3 slabSample=texture2D(plazaStone,earthPos/3.18).rgb;
@@ -18,14 +22,15 @@ window.StreetFX=(()=>{
   float plantGrain=clamp(dot(lawnSample,vec3(1.1,1.5,.56))+.293,.38,1.85);
   // Lawn colour includes broad moisture changes and the changing direction
   // of neighbouring mower passes. Keep the stripe much softer than path edges.
-  float region=noise2(earthPos*.047);
-  float lines=sin(dot(earthPos,vec2(.565,.173))+region*.271);
-  float mow=.961+.061*smoothstep(-.2,.214,lines);
-  float clusters=noise2(earthPos*.88);
-  vec3 pigment=mix(vec3(.469,.616,.579),vec3(.773,.763,.606),region);
+  // Metre-scale leaf clusters and longer irrigation strips share the
+  // seeded R8 soil sampler. No extra atlas or procedural hash per tap.
+  float region=texture2D(mineralMap,earthPos*(.047/256.)+vec2(.719,.61)).r;
+  float lines=sin(dot(earthPos,vec2(.565,.173))+region*.79);
+  float mow=.969+.063*smoothstep(-.213,.324,lines);
+  float clusters=texture2D(mineralMap,earthPos*(.88/256.)+vec2(.373,.15)).r;
+  vec3 pigment=mix(vec3(.459,.562,.658),vec3(.789,.751,.592),region);
   vec3 foliageGreen=pigment*mow*mix(1.,plantGrain,nearGrain*.942);
-  foliageGreen*=.949+nearGrain*(clusters-.43)*.217;
-  float rainySeason=clamp(rainfall+snowfall,0.,1.);
+  foliageGreen*=.928+nearGrain*(clusters-.43)*.248;
   vec3 stony=clamp(vec3(.33)+slabSample*3.04,vec3(.48),vec3(1.25));
   diffuseColor.rgb*=mix(vec3(1),foliageGreen,greens*(1.-snowfall*.97));
   diffuseColor.rgb*=mix(vec3(1),stony,stoneTone*nearGrain*(1.-snowfall*.82)*.76);
@@ -120,13 +125,13 @@ window.StreetFX=(()=>{
  function patchEarth(m){
   const old=m.onBeforeCompile;
   const entrances=D.k==='seu'?SEUMetro.openings():'';
-  m.customProgramCacheKey=()=>(entrances?'meadow-SEU-02':'meadow01')+(world.userData.region?'-edge':'');
+  m.customProgramCacheKey=()=>(entrances?'meadow-SEU-03':'meadow02')+(Venues.pool?'-basin':'')+(world.userData.region?'-edge':'');
   m.onBeforeCompile=(s,r)=>{
    old(s,r);Hinterland.border(s);
    Object.assign(s.uniforms,{serrated:{value:maps.lawn},plazaStone:{value:maps.tile}});
    const hall=Venues.pool,f=hall?.pt(12.3,0)||[9304,9304];
    s.uniforms.openPool={value:new T.Vector4(...f,hall?.site.c??1,hall?.site.s??0)};
-   s.fragmentShader='uniform vec4 openPool;uniform sampler2D serrated,plazaStone;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',entrances+groundDetail+'\n#include <alphamap_fragment>')
+   s.fragmentShader='uniform vec4 openPool;uniform sampler2D serrated,plazaStone;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',entrances+(hall?poolCut:'')+groundDetail+'\n#include <alphamap_fragment>')
   }
  }
  function patchRoad(m,k){
@@ -209,8 +214,10 @@ window.StreetFX=(()=>{
   scene.traverse(adjust);
   dim=value;condition=lights+String(winter)+String(shower)
  }
- async function prepare(){
+ function preload(){
   if(!prepared){
+   const hdr=renderer.capabilities.isWebGL2&&typeof DecompressionStream==='function'
+    ?prepareHDR().catch(error=>{console.warn('Using directional and hemispherical lights only',error);return null}):null;
    prepared=Promise.all(['bitumen','seams','pavers','tile','brick','plane','lawn','frost','terrazzo','birch','render','sky','gold','cloud','bitumen-normal','pavers-normal'].map(async k=>{
     const tex=await FleetArt.image(k+'.webp',!k.endsWith('-normal'));
     if(['sky','gold','cloud'].includes(k)){
@@ -220,20 +227,24 @@ window.StreetFX=(()=>{
     }
     maps[k]=tex
    })).then(async()=>{
-    if(renderer.capabilities.isWebGL2&&typeof DecompressionStream==='function'){
-     try{env=await prepareHDR();scene.environment=env.texture}
-     catch(error){console.warn('Using directional and hemispherical lights only',error)}
-    }
+    env=await hdr;
+    if(env)scene.environment=env.texture;
     prepareDome();preparedLighting=true
-   })
+   });
+   prepared.catch(()=>{})
   }
-  await prepared;
+  return prepared
+ }
+ async function prepare(){
+  await preload();
   const seen=new Set();
   world.traverse(o=>{
    const m=o.material;
    if(!m||seen.has(m))return;
    seen.add(m);
    if(m===groundMaterial)patchEarth(m);
+   if(m.userData.turf)m.map=maps.lawn;
+   if(m.userData.courtPaving)m.map=maps.pavers;
    const key=m.userData.surface;
    if(key&&key!=='curb'&&key!=='granite')patchRoad(m,key)
   });
@@ -245,5 +256,5 @@ window.StreetFX=(()=>{
   skyState.wind.value=.019*Math.sin(phase.value*.031);
   TyreTraces.frame(dt)
  }
- return {prepare,clear,frame,refresh,maps,skyView:skyState.map}
+ return {prepare,preload,clear,frame,refresh,maps,skyView:skyState.map}
 })();

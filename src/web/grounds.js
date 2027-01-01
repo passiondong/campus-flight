@@ -75,7 +75,7 @@ function manualPlantingClear(atGrade=false){
 }
 function ambientGround(c){
  parkedShade(c);
- const ctx=canvas(96);
+ const ctx=canvas(96,96,true);
  const fade=ctx.createRadialGradient(48,48,0,48,48,48);
  fade.addColorStop(0,'#10241970');fade.addColorStop(.45,'#0d1e1659');
  fade.addColorStop(.75,'#0b211534');fade.addColorStop(1,'#182f2000');

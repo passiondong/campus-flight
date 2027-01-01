@@ -93,7 +93,7 @@ const SeatedCast=(()=>{
    const g=ActorDetail.reduce(o.geometry,space,lod);
    const {position:pos,uv}=g.attributes,source=o.material.map,image=source?.image;
    if(image&&!sampling.has(image)){
-    const ctx=canvas(320,320);ctx.drawImage(image,0,0,320,320);sampling.set(image,ctx.getImageData(0,0,320,320).data)
+    const ctx=canvas(320,320);FleetArt.blit(ctx,image,0,0,320,320);sampling.set(image,ctx.getImageData(0,0,320,320).data)
    }
    const rgb=sampling.get(image),m=new T.BufferGeometry();
    const first=new T.BufferAttribute(new Float32Array(pos.count*3),3);

@@ -28,11 +28,17 @@ const TownGreen=(()=>{
   }
   // Thin, low projecting veranda over the outdoor study tables.
   const lid=rounded(17.14,7.914,2.985,8).map(([x,z])=>[x-1.87,z+10.254]);
-  s.mass(lid,3.706,.401,0,0xebeade,0xbfc4bb);
+  s.mass(lid,3.706,.401,0,0xf0f1e7,0xbfc4bb);
   s.cap(lid,3.685,0xf5f0dc);
   s.belt(lid,lid,3.55,3.732,0xf3efdb);
   const trim=lid.map(([x,z])=>[(x+1.87)*1.004-1.87,(z-10.254)*1.009+10.254]);
-  s.belt(trim,trim,4.042,4.224,0x8b8b80);
+  s.belt(trim,trim,4.042,4.159,0x737b73);
+  s.belt(trim,trim,4.159,4.227,0xebece3);
+  // Lawn-facing strip of the planted canopy. Its inner edge stops at
+  // the support piers and keeps clear of the upper lobby glazing.
+  const roof=rounded(16.941,7.709,2.865,8).map(([x,z])=>[x-1.87,z+10.254]);
+  s.cap(roof,4.233,0x547943);
+  s.belt(roof,roof,4.219,4.268,0x45633a);
   for(let x of [-16.26,-10.01,-4.522,4.539,10.013,13.68]){
    s.post(x,1.418,16.041,.126,4.72,white);
    s.post(x,.179,16.041,.161,.27,0x91938f)
@@ -88,10 +94,7 @@ const TownGreen=(()=>{
   t.belt(garden,garden,14.047,14.413,0x718c4d);
   t.cap(garden,14.421,0x84a35d);
   t.mass(EducationCentre.trim(rounded(16.877,8.397,4.545)),14.274,2.401,1,0xb9caca,0xc7cdba,2);
-  // The planting sits on the exposed rim. Keeping the trunk west of the
-  // penthouse avoids sending it through the sloping canopy.
-  const [x,z]=t.pt(-18.82,-.814);
-  planted.push([x,z,37,1,t.base+14.421]);
+  // EducationCentre.trees supplies the raised tree on the west rim.
   for(let i=0;i<29;i++){
    const x=-15.4+i*1.1;
    t.box(x,14.798,11.533,.059,.971,.077,0xb0b4ac)
@@ -217,7 +220,8 @@ const TownGreen=(()=>{
     const at=k.siteAt(s,(x+u)*.5,(z+v)*.5,Math.atan2(v-z,u-x));
     const L=Math.hypot(u-x,v-z)+.042;
     at.box(0,(h-.416)/2,0,L,h+.416,.643,0xb6aea1);
-    at.box(0,h+.019,.038,L,.068,.637,0xe2dfd5);
+    at.box(0,h+.019,.038,L,.068,.637,i%5===3?0xddd4bf:0xe2dccf);
+    at.box(0,h-.026,.332,L,.022,.023,0x867c6b);
     const Y=at.base+h+.053;
     addShape(rectangle(0,.035,L,.695).map(p=>at.pt(...p)),Y-.89,Y,()=>Y);
     if(!j){
@@ -296,26 +300,50 @@ const TownGreen=(()=>{
  // in the existing light batch, readable from the lawn without image assets.
  function westBank(k){
   const s=k.site(-308.25,-815.75,-.30);
-  const curb=x=>.024*Math.max(0,Math.abs(x)-3)**2;
+  const curb=x=>.024*Math.max(0,Math.abs(x)-3)**2,turf=new Batch();
   const top=(x,z,row)=>k.y(s,x,z)+.31*(2-row);
+  const blades=new T.Color().setRGB(.438,1.058,.468);
   for(let row of [0,1])for(let i=-9;i<9;i++){
    const at=(x,f)=>[x,curb(x)-1.038+1.455*(row+f)];
    const points=[at(i,0),at(i,1),at(i+1,1),at(i+1,0)];
    const p=points.map(([x,z])=>s.pt(x,z));
    const [a,b,c,d]=points.map(([x,z])=>s.v(x,top(x,z,row),z));
    const edge=v=>[v[0],v[1]-.36,v[2]];
-   k.areas.quad(a,b,c,d,0x94b664,.16,.25);
-   k.areas.quad(edge(b),edge(c),c,b,0xb6a58c,.18,.06);
+   // Project the same grass as the main lawn in world metres. The
+   // retaining kerb stays stone, with a pale cap and recessed joint.
+   const lawn=(a,b,c)=>turf.tri(a,b,c,blades,[a[0]*.314,a[2]*.314,b[0]*.314,b[2]*.314,c[0]*.314,c[2]*.314]);
+   lawn(a,b,c);lawn(a,c,d);
+   const lip=(x,z,h)=>{const [u,v]=s.pt(x,z);return [u,height(u,v)+.31*(2-row)+h,v]};
+   const [,B]=points[1],[,C]=points[2];
+   const L=lip(i,B-.112,.018),R=lip(i+1,C-.112,.018),P=lip(i,B+.025,.018),Q=lip(i+1,C+.025,.018);
+   k.areas.quad(L,P,Q,R,0xebdfc8,.024,.151);
+   k.areas.quad(edge(b),edge(c),Q,P,0xcbbfad,.178,.065);
+   k.areas.quad(b,c,R,L,0x968570,.163,.038);
    if(i===-9)k.areas.quad(edge(a),edge(b),b,a,0xb6a58c,.2,.07);
    if(i===8)k.areas.quad(edge(c),edge(d),d,c,0xb6a58c,.2,.07);
    const ys=[a,b,c,d].map(q=>q[1]);
    addShape(p,Math.min(...ys)-.46,Math.max(...ys),(x,z)=>height(x,z)+.31*(2-row))
   }
+  const mat=seasonal(new T.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-.6,polygonOffsetUnits:-1}),'paving');
+  mat.userData.turf=true;
+  turf.build(mat,false,false).name='Town Green · grass terraces';
   k.garden.bed(s,0,-1.959,18.8,2.487,2.16,'hedge',[0x365e32,0x437534,0x4c7e43]);
-  k.garden.bed(s,0,-1.43,16.8,1.456,3.68,'palm',[0x3f7350,0x588c40],.34);
-  k.garden.bed(s,0,-1.06,16.7,1.565,1.826,'fern',0x538841,.25);
-  const base=.778,H=1.54,front=0xff762c,blue=0x143975;
-  s.box(0,base-.106,0,5.976,.208,.607,0xa5aaab);
+  k.garden.bed(s,0,-1.76,16.8,1.456,2.737,'palm',[0x3f7350,0x588c40],.34);
+  k.garden.bed(s,0,-1.03,16.7,1.565,1.964,'fern',0x538841,.25);
+  // The clipping of the front hedge follows the curved border, while
+  // the rear shrubs climb to meet the shade of the gallery.
+  for(let i=-4;i<=4;i++){
+   const u=i*2.013,d=curb(u)*.64,
+    [x,z]=s.pt(u,d-3.153+.22*Math.sin(i*2.6)),y=height(x,z),a=s.angle+.17*Math.sin(i*1.75);
+   k.garden.add('hedge',x,y,z,2.4,3.05-.152*i+.573*Math.cos(i*1.85),2.034,i%2?0x476e34:0x396033,a);
+   k.garden.add('palm',x-.297,y+1.57,z,2.506,2.027+.613*Math.sin(2.44*i),2.03,0x518a4a,a+2.151*i);
+   if(Math.abs(i)>1){
+    const [t,v]=s.pt(u,d-.739);
+    k.garden.add('fern',t,height(t,v)+.59,v,2.43,1.67+.48*Math.cos(i*4.86),1.477,i%2?0x588742:0x689240,a)
+   }
+  }
+  const base=.734,H=1.54,front=0xff762c,blue=0x143975;
+  s.box(0,base-.137,0,5.976,.272,.607,0xa5aaab);
   s.box(0,base-.028,0,5.91,.058,.53,0xd6d8d2);
   addShape(rectangle(0,0,5.95,.62).map(p=>s.pt(...p)),s.base+.47,s.base+base+H);
   for(let i=-8;i<=8;i++)k.strip(s,i*.348,base-.041,.314,.308,.044,0xffda89);
@@ -389,6 +417,11 @@ const TownGreen=(()=>{
    const [x,z]=roof.pt(i*2.34,9.823);
    k.garden.add('hedge',x,y,z,2.446,.883,1.466,0x658746,roof.angle);
    k.garden.add('palm',x,y+.398,z,2.14,1.243+.7*Math.cos(i*2.1),1.83,0x568347,roof.angle+i)
+  }
+  const terrace=k.site(-261.4,-832.7,-.147),cap=height(-272,-828)+4.231;
+  for(let j=0;j<14;j++){
+   const [u,v]=terrace.pt(j*2.087-15.4,17.167);
+   k.garden.add('sedge',u,cap,v,2.327,.441+.127*Math.cos(j*3.6),1.32,j%3?0x468446:0x588a39,terrace.angle+j)
   }
   k.garden.state=state
  }

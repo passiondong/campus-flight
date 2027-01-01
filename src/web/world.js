@@ -9,11 +9,85 @@ function height(x,z){
  const x0=u-i,z0=v-j;
  return .1*(x0+z0<=1?h[a]*(1-x0-z0)+h[a+1]*x0+h[a+n]*z0:h[a+n+1]*(x0+z0-1)+h[a+n]*(1-x0)+h[a+1]*(1-z0))
 }
-function canvas(w,h=w){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:w>2000})}
+function canvas(w,h=w,cpu=w>2000){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{willReadFrequently:cpu})}
 function texture(c,repeat=false){
  const t=new T.CanvasTexture(c.canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
  if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping;return t
 }
+// Identical static paint shares the canvas and the uploaded texture. Retire
+// the cache with its campus. A moving display must keep a private surface.
+const campusSheets=new WeakMap();
+function campusSheet(key,draw){
+ if(!world)return draw();
+ let table=campusSheets.get(world);
+ if(!table)campusSheets.set(world,table=new Map());
+ if(!table.has(key))table.set(key,draw());
+ return table.get(key)
+}
+// Begin the large, deterministic surface patterns while the first assets are
+// decoding. Jobs contain only local drawing functions, no map or user input.
+// Fall back to local paint if workers are blocked or the result is late.
+const SurfaceBake=(()=>{
+ const plan=[],pixels=new Map();
+ let worker,complete,finished;
+ function prepare(campuses,draw,...args){
+  const index=plan.push({campuses,draw,args})-1;
+  return ()=>{
+   const slab=pixels.get(index);
+   if(!slab)return draw(...args);
+   pixels.delete(index);
+   const c=canvas(slab.width,slab.height);
+   c.putImageData(slab,0,0);
+   return c
+  }
+ }
+ function stop(){
+  worker?.terminate();worker=null;pixels.clear();complete?.();complete=null;finished=false
+ }
+ function start(key){
+  stop();
+  if(!window.Worker||!window.OffscreenCanvas||navigator.hardwareConcurrency<4)return;
+  const todo=[];
+  for(const [id,{campuses,draw,args}]of plan.entries()){
+   if(campuses.includes(key))todo.push('['+id+','+draw+','+JSON.stringify(args)+']')
+  }
+  if(!todo.length)return;
+  // Both paths call the same painter. Transfer the opaque sRGB pixels, not
+  // a device-specific GPU bitmap, and leave the receiver's transform intact.
+  const brush=(w,h=w,cpu=w>2000)=>new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:cpu});
+  const setup=jobs=>{
+   for(const [id,draw,args]of jobs){
+    try{
+     const c=draw(...args),slab=c.getImageData(0,0,c.canvas.width,c.canvas.height);
+     self.postMessage([id,slab],[slab.data.buffer])
+    }catch{}
+   }
+   self.postMessage([-1]);self.close()
+  };
+  let url;
+  try{
+   const helpers='const PI=Math.PI,tau=2*PI,clamp='+clamp+',canvas='+brush+';\n';
+   const code=helpers+'('+setup+')(['+todo.join(',\n')+'])';
+   url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+   const job=worker=new Worker(url);
+   job.onmessage=({data:[id,slab]})=>{
+    if(job!==worker)return;
+    if(id>=0)pixels.set(id,slab);
+    else{finished=true;complete?.();complete=null}
+   };
+   job.onerror=e=>{e.preventDefault();if(job===worker)stop()}
+  }catch{stop()}
+  finally{if(url)URL.revokeObjectURL(url)}
+ }
+ async function collect(){
+  if(!worker||finished||document.hidden)return;
+  await new Promise(done=>{
+   const timer=setTimeout(done,32);
+   complete=()=>{clearTimeout(timer);done()}
+  })
+ }
+ return {prepare,start,stop,collect}
+})();
 function mesh(g,m,cast=true,receive=true){
  const o=new T.Mesh(g,m);o.castShadow=cast;o.receiveShadow=receive;world.add(o);return o
 }
@@ -100,8 +174,9 @@ let outerSkirt;
 function terrain(img){
  paint(img);
  let g=new T.PlaneGeometry(D.r*2,D.r*2,D.g-1,D.g-1);g.rotateX(-PI/2);
- for(let i=0;i<D.ht.length;i++)g.attributes.position.setY(i,D.ht[i]/10);
- g.computeVertexNormals();EngineSection.cut(g);
+ const xyz=g.attributes.position.array;
+ for(let i=0;i<D.ht.length;i++)xyz[i*3+1]=D.ht[i]/10;
+ surfaceNormals(g);EngineSection.cut(g);
  let mat=new T.MeshLambertMaterial({map:groundTex});groundMaterial=mat;partition(mesh(g,mat,false),D.valley?432:D.r*.25);
  let outer=new T.PlaneGeometry(5800,5800,64,64);outer.rotateX(-PI/2);
  let pos=outer.attributes.position;
@@ -111,16 +186,42 @@ function terrain(img){
  const skirt=mesh(outer,new T.MeshLambertMaterial({map:t,color:0xc6d9b0}),false,false);
  skirt.renderOrder=35;outerSkirt=skirt
 }
+// Quad emitters build millions of scalar entries. Pass coordinates directly
+// instead of spreading arrays and creating two temporary UVs per panel.
+const batchColor=new T.Color(),unitUV=[0,0,1,0,1,1];
+// Repeated facade colours dominate the static panels. Cache only numeric
+// sRGB swatches. Editable Three colors must always be read as supplied.
+const panelColors=new Map();
+function panelColor(v){
+ if(v?.isColor)return v;
+ if(typeof v!=='number')return batchColor.set(v);
+ let c=panelColors.get(v);
+ if(!c){
+  c=batchColor.set(v).clone();
+  if(panelColors.size<2048)panelColors.set(v,c)
+ }
+ return c
+}
 class Batch{
  constructor(){this.p=[];this.c=[];this.uv=[];this.ids=[]}
- tri(a,b,c,color,uv=[0,0,1,0,1,1],id=-1){
-  this.p.push(...a,...b,...c);
-  let col=color.isColor?color:new T.Color(color);
-  for(let i=0;i<3;i++)this.c.push(col.r,col.g,col.b);
-  this.uv.push(...uv);this.ids.push(id)
+ tri(a,b,c,color,uv=unitUV,id=-1){
+  if(a.length===3&&b.length===3&&c.length===3)
+   this.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);
+  else this.p.push(...a,...b,...c);
+  const {r,g,b:blue}=panelColor(color);
+  this.c.push(r,g,blue,r,g,blue,r,g,blue);
+  if(uv.length===6)this.uv.push(uv[0],uv[1],uv[2],uv[3],uv[4],uv[5]);else this.uv.push(...uv);
+  this.ids.push(id)
  }
  quad(a,b,c,d,col,u=1,v=1,id=-1){
-  this.tri(a,b,c,col,[0,0,u,0,u,v],id);this.tri(a,c,d,col,[0,0,u,v,0,v],id)
+  if(a.length!==3||b.length!==3||c.length!==3||d.length!==3){
+   this.tri(a,b,c,col,[0,0,u,0,u,v],id);this.tri(a,c,d,col,[0,0,u,v,0,v],id);return
+  }
+  this.p.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],
+              a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);
+  const {r,g,b:blue}=panelColor(col);
+  this.c.push(r,g,blue,r,g,blue,r,g,blue,r,g,blue,r,g,blue,r,g,blue);
+  this.uv.push(0,0,u,0,u,v,0,0,u,v,0,v);this.ids.push(id,id)
  }
  build(mat,click=false,cast=true){
   if(!this.p.length)return;
@@ -133,7 +234,7 @@ class Batch{
   const g=new T.BufferGeometry();
   for(let [k,a,n] of [['position',this.p,3],['color',this.c,3],['uv',this.uv,2]])g.setAttribute(k,new T.Float32BufferAttribute(a,n));
   if(click&&mat.map)CampusLight.address(g,this.ids);
-  g.computeVertexNormals();const o=mesh(g,mat,cast);o.userData.staticBatch=true;
+  surfaceNormals(g);const o=mesh(g,mat,cast);o.userData.staticBatch=true;
   if(click){o.userData.ids=this.ids;targets.push(o)}
   return o
  }
@@ -247,6 +348,7 @@ async function makeWorld(img){
  world=new T.Group();scene.add(world);
  GardenLamps.reset();Nantah.prepare(D);AdmCourt.prepare(D);TownGreen.level(D);Riady.level(D);CreateCampus.level(D);KentGallery.level(D);ArtsForum.level(D);DeckHouse.prepare(D);ComputingOne.prepare(D);ComputingTwo.prepare(D);BusinessSchool.prepare(D);HonBuilding.prepare(D);BizTwo.prepare(D);ShawHouse.prepare(D);KentGuild.prepare(D);ArtsFour.prepare(D);MedLibrary.prepare(D);Tahir.prepare(D);Frontier.prepare(D);CollegeSouth.prepare(D);CollegeNorth.prepare(D);DesignFour.level(D);DesignCourt.level(D);E4Block.prepare(D);SlopeGarden.align(D);CourtPark.prepare(D);GardenHalls.prepare(D);SEUFields.prepare(D);SEUWays.prepare(D);ValleyLayout.prepare(D);indexStreets();terrain(img);
  await Arrival.part("楼宇");
+ await SurfaceBake.collect();
  const forms=new Forms();dormRows=[];GardenHalls.reset();SlopeGarden.start();await buildings(forms);
  await Arrival.part("街道");
  CollegeGarden.finish();SlopeGarden.finish();GardenHalls.finish();balconies();surroundings();bridges(forms);campusDetails(forms);parkFurniture(forms);dressCampus(forms);if(D.k==='nus'||D.k==='ntu'){const before=seed;SingaporeDetail.build(forms,D.k);seed=before}completeLighting();

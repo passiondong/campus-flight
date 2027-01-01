@@ -54,10 +54,22 @@ const StreetIndex={
  // once. Keep walls, windows, silhouettes, terrain and all moving objects.
  collectDetails(){
   const out=[],box=new T.Box3(),size=new V(),matrix=new T.Matrix4();
+  this.films=[];
   for(const o of world.children){
    const m=o.material,g=o.geometry;
    if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.morphTargetInfluences||!o.frustumCulled||
-      !m||Array.isArray(m)||!g?.attributes?.position||!(o.userData.staticBatch||m.userData.outdoorExposure))continue;
+      !m||Array.isArray(m)||!g?.attributes?.position)continue;
+   if(o.userData.staticBatch&&m.transparent&&!m.depthWrite&&!m.isShaderMaterial&&!o.userData.live&&
+      !m.userData.surface&&!o.userData.waterFade&&!o.userData.rainRange&&!o.userData.renderTile){
+    // Separate single sheets (windscreens, netting and skylights) from
+    // opaque facades. Use the complete extent, not a building's address.
+    if(!g.boundingBox)g.computeBoundingBox();
+    box.copy(g.boundingBox).applyMatrix4(o.matrixAutoUpdate?matrix.compose(o.position,o.quaternion,o.scale):o.matrix);
+    box.getSize(size);
+    const r=.5*size.length();
+    if(r>0&&r<107)this.films.push({o,r,point:box.getCenter(new V()),high:size.y,span:Math.max(size.x,size.z)})
+   }
+   if(!(o.userData.staticBatch||m.userData.outdoorExposure))continue;
    if(m===groundMaterial||m===roofMat||wallMaterials.includes(m)||m.userData.surface||m.isShaderMaterial||
       o.userData.rainRange||o.userData.renderTile||o.userData.waterFade)continue;
    const count=g.index?.count||g.attributes.position.count;
@@ -329,6 +341,18 @@ const StreetIndex={
    const reach=view?(view===1?223:321):lerp(span,D.r*1.97,T.MathUtils.smoothstep(above,19,96));
    for(const detail of this.details){
     if(detail.o.visible&&p.distanceToSquared(detail.point)>(reach+detail.pad)**2)hide(detail.o)
+   }
+  }
+  // At street level a fine sheet on another block can cost two full
+  // transparent passes even behind a tower. Preserve both sides at the
+  // actual building, at altitude, in fixed quality and for photographs.
+  if(load>=2&&FramePace.adaptive&&!CampusLens.active&&above<78){
+   const reach=view?183:quality===0?217:266;
+   const focal=Math.max(415,pixels)*(1+2*T.MathUtils.smoothstep(above,17,78));
+   for(const {o,r,point,high,span} of this.films){
+    if(!o.visible)continue;
+    const at=Math.max(reach,high*focal/14,span*focal/89)+r*1.56;
+    if(p.distanceToSquared(point)>at*at)hide(o)
    }
   }
   if(this.plates.length){

@@ -40,19 +40,36 @@ const FleetArt=(()=>{
   }
   return assets.get(name)
  }
+ const inverted=new WeakSet();
+ // WebGL ignores UNPACK_FLIP_Y on ImageBitmap. Decoders have already
+ // oriented those sources for sampling; 2D consumers need the inverse.
+ function blit(ctx,img,x,y,w,h){
+  if(!inverted.has(img)){ctx.drawImage(img,x,y,w,h);return}
+  ctx.save();ctx.translate(x,y+h);ctx.scale(1,-1);ctx.drawImage(img,0,0,w,h);ctx.restore()
+ }
+ async function decode(name,buf){
+  const job=window.cfStream?.bitmapFor(name);
+  if(job){
+   const bitmap=await job;
+   if(bitmap){inverted.add(bitmap);return bitmap}
+  }
+  const img=new Image();
+  const url=typeof buf==='string'?null:URL.createObjectURL(new Blob([buf],{type:'image/webp'}));
+  try{
+   img.src=url||'data:image/'+(name.endsWith('.webp')?'webp':'jpeg')+';base64,'+buf;
+   await img.decode();return img
+  }finally{if(url)URL.revokeObjectURL(url)}
+ }
  function image(name,srgb=true){
   if(!surfaces.has(name)){
-   const img=new Image();
-   const url=typeof CFAssets[name]==='string'?null:URL.createObjectURL(new Blob([CFAssets[name]],{type:'image/webp'}));
-   img.src=url||'data:image/'+(name.endsWith('.webp')?'webp':'jpeg')+';base64,'+CFAssets[name];
-   const result=img.decode().then(()=>{
+   const result=decode(name,CFAssets[name]).then(img=>{
     const map=new T.Texture(img);
+    if(inverted.has(img))map.flipY=false;
     if(srgb)map.colorSpace=T.SRGBColorSpace;
     map.wrapS=map.wrapT=T.RepeatWrapping;
     map.anisotropy=4;map.needsUpdate=true;
     return map
    });
-   if(url){const clean=()=>URL.revokeObjectURL(url);result.then(clean,clean)}
    surfaces.set(name,result)
   }
   return surfaces.get(name)
@@ -67,6 +84,9 @@ const FleetArt=(()=>{
   }
   const o=new T.Mesh(new T.PlaneGeometry(w,l),new T.MeshBasicMaterial({map:smudge,color:0x0e141a,transparent:true,
    polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-4,opacity,depthWrite:false,side:T.DoubleSide}));
+  // A flat contact patch only has one visible side from any camera.
+  // Avoid switching material versions twice per frame on every pedestrian.
+  o.material.forceSinglePass=true;
   o.rotation.x=-Math.PI/2;o.position.y=.028;o.renderOrder=1;return o
  }
  function detach(group,owned){
@@ -74,7 +94,7 @@ const FleetArt=(()=>{
   for(const x of owned)x.dispose();
   owned.length=0
  }
- return {model,image,unpack,shadow,detach}
+ return {model,image,unpack,shadow,detach,blit}
 })();
 const CarFinish=[0x095660,0xc45529,0xeee9df,0x263047,0x832e38,0x706c62];
 class PlayerVehicle{

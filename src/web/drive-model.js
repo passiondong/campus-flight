@@ -18,6 +18,18 @@ const Motor = (() => {
    mass:1840,drive:3.75,top:19.7,reverse:5.2,steer:.633,grip:.94,roll:.057,view:1.52,seat:[.37,1.373,-.375]}
  };
  const autoBands=[15.42,10.77,7.85,5.92,4.68,3.591],reverseBand=[13.71];
+ // Common forces in m/s². The cruise controller can balance a grade
+ // without alternating between full throttle and braking at low speed.
+ const brakeRate=9.4;
+ const dragAt=v=>.17+.013*v+.0037*v*v,overrun=v=>Math.min(1.08,v*.23);
+ const slope=grade=>.91*9.81*bound(grade,-.24,.24);
+ function pedals(car,a,grade,input){
+  const v=Math.abs(car.v),p=car.spec,coast=overrun(v);
+  const demand=a+dragAt(v)+coast+slope(grade);
+  const power=p.drive*Math.max(.1,1-(v/p.top)**2)+coast;
+  input.throttle=bound(demand/power,0,1);
+  input.brake=bound(-demand/brakeRate,0,1)
+ }
  const step=1/120;
  const renderedFields=['x','z','h','steer','dive','roll','v','yawRate','lateral','speedAx','bounce','rpm','brake','gas','rumble','skid','axleTravel'];
  class Car {
@@ -116,12 +128,12 @@ const Motor = (() => {
    const priorYaw=this.yawRate;
    const top=(this.gear<0?p.reverse:p.top*(input.boost?1.32:1))*(1-this.rumble*(p.tracked?.23:.69));
    const power=p.drive*(input.boost?1.18:1)*(this.gear<0?.68:1);
-   const drag=.17+.013*abs+.0037*abs*abs+this.rumble*(.37+.078*abs);
-   const grade=bound(road.pitch||0,-.24,.24);
-   const brakeForce=(hb?6.5:9.4)*this.brake;
+   const drag=dragAt(abs)+this.rumble*(.37+.078*abs);
+   const grade=road.pitch||0;
+   const brakeForce=(hb?6.5:brakeRate)*this.brake;
    const thrust=power*this.gear*this.gas*Math.max(0,1-(abs/top)**2);
-   const coast=drag+(1-this.gas)*Math.min(1.08,abs*.23)+Math.max(0,abs-top)*1.03;
-   let ax=bound(thrust-.91*g*grade-sign*(coast+brakeForce),-g*tyreGrip,g*tyreGrip);
+   const coast=drag+(1-this.gas)*overrun(abs)+Math.max(0,abs-top)*1.03;
+   let ax=bound(thrust-slope(grade)-sign*(coast+brakeForce),-g*tyreGrip,g*tyreGrip);
    let vx=this.v+ax*dt;
    if( (sign&&Math.sign(vx)!==sign) || (abs<.12&&(!targetGas||this.brake>.21)) || (abs<.003&&this.gas<.04))vx=0;
    if(targetGas&&Math.abs(this.v)<.14&&Math.sign(vx)!==this.gear)vx=0;
@@ -245,5 +257,5 @@ const Motor = (() => {
    return this
   }
  }
- return {Car,profiles,turn,blend,bound,step,Gaze}
+ return {Car,profiles,turn,blend,bound,step,Gaze,pedals}
 })();

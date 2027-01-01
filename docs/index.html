@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#091716">
 <title>云游校园 · 东南大学九龙湖与五校漫游</title>
-<meta name="description" content="开敞篷车逛东大九龙湖、看三座球场的比赛，沿云南园喷泉走进南大华裔馆，在新国大和西电散步。">
+<meta name="description" content="开敞篷车逛东大九龙湖、看三座球场的比赛，沿云南园喷泉走进南大华裔馆，在新国大、西电和西工大散步。五校都有可分享的观光巡航路线。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect fill='%230d2b2b' width='36' height='36' rx='10'/%3E%3Cpath fill='%23a3f6cd' d='M4 27L20 5 32 27 19 22zM14 27l5-2 4 2-5 4z'/%3E%3C/svg%3E">
 <style>:root{color-scheme:dark;--bg:#0b1616;--line:#293937;--pane:#122322;--mint:#a0f5d0;--muted:#b1c3bf;--white:#f3f7f3;--r:18px}
 *{box-sizing:border-box}
@@ -292,6 +292,29 @@ video{display:block;width:100%;max-height:76vh;background:#000;aspect-ratio:16/9
  .air-starts div a:not(#campusWalks){font-size:13px;padding-inline:4px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Keep the live tour and its destination next to each other at touch size. */
+.road-trip{min-height:48px;background:#302b20;border:1px solid #665535;border-radius:13px;display:flex;align-items:center;padding:2px;gap:2px}
+.road-trip #cruiseNow{font-weight:650;min-height:42px;border-radius:10px;color:#ffdfa4;padding:0 14px}
+.road-trip #cruiseNow:hover,.road-trip #cruiseNow:focus-visible{background:#513f24;color:#fff2ce}
+.road-trip label{display:flex;align-items:center;position:relative;margin-right:2px}
+.road-trip label svg{width:14px;height:14px;position:absolute;right:11px;pointer-events:none;color:#ffdb91}
+.road-trip select{appearance:none;font:inherit;font-size:14px;font-weight:570;min-height:39px;min-width:132px;padding:0 30px 0 12px;color:#fff4dc;background:#453921;border-radius:9px;border:none;cursor:pointer}
+.road-trip select:hover{background:#554528}
+@media(max-width:1104px){
+ .air-starts .road-trip,.air-starts #visorNow{flex:1 1 auto;justify-content:space-between}
+ .air-starts div{flex-basis:100%}
+ .road-trip label,.road-trip select{flex:1}
+}
+@media(max-width:815px){
+ .air-starts .road-trip,.air-starts #visorNow{width:auto}
+}
+@media(max-width:620px){
+ .air-starts .road-trip,.air-starts #visorNow{width:100%}
+ .road-trip #cruiseNow{gap:10px;padding:0 16px}
+ .road-trip select{width:100%;min-width:0}
+}
+
 .onboard #meet{color:var(--mint);font-weight:640}
 .onboard #meet+a{margin-left:0}
 @media(max-width:590px){.onboard #meet{padding:9px 11px;background:#18342b;border-radius:9px}.onboard #meet+a{margin-right:auto}}
@@ -704,6 +727,10 @@ header .trailer{white-space:nowrap;flex-shrink:0}
   </div>
   <div id="campuses" aria-label="切换校区" role="group"><a class="mobileMap" href="atlas.html"><svg aria-hidden="true"><use href="#map"/></svg>飞行地图</a></div>
   <div class="air-starts">
+   <section class="road-trip" aria-label="观光巡航">
+    <a id="cruiseNow" href="CampusFlight.html?drive=sl63&amp;cruise=arena#seu"><svg aria-hidden="true"><use href="#play"/></svg>观光巡航</a>
+    <label><select id="rideChoice" aria-label="巡航目的地"></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+   </section>
    <a id="visorNow" href="CampusFlight.html?jet=valley&amp;camera=helmet#seu"><svg aria-hidden="true"><use href="#jet"/></svg><span id="visorTitle">无线谷 · 第一人称飞行</span><svg aria-hidden="true"><use href="#go"/></svg></a>
    <div><a id="campusWalks" href="walks.html#seu"><b>五校漫步</b><svg aria-hidden="true"><use href="#go"/></svg></a>
     <a id="anchorOne"></a><a id="anchorTwo"></a><a id="anchorThree"></a></div>
@@ -719,7 +746,7 @@ header .trailer{white-space:nowrap;flex-shrink:0}
    </div>
    <a id="shoot" class="soft" href="CampusFlight.html?drive=sedan&amp;friend=host&amp;frame=court#seu"><svg><use href="#camera"/></svg>跟林夏采风</a>
   </div>
-  <div class="onboard"><span><kbd>WASD</kbd> 驾驶</span><span><kbd>K</kbd> 辅助巡航</span><span><kbd>F</kbd> 上下载具</span><span><kbd>C</kbd> 换视角</span><span><kbd>X</kbd> 互动</span><span><kbd>H</kbd> 帮助</span><button type="button" id="compare" aria-haspopup="dialog" aria-controls="seasons"><svg aria-hidden="true"><use href="#dial"/></svg>夏冬对照</button><a id="meet" href="CampusFlight.html?meet=1&amp;avatar=1#seu">找林夏合影 <svg><use href="#rightarrow"/></svg></a><a href="#promenadeTrips">下课以后</a><a href="manual.html">全部操作 <svg><use href="#rightarrow"/></svg></a></div>
+  <div class="onboard"><span><kbd>WASD</kbd> 驾驶</span><span><kbd>K</kbd> 辅助巡航</span><span><kbd>F</kbd> 上下载具</span><span><kbd>C</kbd> 换视角</span><span><kbd>X</kbd> 互动</span><span><kbd>H</kbd> 帮助</span><button type="button" id="compare" aria-haspopup="dialog" aria-controls="seasons"><svg aria-hidden="true"><use href="#dial"/></svg>夏冬对照</button><a id="meet" href="CampusFlight.html?meet=1&amp;avatar=1#seu">找林夏合影 <svg><use href="#rightarrow"/></svg></a><a href="drives.html" id="driveMap">巡航路线图 <svg><use href="#rightarrow"/></svg></a><a href="#promenadeTrips">下课以后</a><a href="manual.html">全部操作 <svg><use href="#rightarrow"/></svg></a></div>
   <noscript>浏览和切换校园需要 JavaScript。<a href="CampusFlight.html">打开游戏文件</a></noscript>
  </section>
  <section id="departures" aria-label="人物和出发地点">
@@ -866,6 +893,7 @@ header .trailer{white-space:nowrap;flex-shrink:0}
  <section id="files" aria-labelledby="resource-title">
   <div class="heading"><div><div class="eyeline"><i></i>FIELD NOTES</div><h2 id="resource-title">地图与资料</h2></div><p>1,301 条建筑记录　·　141 处地标　·　47 条航线</p></div>
   <div class="resources">
+    <a href="drives.html" id="tourLibrary"><svg><use href="#car"/></svg><span>五校自驾<small>预览 15 条路线，选车出发</small></span></a>
     <a href="walks.html"><svg><use href="#pin"/></svg><span>五校漫步<small>115 个起点，可选视角与天气</small></span></a>
     <a href="atlas.html"><svg><use href="#map"/></svg><span>五校飞行地图<small>查找建筑、航线与卫星底图</small></span></a>
     <a href="portraits.html"><svg><use href="#camera"/></svg><span>四人肖像对照<small>同机位看正面、侧脸与微笑</small></span></a>
@@ -874,7 +902,7 @@ header .trailer{white-space:nowrap;flex-shrink:0}
     <a href="district.html"><svg><use href="#map"/></svg><span>四校建筑图集<small>回顾前一版的校园建模</small></span></a>
     <a href="expressions.html"><svg><use href="#camera"/></svg><span>表情动作对照<small>十二位角色 · 逐帧看说话与聆听</small></span></a>
     <a href="manual.html"><svg><use href="#book"/></svg><span>玩法手册<small>键鼠、手柄、故事和室内活动</small></span></a>
-    <a id="saveCampus" href="CampusFlight.html" download><svg><use href="#save"/></svg><span>下载五校离线版<small>单个 HTML · 约 34.6 MB</small></span></a>
+    <a id="saveCampus" href="CampusFlight.html" download><svg><use href="#save"/></svg><span>下载五校离线版<small>单个 HTML · 约 34.7 MB</small></span></a>
     <a href="data/stops.geojson" download><svg><use href="#pin"/></svg><span>五校地标集<small>GeoJSON · 141 处位置与视角</small></span></a>
     <a href="garage.html"><svg><use href="#car"/></svg><span>三维展厅<small>旋转模型、查看细节与导出</small></span></a>
     <a href="sources.html"><svg><use href="#pin"/></svg><span>资料与来源<small>建筑参考、地形与影像</small></span></a>
@@ -934,7 +962,19 @@ header .trailer{white-space:nowrap;flex-shrink:0}
  const places=Object.keys(schools);
  const controls=['vehicle','cameraMode','season','light','quality','roleChoice','lookChoice','tintChoice','studioChoice'];
  let active='seu',lastImage='seu-sl63-summer-day';
-  // All launch links are relative to the current deployment, including project subpaths.
+ 'use strict';
+// One table for the home screen, share links and in-game navigator. Keys
+// remain stable if the landmark list is reordered. Distances are calculated
+// at departure for the chosen vehicle.
+const CampusRides={
+ seu:[['arena','体育馆','九龙湖体育馆'],['pool','游泳馆','九龙湖游泳馆'],['library','图书馆北门']],
+ xdu:[['library','图书馆'],['east','东门'],['tower','钟塔']],
+ nwpu:[['library','图书馆','长安校区图书馆'],['qizhen','启真楼'],['qixiang','启翔湖']],
+ nus:[['e4','E4 工程楼','Engineering 4 · E4'],['yih','尤索夫伊沙楼'],['green','Town Green']],
+ ntu:[['falls','云南园瀑布'],['hive','The Hive'],['heritage','华裔馆']]
+};
+
+ // All launch links are relative to the current deployment, including project subpaths.
  const local=location.protocol==='file:';
  const walks={
   seu:{lakeside:'月牙湾',lakewalk:'九龙湖 · 滨水步道',library:'李文正图书馆',landing:'图书馆南门',reflection:'月牙湾 · 图书馆倒影',plaque:'图书馆门廊',zhishan:'至善亭 · 北草坪',oculus:'至善亭 · 八角穹顶',bookwall:'李文正图书馆 · 挑空书墙',lantern:'九龙湖体育馆 · 东广场',basketentry:'体育馆 · 主馆入口',poolfront:'游泳馆 · 南门七拱',rooftop:'人文社科楼 · 屋顶花园',salon:'人文社科楼 · 水岸展廊',gatewalk:'南门 · 景观大道',seustone:'南大门 · 校名墙',seuseal:'南门 · 石刻校徽',flag:'中央大道 · 国旗广场',goldwisdom:'金智楼 · 蓝顶角塔',jincourt:'金智楼 · 内庭',computing:'计算机楼 · 玻璃连廊',parterre:'图书馆 · 西花园',bridge:'九曲桥',riverbend:'九曲桥 · 观景座',jiao:'焦廷标馆',foyer:'大学生活动中心',humanities:'人文社科综合楼',lecture:'教学区',shore:'湖岸步道',arena:'九龙湖体育馆',gate:'东门林荫道',south:'南大门',valley:'江宁无线谷'},
@@ -1132,6 +1172,11 @@ header .trailer{white-space:nowrap;flex-shrink:0}
  }
  addEventListener('pageshow',ev=>{if(ev.persisted){syncGraphics();refresh()}});
  addEventListener('storage',ev=>{if(ev.key==='cf.graphics'){syncGraphics();refresh()}else if(ev.key==='campus.look.1')refresh()});
+ const rideChoice=get('rideChoice'),rideBySchool={};
+ rideChoice.onchange=()=>{
+  rideBySchool[active]=rideChoice.value;
+  refresh();linkPick.value='cruiseNow'
+ };
  function setupDepartures(q,season,light,launch){
   const school=schools[active][0];
   if(startPoint.dataset.key!==active){
@@ -1141,6 +1186,17 @@ header .trailer{white-space:nowrap;flex-shrink:0}
   }
   const build=(args,k=active)=>launch({q,season,light,...args},k);
   const set=(id,args,k=active)=>get(id).href=build(args,k);
+  if(rideChoice.dataset.key!==active){
+   rideChoice.dataset.key=active;
+   rideChoice.replaceChildren(...CampusRides[active].map(([id,label])=>new Option(label,id)));
+   if(rideBySchool[active])rideChoice.value=rideBySchool[active]
+  }
+  const cruiseLabel=rideChoice.selectedOptions[0].textContent;
+  get('driveMap').href=get('tourLibrary').href='drives.html#'+active+'/'+rideChoice.value;
+  const view=get('cameraMode').value;
+  set('cruiseNow',{drive:get('vehicle').value,cruise:rideChoice.value,...(view?{camera:view}:{})});
+  get('cruiseNow').title='自动巡航至'+cruiseLabel+'附近 · 随时可以接管';
+  get('cruiseNow').setAttribute('aria-label','观光巡航至'+cruiseLabel);
   const chosen=reflectCast();
   get('strollSchool').textContent=school;
   for(const [id,,,,code] of streetTrips){
@@ -1208,7 +1264,7 @@ header .trailer{white-space:nowrap;flex-shrink:0}
    for(const [k,t] of items)opt.append(new Option(t,k));
    linkPick.append(opt)
   }
-  group(school,[['drive','驾驶 · '+get('vehicle').selectedOptions[0].textContent],['walkNow','漫步 · '+walks[active][startPoint.value]],['streetNow','流畅街景 · '+walks[active][sceneStart]],['studioGo','试穿 · '+pose.selectedOptions[0].text],['airNow','阿帕奇直升机'],['x7Drive','X7 坦克'],['x7Free','X7 坦克 · 自由战斗'],['jetNow','矢量飞行'],['twojets','双喷背囊'],['fly','自由飞行'],['gunplay','自由战斗 · 含受伤效果']]);
+  group(school,[['drive','驾驶 · '+get('vehicle').selectedOptions[0].textContent],['cruiseNow','观光巡航 · '+cruiseLabel],['walkNow','漫步 · '+walks[active][startPoint.value]],['streetNow','流畅街景 · '+walks[active][sceneStart]],['studioGo','试穿 · '+pose.selectedOptions[0].text],['airNow','阿帕奇直升机'],['x7Drive','X7 坦克'],['x7Free','X7 坦克 · 自由战斗'],['jetNow','矢量飞行'],['twojets','双喷背囊'],['fly','自由飞行'],['gunplay','自由战斗 · 含受伤效果']]);
   group(school+' · 地标与飞行',[[ 'visorNow',get('visorTitle').textContent],...shortcuts.map(id=>[id,get(id).textContent])]);
   group('下课以后',streetTrips.map(([key,,title])=>['trip-'+key,title]));
   group('NUS · Engineering 4',e4Trips.map(([key,,title])=>['trip-'+key,title]));

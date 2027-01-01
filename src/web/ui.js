@@ -237,6 +237,8 @@ async function launchFlight(){
   const visit=query.get('friend')==='host'&&StreetLife.active?(FieldNotes.catalog().find(o=>o.code===query.get('frame'))||FieldNotes.next):null;
   const south=k==='seu'&&query.get('dest')==='valley';
   await Journey.start(type,visit?FieldNotes.start(visit,type):south?Journey.roads.park(838,-3.1,1.516,Motor.profiles[type],'南工路'):k==='nwpu'?Journey.baseSlot(Motor.profiles[type]):null);
+  if(query.has('cruise')&&!query.has('dest')&&!query.has('friend')&&!query.has('ride')&&!query.has('play'))
+   Journey.startRide(query.get('cruise'));
   if(south)Journey.navigate('江宁无线谷',96,1926,true);
   if(query.get('camera')==='cockpit')Journey.cycle();
   if(k==='seu'&&query.get('dest')==='library')Journey.navigate('图书馆北门',-145,-128,true)
@@ -255,7 +257,9 @@ async function launchFlight(){
  else if(Number.isInteger(stop)&&school.poi[stop])select(...school.poi[stop].slice(0,3));
  else if(query.get('tour')==='1')startTour();
  requestAnimationFrame(now=>{
-  frame(now);Arrival.done();if(direct)WarmView.launch();
+  frame(now);
+  // Shader linking and initial texture uploads are not simulation time.
+  clock.getDelta();Arrival.done();if(direct)WarmView.launch();
   const pose=Lookbook.styles.indexOf(query.get('studio'));
   if(pose>=0&&walking&&Wardrobe.ready&&!PlayerStyle.active)Lookbook.show(pose,query);
   if(query.get('play')==='free'&&!CourtDay.watching)window.CampusAction?.toggle()

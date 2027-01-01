@@ -39,7 +39,7 @@ const District=(()=>{
    layer=vec4(hue,n.y,top-site.y,h);
    shell=vec3(site.y,abs(eye.z),r);
   }`;
- const fragmentShader=`
+ const fragmentShader=aerialTransmittance+`
   uniform float dark,dusk,snow,rain,fog;
   uniform vec3 horizon;
   varying vec3 daylight;
@@ -72,7 +72,7 @@ const District=(()=>{
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    // Near ground, fog on the last playable street occludes the city.
-   float distanceFog=1.-exp(-fog*fog*shell.y*shell.y);
+   float distanceFog=1.-campusAir(shell.y,fog);
    float bank=(1.-smoothstep(24.,198.,cameraPosition.y))*(1.-smoothstep(29.,126.,shell.x));
    vec3 mist=linearToOutputTexel(vec4(horizon,1.)).rgb;
    gl_FragColor.rgb=mix(gl_FragColor.rgb,mist,distanceFog*bank*.232);

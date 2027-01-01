@@ -21,19 +21,77 @@ const NanyangCascade=(()=>{
   if(v<-.1||v>30)return h;
   return lerp(h,Math.max(h,pool),clamp((24-v)/8,0,1))
  }
+ // Join the last surveyed pond to the weir. The last four metres of
+ // open water fall between the two mapped polygons. Use the lake's
+ // actual two end points and the same material/reflection as the lake.
+ function headwater(sheet,col){
+  const d=new Site({x:X,z:Z,h:0,y:0},-1,null,null,null,angle);
+  const A=[219.,level(219.,522.2,5.413),522.2],B=[224.9,level(224.9,524,5.413),524];
+  let L=A,R=B;
+  for(let [z,w,y] of [[-2.96,3.45,5.718],[-1.48,3.13,5.754],[-.359,2.916,5.797],[.099,2.718,5.774]]){
+   const a=d.v(-w,y,z),b=d.v(w,y,z);
+   sheet.quad(L,a,b,R,col);L=a;R=b
+  }
+ }
+ // A low ribbon of river gravel shields the polygon edges, with an
+ // intermittent dark toe at water level. Existing path heights are left
+ // unchanged. Make stone chips part of the rock batch, not separate props.
+ function shingle(b){
+  const old=seed;seed=129665;
+  for(const [side,points] of [
+   [-1,[[217.2,531.4],[210.8,533.7],[209.3,534.7],[209.2,536],[210.5,536.8],[210.3,537.9],[208.6,538.2],[207.3,540.5],[208.8,543.5],[209.7,547],[208.4,549.6],[206,551.9],[205.7,554]]],
+   [1,[[225,529.8],[225.4,534.1],[223.4,536.2],[226.1,539.4],[225.7,542.8],[221.4,547.8],[225.9,552.3],[227.1,556.2],[229.3,557.3]]]
+  ]){
+   const row=[];
+   for(let i=1;i<points.length;i++){
+    const [a,b]=points[i-1],[x,z]=points[i],n=Math.ceil(Math.hypot(x-a,z-b)/.385);
+    for(let k=0;k<n;k++)row.push([lerp(a,x,k/n),lerp(b,z,k/n)])
+   }
+   row.push(points.at(-1));
+   let prev=null;
+   for(let i=0;i<row.length;i++){
+    const [x,z]=row[i],[a,b0]=row[Math.max(0,i-2)],[u,v]=row[Math.min(i+2,row.length-1)];
+    const s=side/Math.hypot(u-a,v-b0),dx=(v-b0)*s,dz=(a-u)*s;
+    const y=level(x,z,height(x,z)+.052);
+    const width=.895+.163*Math.sin(i*.29)+rand()*.131;
+    const edge=-.275-rand()*.139;
+    const P=(r,h)=>[x+dx*r,h,z+dz*r];
+    const at=(r,h)=>{const [x,,z]=P(r,h);return P(r,Math.max(height(x,z)+.071,y)+h)};
+    const now=[P(edge,y-.572),at(edge,.062+rand()*.082),at(-.084,.172),at(width,.183),at(width+.128,.267),P(width+.238,y-.438)];
+    if(prev){
+     for(let n=0;n<5;n++){
+      const shade=n===2?pick([0xd6ccbb,0xbfb4a2,0xd3c7b6]):n===1?0x978877:n===3?0x716457:0x50463c;
+      b.quad(prev[n],prev[n+1],now[n+1],now[n],shade,.59,.413)
+     }
+     for(let n=0;n<6;n++){
+      const f=.042+.862*rand(),r=lerp(-.079,width,f),m=at(r,lerp(.171,.192,f)),l=.041+.089*rand();
+      m[0]+=dz*.291*(rand()-.5);m[2]+=dx*.27*(rand()-.5);
+      const chip=(a,t,h)=>[m[0]+dx*a-dz*t,m[1]+h,m[2]+dz*a+dx*t];
+      const A=chip(l,.57*l,-.015),B=chip(-l,.61*l,-.011),C=chip(-.371*l,-l,-.018),D=chip(l,-.411*l,-.023),q=chip(.13*l,0,.013+rand()*.032);
+      const c=pick([0xede8e0,0xccbfa9,0xaaa199,0x91897d,0xbcb6af,0xd3c9c2]);
+      for(let [a,b0]of [[A,B],[B,C],[C,D],[D,A]])b.tri(q,a,b0,c)
+     }
+    }
+    prev=now
+   }
+  }
+  seed=old
+ }
  function boulders(s){
-  const b=new Batch(),plants=[],ferns=[],rushes=[],trees={};
+  const b=s.tops,plants=[],ferns=[],rushes=[],palms=courtNursery(s);
+  shingle(b);
   function stone(x,y,z,w,h,d,wet=.4){
-   let seed=rand(),slant=(rand()-.5)*.47,p=[],n=9;
-   const v=lerp(1,.53,wet)*(.93+rand()*.37);
-   let shade=pick([0x78654e,0x8d7b69,0x776b59,0x80705e,0x645d50,0x949179]);
+   let seed=rand(),slant=(rand()-.5)*.302,p=[],n=9;
+   const v=lerp(1,.53,wet)*(.94+rand()*.294);
+   let shade=pick(wet>.49?[0xa59076,0x9a8570,0x88745f,0xab9270,0x827162,0x938472]:
+    [0xb7b0a4,0xb8b2b1,0xc5c0b6,0xb5b1ae,0xaaa6a1,0xbcbac2]);
    let rim=Array.from({length:n},(_,k)=>{
     let a=(k+.5+rand()*.68)*tau/n+seed;
     return [Math.sin(a)*(.9+.3*rand()),Math.cos(a)*(.86+.22*rand())]
    });
-   for(let [idx,[f,t]]of [[.552,-.57],[.948,-.349],[1,.233],[.758,.465],[.24,.51]].entries()){
-    let q=rim.map(([a,c])=>s.v(x+w*(a*f+slant*t+(rand()-.5)*.065),y+h*(t+(rand()-.5)*.114+slant*c*.29),z+d*(c*f+(rand()-.5)*.097)));
-    const col=new T.Color(shade).multiplyScalar(v*(.56+idx*.151));
+   for(let [idx,[f,t]]of [[.552,-.57],[.948,-.349],[1,.233],[.871,.427],[.532,.502]].entries()){
+    let q=rim.map(([a,c])=>s.v(x+w*(a*f+slant*t+(rand()-.5)*.133),y+h*(t+(rand()-.5)*.085+slant*c*.26),z+d*(c*f+(rand()-.5)*.097)));
+    const col=new T.Color(shade).multiplyScalar(v*(.482+idx*.173));
     for(let j=0;j<n&&p.length;j++){
      let k=(j+1)%n;
      const clr=col.clone().multiplyScalar(.864+.249*rand());
@@ -57,28 +115,44 @@ const NanyangCascade=(()=>{
    for(let k=0;k<11;k++){
     let z=-2.3+k*.966,x=side*(3.03+rand()*.78),y=clamp(5.872-z*1.054,.2,6.23)+rand()*.818;
     let level=height(...s.pt(x,z));
+    const bank=side===1?.087:.039;
     for(let i=0;i<3;i++){
-     let u=x+side*i*1.633,m=lerp(y,height(...s.pt(u,z)),i*.146)+(.5+rand());
-     stone(u,(m+level)/2-.31,z,1.49,Math.max(1.29,m-level+1),1.32,.03+rand()*.26);
-     plant(u,m-.41,z,1.03+rand()*.907);
-     if(i<2&&k>3){plant(u-side*.42,m-1.67,z+1.16,1.237);plant(u,Math.max(pool,m-2.71),z+1.32,1.3,true)}
+     let u=x+side*i*1.646,low=Math.min(level,height(...s.pt(u,z)));
+     const m=lerp(y,height(...s.pt(u,z)),i*(.277+bank))+.138+rand()*.66;
+     stone(u,(m+low)*.5-.521,z,1.352,Math.max(1.237,m-low+1.073),1.206,.046+rand()*.262);
+     if(i>0&&k%3!==1)plant(u,m-.203,z,.639+rand()*.571);
+     if(i===1&&k>3)plant(u-side*.42,m-1.143,z+1.16,.719)
     }
    }
    for(let j=0;j<55;j++){
     let x=side*(3.9+rand()*6.6),z=(rand()-.02)*17.14;
     let y=height(...s.pt(x,z));
-    if(z>5&&Math.abs(x)>5.2&&y>-.13)plant(x,y,z,.72+rand()*.68);
-    if(z>7.4&&Math.abs(x)<6.67)plant(x,Math.max(y,pool)-.11,z,.594+rand()*.731,true)
+    if(z>4&&Math.abs(x)>7.14&&y>-.13)plant(x,y-.163,z,.541+rand()*.491);
+    if(z>7.4&&z<12.9&&Math.abs(x)<6.67)plant(x,Math.max(y,pool)-.11,z,.452+rand()*.521,true)
    }
-   for(let k=0;k<4;k++){
-    let x=side*(9.29+rand()*2.79),z=-1.72+rand()*11.853;
-    if(side===1&&z>3)continue;
-    let [u,v]=s.pt(x,z),y=height(u,v);
-    Planting.add(trees,u,y,v,null,1,86+rand()*34,9+rand()*5,4.41,rand()*tau)
+   // Slender foliage fringes the boulders. Keep an opening next to the
+   // showpiece and layer the taller thickets along the outer banks.
+   const localSeed=seed;
+   for(let j=0;j<26;j++){
+    const x=side*(6.36+rand()*4.753),z=rand()*8.499-3.311;
+    const y=height(...s.pt(x,z));
+    plant(x,y-.061,z,1.07+rand()*.913)
+   }
+   for(let j=0;j<8;j++){
+    const x=side*(3.976+rand()*2.434),z=rand()*2.8+7.6;
+    plant(x,Math.max(pool,height(...s.pt(x,z)))-.034,z,.538+rand()*.494,true)
+   }
+   seed=localSeed;
+   if(side<0)for(let k=0;k<4;k++){
+    // Fan palms on the museum-side ridge leave the weir and lookout
+    // in view. Root the lower palm where the grade clears the pool.
+    const x=-8.53-k*1.919,z=k===3?6.343:-4.73+1.926*k;
+    const y=height(...s.pt(x,z));
+    palms.palm(x,y-.11,z,k===3?4.953:7.376+1.162*Math.cos(k*2.724),k===3?1.454:2.102,.394*Math.cos(2*k))
    }
   }
   // Recessed core leaves a wet, dark face behind the individual boulders.
-  for(let [z,y,w,d] of [[-1.741,5.69,9.7,4.11],[.531,3.41,7.19,1.693],[1.632,2.417,7.05,1.38],[2.431,1.024,7.31,1.12],[3.278,.31,6.76,.94]]){
+  for(let [z,y,w,d] of [[-1.741,5.433,9.7,4.11],[.531,3.41,7.19,1.693],[1.632,2.417,7.05,1.38],[2.431,1.024,7.31,1.12],[3.278,.31,6.76,.94]]){
    for(let j=0;j<6;j++){
     let x=(j-2.5)*w/6,r=rand();
     stone(x,y-.881+r*.121,z,w*.147,1.934,d*.63,.87);
@@ -90,10 +164,27 @@ const NanyangCascade=(()=>{
    let x=(rand()<.5?-1:1)*(2.62+rand()*1.674),z=rand()*2.8;
    stone(x,z<1?4.767+rand()*.367:z<2?2.978+rand()*.166:1.489+rand()*.423,z+.3,.214+rand()*.526,.5+rand()*1.225,.33+rand()*.32,.66)
   }
+  // Match the stepped bedrock to the splash pools, then leave
+  // projecting flanks exposed between groups of thin rivulets.
+  const m=seed;seed=668120;
+  for(let [x,y,z,w,h,d,wet]of [
+   [-1.68,3.165,1.286,1.074,.821,.759,.849],[-.046,2.699,1.348,1.159,.973,.802,.866],
+   [1.536,3.038,1.251,1.197,.934,.709,.804],[-1.57,1.57,2.391,1.095,.893,.899,.852],
+   [.043,1.348,2.269,1.354,1.212,.873,.762],[1.692,1.606,2.342,1.378,1.075,.673,.87],
+   [-.833,2.678,1.921,.527,1.394,.66,.775],[.816,2.371,2.05,.415,1.706,.675,.807],
+   [-2.558,2.383,2.152,.658,2.31,.843,.653],[2.388,1.963,2.066,.453,2.934,.648,.717],
+   [-.128,.561,3.219,.776,1.147,.88,.79],[1.812,.656,3.538,.476,1.038,.444,.737],
+   [-3.017,5.123,-2.493,.778,1.362,1.72,.239],[3.313,5.396,-2.417,1.236,1.326,1.492,.113]
+  ])stone(x,y,z,w,h,d,wet);
+  for(let side of [-1,1])for(let k=0;k<7;k++){
+   const z=1.228+k*.694;
+   stone(side*(3.48+.866*rand()),4.427-k*.673,z,.817+rand()*.317,1.384+rand()*.423,.964,k<3?.074:.298)
+  }
+  seed=m;
   // A continuous stone weir closes the gaps under the lip of the pool.
   const plug=Nantah.facade(s);
   plug(0,3.446,-1.294,9.334,4.148,1.351,0x574e44);
-  for(let x of [-2.92,-1.19,.42,2.3])stone(x,5.832,-.64,.73,.87+rand()*.75,1.05,.51);
+  for(let x of [-2.82,-1.176,.573,2.437])stone(x,5.68,-.418,.516,.532+rand()*.52,.719,.396);
   for(let i=0;i<30;i++){
    let a=rand()*tau,x=Math.cos(a)*3.296,z=4.07+Math.sin(a)*1.672;
    stone(x,-.167,z,.451,.51*rand()+.162,.326,1)
@@ -114,7 +205,7 @@ const NanyangCascade=(()=>{
   }
   c.putImageData(pix,0,0);
   Nantah.commit(b,c);
-  Planting.bind(trees);
+  palms.bind(217);
   Understory.row(plants,{max:310,span:132,cast:true});
   function blades(rows,tall){
    let pos=[],tone=[];
@@ -142,7 +233,7 @@ const NanyangCascade=(()=>{
    let salt=id++*.172;
    function v(i,k){
     let t=i/12,q=k/6-.5;
-    p.push(...s.v(lerp(x,to,t)+q*w*(.714+t*t*.934)+Math.sin(t*6+salt*77)*.064,y+(h-y)*(.032*t+.968*t*t)+.078*Math.cos(q*7+salt*41),
+    p.push(...s.v(lerp(x,to,t)+q*w*(.764+t*t*.754)+Math.sin(t*6+salt*77)*.064,y+(h-y)*(.032*t+.968*t*t)+.078*Math.cos(q*7+salt*41),
      z+(d-z)*t+.09*Math.sin(q*6+salt*14)-.084*q*q));
     uv.push(k/6,t);params.push(salt,r,amp)
    }
@@ -152,20 +243,30 @@ const NanyangCascade=(()=>{
    for(let i=0;i<(h<0?96:22);i++){
     let a=rand()*tau,m=rand();
     foam.push(...s.v(to+w*(rand()-.5),h+.181,d));
-    spray.push(Math.cos(a)*m,Math.sin(a)*m,.15+rand()*.44,rand())
+    spray.push(Math.cos(a)*m,Math.sin(a)*m,.122+rand()*.349,rand())
    }
   }
-  for(let [x,m,w]of [[-2.09,-1.821,.48],[-1.78,-1.425,.44],[-.388,-.214,.725],[.13,.363,.41],[1.318,1.06,.826],[2.06,1.959,.365]]){
-   spill(x,5.85,-.055,m,3.29,1.68,w,1.11,.845);
-   spill(x+.09,5.79,.241,m+.084,3.529,1.79,w*.613,1.27,.679);
-   spill(m,3.751,1.496,m*.842,2.13,2.695,w*1.22,1.12,.86)
+  // Several channels share two shelves. Pair every take-off with the
+  // strike point of the preceding fall. Recess both ends into the wet
+  // stone so an oblique view through the spray never sees a cut edge.
+  const channels=[
+   [-2.09,-1.82,-1.68,-2.31,.517,3.64,2.012],
+   [-1.622,-1.339,-1.195,-.93,.409,3.525,2.159],
+   [-.536,-.263,-.391,-.43,.831,3.218,1.814],
+   [.061,.446,.529,.427,.388,3.375,1.969],
+   [1.015,1.074,1.26,1.475,.653,3.582,2.206],
+   [1.968,1.86,1.792,2.213,.39,3.419,2.078]
+  ];
+  for(let [x,m,v,end,w,a,b]of channels){
+   let u=1.485+.151*Math.cos(2.17*x),r=2.777+.161*Math.cos(v*4.935);
+   spill(x,lip,-.159,m,a-.184,u,w,1.239,.959);
+   spill(x-.094,lip-.072,-.023,m+.129,a-.032,u+.196,w*.617,1.372,.753);
+   spill(m,a+.088,u-.19,v,b-.118,r,w*1.186,1.542,.895);
+   spill(v,b+.052,r-.269,end,pool-.173,4.726,w*1.295,1.298,.86);
+   spill(v+.072,b-.093,r-.142,end+.086,pool-.189,4.418,w*.854,1.436,.736)
   }
-  for(let [x,m,w]of [[-1.65,-2.31,.662],[-1.056,-.767,.447],[-.27,-.21,.859],[.447,.516,.594],[1.012,1.3,.415],[1.605,2.404,.363]]){
-   spill(x,2.611,2.391,m,pool-.083,4.72,w,1.23,.83);
-   spill(x+.037,2.63,2.177,m+.145,pool-.081,4.409,w*.853,1.362,.816)
-  }
-  spill(-.3,1.128,2.924,-1.006,pool-.087,5.11,.87,1.12,.73);
-  spill(.151,1.008,3.334,.81,pool-.09,5.213,.857,.967,.84);
+  spill(-.311,.958,3.46,-1.024,pool-.17,5.02,.776,1.83,.741);
+  spill(.141,.857,3.67,.83,pool-.18,5.171,.78,1.57,.875);
   let geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setAttribute('param',new T.Float32BufferAttribute(params,3));
   const uniforms={t:phase,dark:night};
@@ -189,13 +290,18 @@ const NanyangCascade=(()=>{
      return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
     }
     void main(){
-     float u=st.x+.023*sin(12.*st.y+6.1*t+zeta.x*17.);
+     float travel=st.y-t*zeta.y;
+     float u=st.x+.031*sin(8.*travel+zeta.x*17.)+.018*sin(21.*travel+st.x*4.);
      float edge=smoothstep(.0,.24,min(u,1.-u));
      vec2 p=vec2(u+zeta.x*34.,st.y-t*zeta.y);
      float ribbons=field(p*vec2(15.,4.))*.58+field(p*vec2(43.,15.))*.24+field(p*vec2(75.,61.))*.18;
-     float froth=smoothstep(.74,.995,st.y)*.48+.134*(1.-st.y);
+     // Blur across the ledges with a ragged edge rather than a hard
+     // horizontal seam. Wider, aerated water forms below each impact.
+     float f=st.y+.211*(ribbons-.44);
+     float froth=smoothstep(.665,.983,f)*.49+.173*(1.-st.y);
+     float breakup=smoothstep(-.09,.109,f)*(1.-smoothstep(.807,1.056,f));
      vec3 col=mix(vec3(.337,.519,.61),vec3(.996,1.083,1.161),ribbons+froth);
-     float alpha=edge*max(.015,1.205*ribbons-.238+froth*.50);
+     float alpha=edge*breakup*max(.023,1.296*ribbons-.292+froth*.764);
      gl_FragColor=vec4(col*mix(vec3(1.),vec3(.302,.591,.647),dark),min(.92,alpha*zeta.z));
      #include <tonemapping_fragment>
      #include <colorspace_fragment>
@@ -215,8 +321,8 @@ const NanyangCascade=(()=>{
      p.xz+=scatter.xy*q*.92;p.y+=4.*scatter.z*q*(1.-q)-.257*q*q;
      vec4 v=modelViewMatrix*vec4(p,1.);
      gl_Position=projectionMatrix*v;
-     gl_PointSize=clamp((16.+scatter.z*35.)*projectionMatrix[1][1]/max(1.,-v.z),1.,30.);
-     alpha=.481*(1.-q);
+     gl_PointSize=clamp((22.+scatter.z*49.)*projectionMatrix[1][1]/max(1.,-v.z),1.,30.);
+     alpha=.594*(1.-q);
     }`,fragmentShader:`
     uniform float dark;varying float alpha;
     void main(){
@@ -304,5 +410,5 @@ const NanyangCascade=(()=>{
   light.finish('Yunnan Garden · waterfall walk',.919);
   seed=old
  }
- return {prepare,build,has,level}
+ return {prepare,build,has,level,headwater}
 })();

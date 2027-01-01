@@ -87,11 +87,13 @@ Object.assign(NWPU,{
    tp(0,.2,3.17,20.76,.39,1.32,0x818788);
    for(let j=-3;j<=3;j++)tp(j*2.96,1.27,3.658,.021,1.72,.024,0xd2cfc4);
    const ctx=canvas(2048,191);
-   ctx.fillStyle='#ba2012';ctx.font='bold 161px "STKaiti","KaiTi","楷体","Microsoft YaHei UI",serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   // The same licensed brush outlines are available on phones and on
+   // desktops without a Chinese calligraphy font. The lettering is a
+   // typographic approximation, independent of the photographed inscription.
    [...'西北工业大学'].forEach((ch,j)=>{
-    ctx.save();ctx.translate(158+j*346,93);ctx.transform(1,-.07,-.084,1,0,0);
-    ctx.shadowColor='#421d105e';ctx.shadowOffsetX=2;ctx.shadowOffsetY=4;ctx.shadowBlur=2;
-    ctx.fillText(ch,0,0);ctx.restore()
+    const x=158+j*346,y=97+Math.cos(j*2.1)*4,h=[140,157,133,148,156,163][j],a=[-.073,.018,-.101,.029,-.028,-.014][j];
+    StoneNames.letter(ctx,ch,x+2,y+4,166,h,'#95452c','#58221087',4,a);
+    StoneNames.letter(ctx,ch,x,y,166,h,'#c53521','#9b2319',1.7,a)
    });
    const title=mesh(new T.PlaneGeometry(17.61,1.74),new T.MeshBasicMaterial({map:texture(ctx),transparent:true,depthWrite:false}),false,false);
    title.position.set(...s.v(0,1.273,3.704));title.rotation.y=-s.angle;
@@ -122,6 +124,23 @@ Object.assign(NWPU,{
      tp(x,d-.02,3.57,6.78,.21,.98,0xd1cfc6);
      tp(x+side*2.99,d*.5,3.57,.59,d+.29,1.13,white)
     }
+    // Short pedestrian awnings on the guard-room flanks. The railings
+    // stay behind the existing road shoulders, leaving both lanes clear.
+    const kiosk=43.53*side;
+    for(const z of [2.04,5.34]){
+     tp(kiosk,1.79,z,.115,3.51,.135,0x979998);
+     for(const dir of [-1,1])brace(s,[kiosk,2.54,z],[kiosk+dir*1.39,3.39,z],.058,white,6)
+    }
+    for(let i=0;i<6;i++){
+     const t=(i+.5)/6-.5,y=3.64-t*t*1.31;
+     tp(kiosk+t*4.14,y,3.69,.72,.104,4.12,0xdce0d8);
+     tp(kiosk+t*4.14,y-.064,5.739,.72,.083,.081,0x7f8b8d)
+    }
+    tp(kiosk,2.915,5.535,1.13,.321,.053,0x395f80);
+    for(const z of [2.06,3.72,5.39,7.05])tp(kiosk,.546,z,.079,1.091,.079,0xcacdc8);
+    for(const y of [.36,.96])tp(kiosk,y,4.56,.064,.056,5.07,0xe4e3d8);
+    tp(kiosk,1.041,7.069,.62,1.63,.376,0x256497);
+    tp(kiosk,1.315,7.26,.44,.318,.033,0xdcdfd3);
     // Three-branch luminaires between the shafts.
     for(const x of [14.1,25.6]){
      s.post(x*side,2.66,2.94,.092,5.61,0xbca46b);

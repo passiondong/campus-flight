@@ -4,6 +4,55 @@
 const Posture={
  origin:new V(),scale:new V(),
  pos(rig,name){return rig.bones[name].getWorldPosition(new V())},
+ // Pose-local transforms only. No orientation is shared between actors
+ // or kept across a clip change. readRotation expects a current matrix.
+ readRotation(b,q=new T.Quaternion()){
+  b.matrixWorld.decompose(this.origin,q,this.scale);return q
+ },
+ chain(){
+  const active=new Set(),inv=new T.Quaternion();
+  return (bone,goal,weight=1)=>{
+   const parent=bone.parent;
+   if(!active.has(parent))parent.updateWorldMatrix(true,false);
+   goal.premultiply(this.readRotation(parent,inv).invert());
+   bone.quaternion.slerp(goal,weight);
+   bone.updateWorldMatrix(false,false);
+   active.add(bone)
+  }
+ },
+ // Read the wrist and refresh just the three knuckles used for its basis.
+ handBasis(rig,joint){
+  const wrist=rig.bones[joint('hand')];
+  wrist.updateWorldMatrix(true,false);
+  const point=name=>{
+   const b=rig.bones[joint(name)];
+   b.updateWorldMatrix(b.parent!==wrist,false);
+   return new V().setFromMatrixPosition(b.matrixWorld)
+  };
+  const forward=point('middle_01').sub(new V().setFromMatrixPosition(wrist.matrixWorld)).normalize();
+  return {forward,edge:point('index_01').sub(point('pinky_01')),wrist}
+ },
+ roll(wrist,arm,forward,angle,twist){
+  // handBasis has already updated the entire forearm chain.
+  if(arm!==wrist.parent)arm.updateWorldMatrix(true,false);
+  const goal=new T.Quaternion().setFromAxisAngle(forward,angle).multiply(this.readRotation(wrist));
+  const axis=new V().setFromMatrixPosition(wrist.matrixWorld).sub(new V().setFromMatrixPosition(arm.matrixWorld)).normalize();
+  axis.applyQuaternion(this.readRotation(arm).invert());
+  arm.rotateOnAxis(axis,twist);
+  arm.updateWorldMatrix(false,false);
+  if(wrist.parent!==arm)wrist.parent.updateWorldMatrix(true,false);
+  wrist.quaternion.copy(this.readRotation(wrist.parent).invert().multiply(goal));
+  wrist.updateMatrixWorld(true)
+ },
+ // The second joint inherits the newly solved first joint. Nonstandard
+ // hand hierarchies still request the full ancestor walk in rig.aim.
+ bend(rig,wrist,a,b,c,d,e,t=1,u=t){
+  rig.aim(a,b,d,t,true,wrist);
+  rig.aim(b,c,e,u,true,rig.bones[a]);
+  const tip=rig.bones[c];
+  if(tip)tip.updateWorldMatrix(tip.parent!==rig.bones[b],false);
+  return tip
+ },
  solve(rig,a,b,c,wanted,pole){
   const x=rig.bones[a],y=rig.bones[b],z=rig.bones[c];
   x.updateWorldMatrix(true,false);y.updateWorldMatrix(y.parent!==x,false);z.updateWorldMatrix(z.parent!==y,false);
@@ -16,8 +65,8 @@ const Posture={
   const toward=pole.clone().addScaledVector(d,-pole.dot(d)).normalize();
   const bend=A.clone().addScaledVector(d,u).addScaledVector(toward,v);
   const end=d.multiplyScalar(dist).add(A);
-  rig.aim(a,b,bend.clone().sub(A),1,false);
-  rig.aim(b,c,end.sub(bend),1,false)
+  rig.aim(a,b,bend.clone().sub(A),1,false,x.parent);
+  rig.aim(b,c,end.sub(bend),1,false,x)
  },
  setPelvis(rig,pos){
   const hips=rig.bones.hips;
@@ -189,7 +238,14 @@ window.DriverCab={
    if(d===Journey.display)this.preload(d)
   }
   const car=Journey.car.visual();
-  if(this.seat)this.seat.car=car;
+  if(this.seat){
+   this.seat.car=car;
+   // At normal chase distance the driver's hands occupy a few pixels.
+   // The cockpit, roof controls, boarding and portrait cameras stay full.
+   const chase=Journey.cam===0&&FramePace.budget>=2&&!SocialView.active&&!CampusLens.active&&
+    !Journey.door&&!CampusAccess.active&&camera.position.distanceToSquared(this.seat.display.root.position)>4.61**2;
+   ActorDetail.choose(this.seat.person,false,false,false,chase)
+  }
   if(this.dash)this.dash.car=car;
   this.seat?.update(dt,Journey.cam===1||SocialView.inCar,Journey.cam===1?Journey.aim:0);
   this.dash?.frame(dt,Journey.cam===1||SocialView.inCar)

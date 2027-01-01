@@ -55,7 +55,7 @@ const Hinterland=(()=>{
    albedo=mix(albedo,mix(vec3(.103,.115,.119),vec3(.283,.278,.266),leaf),smoothstep(.025,.836,road.x)*.757);
    return albedo*clamp(1.-.814*road.y,.42,1.);
   }`;
- const frag=`
+ const frag=aerialTransmittance+`
   varying vec3 rock;
   varying vec2 uvSlope;
   uniform sampler2D relief;
@@ -130,7 +130,7 @@ const Hinterland=(()=>{
    float haze=1.-exp(-max(0.,r-525.)*(.000070+.000218*rain+.000107*snow+.000034*warm));
    haze=clamp(haze+shadow+.09*low,0.,.972);
    float eyeDepth=max(0.,-(viewMatrix*vec4(delta,0.)).z);
-   float mist=1.-exp(-fog*fog*eyeDepth*eyeDepth);
+   float mist=1.-campusAir(eyeDepth,fog);
    float join=(1.-band)*(.5+.5*low);
    float farFade=smoothstep(7800.,16200.,r)*(1.-smoothstep(64.,232.,rock.y));
    #ifdef QINLING

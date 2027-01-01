@@ -13,8 +13,8 @@ function solarRoof(s,x,z,y,w,d,cols,rows){
 }
 // The studio facade and recessed lobbies share a daylight reflection pass.
 // Blinds, drafting boards and diffuse ceiling strips sit behind the mullions.
-function studioGlazing(s){
- const panes=new Batch(),c=canvas(1024,384);
+function studioCurtain(){
+ const c=canvas(1024,384);
  const grad=c.createLinearGradient(0,0,0,384);
  grad.addColorStop(0,'#314043');grad.addColorStop(.21,'#657678');
  grad.addColorStop(.52,'#496069');grad.addColorStop(1,'#2b4146');
@@ -33,6 +33,10 @@ function studioGlazing(s){
    c.fillStyle='#595e5773';c.fillRect(n,H,64,5)
   }
  }
+ return texture(c,true)
+}
+function studioGlazing(s){
+ const panes=new Batch();
  const panel=(x,z,X,Z,y,h,span=1.62,frame=0x89938f,tone=0xf7fbff)=>{
   const l=Math.hypot(X-x,Z-z),a=Math.atan2(Z-z,X-x),n=Math.ceil(l/span);
   const nx=Math.sin(a)*-.067,nz=Math.cos(a)*.067;
@@ -44,7 +48,7 @@ function studioGlazing(s){
   for(let H of [.118,h-.875,h-.09])s.box((x+X)/2+nx,y+H,(z+Z)/2+nz,l,.095,.11,frame,a)
  };
  const commit=()=>{
-  const mat=CampusLight.theatre(new T.MeshLambertMaterial({map:texture(c,true),vertexColors:true,side:T.DoubleSide}));
+  const mat=CampusLight.theatre(new T.MeshLambertMaterial({map:campusSheet('studio:glass',studioCurtain),vertexColors:true,side:T.DoubleSide}));
   const o=panes.build(mat,false,false);
   if(o)o.name='Sun shades · studio curtain wall'
  };

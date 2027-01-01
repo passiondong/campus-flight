@@ -84,16 +84,29 @@ const FaceStudio=(()=>{
   p.needsUpdate=true;normals(g)
  }
  function surfaceAt(geom,origin,scale){
-  const a=geom.index.array,p=geom.attributes.position,faces=[];
+  const a=geom.index.array,p=geom.attributes.position;
+  // The brows sample the same narrow band hundreds of times. Only test
+  // triangles that intersect that row, keeping their original order and
+  // the signed barycentric tolerance at silhouettes and shared edges.
+  const rows=new Map();
   const points=Array.from({length:p.count},(_,i)=>new V().fromBufferAttribute(p,i).sub(origin).multiplyScalar(1000/scale));
   for(let j=0;j<a.length;j+=3){
    const v=points[a[j]],w=points[a[j+1]],u=points[a[j+2]];
    if(Math.max(v.y,w.y,u.y)<-13||Math.min(v.y,w.y,u.y)>30||Math.max(v.z,w.z,u.z)<-8)continue;
    const den=(w.y-u.y)*(v.x-u.x)+(u.x-w.x)*(v.y-u.y);
-   if(Math.abs(den)>1e-7)faces.push([v,w,u,1/den])
+   if(Math.abs(den)<=1e-7)continue;
+   const face=[v,w,u,1/den],lo=Math.min(v.y,w.y,u.y),hi=Math.max(v.y,w.y,u.y);
+   const pad=(hi-lo)*.0003+.0001;
+   for(let row=Math.floor((lo-pad)/2);row<=Math.floor((hi+pad)/2);row++){
+    let band=rows.get(row);
+    if(!band)rows.set(row,band=[]);
+    band.push(face)
+   }
   }
   return (x,y)=>{
    let best=-90;
+   const faces=rows.get(Math.floor(y/2));
+   if(!faces)return best;
    for(const [v,w,u,inv] of faces){
     const l=((w.y-u.y)*(x-u.x)+(u.x-w.x)*(y-u.y))*inv;
     if(l<-.0001||l>1.0001)continue;

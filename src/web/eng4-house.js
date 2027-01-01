@@ -330,7 +330,9 @@ class EngineeringHouse extends RoomKit{
  surface(k){
   const m=super.surface(k);
   if(k==='softSeat'||k==='lacquer'||k==='foliage'||k==='grille'||k==='brick'||k==='floor'||k==='wood'||k==='stone'||k==='metal'||k==='round'||k==='rug'){
-   m.customProgramCacheKey=()=> 'E4site4_'+k;
+   // Only the finish and geometry differ on the solid fittings.
+   const shader=['stone','metal','round','foliage','lacquer'].includes(k)?'solid':k;
+   m.customProgramCacheKey=()=> 'E4site5_'+shader;
    const bake=m.onBeforeCompile;
    m.onBeforeCompile=code=>{bake(code);code.uniforms.e4TaskLight=this.office.light;
     code.fragmentShader='uniform vec2 e4TaskLight;\n'+code.fragmentShader};

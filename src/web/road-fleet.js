@@ -9,14 +9,14 @@ const StreetCoach=(()=>{
  // Neighbouring paint and trim use the same position but keep separate
  // material, normals and brake-light attributes at the shared edge.
  const pitch=.045;
- function streetShell(full,parts){
-  const attrs=full.attributes,p=attrs.position.array,n=attrs.position.count;
+ function streetShell(full,parts,indexEnd,far=false){
+  const attrs=full.attributes,p=attrs.position.array,n=parts[parts.length-1][0];
   const cells=new Map(),anchors=new Uint32Array(n),error=new Float32Array(n);
   const cellOf=new Uint32Array(n),ids=new Uint32Array(n),pick=[];
   const indices=[],ix=full.index.array;
   let head=0;
   for(const [end,wheel,light] of parts){
-   const size=light?.014:wheel?.035:pitch;
+   const size=far?(light?.027:wheel?.061:.086):light?.014:wheel?.035:pitch;
    for(let j=head;j<end;j++){
     const x=p[3*j]/size,y=p[3*j+1]/size,z=p[3*j+2]/size;
     const a=Math.round(x),b=Math.round(y),c=Math.round(z);
@@ -43,7 +43,7 @@ const StreetCoach=(()=>{
    }
    head=end
   }
-  for(let j=0;j<ix.length;j+=3){
+  for(let j=0;j<indexEnd;j+=3){
    const a=ix[j],b=ix[j+1],c=ix[j+2];
    if(cellOf[a]===cellOf[b]||cellOf[b]===cellOf[c]||cellOf[c]===cellOf[a])continue;
    indices.push(ids[a],ids[b],ids[c])
@@ -59,6 +59,91 @@ const StreetCoach=(()=>{
   }
   out.setIndex(indices);out.boundingSphere=full.boundingSphere;
   return out
+ }
+ // In millimetres on the original three bodies. Keep the grille, reflector
+ // stacks and plate inside the existing body draw. The street and traffic
+ // shells end before this range so they stay independent of small fittings.
+ function coachwork(name,h){
+  const model=names.indexOf(name),suv=model===1,wagon=model===2;
+  const alloy=0xb4bdc0,steel=0x838c92,black=0x101820,ice=0xcedadf;
+  const tint=new T.Color(),normal=new V(),cross=new V();
+  function band(x1,x2,y1,y2,height,z,col,polish=.3,glow=0){
+   const a=z(x1,y1),b=z(x2,y2),c=z(x2,y2+height),d=z(x1,y1+height);
+   const i=h.p.length/3,face=a>0?1:-1;
+   h.p.push(x1*.001,y1*.001,a*.001,x2*.001,y2*.001,b*.001,
+    x2*.001,(y2+height)*.001,c*.001,x1*.001,(y1+height)*.001,d*.001);
+   normal.set(x2-x1,y2-y1,b-a).cross(cross.set(0,height,d-a)).normalize().multiplyScalar(face);
+   tint.set(col);
+   for(let j=0;j<4;j++){
+    h.n.push(normal.x,normal.y,normal.z);h.a.push(0,0,0);
+    h.c.push(tint.r,tint.g,tint.b);h.t.push(glow,polish,.315)
+   }
+   if(face>0)h.i.push(i,i+1,i+2,i,i+2,i+3);
+   else h.i.push(i,i+2,i+1,i,i+3,i+2)
+  }
+  function flat(x1,x2,y,h,z,col,k,l){band(x1,x2,y,y,h,z,col,k,l)}
+  const arch=x=>x*x*(suv?.000121:.000144);
+  const hood=(x,y)=>[2041,2323,2340][model]-arch(x)+(suv?Math.min(0,790-y)*.093:(650-y)*.075);
+  const top=[717,889,711][model],low=[612,625,586][model],w=[321,369,364][model];
+  const apron=(x,y)=>[2045,2321,2346][model]-arch(x)*.89+(suv?Math.min(0,y-420)*.234:0);
+  // Alternating bright upper edges and shaded undersides, curved at the nose.
+  for(const side of [-1,1]){
+   function bar(x1,x2,y,k,z,col,m,tip=0,glow=0){
+    if(side===1)band(x1,x2,y,y+tip,k,z,col,m,glow);
+    else band(-x2,-x1,y+tip,y,k,z,col,m,glow)
+   }
+   for(let y=low;y<=top;y+=suv?32:26){
+    const cap=y+(suv?32:26)>top;
+    const edge=cap?alloy:steel;
+    bar(0,156,y,cap?8:5,hood,edge,.53);
+    bar(156,w,y,cap?8:5,hood,edge,.53,3)
+   }
+   for(const y of [361,397,433]){
+    bar(225,suv?532:457,y,7,apron,0x535d62,.55,1)
+   }
+   const eye=suv?882:wagon?681:699;
+   const pocket=x=>[2014,2294,2314][model]-(Math.abs(x)-450)*.103;
+   for(let i=0;i<2;i++){
+    const x=(suv?559:514)+i*149,y=eye+i*9;
+    bar(x-46,x+46,y-16,33,pocket,0x697782,.41,3);
+    bar(x-31,x+32,y-10,21,k=>pocket(k)+3,ice,.13,2,3)
+   }
+   const r=suv?1101:wagon?942:974;
+   const lens=(x,y)=>-([1950,2253,2276][model]-(Math.abs(x)-550)*(suv?.037:wagon?.031:.061)-(y-r)*(suv?.204:wagon?.143:.188));
+   const inner=suv?539:wagon?556:516,outer=suv?829:796;
+   bar(inner-6,outer+10,r-29,47,lens,0x41151b,.15,0);
+   bar(inner,outer,r-21,13,(x,y)=>lens(x,y)-3,0xf48061,.12,0,2);
+   bar(inner,outer,r+2,9,(x,y)=>lens(x,y)-3,ice,.08,0);
+   bar(inner,outer,r-64,11,lens,0xff674a,.11,12,2);
+   for(let x=inner;x<outer-37;x+=42)bar(x,x+15,r-46,14,lens,0xd53727,.12,1,2)
+  }
+  // Exhibition plates read CF 23, CF 86 and CF 52. Draw the strokes on
+  // the same sloped mounting plane, reversing X on the tailgate.
+  for(const dir of [1,-1]){
+   const y=dir>0?(suv?419:402):suv?886:754;
+   const pad=(x,v)=>dir>0?[2044,2314,2345][model]+(suv?(v-y)*.174:0):
+    -([2028,2310,2330][model]-(v-y)*(suv?.10:.165));
+   const field=(x,v)=>pad(x,v)+dir*2.4,ink=(x,v)=>pad(x,v)+dir*4.2;
+   flat(-223,223,y-55,110,pad,steel,.61);
+   flat(-217,217,y-49,98,field,black,.04);
+   const stroke=(x,w,b,h)=>flat(dir*x-w,dir*x+w,y+b,h,ink,ice,.07);
+   const digits=[[91,79],[127,125],[109,91]][model];
+   for(const [center,mask] of [[-129,57],[-60,113],[61,digits[0]],[130,digits[1]]]){
+    if(mask&1)stroke(center,22,25,10);
+    if(mask&64)stroke(center,22,-5,10);
+    if(mask&8)stroke(center,22,-35,10);
+    if(mask&2)stroke(center+17,5,5,20);
+    if(mask&4)stroke(center+17,5,-25,20);
+    if(mask&16)stroke(center-17,5,-25,20);
+    if(mask&32)stroke(center-17,5,5,20);
+    if((mask&48)===48&&!(mask&64))stroke(center-17,5,-5,10)
+   }
+   stroke(0,10,-5,10);
+   const mid=dir>0?(top+low)*.5:y+119;
+   const badge=(x,v)=>dir>0?hood(x,v)+6:pad(x,v)-(wagon?3:-2);
+   band(-74,0,mid+10,mid-18,10,badge,alloy,.54);
+   band(0,74,mid-18,mid+10,10,badge,alloy,.54)
+  }
  }
  async function load(name){
   const data=await FleetArt.model(name),o=data.scene;
@@ -78,7 +163,7 @@ const StreetCoach=(()=>{
    if(key==='interior')color.set(0x323d43);
    if(key==='leather')color.set(0x353638);
    if(key==='rim_machined')color.set(0xe3e7eb);
-   if(kind===2)color.set(0xbc181a);
+   if(kind===2)color.set(0xa61216);
    if(kind===3)color.set(0xe0e8e5);
    if(axis)axis.getWorldPosition(pivot);
    else pivot.set(0,0,0);
@@ -104,8 +189,10 @@ const StreetCoach=(()=>{
    }
    out.setIndex(bucket.i);out.computeBoundingSphere();return out
   }
+  const end=hull.i.length;
+  coachwork(name,hull);
   const frame=combine(hull);
-  return {frame,street:streetShell(frame,parts),glass:combine(windowPane)}
+  return {frame,street:streetShell(frame,parts,end),traffic:streetShell(frame,parts,end,true),glass:combine(windowPane)}
  }
  async function prepare(){
   for(const name of names)if(!cache.has(name))cache.set(name,load(name));
@@ -166,8 +253,13 @@ const StreetCoach=(()=>{
    this.root.matrix.copy(t.matrix);this.root.matrixWorldNeedsUpdate=true;
    const body=this.model;
    const scale=Math.abs(camera.projectionMatrix.elements[5])*renderer.domElement.height*.5;
-   const threshold=Math.max(27,scale*.053)+(this.hull.geometry===body.street?0:4);
-   this.hull.geometry=FramePace.adaptive&&!CampusLens.active&&!SocialView.active&&d>threshold*threshold?body.street:body.frame;
+   // Bound the on-screen size of a cluster. Allow at most about
+   // 1.3 pixels of spacing, with hysteresis at both transitions.
+   const adaptive=FramePace.adaptive&&!CampusLens.active&&!SocialView.active;
+   const busy=adaptive&&FramePace.budget>=2;
+   const first=(busy?Math.max(17.5,scale*.036):Math.max(27,scale*.053))+(this.hull.geometry===body.frame?4:0);
+   const far=Math.max(34,scale*.068)+(this.hull.geometry===body.traffic?0:5);
+   this.hull.geometry=busy&&d>far*far?body.traffic:adaptive&&d>first*first?body.street:body.frame;
    this.u.angle.value=t.spin||0;
    this.u.lock.value=Motor.blend(this.u.lock.value,t.lock||0,.44,1);
    const nc=night.value,k=t.parked?0:1;
@@ -183,7 +275,15 @@ const StreetCoach=(()=>{
    }
    if(this.pilot){
     if(d>51**2){this.pilot.dispose();this.pilot=null;this.glass.material.opacity=.55}
-    else{this.pilot.car.steer=t.lock;this.pilot.update(0,false)}
+    else{
+     this.pilot.car.steer=t.lock;this.pilot.update(0,false);
+     // The driver's seated height is roughly 91 cm. Keep the face and
+     // fingers full size in a neighbouring lane. Never alter steering.
+     const rig=this.pilot.person;
+     const middle=Math.max(6.3,scale/88)+(rig.simple?0:1.1);
+     const back=Math.max(12.5,scale/43)+(rig.distant?0:1.8);
+     ActorDetail.choose(rig,busy&&d>middle*middle,busy&&d>back*back,false,busy&&d>5.2**2)
+    }
    }
   }
   clear(){
@@ -216,7 +316,7 @@ window.RoadFleet={
   if(!ring||ring.length!==27||ring[0][0]!==751.7)return;
   const pts=[[756.9,1.04],[862.3,-4.56],[865,-4.04],[865.7,-2.91],[866.03,-1.27],[868.1,49.4],[868,51.1],[866.98,52.4],[865,53.2],
     [734.4,60.74],[732.3,60.3],[731.73,59.1],[731.6,57.4],[732.3,27.3],[733.33,24.64],...ring.slice(20,25),[753.87,2.65],[755.22,1.47],[756.9,1.04]];
-  const route=loopSampler(pts);
+  const route=trafficRoute(pts);
   for(const [d,speed,color] of [[16,6.4,0xc3cbd0],[route.total*.52,6.8,0x8e3428]])
    traffic.push({d,route,speed,shuttle:false,color})
  },
@@ -282,11 +382,11 @@ window.RoadFleet={
    if(t.hidden&&d>39**2)t.hidden=false;
    if(d<126**2&&!t.hidden)nearby.push(t);
    else{
-    t.v=Motor.blend(t.v,t.speed,2.6,dt);t.bias=0;t.braking=false
+    t.v=Motor.blend(t.v,Math.min(t.speed,t.route.limit(t.d)),2.6,dt);t.bias=0;t.braking=false
    }
   }
   for(let t of nearby){
-   let goal=t.speed*(snowAmount.value?.86:rainAmount.value?.92:1),bypass=0;
+   let goal=Math.min(t.speed,t.route.limit(t.d))*(snowAmount.value?.86:rainAmount.value?.92:1),bypass=0;
    const x=t.x,z=t.z,u=t.dx,v=t.dz;
    // A long shuttle sweeping into a narrow arc can physically block both lanes.
    // At a standstill, check the space behind the turning vehicle, let it back out
@@ -326,6 +426,14 @@ window.RoadFleet={
     const along=X*u+Z*v,side=Z*u-X*v;
     if(along<-1)return;
     const dot=b.dx*u+b.dz*v,cross=u*b.dz-v*b.dx;
+    // A stopped queue can straddle the seam of two traffic circuits.
+    // Order cars by their shared direction through the merge. Only the
+    // following driver should be waiting on the vehicle in front.
+    if(!player&&dot>.68){
+     const order=X*(u+b.dx)+Z*(v+b.dz);
+     if(order<-.01||Math.abs(order)<=.01&&t.id<b.id)return
+    }
+    if(!player&&b.v<.14&&t.v<.14&&along<10.4&&Math.abs(side)<5.5&&this.canPass(t,b))return;
     if(Math.abs(dot)>.85){
      const gap=along-t.l-b.l;
      if(Math.abs(side)>t.w+b.w+.12)return;
@@ -363,7 +471,9 @@ window.RoadFleet={
    t.braking=goal<t.v-.27;
    t.v=clamp(goal,t.v-6.7*dt,t.v+2.11*dt);
    if(me&&(me.x-x)*u+(me.z-z)*v>0&&overlapCars(x+t.v*dt*u,z+t.v*dt*v,u,v,t.l,t.w,me,priority&&t.role==='pass'&&me.v<.14?-.018:.075))t.v=0;
-   if(t.v<.045)t.v=0
+   // At 60 Hz the first acceleration step is just 0.035 m/s.
+   // Apply the rest threshold only while braking to a stop.
+   if(t.v<.045&&goal<.045)t.v=0
   }
  },
  canPass(t,b){
@@ -428,6 +538,7 @@ window.RoadFleet={
  // to a vehicle already inside a junction and follow cars in our lane.
  cruise(b,r,t,speed){
   if(!this.active)return speed;
+  const steer=b.steer;
   let limit=speed;
   const car=(x,z,l,w,dx,dz,pace)=>{
    if(Math.abs(b.x-x)>33||Math.abs(b.z-z)>33)return;
@@ -435,6 +546,22 @@ window.RoadFleet={
    if(along<-.44)return;
    const dot=dx*Math.sin(b.h)-dz*Math.cos(b.h);
    const obj={x,z,l,w,dx,dz};
+   // On a sharp bend the car trails the guidance ribbon by up to one
+   // wheelbase. Recheck the first few metres from the actual rear axle
+   // before creeping past a yielding vehicle. Keep the wider ribbon test.
+   if(Math.abs(steer)>.066&&Math.abs(x-b.x)<12&&Math.abs(z-b.z)<12&&dot<.62&&Math.abs(pace)<2.7){
+    const curve=Math.tan(steer)/(b.spec.front+b.spec.rear);
+    const su=Math.sin(b.h),sv=-Math.cos(b.h);
+    const rear=b.spec.rear;
+    for(let d=.17;d<4.19;d+=.227){
+     const a=b.h+d*curve,u=Math.sin(a),v=-Math.cos(a);
+     const px=b.x+(v-sv)/curve+rear*(u-su),pz=b.z-(u-su)/curve+rear*(v-sv);
+     if(overlapCars(px,pz,u,v,b.spec.end,b.spec.w,obj,.136)){
+      limit=Math.min(limit,Math.sqrt(5.67*Math.max(0,d-1.29)));
+      break
+     }
+    }
+   }
    let p=r.at(Math.min(t,r.length));
    for(let i=1;i<27;i++){
     const q=r.at(Math.min(t+i,r.length)),n=Math.hypot(q[0]-p[0],q[1]-p[1]);

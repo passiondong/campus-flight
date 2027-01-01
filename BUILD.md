@@ -1,5 +1,22 @@
 # 开发与验证
 
+## 行车与步行测试
+
+`src/web/scenic-drives.js` 定义选线页、主页和游戏共用的 15 个目的地。`walk-up.js` 维护停车后的访问路线，复用 `eng-walk.js` 的地面箭头、转弯提示和小地图。走路使用正常的行人碰撞和门禁，靠近车辆的一小段在下车时重新计算。
+
+修改停车点、路网或步行路线后，在仓库根目录执行下列命令。测试依赖与下文相同。
+
+```sh
+python site_build.py --player-only
+python src/export_drives.py --write
+python site_build.py
+python src/export_drives.py --check
+python src/test_cruise.py --all-stops --traffic --touch
+python src/test_approaches.py --all-cars
+```
+
+选线地图是游戏路径的简化预览，路面标志以游戏内提示为准。行车测试覆盖不同车型、帧间隔与交通时差。步行测试独立模拟到站后的四个停车位置和步长，检查真实碰撞、临时阻挡、接管、室内衔接、E4 七层和取消导航。它不测 GPU 实时帧率。可在命令末尾加校区代码，例如 `python src/test_approaches.py nus xdu`。
+
 ## 运行和修改网页
 
 在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1 --directory docs`，用 Chrome 或 Edge 打开 [本地网站](http://127.0.0.1:8080/)。`docs/CampusFlight.html` 需要同目录下的 `play/`，请一起部署。离线单文件由下方命令生成，位置为 `src/release/CampusFlight.html`。也可在出发页点击「下载五校离线版」。运行游戏无需地图密钥或独立 GLB。

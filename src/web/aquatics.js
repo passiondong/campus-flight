@@ -15,13 +15,20 @@ window.Aquatics={
   const n=Math.round(t*100),part=v=>String(v).padStart(2,'0');
   return part(Math.floor(n/6000))+':'+part(Math.floor(n/100)%60)+'.'+part(n%100)
  },
+ // In a passing car the SEU pool is behind a second glazed facade.
+ // Keep the lane marks, water shader and tiled shell, then restore the
+ // swimmers and their planar reflection at the doors. NUS is outdoors.
+ passing(r,p){
+  return r===Venues.pool&&FramePace.adaptive&&quality<2&&Journey.driving&&
+   !this.active&&!CampusLens.active&&(Math.abs(p.x)>47||Math.abs(p.z)>24)
+ },
  frame(r,dt,p,inside){
   for(const sign of r.clearSigns||[]){
    const at=sign.position;
    sign.visible=!Avatar.active||Math.hypot(p.x-at.x,p.z-at.z,p.y-at.y)>3.96
   }
   if(!Wardrobe.ready||!StreetLife.active||!r.waterUniforms)return;
-  const near=this.active||p.x>-39&&p.x<69&&Math.abs(p.z)<38&&p.y<32;
+  const near=this.active||p.x>-39&&p.x<69&&Math.abs(p.z)<38&&p.y<32&&!this.passing(r,p);
   const wakes=r.waterUniforms.swimmers.value;
   if(!near){
    if(this.visible){

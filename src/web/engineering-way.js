@@ -33,7 +33,8 @@ const EngineeringWay=(()=>{
     // All spaces with the same lighting recipe use one program. Keep
     // their local AO maps and metre origins in per-material uniforms.
     const base=m.onBeforeCompile;
-    m.customProgramCacheKey=()=> 'engineeringRoom5-'+k+'-'+(this.recipe?.()||'porch');
+    const finish=['round','stone','metal'].includes(k)?'solid':k;
+    m.customProgramCacheKey=()=> 'engineeringRoom6-'+finish+'-'+(this.recipe?.()||'porch');
     m.onBeforeCompile=shader=>{
      base(shader);
      shader.uniforms.cdeOrigin={value:new V(this.mx,this.levelY,this.mz)};
@@ -190,7 +191,7 @@ const EngineeringWay=(()=>{
   }
   r.buttonSign('E4  ·  E-CUBES  →','↑    COURT      /      ENGINEERING 4',7.26,1.87,44.774,2.701,.46);
   r.buttonSign('←  E4    ·    GALLERY','ENGINEERING  4   /   自习区',13.15,1.914,45.786,2.255,.44,PI*.5);
-  r.buttonSign('E5',9.302,4.31,37.31,3.03,1.471,PI);
+  r.buttonSign('E5','',9.302,4.31,37.31,3.03,1.471,PI);
   r.box(9.302,4.31,37.408,3.314,1.67,.276,navy);
   r.action(8.494,Y,45.647,2.22,'查看路线 · E4 办公室',()=>EngineeringWalk.start('e5',true),.12,.377);
   driveway(s,r);r.finish();
@@ -209,7 +210,8 @@ const EngineeringWay=(()=>{
     const h=levels[k],v=arch(a,k),w=arch(b,k),V=arch(a,k+1),W=arch(b,k+1);
     walkPlate(s,[[a,v],[b,w],[b,W],[a,V]],h-.207,h,col[(j+k)%3],col[(18-j+k)%3]||col[0],ink);
     for(const d of [0,.183])s.f.bar(s.pt(a+d,V-.179),s.pt(a+d,v+.007),s.base+h+.004,.008,.006,edge);
-    s.f.bar(s.pt(a,V-.032),s.pt(b,W-.032),s.base+h+.004,.034,.012,0xd0b99e)
+    const limit=k===0||k===5;
+    s.f.bar(s.pt(a,V-.039),s.pt(b,W-.039),s.base+h+.008,limit?.067:.032,.012,limit?0xe7bc58:0xcab9a3)
    }
    const t0=arch(a,6),t1=arch(b,6);
    for(let k=0;k<9;k++){
@@ -218,6 +220,27 @@ const EngineeringWay=(()=>{
     const A=q(a,t0+3.64*f,f),B=q(b,t1+3.64*f,f),C=q(b,t1+3.64*g,g),D=q(a,t0+3.64*g,g);
     s.tops.quad(A,B,C,D,(k+j)%4?0x9e6c5c:0xb77e67,1,1,s.i)
    }
+   // Follow both the curve and the changing crossfall of the apron.
+   // The grate, mortar joints and safety strip are part of the existing
+   // paving batch. They don't introduce collision lips on the slope.
+   const tile=(u,t,d=0)=>{
+    const v=arch(u,6)+3.64*t;
+    return point(u,v,lerp(levels[6],ground(u,v)+.108,t)+.013+d)
+   };
+   const inlay=(u,v,m,n,c,d)=>s.tops.quad(tile(u,m,d),tile(v,m,d),tile(v,n,d),tile(u,n,d),c,1,1,s.i);
+   inlay(a,b,.086,.152,0xc7994d,0);
+   for(let i=0;i<3;i++){
+    const u=a+.036+i*.12;
+    for(let v of [.102,.134])inlay(u,u+.054,v,v+.012,0xeec779,.008)
+   }
+   inlay(a,b,.922,.976,0x49494a,.004);
+   for(let i=0;i<4;i++){
+    const u=a+.013+i*.09;
+    inlay(u,u+.027,.926,.972,0x89877d,.011)
+   }
+   inlay(a,b,.981,1,0xdacbb4,.002);
+   for(let i=2;i<9;i++)inlay(a,b,i/9,i/9+.0024,0x715045,0);
+   inlay(a,a+.009,.16,.914,0x705248,0);
    addShape([[a,t0],[b,t1],[b,t1+3.693],[a,t0+3.693]].map(q=>s.pt(...q)),s.base-3.001,s.base+Y,(u,v)=>{
     const [x0,z0]=E4Block.loc(u,v),t=clamp((z0-arch(x0,6))/3.64,0,1);
     return s.base+lerp(levels[6],ground(x0,z0)+.108,t)

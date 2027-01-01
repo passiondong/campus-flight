@@ -97,29 +97,47 @@ const CampusPrint=(()=>{
   catch{return false}
  }
  function previewSize(w,h){return w*h>315000&&!(w%4||h%4)}
- function replay(ctx,ops){
+ function replay(ctx,ops,inks=[]){
   for(const [key,args,value]of ops){
-   if(args)ctx[key](...args);else ctx[key]=value
+   if(key==='createLinearGradient'||key==='createRadialGradient')inks[value]=ctx[key](...args);
+   else if(key==='stop')inks[value].addColorStop(...args);
+   else if(key==='paint')ctx[args]=inks[value];
+   else if(args)ctx[key](...args);else ctx[key]=value
   }
  }
  // An unseen building does not need a pixel buffer. Record simple
  // vector artwork in drawing order, including its final text and all
- // random choices. A read, gradient or unsupported operation immediately
+ // random choices. A read or unsupported operation immediately
  // promotes that sheet to a normal context and resumes drawing there.
  const recipes=new WeakMap();
- const tools=new Set('fillRect fillText strokeText beginPath save restore translate rotate scale rect clip ellipse arc fill stroke moveTo lineTo bezierCurveTo quadraticCurveTo closePath roundRect strokeRect clearRect'.split(' '));
+ const tools=new Set('fillRect fillText strokeText beginPath save restore translate rotate scale rect clip ellipse arc fill stroke moveTo lineTo bezierCurveTo quadraticCurveTo closePath roundRect strokeRect clearRect setLineDash'.split(' '));
  function open(record){
   if(record.ctx)return record.ctx;
   const ctx=record.ctx=sheet();
-  replay(ctx,record.ops);
+  replay(ctx,record.ops,record.inks);
   record.ops=null;
   return ctx
  }
  function borrow(){
   if(D.k!=='nus')return sheet();
-  const record={ops:[],ctx:null};
+  const record={ops:[],ctx:null,inks:[]},ids=new WeakMap();
+  // CanvasGradient objects cannot cross a worker boundary. Recreate each
+  // brush at its original transform and apply stops and style changes in
+  // order, even when a brush is reused after save/restore. If a read forces
+  // a local canvas, continue with exactly the same brush on that canvas.
+  function gradient(k,...args){
+   if(!record.ops)return record.ctx[k](...args);
+   const id=record.inks.length;
+   record.inks.push(null);record.ops.push([k,args,id]);
+   const ink={addColorStop(offset,color){
+    if(record.ops)record.ops.push(['stop',[offset,color],id]);
+    else record.inks[id].addColorStop(offset,color)
+   }};
+   ids.set(ink,id);return ink
+  }
   const pen=new Proxy(record,{
    get(r,k){
+    if(k==='createLinearGradient'||k==='createRadialGradient')return (...args)=>gradient(k,...args);
     if(r.ops&&tools.has(k))return (...args)=>{
      if(window.Path2D&&args[0] instanceof Path2D)return open(r)[k](...args);
      if(r.ops)r.ops.push([k,args]);else r.ctx[k](...args)
@@ -128,7 +146,10 @@ const CampusPrint=(()=>{
     return typeof v==='function'?v.bind(c):v
    },
    set(r,k,v){
-    if(r.ops)r.ops.push([k,null,v]);else r.ctx[k]=v;
+    if(ids.has(v)){
+     if(r.ops)r.ops.push(['paint',k,ids.get(v)]);
+     else r.ctx[k]=r.inks[ids.get(v)]
+    }else if(r.ops)r.ops.push([k,null,v]);else r.ctx[k]=v;
     return true
    }
   });
@@ -179,9 +200,16 @@ const CampusPrint=(()=>{
     }
     return low?small:full
    };
-   if(width*height<786432||!issue(record.ops,(a,b)=>{
+   // Keep the replay recipe on the main thread until the result arrives.
+   // A blocked worker or an early upload uses get() for an exact local
+   // replay. Unseen sheets don't need a synchronous paint at startup.
+   // Rotated ellipses (Tembusu) and clipped radial gradients (BIZ2) can
+   // differ slightly between worker and document canvases on Windows.
+   // Replay those small vector illustrations locally on first use.
+   if(width*height>=786432||width*height>=49152&&!record.ops.some(([k])=>k==='ellipse'||k==='createRadialGradient'))
+    issue(record.ops,(a,b)=>{
     if(!full){full=a;small=b;record.ops=null}
-   },width,height))get(false);
+   },width,height);
    const map=mapFromRuns(width,height,()=>get(false));
    if(pair)mini.set(map,mapFromRuns(width/4,height/4,()=>get(true)));
    return map

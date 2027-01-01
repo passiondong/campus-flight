@@ -11,7 +11,7 @@ function lampMap(){
  lampAtlas=new T.CanvasTexture(c.canvas);lampAtlas.flipY=false
 }
 function parkedShade(c){
- const mask=canvas(64),g=mask.createRadialGradient(32,32,0,32,32,32);
+ const mask=canvas(64,64,true),g=mask.createRadialGradient(32,32,0,32,32,32);
  for(let [r,t] of [[0,'#181d25e8'],[.47,'#15191edd'],[.71,'#0e152197'],[1,'#12171700']])g.addColorStop(r,t);
  mask.fillStyle=g;mask.fillRect(0,0,64,64);
  for(let [x,z,a,f] of streetData[D.k].parking){

@@ -16,7 +16,7 @@ Object.assign(NWPU,{
   ctx.fillStyle='#63676b';ctx.fillRect(0,0,21,77);
   ctx.save();
   const edge=1.48,start=9.87,wide=18.04,span=56.82;
-  ctx.strokeStyle='#f6bd4f';ctx.lineWidth=.213;
+  ctx.strokeStyle='#d39f41ca';ctx.lineWidth=.176;
   ctx.strokeRect(edge,start,wide,span);ctx.beginPath();ctx.rect(edge,start,wide,span);ctx.clip();
   ctx.beginPath();
   for(let k=-5;k<22;k++){
@@ -24,7 +24,23 @@ Object.assign(NWPU,{
    ctx.moveTo(0,z);ctx.lineTo(21,z+21);
    ctx.moveTo(0,z);ctx.lineTo(21,z-21)
   }
-  ctx.lineWidth=.141;ctx.stroke();ctx.restore();
+  ctx.lineWidth=.107;ctx.stroke();ctx.restore();
+  // Wheel wear and two rain inlets are baked into the junction, so they
+  // share its filtered colour, rain and snow without additional decals.
+  for(const x of [5.31,7.24,13.83,15.74]){
+   const wear=ctx.createLinearGradient(x-.63,0,x+.63,0);
+   wear.addColorStop(0,'#46494a00');wear.addColorStop(.51,'#46494a3e');wear.addColorStop(1,'#46494a00');
+   ctx.fillStyle=wear;ctx.fillRect(x-.63,10,1.26,56.7)
+  }
+  for(const [x,y] of [[15.01,42.6],[6.47,18.31]]){
+   ctx.beginPath();ctx.arc(x,y,.402,0,tau);ctx.fillStyle='#303539';ctx.fill();
+   ctx.strokeStyle='#898886';ctx.lineWidth=.041;ctx.stroke();
+   ctx.lineWidth=.021;
+   for(let j=-4;j<=4;j++){
+    const l=Math.sqrt(.105-j*j*.0049);
+    ctx.beginPath();ctx.moveTo(x-l,y+j*.07);ctx.lineTo(x+l,y+j*.07);ctx.stroke()
+   }
+  }
   ctx.fillStyle='#edebe2';
   for(let j=0;j<21;j++)for(const z of [5.38,68.23])ctx.fillRect(.72+.948*j,z,.425,3.06);
   for(const x of [.55,20.31])ctx.fillRect(x,4,.15,68.9);
@@ -49,12 +65,20 @@ Object.assign(NWPU,{
    const v=a=>-14+side*a;
    green(359.32,v(21.59),1.88,24.72,.91);
    green(353.1,v(21.49),3.04,25.1,1.12,back,.029);
-   for(const span of [11.72,16.49,23.63,27.52,32.09]){
-    addTree(350.9,v(span),53+Math.floor(span*3)%27,span>30?2:1);
+   // The two broad bands seen through the lintels are trees in depth.
+   // Keep trunks within the planted strips and off the crossing and lanes.
+   for(const [span,size] of [[11.72,74],[16.49,97],[23.63,88],[27.52,77],[32.09,103]]){
+    addTree(350.9,v(span),size+(side>0?3:-3),1);
     green(351.64,v(span),2.47,3.09,1.86+.43*Math.cos(span*2.32),back)
    }
-   for(const x of [319,328,338]){
-    addTree(x,v(11.16),84,1);addTree(x,v(19.63),96,1)
+   for(const [x,span,size] of [[323.8,14.8,94],[325.4,21.64,121],[329.62,10.25,80],
+     [329.95,16.28,113],[338,10.9,75],[337.85,17.31,116],[328.81,30.57,131],
+     [337.35,31.14,126],[352.53,30.61,114],[354.18,14.4,64],[354.7,22.48,59]]){
+    addTree(x,v(span),size+side*3,1)
+   }
+   for(const [i,span] of [13.24,17.05,22.8,24.59,30.69].entries()){
+    green(353.57+.64*Math.sin(i*2.1),v(span),2.24,2.87,1.84+.72*Math.cos(span),back,.25);
+    green(359.24,v(span),1.72,1.88,1.36+.54*Math.sin(span),near,.19)
    }
    for(let j=0;j<3;j++){
     const x=360.04+j*.35;
@@ -68,10 +92,10 @@ Object.assign(NWPU,{
     wall(361.13,q,.235,.197,.074,.343,0xfee6ac)
    }
    for(const u of [15.32,28.79])for(const x of [370.32,379.48]){
-    const z=v(u+11.2);
+    const z=v(u+12.93);
     wall(x,z,2.18,2.18,.13,.07,0xaca798);
     wall(x,z,1.94,1.94,.095,.125,0x6f7c4c);
-    addTree(x,z,u<19?52:65)
+    addTree(x,z,(u<19?57:95)+side*4)
    }
    for(const u of [14.1,25.6]){
     const [x,z]=this.world(357.94,v(u));lamps.push(x,height(x,z)+6.12,z)

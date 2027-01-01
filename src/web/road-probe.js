@@ -145,8 +145,12 @@ class RoadProbe{
   for(let i=0;i<lamps.length;i+=3){
    const x=lamps[i],y=lamps[i+1],z=lamps[i+2];
    if((x-cx)**2+(z-cz)**2>123**2)continue;
-   this.panel(x-.139,z,x+.139,z,y-9.2,y);
-   this.panel(x,z-.139,x,z+.139,y-9.2,y);
+   const foot=lampFeet[i],u=foot?.x??x,v=foot?.z??z;
+   if(!foot?.paired){
+    this.panel(u-.139,v,u+.139,v,y-9.2,y);
+    this.panel(u,v-.139,u,v+.139,y-9.2,y)
+   }
+   if(foot)this.panel(u,v,x,z,y-.324,y-.152);
    this.panel(x-.83,z,x+.83,z,y-.83,y+.83,6);
    this.panel(x,z-.83,x,z+.83,y-.83,y+.83,6)
   }

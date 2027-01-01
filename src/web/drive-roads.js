@@ -64,7 +64,10 @@ class StreetCourse {
   for(let [x,z,a,occupied] of streetData[D.k].parking)if(occupied){
    for(let d of [-1.39,0,1.39])prop(x+Math.cos(a)*d,z+Math.sin(a)*d,.91,'停放车辆')
   }
-  for(let j=0;j<lamps.length;j+=3)prop(lamps[j],lamps[j+2],.12,'路灯');
+  for(let j=0;j<lamps.length;j+=3){
+   const p=lampFeet[j];
+   if(!p?.paired)prop(p?.x??lamps[j],p?.z??lamps[j+2],.12,'路灯')
+  }
  }
  put(grid,x,z,r,v){
   for(let i=Math.floor((x-r)/20);i<=Math.floor((x+r)/20);i++)
@@ -150,7 +153,7 @@ class StreetCourse {
    const t=clamp((x-a.x)*c+(z-a.z)*s,0,l);
    for(let sign of [1,-1]){
     if(e.one&&sign!==e.one)continue;
-    const h=Math.atan2(c*sign,-s*sign),u=lane*this.side*sign*this.offset(e);
+    const h=Math.atan2(c*sign,-s*sign),u=lane*this.side*sign*this.offset(e,c*sign);
     const X=a.x+c*t-u*s,Z=a.z+s*t+u*c;
     let cost=Math.hypot(X-x,Z-z);
     if(prefer&&prefer!==e.name)cost+=180;
@@ -163,9 +166,22 @@ class StreetCourse {
   }
   return slot
  }
- offset(e){
+ offset(e,heading=e.c){
+  // The north ring passes a projecting entrance. Both streams move
+  // south together to retain clearance at the wall and at the meeting line.
+  if(D.k==='xdu'&&e.index===21){
+   const x=(e.a.x+e.b.x)*.5;
+   const shift=.347*clamp(Math.min(x-67,160-x)/25,0,1);
+   return e.r*.43+(heading>0?shift:-shift)
+  }
   // Separate one-way links can each carry two lanes. Keep the trip
   // line off the dashed divider on the approaches and on the bridges.
+  // These divided streets have a painted lane line down each one-way
+  // carriageway. Share its lane offset with parked starts and the navigator.
+  // Nanyang's outer Jurong links and the Valley ramps have tighter edges.
+  if(e.one&&e.name&&e.w>=6.5&&e.w<=8&&
+     (D.k!=='ntu'||e.name.startsWith('Nanyang'))&&
+     (D.k!=='seu'||e.w<=7))return e.w*.226;
   if(D.k==='seu'&&e.one===1){
    if(e.name==='吉印大道'&&e.w===8.236||e.name==='东南大学路'&&e.w===7.697||
     e.name==='秣周东路'&&e.w===9.8)return e.w*.226;
@@ -181,7 +197,7 @@ class StreetCourse {
    const a=vertices[i],b=vertices[i+1],l=Math.hypot(b.x-a.x,b.z-a.z);
    if(l<.1)continue;
    const e=b.edge,c=(b.x-a.x)/l,s=(b.z-a.z)/l;
-   const u=this.offset(e)*this.side;
+   const u=this.offset(e,c)*this.side;
    corners.push({a,b,c,s,u,l,e})
   }
   if(!corners.length)return null;

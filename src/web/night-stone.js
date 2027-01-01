@@ -3,10 +3,10 @@
 // Work in the local coordinates of the building to preserve the profile on
 // the actual columns and stair treads. No per-fixture shadow maps.
 const NightStone=(()=>{
- const campus={value:0};
- const mark={value:new T.Vector3(10000,0,10000)},axes={value:new T.Vector2(1,0)},streets={value:null},utown={value:0};
+ const mark={value:new T.Vector3(10000,0,10000)},axes={value:new T.Vector2(1,0)},streets={value:null};
  const residential={value:Array.from({length:5},()=>new T.Vector4())};
  function setup(){
+  for(const v of residential.value)v.set(0,0,0,0);
   if(D.k==='nus')westProfiles.forEach(([id,a,box],j)=>{
    const b=D.b.find(p=>p.id===id);
    if(!b)return;
@@ -16,25 +16,14 @@ const NightStone=(()=>{
   const s=D.k==='seu'&&Venues.library?.site;
   if(s){mark.value.set(s.x,s.base,s.z);axes.value.set(s.c,s.s)}
   else mark.value.set(10000,0,10000);
-  campus.value=D.k==='xdu'?-1:+(D.k==='ntu');utown.value=D.k==='nus'?1:0;streets.value=lampAtlas
+  streets.value=lampAtlas
  }
- function uniforms(u){Object.assign(u,{ntGarden:campus,residenceCrown:residential,libraryOrigin:mark,libraryAxes:axes,walkLamps:streets,litTerrace:utown})}
- const functions=String.raw`
-  uniform sampler2D walkLamps;
-  uniform float litTerrace,ntGarden;
-  uniform vec4 residenceCrown[5];
-  uniform vec3 libraryOrigin;
-  uniform vec2 libraryAxes;
-  float deflect(float a,float b){return 1.-smoothstep(.0,b,abs(a));}
-  vec3 nightWash(vec3 place,vec3 n,vec3 base,vec4 land){
-   float level=place.y+64.-land.r*255.;
-   float low=(1.-smoothstep(3.1,9.1,level));
-   vec3 light=vec3(0.);
-   if(low>.0){
-    float reach=texture2D(walkLamps,place.xz/(2.*campusRadius)+.5).r;
-    light+=reach*vec3(.52,.352,.204)*low*(.63+.37*n.y);
-   }
-   if(ntGarden<-.5) {
+ function uniforms(u){Object.assign(u,{residenceCrown:residential,libraryOrigin:mark,libraryAxes:axes,walkLamps:streets})}
+ // All campuses share lamplight. Only the current map's architectural lights
+ // belong in the fragment program, including its reflected and instanced variants.
+ const fixtures={
+  xdu:String.raw`
+   {
     vec2 p=place.xz-vec2(136.2,-169.8);
     float x=dot(p,vec2(.88653,.46267)),z=dot(p,vec2(-.46267,.88653)),y=place.y-.93;
     if(abs(x)<71.&&abs(z+12.)<63.){
@@ -55,7 +44,9 @@ const NightStone=(()=>{
      light+=vec3(.634,.786,.98)*(.176+.721*spot)*deflect(abs(x-175.068),13.7)*deflect(a,6.4)*deflect(place.y-1.8,6.);
     }
    }
-   if(ntGarden>.5&&place.x>2.&&place.x<370.&&place.z>399.&&place.z<770.){
+ `,
+  ntu:String.raw`
+   if(place.x>2.&&place.x<370.&&place.z>399.&&place.z<770.){
     vec2 q=place.xz-vec2(111.68,519.26);
     float u=dot(q,vec2(.77569,-.63115)),z=dot(q,vec2(.63115,.77569)),x=abs(u),y=place.y-7.35;
     vec3 amber=vec3(1.16,.661,.265);
@@ -102,6 +93,8 @@ const NightStone=(()=>{
      light+=amber*(.306+.836*deflect(place.y-3.43,1.76))*deflect(z-149.1,6.55)*deflect(x,6.68);
     }
    }
+ `,
+  seu:String.raw`
    // Retain the existing campus lighting pass. The west gate photograph
    // shows two uplights on the piers and a luminous recessed beam.
    if(libraryOrigin.x<9000. && place.y<15.){
@@ -220,7 +213,9 @@ const NightStone=(()=>{
     light+=vec3(1.,.86,.686)*((.677+.43*c)*a+k*(.44+1.01*deflect(y-8.7,2.97)));
     light+=vec3(.88,.941,1.)*.65*deflect(x-23.8,2.47)*deflect(y-1.49,2.03)*deflect(z-.81,5.38);
    }
-   if(litTerrace>.5 && abs(place.x+526.)<58.&&abs(place.z+277.)<67.){
+ `,
+  nus:String.raw`
+   if(abs(place.x+526.)<58.&&abs(place.z+277.)<67.){
     vec2 r=place.xz+vec2(536.7,253.2);
     float x=abs(dot(r,vec2(.94108,.3382))),z=dot(r,vec2(-.3382,.94108)),y=place.y-10.411;
     if(z<-15. && x<32.){
@@ -234,7 +229,7 @@ const NightStone=(()=>{
      light+=vec3(.88,.932,.94)*(edge*.345+wall);
     }
    }
-   if(litTerrace>.5 && abs(place.x+86.)<61. && abs(place.z+77.)<57.){
+   if(abs(place.x+86.)<61. && abs(place.z+77.)<57.){
     vec2 r=place.xz+vec2(76.,51.2);
     float x=dot(r,vec2(.90603,-.42322)),z=dot(r,vec2(.42322,.90603)),y=place.y-25.02;
     float bay=abs(mod(x+11.35,5.17)-2.585);
@@ -246,7 +241,7 @@ const NightStone=(()=>{
     float base=deflect(x-18.,6.3)*deflect(z+58.,2.)*deflect(y+14.,2.4);
     light+=vec3(.987,.71,.44)*(lamp+shed+stair+base*.665);
    }
-   if(litTerrace>.5 && abs(place.x+276.)<54. && abs(place.z+830.)<37.){
+   if(abs(place.x+276.)<54. && abs(place.z+830.)<37.){
     vec2 a=place.xz+vec2(261.4,832.7);
     vec2 b=place.xz+vec2(294.23,837.47);
     vec2 g=vec2(dot(a,vec2(.98921,-.14647)),dot(a,vec2(.14647,.98921)));
@@ -261,7 +256,7 @@ const NightStone=(()=>{
     ledge+=.49*deflect(f.y-8.,9.42)*deflect(y-6.61,2.9)*deflect(f.x,22.);
     light+=vec3(.97,.714,.417)*(cafe+band+ledge)+vec3(.78,.837,.97)*.21*deflect(g.y-14.,15.)*deflect(y,3.61);
    }
-   if(litTerrace>.5 && place.y>25. && abs(place.x+380.)<63. && abs(place.z+980.)<178.){
+   if(place.y>25. && abs(place.x+380.)<63. && abs(place.z+980.)<178.){
     for(int i=0;i<5;i++){
      vec4 profile=residenceCrown[i];
      vec3 local=place-profile.xyz;
@@ -271,8 +266,26 @@ const NightStone=(()=>{
      light+=vec3(1.77,1.02,.39)*crown*uplight*column;
     }
    }
+ `
+ };
+ const head=String.raw`
+  uniform sampler2D walkLamps;
+  uniform vec4 residenceCrown[5];
+  uniform vec3 libraryOrigin;
+  uniform vec2 libraryAxes;
+  float deflect(float a,float b){return 1.-smoothstep(.0,b,abs(a));}
+  vec3 nightWash(vec3 place,vec3 n,vec3 base,vec4 land){
+   float level=place.y+64.-land.r*255.;
+   float low=(1.-smoothstep(3.1,9.1,level));
+   vec3 light=vec3(0.);
+   if(low>.0){
+    float reach=texture2D(walkLamps,place.xz/(2.*campusRadius)+.5).r;
+    light+=reach*vec3(.52,.352,.204)*low*(.63+.37*n.y);
+   }
+ `;
+ const end=String.raw`
    return light*(base*.712+.018);
   }
  `;
- return {setup,uniforms,functions}
+ return {setup,uniforms,get functions(){return head+(fixtures[D.k]||"")+end}}
 })();

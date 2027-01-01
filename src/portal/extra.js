@@ -196,6 +196,11 @@
  }
  addEventListener('pageshow',ev=>{if(ev.persisted){syncGraphics();refresh()}});
  addEventListener('storage',ev=>{if(ev.key==='cf.graphics'){syncGraphics();refresh()}else if(ev.key==='campus.look.1')refresh()});
+ const rideChoice=get('rideChoice'),rideBySchool={};
+ rideChoice.onchange=()=>{
+  rideBySchool[active]=rideChoice.value;
+  refresh();linkPick.value='cruiseNow'
+ };
  function setupDepartures(q,season,light,launch){
   const school=schools[active][0];
   if(startPoint.dataset.key!==active){
@@ -205,6 +210,17 @@
   }
   const build=(args,k=active)=>launch({q,season,light,...args},k);
   const set=(id,args,k=active)=>get(id).href=build(args,k);
+  if(rideChoice.dataset.key!==active){
+   rideChoice.dataset.key=active;
+   rideChoice.replaceChildren(...CampusRides[active].map(([id,label])=>new Option(label,id)));
+   if(rideBySchool[active])rideChoice.value=rideBySchool[active]
+  }
+  const cruiseLabel=rideChoice.selectedOptions[0].textContent;
+  get('driveMap').href=get('tourLibrary').href='drives.html#'+active+'/'+rideChoice.value;
+  const view=get('cameraMode').value;
+  set('cruiseNow',{drive:get('vehicle').value,cruise:rideChoice.value,...(view?{camera:view}:{})});
+  get('cruiseNow').title='自动巡航至'+cruiseLabel+'附近 · 随时可以接管';
+  get('cruiseNow').setAttribute('aria-label','观光巡航至'+cruiseLabel);
   const chosen=reflectCast();
   get('strollSchool').textContent=school;
   for(const [id,,,,code] of streetTrips){
@@ -272,7 +288,7 @@
    for(const [k,t] of items)opt.append(new Option(t,k));
    linkPick.append(opt)
   }
-  group(school,[['drive','驾驶 · '+get('vehicle').selectedOptions[0].textContent],['walkNow','漫步 · '+walks[active][startPoint.value]],['streetNow','流畅街景 · '+walks[active][sceneStart]],['studioGo','试穿 · '+pose.selectedOptions[0].text],['airNow','阿帕奇直升机'],['x7Drive','X7 坦克'],['x7Free','X7 坦克 · 自由战斗'],['jetNow','矢量飞行'],['twojets','双喷背囊'],['fly','自由飞行'],['gunplay','自由战斗 · 含受伤效果']]);
+  group(school,[['drive','驾驶 · '+get('vehicle').selectedOptions[0].textContent],['cruiseNow','观光巡航 · '+cruiseLabel],['walkNow','漫步 · '+walks[active][startPoint.value]],['streetNow','流畅街景 · '+walks[active][sceneStart]],['studioGo','试穿 · '+pose.selectedOptions[0].text],['airNow','阿帕奇直升机'],['x7Drive','X7 坦克'],['x7Free','X7 坦克 · 自由战斗'],['jetNow','矢量飞行'],['twojets','双喷背囊'],['fly','自由飞行'],['gunplay','自由战斗 · 含受伤效果']]);
   group(school+' · 地标与飞行',[[ 'visorNow',get('visorTitle').textContent],...shortcuts.map(id=>[id,get(id).textContent])]);
   group('下课以后',streetTrips.map(([key,,title])=>['trip-'+key,title]));
   group('NUS · Engineering 4',e4Trips.map(([key,,title])=>['trip-'+key,title]));

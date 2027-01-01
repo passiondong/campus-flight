@@ -7,6 +7,24 @@ window.cfStream=(()=>{
  const text=new TextDecoder(),assets=window.CFAssets={};
  const params=new URLSearchParams(location.search);
  const first=manifest.maps?.[location.hash.slice(1)]?location.hash.slice(1):'seu';
+ // Hand desktop decoders the already verified blobs as each pack arrives.
+ // The same bitmap backs the Three texture, the rear view and the CPU cloth
+ // atlas. Do not repeat WebP decoding on the first driver or street draw.
+ const images=new Map();
+ const bitmap=typeof createImageBitmap==='function'&&/Google/.test(navigator.vendor)&&
+  !matchMedia('(pointer:coarse)').matches&&(navigator.deviceMemory||8)>=6;
+ function preloadImage(name,bytes){
+  if(!bitmap||!name.endsWith('.webp')||name==='terrazzo-normal.webp'||bytes.length<24576)return;
+  try{
+   const blob=new Blob([bytes],{type:'image/webp'});
+   const task=createImageBitmap(blob,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});
+   images.set(name,task.catch(()=>null))
+  }catch{} // Older implementations reject the options object.
+ }
+ function bitmapFor(name){
+  const job=images.get(name);
+  images.delete(name);return job
+ }
  let loaded=0;
  const announce=n=>{
   const line=document.getElementById('arrivalStatus');
@@ -54,7 +72,8 @@ window.cfStream=(()=>{
   let start=4+size;
   for(const [key,len] of table){
    if(start+len>data.length)throw Error('文件不完整 · '+key);
-   assets[key]=data.subarray(start,start+len);start+=len
+   assets[key]=data.subarray(start,start+len);start+=len;
+   preloadImage(key,assets[key])
   }
  }
  function vehicle(name){
@@ -123,6 +142,6 @@ window.cfStream=(()=>{
    b.onclick=()=>location.reload();b.style.cssText='color:#0f3338;background:#9ef7d4;margin-left:12px;padding:9px 16px;border-radius:9px;border:none;cursor:pointer';el.append(b)
   }
  }
- return {loadMap,vehicle,offline:!!embedded,ready:()=>setup().catch(error),get loaded(){return loaded},get schools(){return [...campuses.keys()]}}
+ return {loadMap,vehicle,bitmapFor,offline:!!embedded,ready:()=>setup().catch(error),get loaded(){return loaded},get schools(){return [...campuses.keys()]}}
 })();
 cfStream.ready();
